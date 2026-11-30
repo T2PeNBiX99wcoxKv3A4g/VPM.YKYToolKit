@@ -56,6 +56,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void OnDestroy()
         {
+            ReleaseRotationHint();
             _prefabTargetSerializedObject?.Dispose();
 
             if (_defaultEditor != null)
@@ -68,7 +69,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var theTarget = (Transform)target;
 
             _root.Q<Vector3FieldExtra>("position")?.SetValueWithoutNotify(theTarget.localPosition.Clean());
-            SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("rotation"), theTarget.localEulerAngles.Clean());
+            SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("rotation"), ShownLocalEuler(theTarget).Clean());
             _root.Q<Vector3FieldExtra>("scale")?.SetValueWithoutNotify(theTarget.localScale.Clean());
             _root.Q<Vector3FieldExtra>("globalPosition")?.SetValueWithoutNotify(theTarget.position.Clean());
             SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("globalRotation"), theTarget.eulerAngles.Clean());
@@ -85,6 +86,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var positionProperty = serializedObject.FindProperty("m_LocalPosition");
             var rotationProperty = serializedObject.FindProperty("m_LocalRotation");
             var eulerAnglesHintProperty = serializedObject.FindProperty("m_LocalEulerAnglesHint");
+            _localEulerHint = eulerAnglesHintProperty;
             var scaleProperty = serializedObject.FindProperty("m_LocalScale");
             var tree = uxml!.CloneTree();
             _root = tree;
@@ -257,7 +259,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var rotationField = tree.Q<Vector3FieldExtra>("rotation");
             var globalRotationField = tree.Q<Vector3FieldExtra>("globalRotation");
 
-            rotationField.SetValueWithoutNotify(theTarget.localEulerAngles.Clean());
+            rotationField.SetValueWithoutNotify(ShownLocalEuler(theTarget).Clean());
             globalRotationField.SetValueWithoutNotify(theTarget.eulerAngles.Clean());
 
             // Euler angles are not unique, so an edit starts from the numbers the field shows when those still
@@ -271,7 +273,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 t == target && IsSameRotation(shown, t.eulerAngles) ? shown : t.eulerAngles;
 
             Vector3FieldApplyParsedInput(rotationField, t => t.localEulerAngles,
-                (t, newVector) => t.localEulerAngles = newVector, () =>
+                (t, newVector) => SetLocalEuler(t, newVector), () =>
                 {
                     CleanTransforms();
 
@@ -279,12 +281,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         SetEulerWithoutNotify(globalRotationField, current.eulerAngles.Clean());
                 }, t => LocalEulerForEdit(t, rotationField.value));
             Vector3FieldApplyParsedInput(globalRotationField, t => t.eulerAngles,
-                (t, newVector) => t.eulerAngles = newVector, () =>
+                (t, newVector) => SetWorldEuler(t, newVector), () =>
                 {
                     CleanTransforms();
 
                     if (target is Transform current)
-                        rotationField.SetValueWithoutNotify(current.localEulerAngles.Clean());
+                        rotationField.SetValueWithoutNotify(ShownLocalEuler(current).Clean());
                 }, t => GlobalEulerForEdit(t, globalRotationField.value));
 
             var rotationEditing = false;
@@ -312,11 +314,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 if (rotationEditing)
                     ApplyToTargetsInChanged(prev, next, t => LocalEulerForEdit(t, prev),
-                        (t, apply) => t.localEulerAngles = apply, "Set Local Rotation");
+                        (t, apply) => SetLocalEuler(t, apply), "Set Local Rotation");
 
                 CleanTransforms();
 
-                SetEulerShown(rotationField, next, theTarget.localEulerAngles);
+                SetEulerShown(rotationField, next, ShownLocalEuler(theTarget));
                 SetEulerWithoutNotify(globalRotationField, theTarget.eulerAngles);
             });
 
@@ -328,7 +330,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     rotationField.value = pasteVector3;
                 else if (TryParseUnityQuaternion(EditorGUIUtility.systemCopyBuffer, out var pasteQuaternion))
                 {
-                    ApplyToTargets(t => t.localRotation = pasteQuaternion, "Paste Local Rotation");
+                    ApplyToTargets(t =>
+                    {
+                        t.localRotation = pasteQuaternion;
+                        RefreshLocalEulerHint(t);
+                    }, "Paste Local Rotation");
                     RefreshAllFields();
                 }
             };
@@ -374,11 +380,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 if (globalRotationEditing)
                     ApplyToTargetsInChanged(prev, next, t => GlobalEulerForEdit(t, prev),
-                        (t, apply) => t.eulerAngles = apply, "Set World Rotation");
+                        (t, apply) => SetWorldEuler(t, apply), "Set World Rotation");
 
                 CleanTransforms();
 
-                rotationField.SetValueWithoutNotify(theTarget.localEulerAngles);
+                rotationField.SetValueWithoutNotify(ShownLocalEuler(theTarget));
                 SetEulerShown(globalRotationField, next, theTarget.eulerAngles);
             });
 
@@ -407,6 +413,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                 if (!transform) continue;
                                 Undo.RecordObject(transform, "Set World Rotation");
                                 transform.rotation = pasteQuaternion;
+                                RefreshLocalEulerHint(transform);
                             }
                     },
                     canBePasteToVector3 || canBePasteToQuaternion
@@ -426,7 +433,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
                 else if (TryParseUnityQuaternion(EditorGUIUtility.systemCopyBuffer, out var pasteQuaternion))
                 {
-                    ApplyToTargets(t => t.rotation = pasteQuaternion, "Paste World Rotation");
+                    ApplyToTargets(t =>
+                    {
+                        t.rotation = pasteQuaternion;
+                        RefreshLocalEulerHint(t);
+                    }, "Paste World Rotation");
                     RefreshAllFields();
                 }
             };
@@ -690,7 +701,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ApplyToTargets(t =>
                 {
                     ApplyVector3WhenChanged(t.localPosition, data.position, v => t.localPosition = v);
-                    ApplyVector3WhenChanged(t.localEulerAngles, data.eulerAngles, v => t.localEulerAngles = v);
+                    ApplyVector3WhenChanged(t.localEulerAngles, data.eulerAngles, v =>
+                    {
+                        t.localEulerAngles = v;
+                        RefreshLocalEulerHint(t);
+                    });
                     ApplyVector3WhenChanged(t.localScale, data.scale, v => t.localScale = v);
                 }, "Paste Local Transform");
                 positionField.value = data.position;
@@ -714,7 +729,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ApplyToTargets(t =>
                 {
                     ApplyVector3WhenChanged(t.position, data.position, v => t.position = v);
-                    ApplyVector3WhenChanged(t.eulerAngles, data.eulerAngles, v => t.eulerAngles = v);
+                    ApplyVector3WhenChanged(t.eulerAngles, data.eulerAngles, v =>
+                    {
+                        t.eulerAngles = v;
+                        RefreshLocalEulerHint(t);
+                    });
                     ApplyVector3WhenChanged(t.lossyScale, data.scale, t.SetLossyScale);
                 }, "Paste Global Transform");
                 globalPositionField.value = data.position;
@@ -855,7 +874,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             void UpdateLocalRotation()
             {
                 if (theTarget == null || rotationEditing) return;
-                SetEulerWithoutNotify(rotationField, theTarget.localEulerAngles.Clean());
+                SetEulerWithoutNotify(rotationField, ShownLocalEuler(theTarget).Clean());
             }
 
             void ClearOverride()
@@ -987,7 +1006,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var t = (Transform)target;
 
                 _root.Q<Vector3FieldExtra>("position")?.SetValueWithoutNotify(t.localPosition.Clean());
-                SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("rotation"), t.localEulerAngles.Clean());
+                SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("rotation"), ShownLocalEuler(t).Clean());
                 _root.Q<Vector3FieldExtra>("scale")?.SetValueWithoutNotify(t.localScale.Clean());
                 _root.Q<Vector3FieldExtra>("globalPosition")?.SetValueWithoutNotify(t.position.Clean());
                 SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("globalRotation"), t.eulerAngles.Clean());
@@ -1003,9 +1022,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             void ResetLocalRotation()
             {
-                ApplyToTargets(
-                    t => ApplyVector3WhenChanged(t.localEulerAngles, Vector3.zero, v => t.localEulerAngles = v),
-                    "Reset Local Rotation");
+                ApplyToTargets(t => SetLocalEuler(t, Vector3.zero), "Reset Local Rotation");
                 RefreshAllFields();
             }
 
@@ -1027,8 +1044,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             void ResetGlobalRotation()
             {
-                ApplyToTargets(t => ApplyVector3WhenChanged(t.eulerAngles, Vector3.zero, v => t.eulerAngles = v),
-                    "Reset World Rotation");
+                ApplyToTargets(t => SetWorldEuler(t, Vector3.zero), "Reset World Rotation");
                 RefreshAllFields();
             }
 
@@ -1051,7 +1067,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             void RandomLocalRotation()
             {
                 var randomVector = (Random.insideUnitSphere * 360).Clean();
-                ApplyToTargets(t => t.localEulerAngles = randomVector, "Random Local Rotation");
+                ApplyToTargets(t => SetLocalEuler(t, randomVector), "Random Local Rotation");
                 RefreshAllFields();
             }
 
@@ -1072,7 +1088,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             void RandomGlobalRotation()
             {
                 var randomVector = (Random.insideUnitSphere * 360).Clean();
-                ApplyToTargets(t => t.eulerAngles = randomVector, "Random World Rotation");
+                ApplyToTargets(t => SetWorldEuler(t, randomVector), "Random World Rotation");
                 RefreshAllFields();
             }
 

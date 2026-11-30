@@ -16,6 +16,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static bool IsSameRotation(Vector3 a, Vector3 b) =>
             Mathf.Abs(Quaternion.Dot(Quaternion.Euler(a), Quaternion.Euler(b))) > 0.999999f;
 
+        /// <summary>Whether a set of Euler angles still describes the given rotation.</summary>
+        private static bool IsSameRotation(Vector3 euler, Quaternion rotation) =>
+            Mathf.Abs(Quaternion.Dot(Quaternion.Euler(euler), rotation)) > 0.999999f;
+
         /// <summary>
         ///     Refreshes a rotation field from the transform without replacing numbers that already describe that
         ///     rotation. Reading the Euler angles back from the quaternion can return a different but equivalent set,
@@ -77,7 +81,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 // If also installed Editor Patcher with auto fix prefab override, Clean Transform without check will trigger prefab override fix
                 // So only set transform when clean transform is actually changed values
                 ApplyVector3WhenChanged(t.localPosition, newPosition, v => t.localPosition = v);
-                ApplyVector3WhenChanged(t.localEulerAngles, newRotation, v => t.localEulerAngles = v);
+
+                // Cleaning float noise must not replace the angles that were entered, but rounding them changes
+                // the numbers the field should show, so only the rounding case updates the hint.
+                ApplyVector3WhenChanged(t.localEulerAngles, newRotation, v =>
+                {
+                    t.localEulerAngles = v;
+                    if (exData.rotationDecimalPrecision > -1) WriteLocalEulerHint(t, v);
+                });
+
                 ApplyVector3WhenChanged(t.localScale, newScale, v => t.localScale = v);
             }
         }
@@ -107,7 +119,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     newScale = newScale.Round(exData.scaleDecimalPrecision);
 
                 ApplyVector3WhenChanged(t.position, newPosition, v => t.position = v);
-                ApplyVector3WhenChanged(t.eulerAngles, newRotation, v => t.eulerAngles = v);
+                ApplyVector3WhenChanged(t.eulerAngles, newRotation, v =>
+                {
+                    t.eulerAngles = v;
+                    if (exData.rotationDecimalPrecision > -1) RefreshLocalEulerHint(t);
+                });
                 ApplyVector3WhenChanged(t.lossyScale, newScale, v => t.SetLossyScale(v));
             }
         }
