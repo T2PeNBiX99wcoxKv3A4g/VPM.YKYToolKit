@@ -16,6 +16,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static bool IsSameRotation(Vector3 a, Vector3 b) => EulerRotation.IsSame(a, b);
 
         /// <summary>
+        ///     Shows a vector without replacing numbers that already describe it. <see cref="Vector3" /> compares
+        ///     approximately, so a value that only differs in float noise does not fire a change.
+        /// </summary>
+        private static void SetVectorWithoutNotify(Vector3FieldExtra? field, Vector3 value)
+        {
+            if (field == null) return;
+            var clean = value.Clean();
+            if (field.value == clean) return;
+            field.SetValueWithoutNotify(clean);
+        }
+
+        /// <summary>
         ///     Refreshes a rotation field from the transform without replacing numbers that already describe that
         ///     rotation. Reading the Euler angles back from the quaternion can return a different but equivalent set,
         ///     which would make the value jump right after it was entered.

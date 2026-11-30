@@ -40,7 +40,7 @@
                                                                               copy-button-tooltip="label.enhanced_transform_inspector.copy_transform"
                                                                               paste-button-tooltip="label.enhanced_transform_inspector.paste_transform"
                                                                               class="localize-tooltip"/>
-            <io.github.ykysnk.ykyToolkit.Editor.UIElements.Vector3FieldExtra name="scale" binding-path="m_LocalScale"
+            <io.github.ykysnk.ykyToolkit.Editor.UIElements.Vector3FieldExtra name="scale"
                                                                              label="unity:label.scale"
                                                                              show-link-button="true"
                                                                              random-button-tooltip="label.enhanced_transform_inspector.random_scale"

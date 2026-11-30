@@ -190,12 +190,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 globalPositionField.SetEnabled(shouldEnable && !exData.lockTransform);
             }).Every(500);
 
-            globalPositionField.schedule.Execute(() =>
-            {
-                if (theTarget == null || globalPositionFieldEditing) return;
-                globalPositionField.SetValueWithoutNotify(theTarget.position.Clean());
-            }).Every(1000);
-
             globalPositionField.RegisterValueChangedCallback(evt =>
             {
                 if (theTarget == null) return;
@@ -344,12 +338,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     stage.IsPartOfPrefabContents(theTarget.gameObject) && !exData.lockTransform);
             }).Every(500);
 
-            globalRotationField.schedule.Execute(() =>
-            {
-                if (theTarget == null || globalRotationEditing) return;
-                SetEulerWithoutNotify(globalRotationField, theTarget.eulerAngles.Clean());
-            }).Every(1000);
-
             globalRotationField.RegisterValueChangedCallback(evt =>
             {
                 if (theTarget == null) return;
@@ -447,50 +435,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             lossyScaleField.SetValueWithoutNotify(theTarget.lossyScale);
 
-            Vector3FieldApplyParsedInput(scaleField, t => t.localScale, (t, newVector) =>
-            {
-                if (scaleField.LinkButton.value)
+            Vector3FieldApplyParsedInput(scaleField, t => t.localScale,
+                (t, newVector) => t.localScale = LinkedScale(t.localScale, newVector), () =>
                 {
-                    var prev = t.localScale;
-                    var ratio = 1f;
-                    if (!Mathf.Approximately(newVector.x, prev.x))
-                        ratio = !Mathf.Approximately(prev.x, 0f) ? newVector.x / prev.x : 1f;
-                    else if (!Mathf.Approximately(newVector.y, prev.y))
-                        ratio = !Mathf.Approximately(prev.y, 0f) ? newVector.y / prev.y : 1f;
-                    else if (!Mathf.Approximately(newVector.z, prev.z))
-                        ratio = !Mathf.Approximately(prev.z, 0f) ? newVector.z / prev.z : 1f;
-
-                    if (!Mathf.Approximately(ratio, 1f))
-                        t.localScale = prev * ratio;
-                }
-                else
-                    t.localScale = newVector;
-            }, () =>
-            {
-                CleanTransforms();
-                scaleField.SetValueWithoutNotify(theTarget.localScale);
-                lossyScaleField.SetValueWithoutNotify(theTarget.lossyScale);
-            });
+                    CleanTransforms();
+                    scaleField.SetValueWithoutNotify(theTarget.localScale);
+                    lossyScaleField.SetValueWithoutNotify(theTarget.lossyScale);
+                });
             Vector3FieldApplyParsedInput(lossyScaleField, t => t.lossyScale,
-                (t, newVector) =>
-                {
-                    if (scaleField.LinkButton.value)
-                    {
-                        var prev = t.lossyScale;
-                        var ratio = 1f;
-                        if (!Mathf.Approximately(newVector.x, prev.x))
-                            ratio = !Mathf.Approximately(prev.x, 0f) ? newVector.x / prev.x : 1f;
-                        else if (!Mathf.Approximately(newVector.y, prev.y))
-                            ratio = !Mathf.Approximately(prev.y, 0f) ? newVector.y / prev.y : 1f;
-                        else if (!Mathf.Approximately(newVector.z, prev.z))
-                            ratio = !Mathf.Approximately(prev.z, 0f) ? newVector.z / prev.z : 1f;
-
-                        if (!Mathf.Approximately(ratio, 1f))
-                            t.SetLossyScale(prev * ratio);
-                    }
-                    else
-                        t.SetLossyScale(newVector);
-                }, () =>
+                (t, newVector) => t.SetLossyScale(LinkedScale(t.lossyScale, newVector)), () =>
                 {
                     CleanTransforms();
                     scaleField.SetValueWithoutNotify(theTarget.localScale);
@@ -502,37 +455,27 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             scaleField.RegisterCallback<FocusInEvent>(_ => scaleFieldEditing = true);
             scaleField.RegisterCallback<FocusOutEvent>(_ => scaleFieldEditing = false);
 
-            scaleField.schedule.Execute(() =>
-            {
-                if (theTarget == null || scaleFieldEditing) return;
-                scaleField.SetValueWithoutNotify(theTarget.localScale.Clean());
-            }).Every(1000);
-
-            var scaleXField = scaleField.Q<FloatField>("unity-x-input");
-            var scaleYField = scaleField.Q<FloatField>("unity-y-input");
-            var scaleZField = scaleField.Q<FloatField>("unity-z-input");
-
-            scaleXField.RegisterValueChangedCallback(evt =>
-                OnEditScaleAxis(0, scaleFieldEditing, scaleField, evt, false));
-            scaleYField.RegisterValueChangedCallback(evt =>
-                OnEditScaleAxis(1, scaleFieldEditing, scaleField, evt, false));
-            scaleZField.RegisterValueChangedCallback(evt =>
-                OnEditScaleAxis(2, scaleFieldEditing, scaleField, evt, false));
-
             scaleField.RegisterValueChangedCallback(evt =>
             {
                 if (theTarget == null) return;
                 if (!stage?.IsPartOfPrefabContents(theTarget.gameObject) ?? false) return;
 
-                var clear = evt.newValue.Clean();
+                var prev = evt.previousValue.Clean();
+                var next = LinkedScale(evt.previousValue.Clean(), evt.newValue.Clean());
 
                 if (exData.scaleDecimalPrecision > -1)
-                    clear = clear.Round(exData.scaleDecimalPrecision);
+                {
+                    prev = prev.Round(exData.scaleDecimalPrecision);
+                    next = next.Round(exData.scaleDecimalPrecision);
+                }
+
+                ApplyToTargetsInChanged(prev, next, t => t.localScale, (t, apply) => t.localScale = apply,
+                    "Set Local Scale");
 
                 CleanTransforms();
 
-                scaleField.SetValueWithoutNotify(clear);
-                lossyScaleField.SetValueWithoutNotify(theTarget.lossyScale);
+                scaleField.SetValueWithoutNotify(theTarget.localScale.Clean());
+                lossyScaleField.SetValueWithoutNotify(theTarget.lossyScale.Clean());
             });
 
             scaleField.CopyButton.clicked += () =>
@@ -559,30 +502,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     stage.IsPartOfPrefabContents(theTarget.gameObject) && !exData.lockTransform);
             }).Every(500);
 
-            lossyScaleField.schedule.Execute(() =>
-            {
-                if (theTarget == null || lossyScaleFieldEditing) return;
-                lossyScaleField.SetValueWithoutNotify(theTarget.lossyScale.Clean());
-            }).Every(1000);
-
-            var lossyScaleXField = lossyScaleField.Q<FloatField>("unity-x-input");
-            var lossyScaleYField = lossyScaleField.Q<FloatField>("unity-y-input");
-            var lossyScaleZField = lossyScaleField.Q<FloatField>("unity-z-input");
-
-            lossyScaleXField.RegisterValueChangedCallback(evt =>
-                OnEditScaleAxis(0, lossyScaleFieldEditing, lossyScaleField, evt, true));
-            lossyScaleYField.RegisterValueChangedCallback(evt =>
-                OnEditScaleAxis(1, lossyScaleFieldEditing, lossyScaleField, evt, true));
-            lossyScaleZField.RegisterValueChangedCallback(evt =>
-                OnEditScaleAxis(2, lossyScaleFieldEditing, lossyScaleField, evt, true));
-
             lossyScaleField.RegisterValueChangedCallback(evt =>
             {
                 if (theTarget == null) return;
                 if (!stage?.IsPartOfPrefabContents(theTarget.gameObject) ?? false) return;
 
                 var prev = evt.previousValue.Clean();
-                var next = evt.newValue.Clean();
+                var next = LinkedScale(evt.previousValue.Clean(), evt.newValue.Clean());
 
                 if (exData.scaleDecimalPrecision > -1)
                 {
@@ -596,7 +522,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 CleanTransforms();
 
-                scaleField.SetValueWithoutNotify(theTarget.localScale);
+                scaleField.SetValueWithoutNotify(theTarget.localScale.Clean());
                 lossyScaleField.SetValueWithoutNotify(next);
             });
 
@@ -634,6 +560,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             scaleField.RandomButton.clicked += RandomLocalScale;
             lossyScaleField.ResetButton.clicked += ResetGlobalScale;
             lossyScaleField.RandomButton.clicked += RandomGlobalScale;
+
+            // The world values are not serialized properties, so no binding can track them. They are refreshed on the
+            // editor update instead of on a once-a-second timer, which is what made a dragged object show up late.
+            void RefreshWorldFields()
+            {
+                if (theTarget == null) return;
+                if (!scaleFieldEditing) SetVectorWithoutNotify(scaleField, theTarget.localScale);
+                if (!globalPositionFieldEditing) SetVectorWithoutNotify(globalPositionField, theTarget.position);
+                if (!globalRotationEditing) SetEulerWithoutNotify(globalRotationField, theTarget.eulerAngles);
+                if (!lossyScaleFieldEditing) SetVectorWithoutNotify(lossyScaleField, theTarget.lossyScale);
+            }
+
+            EditorApplication.CallbackFunction refreshWorldFields = RefreshWorldFields;
+            tree.RegisterCallback<AttachToPanelEvent>(_ => EditorApplication.update += refreshWorldFields);
+            tree.RegisterCallback<DetachFromPanelEvent>(_ => EditorApplication.update -= refreshWorldFields);
 
             var resetLocalAllButton = tree.Q<IconButton>("resetLocalAll");
             resetLocalAllButton.style.backgroundImage = Vector3FieldExtra.ResetIcon;
@@ -937,41 +878,30 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 randomGlobalAllButton.SetEnabled(!exData.lockTransform);
             }
 
-            void OnEditScaleAxis(int axis, bool editing, Vector3FieldExtra theScaleField, ChangeEvent<float> evt,
-                bool isGlobal)
+            /// <summary>
+            ///     With the link on, editing one axis scales the other two by the same ratio, the way Unity's own
+            ///     inspector does it. The edited axis keeps exactly the number that was typed.
+            /// </summary>
+            Vector3 LinkedScale(Vector3 previous, Vector3 next)
             {
-                if (!editing || !scaleField.LinkButton.value) return;
+                if (!scaleField.LinkButton.value) return next;
 
-                var prev = evt.previousValue;
-                var next = evt.newValue;
-                var ratio = !Mathf.Approximately(prev, 0f) ? next / prev : 1f;
+                var xChanged = !Mathf.Approximately(previous.x, next.x);
+                var yChanged = !Mathf.Approximately(previous.y, next.y);
+                var zChanged = !Mathf.Approximately(previous.z, next.z);
 
-                if (Mathf.Approximately(ratio, 1f)) return;
+                var edited = xChanged ? previous.x : yChanged ? previous.y : previous.z;
+                var typed = xChanged ? next.x : yChanged ? next.y : next.z;
+                var ratio = !Mathf.Approximately(edited, 0f) ? typed / edited : 1f;
 
-                var scale = theScaleField.value;
+                if (Mathf.Approximately(ratio, 1f)) return next;
 
-                switch (axis)
-                {
-                    case 0:
-                        scale.y *= ratio;
-                        scale.z *= ratio;
-                        break;
-                    case 1:
-                        scale.x *= ratio;
-                        scale.z *= ratio;
-                        break;
-                    case 2:
-                        scale.x *= ratio;
-                        scale.y *= ratio;
-                        break;
-                }
+                var linked = previous * ratio;
+                if (xChanged) linked.x = next.x;
+                else if (yChanged) linked.y = next.y;
+                else linked.z = next.z;
 
-                theScaleField.value = scale;
-
-                if (isGlobal)
-                    theTarget.SetLossyScale(scale);
-                else
-                    theTarget.localScale = scale;
+                return linked;
             }
 
             void CleanField()
