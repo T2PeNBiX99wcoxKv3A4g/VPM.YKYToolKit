@@ -45,8 +45,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
             {
                 _editing = false;
 
-                // A rotation that changed while the field had focus was not shown, so catch up on the way out.
-                Refresh(true);
+                // A delayed axis field applies its text while the focus is leaving, so the value is refreshed on the
+                // next update instead of here: showing the old value first would wipe the text that is being applied.
+                schedule.Execute(() => Refresh(true)).ExecuteLater(0);
             });
             RegisterCallback<DetachFromPanelEvent>(_ => Release());
 
@@ -152,8 +153,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
             var rotation = FindRotation();
             if (rotation == null) return;
 
-            showMixedValue = rotation.hasMultipleDifferentValues;
-
             var hint = FindHint()?.vector3Value ?? rotation.quaternionValue.eulerAngles;
             var shown = EulerRotation.Shown(rotation.quaternionValue, hint).Clean();
             if (!force && EulerRotation.IsSame(value, shown)) return;
@@ -163,7 +162,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
 
         private void OnValueChanged(ChangeEvent<Vector3> evt)
         {
-            if (_applying > 0 || !_editing) return;
+            // Delayed axis fields commit their text when the field loses focus, which happens after the focus event,
+            // so an edit does not have to be made while the field still counts as focused.
+            if (_applying > 0) return;
             Apply(evt.previousValue.Clean(), evt.newValue.Clean());
         }
 
