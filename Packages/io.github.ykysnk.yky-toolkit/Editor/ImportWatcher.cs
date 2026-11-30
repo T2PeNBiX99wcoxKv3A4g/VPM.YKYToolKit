@@ -153,8 +153,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private static string? ParentFolder(string path)
-            => Path.GetDirectoryName(path)?.Replace('\\', '/');
+        private static string ParentFolder(string path)
+            => Path.GetDirectoryName(path)?.Replace('\\', '/') ?? "";
 
         private static void AddOrUpdate(string path)
         {
