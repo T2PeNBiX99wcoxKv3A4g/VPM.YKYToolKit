@@ -282,8 +282,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }, t => GlobalEulerForEdit(t, globalRotationField.value));
 
             // The rotation is applied by the field itself (it writes m_LocalRotation and the Euler hint); this only
-            // refreshes what depends on it.
-            rotationField.RegisterValueChangedCallback(evt =>
+            // refreshes what depends on it. The element answers to both Vector3 and Quaternion, so the event type is
+            // named instead of using RegisterValueChangedCallback.
+            rotationField.RegisterCallback<ChangeEvent<Vector3>>(evt =>
             {
                 if (theTarget == null) return;
                 if (!stage?.IsPartOfPrefabContents(theTarget.gameObject) ?? false) return;

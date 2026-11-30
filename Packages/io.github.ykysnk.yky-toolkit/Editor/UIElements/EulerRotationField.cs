@@ -3,35 +3,33 @@ using System.Linq;
 using System.Reflection;
 using io.github.ykysnk.utils.Extensions;
 using UnityEditor;
-using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
 {
     /// <summary>
-    ///     Edits a rotation that is stored as a Quaternion by showing and writing Euler angles the way Unity's own
+    ///     Edits a rotation that Unity stores as a Quaternion, showing and writing Euler angles the way Unity's own
     ///     Transform inspector does: the entered angles are kept in the Euler hint beside the rotation and shown again
     ///     while they still describe it.
     ///     <para>
-    ///         UI Toolkit has no field for a Quaternion property, so the default bindings leave a field bound to
-    ///         binding-path="m_LocalRotation" empty. This field takes the property that the binding pass resolves for
-    ///         it and drives its value from that property and its hint instead.
+    ///         The element implements <see cref="INotifyValueChanged{T}" /> for the Quaternion, so a
+    ///         binding-path="m_LocalRotation" resolves into a normal binding instead of being rejected as a Vector3
+    ///         field that does not match a Quaternion property. The value that is displayed and typed stays Euler
+    ///         angles; the binding hands the Quaternion over and asks for it back.
     ///     </para>
     /// </summary>
-    public class EulerRotationField : Vector3FieldExtra
+    public class EulerRotationField : Vector3FieldExtra, INotifyValueChanged<Quaternion>
     {
         private const string BindEventTypeName = "UnityEditor.UIElements.SerializedPropertyBindEvent";
         private const string BindPropertyName = "bindProperty";
 
-        private static readonly PropertyInfo? BindProperty = FindBindProperty();
+        private static readonly PropertyInfo? BindPropertyInfo = FindBindProperty();
 
         private SerializedProperty? _rotation;
         private SerializedProperty? _hint;
         private string _hintPath = EulerRotation.LocalEulerHintProperty;
         private bool _editing;
-        private bool _applying;
-        private bool _tracking;
 
         public EulerRotationField()
         {
@@ -41,10 +39,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
                 _editing = false;
 
                 // A rotation that changed while the field had focus was not shown, so catch up on the way out.
-                Refresh(false);
+                Refresh(true);
             });
             RegisterCallback<DetachFromPanelEvent>(_ => Release());
-            this.RegisterValueChangedCallback(OnValueChanged);
+
+            // The element is both a Vector3 field and a Quaternion field, so the generic RegisterValueChangedCallback
+            // cannot pick a type: the Euler edits are the ChangeEvent<Vector3> ones.
+            RegisterCallback<ChangeEvent<Vector3>>(OnValueChanged);
         }
 
         /// <summary>Digits the entered angles are rounded to when they are written, or -1 to keep them as they are.</summary>
@@ -75,45 +76,47 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
         /// <summary>Shows the current value again, for example after the rotation was changed from elsewhere.</summary>
         public void RefreshValue() => Refresh(true);
 
-        private void ResolveHint()
+        /// <summary>The Quaternion the bindings read; what is shown is the Euler angles of the same rotation.</summary>
+        Quaternion INotifyValueChanged<Quaternion>.value
         {
+            get => Quaternion.Euler(value);
+            set => Show(value);
+        }
+
+        void INotifyValueChanged<Quaternion>.SetValueWithoutNotify(Quaternion newValue) => Show(newValue);
+
+        private void Show(Quaternion rotation)
+        {
+            if (_editing) return;
+
+            var hint = _hint?.vector3Value ?? rotation.eulerAngles;
+            var shown = EulerRotation.Shown(rotation, hint).Clean();
+            if (EulerRotation.IsSame(value, shown)) return;
+
+            SetValueWithoutNotify(shown);
+        }
+
+        private void ResolveHint() =>
             _hint = string.IsNullOrEmpty(_hintPath) || _rotation == null
                 ? null
                 : _rotation.serializedObject.FindProperty(_hintPath);
-            _tracking = false;
-            Track();
-        }
-
-        /// <summary>
-        ///     Follows the properties through the binding updater, which is what makes a bound field show a transform
-        ///     that is being dragged in the scene view while it is moving instead of once per timer.
-        /// </summary>
-        private void Track()
-        {
-            if (_tracking || _rotation == null) return;
-            _tracking = true;
-
-            this.TrackPropertyValue(_rotation, _ => Refresh(false));
-            if (_hint != null) this.TrackPropertyValue(_hint, _ => Refresh(false));
-        }
 
         private void Release()
         {
             _rotation = null;
             _hint = null;
-            _tracking = false;
         }
 
         /// <summary>
-        ///     The binding pass raises an internal event for elements it cannot bind by itself; that event carries the
-        ///     property of this element's binding-path.
+        ///     The binding pass raises an internal event for elements it binds itself; that event carries the property
+        ///     of this element's binding-path, which is where the hint is found.
         /// </summary>
         protected override void ExecuteDefaultActionAtTarget(EventBase evt)
         {
             base.ExecuteDefaultActionAtTarget(evt);
 
-            if (BindProperty == null || !BindProperty.DeclaringType!.IsInstanceOfType(evt)) return;
-            if (BindProperty.GetValue(evt) is SerializedProperty property) Bind(property);
+            if (BindPropertyInfo == null || !BindPropertyInfo.DeclaringType!.IsInstanceOfType(evt)) return;
+            if (BindPropertyInfo.GetValue(evt) is SerializedProperty property) Bind(property);
         }
 
         private static PropertyInfo? FindBindProperty()
@@ -128,25 +131,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
             var rotation = _rotation;
             if (rotation == null || (_editing && !force)) return;
 
-            var serializedObject = rotation.serializedObject;
-            serializedObject.Update();
+            rotation.serializedObject.Update();
 
-            showMixedValue = rotation.hasMultipleDifferentValues || _hint is { hasMultipleDifferentValues: true };
+            showMixedValue = rotation.hasMultipleDifferentValues;
 
-            var quaternion = rotation.quaternionValue;
-            var hint = _hint?.vector3Value ?? quaternion.eulerAngles;
-            var shown = EulerRotation.Shown(quaternion, hint).Clean();
-
+            var hint = _hint?.vector3Value ?? rotation.quaternionValue.eulerAngles;
+            var shown = EulerRotation.Shown(rotation.quaternionValue, hint).Clean();
             if (!force && EulerRotation.IsSame(value, shown)) return;
 
-            _applying = true;
             SetValueWithoutNotify(shown);
-            _applying = false;
         }
 
         private void OnValueChanged(ChangeEvent<Vector3> evt)
         {
-            if (_applying || !_editing) return;
+            if (!_editing) return;
             Apply(evt.previousValue.Clean(), evt.newValue.Clean());
         }
 
