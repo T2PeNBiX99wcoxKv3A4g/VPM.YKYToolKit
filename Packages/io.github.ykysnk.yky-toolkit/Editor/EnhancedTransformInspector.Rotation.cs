@@ -1,5 +1,4 @@
 using System.Linq;
-using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
 using io.github.ykysnk.utils.Extensions;
 using UnityEditor;
@@ -72,23 +71,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             rotationField.CopyButton.clicked += () =>
                 EditorGUIUtility.systemCopyBuffer = FormatVector3LikeUnity(rotationField.value);
-            rotationField.PasteButton.clicked += () =>
-            {
-                if (TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out var pasteVector3))
-                {
-                    ApplyToTargets(t => EulerRotation.SetLocal(t, pasteVector3), "Paste Local Rotation");
-                    RefreshTransformFields();
-                }
-                else if (TryParseUnityQuaternion(EditorGUIUtility.systemCopyBuffer, out var pasteQuaternion))
-                {
-                    ApplyToTargets(t =>
-                    {
-                        t.localRotation = pasteQuaternion;
-                        EulerRotation.RefreshHint(t);
-                    }, "Paste Local Rotation");
-                    RefreshTransformFields();
-                }
-            };
+            rotationField.PasteButton.clicked += PasteLocalRotation;
             rotationField.schedule.Execute(() =>
                     rotationField.PasteButton.SetEnabled(!exData.lockTransform &&
                                                          (TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer,
@@ -96,6 +79,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                                           TryParseUnityQuaternion(EditorGUIUtility.systemCopyBuffer,
                                                               out _))))
                 .Every(100);
+
+            // The field binds to a Quaternion through its explicit interface, so Unity does not put its own property
+            // menu on it. Both of the entries Unity offers for a rotation are here, next to the path and the search.
+            AttachPropertyContextMenu(rotationField,
+                () => parts.RotationProperty,
+                () => !exData.lockTransform &&
+                      (TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out _) ||
+                       TryParseUnityQuaternion(EditorGUIUtility.systemCopyBuffer, out _)),
+                () => PasteLocalRotation(),
+                (L10n.Tr("Copy Euler Angles"),
+                    () => EditorGUIUtility.systemCopyBuffer = FormatVector3LikeUnity(rotationField.value)),
+                (L10n.Tr("Copy Quaternion"),
+                    () => EditorGUIUtility.systemCopyBuffer = FormatQuaternionLikeUnity(theTarget.localRotation)));
 
             globalRotationField.RegisterCallback<FocusInEvent>(_ => parts.GlobalRotationEditing = true);
             globalRotationField.RegisterCallback<FocusOutEvent>(_ => parts.GlobalRotationEditing = false);
@@ -132,16 +128,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             globalRotationField.AddManipulator(new ContextualMenuManipulator(evt =>
             {
-                evt.menu.AppendAction("label.copy_euler_angles".S(),
+                evt.menu.AppendAction(L10n.Tr("Copy Euler Angles"),
                     _ => EditorGUIUtility.systemCopyBuffer = FormatVector3LikeUnity(globalRotationField.value));
-                evt.menu.AppendAction("label.copy_quaternion".S(),
+                evt.menu.AppendAction(L10n.Tr("Copy Quaternion"),
                     _ => EditorGUIUtility.systemCopyBuffer = FormatQuaternionLikeUnity(theTarget.rotation));
 
                 var canBePasteToVector3 = TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out var pasteVector3);
                 var canBePasteToQuaternion =
                     TryParseUnityQuaternion(EditorGUIUtility.systemCopyBuffer, out var pasteQuaternion);
 
-                evt.menu.AppendAction("label.paste".S(), _ =>
+                evt.menu.AppendAction(L10n.Tr("Paste"), _ =>
                     {
                         if (canBePasteToVector3)
                         {
@@ -197,6 +193,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             rotationField.RandomButton.clicked += () => RandomLocalRotation();
             globalRotationField.ResetButton.clicked += () => ResetGlobalRotation();
             globalRotationField.RandomButton.clicked += () => RandomGlobalRotation();
+        }
+
+        /// <summary>Applies the clipboard to the local rotation, accepting Euler angles or a quaternion.</summary>
+        private void PasteLocalRotation()
+        {
+            if (TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out var pasteVector3))
+            {
+                ApplyToTargets(t => EulerRotation.SetLocal(t, pasteVector3), "Paste Local Rotation");
+                RefreshTransformFields();
+            }
+            else if (TryParseUnityQuaternion(EditorGUIUtility.systemCopyBuffer, out var pasteQuaternion))
+            {
+                ApplyToTargets(t =>
+                {
+                    t.localRotation = pasteQuaternion;
+                    EulerRotation.RefreshHint(t);
+                }, "Paste Local Rotation");
+                RefreshTransformFields();
+            }
         }
     }
 }

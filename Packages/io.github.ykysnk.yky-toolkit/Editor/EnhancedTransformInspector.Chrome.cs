@@ -31,7 +31,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             hierarchyPathField.AddManipulator(new ContextualMenuManipulator(evt =>
             {
-                evt.menu.AppendAction("label.copy".S(),
+                evt.menu.AppendAction(L10n.Tr("Copy"),
                     _ => EditorGUIUtility.systemCopyBuffer = hierarchyPathField.value);
             }));
 

@@ -1,5 +1,4 @@
 using io.github.ykysnk.utils.Extensions;
-using io.github.ykysnk.Localization.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -104,10 +103,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             globalPositionField.AddManipulator(new ContextualMenuManipulator(evt =>
             {
-                evt.menu.AppendAction("label.copy".S(),
+                evt.menu.AppendAction(L10n.Tr("Copy"),
                     _ => EditorGUIUtility.systemCopyBuffer = FormatVector3LikeUnity(globalPositionField.value));
                 var canBePaste = TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out var pasteVector3);
-                evt.menu.AppendAction("label.paste".S(), _ =>
+                evt.menu.AppendAction(L10n.Tr("Paste"), _ =>
                     {
                         // The field only applies to the targets while it has focus, which a menu click does not give it.
                         parts.GlobalPositionEditing = true;

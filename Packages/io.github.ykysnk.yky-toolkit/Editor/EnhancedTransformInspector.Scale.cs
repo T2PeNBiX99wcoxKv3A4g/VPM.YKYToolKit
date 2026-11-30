@@ -1,5 +1,4 @@
 using io.github.ykysnk.utils.Extensions;
-using io.github.ykysnk.Localization.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -88,15 +87,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             scaleField.CopyButton.clicked += () =>
                 EditorGUIUtility.systemCopyBuffer = FormatVector3LikeUnity(scaleField.value);
-            scaleField.PasteButton.clicked += () =>
-            {
-                if (!TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out var pasteVector3)) return;
-                scaleField.value = pasteVector3;
-            };
+            scaleField.PasteButton.clicked += () => PasteLocalScale(parts);
             scaleField.schedule.Execute(() =>
                     scaleField.PasteButton.SetEnabled(!exData.lockTransform &&
                                                       TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out _)))
                 .Every(100);
+
+            // The scale row is the only writer of the linked value, so it is not bound and Unity adds no menu of its
+            // own. The same entries as a bound vector field, plus the path and the search, are added here.
+            AttachPropertyContextMenu(scaleField,
+                () => parts.ScaleProperty,
+                () => !exData.lockTransform &&
+                      TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out _),
+                () => PasteLocalScale(parts),
+                (L10n.Tr("Copy"),
+                    () => EditorGUIUtility.systemCopyBuffer = FormatVector3LikeUnity(scaleField.value)));
 
             lossyScaleField.RegisterCallback<FocusInEvent>(_ => parts.LossyScaleEditing = true);
             lossyScaleField.RegisterCallback<FocusOutEvent>(_ => parts.LossyScaleEditing = false);
@@ -133,10 +138,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             lossyScaleField.AddManipulator(new ContextualMenuManipulator(evt =>
             {
-                evt.menu.AppendAction("label.copy".S(),
+                evt.menu.AppendAction(L10n.Tr("Copy"),
                     _ => EditorGUIUtility.systemCopyBuffer = FormatVector3LikeUnity(lossyScaleField.value));
                 var canBePaste = TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out var pasteVector3);
-                evt.menu.AppendAction("label.paste".S(), _ =>
+                evt.menu.AppendAction(L10n.Tr("Paste"), _ =>
                     {
                         // The field only applies to the targets while it has focus, which a menu click does not give it.
                         parts.LossyScaleEditing = true;
@@ -164,6 +169,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             scaleField.RandomButton.clicked += () => RandomLocalScale();
             lossyScaleField.ResetButton.clicked += () => ResetGlobalScale(parts);
             lossyScaleField.RandomButton.clicked += () => RandomGlobalScale();
+        }
+
+        /// <summary>Puts the clipboard scale into the field, which applies it through the normal change path.</summary>
+        private static void PasteLocalScale(Parts parts)
+        {
+            if (!TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out var pasteVector3)) return;
+            parts.Scale.value = pasteVector3;
         }
 
         /// <summary>
