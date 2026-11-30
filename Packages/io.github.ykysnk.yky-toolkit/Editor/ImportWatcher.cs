@@ -16,7 +16,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const string ImportHighlightDuration = "YKYToolkit/ImportWatcher/Duration";
         private const string ImportHighlightFileColor = "YKYToolkit/ImportWatcher/FileColor";
         private const int HighlightRadius = 5;
-        private const float GridHeight = 24f;
+
+        // An icon-view cell is a square icon plus its label, so it is far taller than the single-line
+        // rows the list view and the folder tree draw. That height is what tells the two apart.
+        private const float IconCellMinHeight = 24f;
+        private const float RowBarWidth = 3f;
+        private const float RowWash = 0.6f;
+        private const float FolderRowWash = 1.8f;
+        private const float MinBarAlpha = 0.7f;
         private const double FadeIn = 0.30;
         private const double FadeOut = 1.20;
         private static readonly HashSet<HighlightInfo> Highlights = new();
@@ -166,24 +173,36 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var now = Now;
             if (isFile && info!.expireTime <= now) return;
 
-            var wash = CurrentHighlightColor;
-            var strength = isFile ? Fade(info!, now) : 0.45f;
-            wash.a *= strength;
-
+            // A cell in the icon view is a tall square, a row in the list view or the folder tree is one short
+            // line, so the height is what tells the two views apart.
+            var iconCell = rect.height > IconCellMinHeight;
+            var strength = isFile ? Fade(info!, now) : 1f;
             var body = new Rect(rect.x + 1f, rect.y + 1f, rect.width - 2f, rect.height - 2f);
+
+            // The folder tree only lists folders, and a folder row marked with the configured wash alone was
+            // too faint to notice there, so rows get a stronger wash than the one an icon cell uses.
+            var wash = CurrentHighlightColor;
+            wash.a *= strength * (iconCell ? 1f : isFile ? RowWash : FolderRowWash);
             DrawRounded(body, wash, FillStyle);
 
+            if (iconCell)
+            {
+                // The icon view frames the whole cell in the file colour.
+                if (!isFile) return;
+
+                var outline = GetColorForAsset(path);
+                outline.a = Mathf.Clamp01(outline.a * 1.2f) * strength;
+                DrawRounded(body, outline, OutlineStyle);
+                return;
+            }
+
+            // An underline across a list row spanned the whole width and read as a stray line, so a file in a
+            // row is marked with a short bar in its file colour instead. A folder row needs no bar.
             if (!isFile) return;
 
-            var tint = GetColorForAsset(path);
-            tint.a = Mathf.Clamp01(tint.a * 1.2f) * strength;
-
-            // The icon view frames the whole cell. The list view gets an underline instead, which marks the row
-            // without drawing a frame around every imported file.
-            if (rect.height > GridHeight)
-                DrawRounded(body, tint, OutlineStyle);
-            else
-                EditorGUI.DrawRect(new Rect(rect.x + 4f, rect.yMax - 3f, rect.width - 8f, 2f), tint);
+            var bar = GetColorForAsset(path);
+            bar.a = Mathf.Clamp(Mathf.Clamp01(bar.a) * 1.35f, MinBarAlpha, 1f) * strength;
+            EditorGUI.DrawRect(new Rect(rect.x + 1f, rect.y + 3f, RowBarWidth, rect.height - 6f), bar);
         }
 
         private static void OnEditorUpdate()
