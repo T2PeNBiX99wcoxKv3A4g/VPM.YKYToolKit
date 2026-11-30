@@ -31,14 +31,15 @@
                                                                              copy-button-tooltip="label.enhanced_transform_inspector.copy_transform"
                                                                              paste-button-tooltip="label.enhanced_transform_inspector.paste_transform"
                                                                              class="localize-tooltip"/>
-            <io.github.ykysnk.ykyToolkit.Editor.UIElements.Vector3FieldExtra name="rotation"
-                                                                             label="unity:label.rotation"
-                                                                             reset-button-tooltip="label.enhanced_transform_inspector.reset_rotation"
-                                                                             random-button-tooltip="label.enhanced_transform_inspector.random_rotation"
-                                                                             show-copy-paste-buttons="true"
-                                                                             copy-button-tooltip="label.enhanced_transform_inspector.copy_transform"
-                                                                             paste-button-tooltip="label.enhanced_transform_inspector.paste_transform"
-                                                                             class="localize-tooltip"/>
+            <io.github.ykysnk.ykyToolkit.Editor.UIElements.EulerRotationField name="rotation"
+                                                                              binding-path="m_LocalRotation"
+                                                                              label="unity:label.rotation"
+                                                                              reset-button-tooltip="label.enhanced_transform_inspector.reset_rotation"
+                                                                              random-button-tooltip="label.enhanced_transform_inspector.random_rotation"
+                                                                              show-copy-paste-buttons="true"
+                                                                              copy-button-tooltip="label.enhanced_transform_inspector.copy_transform"
+                                                                              paste-button-tooltip="label.enhanced_transform_inspector.paste_transform"
+                                                                              class="localize-tooltip"/>
             <io.github.ykysnk.ykyToolkit.Editor.UIElements.Vector3FieldExtra name="scale" binding-path="m_LocalScale"
                                                                              label="unity:label.scale"
                                                                              show-link-button="true"

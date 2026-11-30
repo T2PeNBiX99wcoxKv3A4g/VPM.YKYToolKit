@@ -13,12 +13,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         ///     describe one rotation, especially at gimbal lock), so the numbers have to be compared by the rotation
         ///     they produce, the same way Unity's own Transform inspector compares them with its Euler hint.
         /// </summary>
-        private static bool IsSameRotation(Vector3 a, Vector3 b) =>
-            Mathf.Abs(Quaternion.Dot(Quaternion.Euler(a), Quaternion.Euler(b))) > 0.999999f;
-
-        /// <summary>Whether a set of Euler angles still describes the given rotation.</summary>
-        private static bool IsSameRotation(Vector3 euler, Quaternion rotation) =>
-            Mathf.Abs(Quaternion.Dot(Quaternion.Euler(euler), rotation)) > 0.999999f;
+        private static bool IsSameRotation(Vector3 a, Vector3 b) => EulerRotation.IsSame(a, b);
 
         /// <summary>
         ///     Refreshes a rotation field from the transform without replacing numbers that already describe that
@@ -38,7 +33,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static void SetEulerShown(Vector3FieldExtra field, Vector3 euler, Vector3 actual) =>
             field.SetValueWithoutNotify(IsSameRotation(euler, actual) ? euler.Clean() : actual.Clean());
 
-        private static void ApplyVector3WhenChanged(Vector3 prev, Vector3 next, Action<Vector3> after)
+        internal static void ApplyVector3WhenChanged(Vector3 prev, Vector3 next, Action<Vector3> after)
         {
             var xChanged = !Mathf.Approximately(prev.x, next.x);
             var yChanged = !Mathf.Approximately(prev.y, next.y);
@@ -87,7 +82,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ApplyVector3WhenChanged(t.localEulerAngles, newRotation, v =>
                 {
                     t.localEulerAngles = v;
-                    if (exData.rotationDecimalPrecision > -1) WriteLocalEulerHint(t, v);
+                    if (exData.rotationDecimalPrecision > -1) EulerRotation.WriteHint(t, v);
                 });
 
                 ApplyVector3WhenChanged(t.localScale, newScale, v => t.localScale = v);
@@ -122,7 +117,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ApplyVector3WhenChanged(t.eulerAngles, newRotation, v =>
                 {
                     t.eulerAngles = v;
-                    if (exData.rotationDecimalPrecision > -1) RefreshLocalEulerHint(t);
+                    if (exData.rotationDecimalPrecision > -1) EulerRotation.RefreshHint(t);
                 });
                 ApplyVector3WhenChanged(t.lossyScale, newScale, v => t.SetLossyScale(v));
             }
