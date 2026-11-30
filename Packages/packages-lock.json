@@ -27,13 +27,12 @@
       }
     },
     "com.ivanmurzak.unity.mcp": {
-      "version": "1.14.3",
+      "version": "1.17.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {
         "com.unity.test-framework": "1.1.33",
-        "com.unity.modules.uielements": "1.0.0",
-        "extensions.unity.playerprefsex": "2.1.5"
+        "com.unity.modules.uielements": "1.0.0"
       },
       "url": "https://package.openupm.com"
     },
@@ -297,13 +296,6 @@
       "dependencies": {
         "com.unity.postprocessing": "3.1.1"
       }
-    },
-    "extensions.unity.playerprefsex": {
-      "version": "2.1.5",
-      "depth": 1,
-      "source": "registry",
-      "dependencies": {},
-      "url": "https://package.openupm.com"
     },
     "io.github.ykysnk.localization": {
       "version": "file:io.github.ykysnk.localization",
