@@ -1,5 +1,46 @@
 # Changelog
 
+## [1.3.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.2.1..1.3.0) - 2026-11-30
+
+### ⛰️  Features
+
+- Bind a rotation field to a quaternion property with Euler angles - ([a9eb876](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a9eb87623e60bce433da9a6e45013ec29101b5ee))
+
+### 🐛 Bug Fixes
+
+- Keep the shown session and its open folders when the import log refreshes - ([ff2b12f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ff2b12fe83a5e300661172b565dab23b51f9c2da))
+- Survive a selection with a destroyed object and clear the nullable warnings - ([1098c18](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/1098c1841b799ab440b78e5189f84d8d01e10c23))
+- Apply world position, rotation and scale edits without pressing Enter - ([7d59b36](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/7d59b363572bee888e879a15b99f1f2b00ad86ec))
+- Apply a rotation that was typed without pressing Enter - ([305228f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/305228f2dd8ee97636d199dac45ba7e7962a7c60))
+- Keep the rotation property in sync and put the scale link in front of the inputs - ([0470a8b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/0470a8b36683ad98a6d8bbf54e41e1c49851c09d))
+- Keep the row buttons inside the card when the numbers get long - ([bb0ffe0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/bb0ffe0934a99549328d6a79bc2247feaa745302))
+- Stop the rotation field from applying its own value again - ([55cea26](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/55cea2601d36f3c0af50a3fa8307f8a8227041f2))
+- Let the rotation field bind as a Quaternion so Unity stops rejecting it - ([bd3f039](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/bd3f039fb36373cc530c43ff0ea2d2dfde0c33ab))
+- Refresh the world fields per frame and make the scale link apply one value - ([64c342f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/64c342f94586b252e13a4abe4ebc954b44aba51e))
+- Follow the rotation while it is being dragged, like the bound fields - ([530b1c3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/530b1c322a2eb8c1c7c824ba9864d71c58f8e837))
+- Keep the folder walk in the import watcher non-nullable - ([b86fcfd](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b86fcfd47ad9721b7e7c3f6c5a7d1df63e3c283b))
+- Show the local rotation the way Unity stores it, with its Euler hint - ([7429fd2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/7429fd2ae17aee4ebcf9df3183aaabce1edcb769))
+- Match the highlighted folders against the asset paths the project window reports - ([ec38804](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ec388043bb50649239213ce58f24eab4b4aa45bf))
+- Make the folder tree show the import highlight and mark list rows without an underline - ([fc03332](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/fc03332f7dc4d3aa2753061fed823840636191fa))
+
+### 🚜 Refactor
+
+- Use the vector and rotation fields from the utils package - ([9e0b04a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/9e0b04ab80381e2f9a1eb01296280fb59f741699))
+- Simplify null fallback expressions - ([9d08e51](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/9d08e51550a1ad0615d8ab958e6d87f6169581c6))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump the package to 1.3.0 and require utils 1.11.0 - ([f24c7fd](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f24c7fdd3112675ebd8395e41377965d9182825e))
+- Remove unused using directives - ([28bd0c9](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/28bd0c93ea5b03ddb00822f26784051ba81dcbd5))
+- Sync the Unity MCP define suffix in the project settings - ([0321f06](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/0321f06461f7ffc6fa7a72f0899e04e400c999d5))
+- Bump the Unity MCP package to 1.17.0 - ([4978c5e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/4978c5e0a835c2cafe7fe1e1d21daa910198cf18))
+- Update VPM dependencies - ([e656b5f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/e656b5faf57b644216e35b4eed4816828b502f43))
+
+### Action
+
+- Update `CHANGELOG.md` - ([e8c1646](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/e8c1646a364811614c2475a1aad58819047d862c))
+
+
 ## [1.2.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.2.0..1.2.1) - 2026-11-27
 
 ### 🐛 Bug Fixes
