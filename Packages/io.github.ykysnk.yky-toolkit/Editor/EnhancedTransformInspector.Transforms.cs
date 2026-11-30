@@ -21,9 +21,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         ///     the Euler angles come back as. Reading Euler angles back out of a quaternion also leaves noise such as
         ///     45.00001, which fills the whole input, so the displayed angles are rounded to 0.0001 degrees.
         /// </summary>
-        private static Vector3 ShownWorldEuler(Vector3 euler) =>
-            new(RoundAngle(ToSignedAngle(euler.x)), RoundAngle(ToSignedAngle(euler.y)),
-                RoundAngle(ToSignedAngle(euler.z)));
+        private static Vector3 ShownWorldEuler(Vector3 euler)
+        {
+            var signed = SignedAngles(euler);
+            return new(RoundAngle(signed.x), RoundAngle(signed.y), RoundAngle(signed.z));
+        }
+
+        /// <summary>Maps the angles into -180..180. A half turn keeps its positive sign, so it reads as 180.</summary>
+        private static Vector3 SignedAngles(Vector3 euler) =>
+            new(ToSignedAngle(euler.x), ToSignedAngle(euler.y), ToSignedAngle(euler.z));
 
         /// <summary>
         ///     Maps an angle into -180..180. A half turn keeps its positive sign, so it reads as 180 rather than -180.
@@ -115,7 +121,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ApplyVector3WhenChanged(t.localEulerAngles, newRotation, v =>
                 {
                     t.localEulerAngles = v;
-                    if (exData.rotationDecimalPrecision > -1) EulerRotation.WriteHint(t, v);
+                    if (exData.rotationDecimalPrecision > -1) EulerRotation.WriteHint(t, SignedAngles(v));
                 });
 
                 ApplyVector3WhenChanged(t.localScale, newScale, v => t.localScale = v);
