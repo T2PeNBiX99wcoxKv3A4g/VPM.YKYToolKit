@@ -179,7 +179,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 // Rotation is edited from the angles the field shows, which can be a different but equivalent set
                 // from the one read back out of the quaternion.
-                Vector3 Base(Transform t) => editBase != null ? editBase(t) : getter(t);
+                Vector3 Base(Transform t) => editBase?.Invoke(t) ?? getter(t);
 
                 var axisGetter = new Func<Transform, float>(t =>
                 {

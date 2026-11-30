@@ -27,7 +27,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             // The hint is written through its own SerializedObject, so this one has to be refreshed before reading it.
             serializedObject.Update();
 
-            var hint = _localEulerHint != null ? _localEulerHint.vector3Value : transform.localEulerAngles;
+            var hint = _localEulerHint?.vector3Value ?? transform.localEulerAngles;
             return IsSameRotation(hint, transform.localRotation) ? hint : transform.localEulerAngles;
         }
 
