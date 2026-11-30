@@ -17,11 +17,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static bool IsSameRotation(Vector3 a, Vector3 b) => EulerRotation.IsSame(a, b);
 
         /// <summary>
-        ///     The world angles to show. Reading Euler angles back out of a quaternion leaves noise such as 45.00001,
-        ///     which fills the whole input, so the displayed angles are rounded to 0.0001 degrees.
+        ///     The world angles to show, in the -180..180 range people read rotations in instead of the 0..360 range
+        ///     the Euler angles come back as. Reading Euler angles back out of a quaternion also leaves noise such as
+        ///     45.00001, which fills the whole input, so the displayed angles are rounded to 0.0001 degrees.
         /// </summary>
         private static Vector3 ShownWorldEuler(Vector3 euler) =>
-            new(RoundAngle(euler.x), RoundAngle(euler.y), RoundAngle(euler.z));
+            new(RoundAngle(ToSignedAngle(euler.x)), RoundAngle(ToSignedAngle(euler.y)),
+                RoundAngle(ToSignedAngle(euler.z)));
+
+        /// <summary>
+        ///     Maps an angle into -180..180. A half turn keeps its positive sign, so it reads as 180 rather than -180.
+        /// </summary>
+        private static float ToSignedAngle(float value)
+        {
+            var signed = Mathf.Repeat(value + 180f, 360f) - 180f;
+            return Mathf.Approximately(signed, -180f) ? 180f : signed;
+        }
 
         private static float RoundAngle(float value) => Mathf.Round(value * 10000f) / 10000f;
 
