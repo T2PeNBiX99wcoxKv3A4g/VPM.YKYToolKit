@@ -75,6 +75,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             Trim(list);
             if (!JsonUtils.TryToJson(Wrapper.Create(list), out var json, out _)) return;
+            if (json == null) return;
             ProjectHistoryStore.Write(HistoryFileName, json);
         }
 

@@ -193,12 +193,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private sealed class Row
         {
             internal TransformExpressionHelp.Entry Entry;
-            internal VisualElement Element;
+            internal VisualElement Element = null!;
         }
 
         private sealed class GroupSection
         {
-            internal VisualElement Element;
+            internal VisualElement Element = null!;
             internal readonly List<Row> Rows = new();
         }
     }

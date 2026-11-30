@@ -78,7 +78,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         protected override VisualElement CreateErrorHandleInspectorGUI()
         {
             var type = ReflectionWrapper.GetType("UnityEditor.TransformInspector, UnityEditor");
-            _defaultEditor ??= CreateEditor(targets, type);
+
+            // A selection can still hold a destroyed object, and Editor.CreateEditor throws when the target list
+            // contains null, so the default inspector is only created from the targets that still exist.
+            if (_defaultEditor == null)
+            {
+                var validTargets = targets.Where(t => t != null).ToArray();
+                if (validTargets.Length > 0) _defaultEditor = CreateEditor(validTargets, type);
+            }
 
             var theTarget = (Transform)target;
             var positionProperty = serializedObject.FindProperty("m_LocalPosition");

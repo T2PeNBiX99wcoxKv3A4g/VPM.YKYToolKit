@@ -1810,7 +1810,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Discord
         {
             [UnmanagedFunctionPointer(CallingConvention.Winapi)]
             internal delegate Result RegisterCommandMethod(IntPtr methodsPtr,
-                [MarshalAs(UnmanagedType.LPStr)] string command);
+                [MarshalAs(UnmanagedType.LPStr)] string? command);
 
             [UnmanagedFunctionPointer(CallingConvention.Winapi)]
             internal delegate Result RegisterSteamMethod(IntPtr methodsPtr, uint steamId);
