@@ -1,5 +1,3 @@
-using System;
-using io.github.ykysnk.ykyToolkit;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
@@ -16,22 +14,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const string UndoName = "Transform Settings";
 
         private readonly Transform _target;
-        private EnhancedTransformSettings? _settings;
+        private bool _flushScheduled;
 
         private bool _initialized;
-        private bool _flushScheduled;
         private bool _locked;
         private int _position;
         private int _rotation;
         private int _scale;
+        private EnhancedTransformSettings? _settings;
 
         private EnhancedTransformSettingsAccessor(Transform target)
         {
             _target = target;
             _settings = target.GetComponent<EnhancedTransformSettings>();
         }
-
-        internal static EnhancedTransformSettingsAccessor Get(Transform target) => new(target);
 
         public int positionDecimalPrecision
         {
@@ -92,6 +88,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ScheduleFlush();
             }
         }
+
+        internal static EnhancedTransformSettingsAccessor Get(Transform target) => new(target);
 
         private void Initialize()
         {

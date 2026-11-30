@@ -5,7 +5,6 @@ using System.Linq;
 using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
-using io.github.ykysnk.utils.Extensions;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEditorInternal;
@@ -22,12 +21,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static readonly Color[] TagColors =
         {
-            new(0.36f, 0.55f, 0.90f),
-            new(0.35f, 0.72f, 0.50f),
-            new(0.86f, 0.60f, 0.28f),
-            new(0.66f, 0.45f, 0.86f),
-            new(0.86f, 0.45f, 0.52f),
-            new(0.35f, 0.70f, 0.78f)
+            new(0.36f, 0.55f, 0.90f), new(0.35f, 0.72f, 0.50f), new(0.86f, 0.60f, 0.28f), new(0.66f, 0.45f, 0.86f),
+            new(0.86f, 0.45f, 0.52f), new(0.35f, 0.70f, 0.78f)
         };
 
         [SerializeField] private VisualTreeAsset? uxml;
@@ -36,14 +31,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly List<DateGroup> _dates = new();
 
         private ListView? _dateList;
-        private ListView? _recordList;
         private Label? _detailTitle;
         private Label? _emptyLabel;
+        private int _emptyReloads;
 
         private string _filter = string.Empty;
         private bool _historySubscribed;
         private bool _laidOut;
-        private int _emptyReloads;
+        private ListView? _recordList;
 
         private void CreateGUI()
         {
@@ -150,7 +145,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var row = new VisualElement();
             row.AddToClassList("delete-history-row");
 
-            var icon = new Image { name = "icon" };
+            var icon = new Image
+            {
+                name = "icon"
+            };
             icon.AddToClassList("delete-history-row__icon");
 
             var text = new VisualElement();
@@ -159,13 +157,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var nameRow = new VisualElement();
             nameRow.AddToClassList("delete-history-row__name-row");
 
-            var name = new Label { name = "name" };
+            var name = new Label
+            {
+                name = "name"
+            };
             name.AddToClassList("delete-history-row__name");
 
-            var extension = new Label { name = "extension" };
+            var extension = new Label
+            {
+                name = "extension"
+            };
             extension.AddToClassList("delete-history-row__ext");
 
-            var folder = new Label { name = "folder" };
+            var folder = new Label
+            {
+                name = "folder"
+            };
             folder.AddToClassList("delete-history-row__folder");
 
             var folderIcon = new Image
@@ -180,7 +187,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             folderRow.Add(folderIcon);
             folderRow.Add(folder);
 
-            var time = new Label { name = "time" };
+            var time = new Label
+            {
+                name = "time"
+            };
             time.AddToClassList("delete-history-row__time");
 
             nameRow.Add(name);

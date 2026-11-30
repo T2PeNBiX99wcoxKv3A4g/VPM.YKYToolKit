@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Linq;
-using System.Reflection;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -77,6 +75,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ScheduleRebuild();
             }
         }
+
+        private static Dictionary<StyleSheet, StyleSheet> Sheets => _sheets ??= BuildSheets(Accent);
 
         /// <summary>Restores the default accent colour.</summary>
         internal static void Reset() => Accent = DefaultAccent;
@@ -194,8 +194,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             foreach (var sheet in order) styleSheets.Add(sheet);
         }
 
-        private static Dictionary<StyleSheet, StyleSheet> Sheets => _sheets ??= BuildSheets(Accent);
-
         private static Dictionary<StyleSheet, StyleSheet> BuildSheets(Color accent)
         {
             var result = new Dictionary<StyleSheet, StyleSheet>();
@@ -247,7 +245,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             try
             {
                 var importerType = FindType("UnityEditor.UIElements.StyleSheets.StyleSheetImporterImpl");
-                var import = importerType?.GetMethod("Import", new[] { typeof(StyleSheet), typeof(string) });
+                var import = importerType?.GetMethod("Import", new[]
+                {
+                    typeof(StyleSheet), typeof(string)
+                });
                 if (import == null) return Unsupported();
 
                 var importer = Activator.CreateInstance(importerType!, true);
@@ -255,12 +256,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 var sheet = ScriptableObject.CreateInstance<StyleSheet>();
                 sheet.hideFlags = HideFlags.HideAndDontSave;
-                import.Invoke(importer, new object[] { sheet, uss });
+                import.Invoke(importer, new object[]
+                {
+                    sheet, uss
+                });
                 return sheet;
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"YKY Toolkit: the accent colour could not be applied, using the default one. {e.Message}");
+                Debug.LogWarning(
+                    $"YKY Toolkit: the accent colour could not be applied, using the default one. {e.Message}");
                 return null;
             }
 

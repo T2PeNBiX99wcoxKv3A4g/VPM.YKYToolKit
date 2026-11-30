@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
@@ -321,10 +320,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             };
             rotationField.schedule.Execute(() =>
                     rotationField.PasteButton.SetEnabled(!exData.lockTransform &&
-                                                        (TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer,
-                                                            out _) ||
-                                                         TryParseUnityQuaternion(EditorGUIUtility.systemCopyBuffer,
-                                                             out _))))
+                                                         (TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer,
+                                                              out _) ||
+                                                          TryParseUnityQuaternion(EditorGUIUtility.systemCopyBuffer,
+                                                              out _))))
                 .Every(100);
 
             var globalRotationEditing = false;
@@ -569,7 +568,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (theTarget == null) return;
                 if (!scaleFieldEditing) SetVectorWithoutNotify(scaleField, theTarget.localScale);
                 if (!globalPositionFieldEditing) SetVectorWithoutNotify(globalPositionField, theTarget.position);
-                if (!globalRotationEditing) SetEulerWithoutNotify(globalRotationField, ShownWorldEuler(theTarget.eulerAngles));
+                if (!globalRotationEditing)
+                    SetEulerWithoutNotify(globalRotationField, ShownWorldEuler(theTarget.eulerAngles));
                 if (!lossyScaleFieldEditing) SetVectorWithoutNotify(lossyScaleField, theTarget.lossyScale);
             }
 
@@ -697,10 +697,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var positionDecimalField = tree.Q<SliderInt>("positionDecimal");
             positionDecimalField.tooltip = "label.enhanced_transform_inspector.position_decimal_precision".S();
             positionDecimalField.value = exData.positionDecimalPrecision;
-            positionDecimalField.RegisterValueChangedCallback(evt =>
-            {
-                exData.positionDecimalPrecision = evt.newValue;
-            });
+            positionDecimalField.RegisterValueChangedCallback(evt => { exData.positionDecimalPrecision = evt.newValue; });
 
             var rotationDecimalField = tree.Q<SliderInt>("rotationDecimal");
             rotationDecimalField.tooltip = "label.enhanced_transform_inspector.rotation_decimal_precision".S();
@@ -714,10 +711,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var scaleDecimalField = tree.Q<SliderInt>("scaleDecimal");
             scaleDecimalField.tooltip = "label.enhanced_transform_inspector.scale_decimal_precision".S();
             scaleDecimalField.value = exData.scaleDecimalPrecision;
-            scaleDecimalField.RegisterValueChangedCallback(evt =>
-            {
-                exData.scaleDecimalPrecision = evt.newValue;
-            });
+            scaleDecimalField.RegisterValueChangedCallback(evt => { exData.scaleDecimalPrecision = evt.newValue; });
 
             var alignToParentButton = tree.Q<Button>("alignToParent");
             alignToParentButton.clicked += () =>

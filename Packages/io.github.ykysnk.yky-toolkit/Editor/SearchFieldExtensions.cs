@@ -1,6 +1,5 @@
 using System;
 using io.github.ykysnk.Localization.Editor;
-using io.github.ykysnk.utils.Extensions;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
 

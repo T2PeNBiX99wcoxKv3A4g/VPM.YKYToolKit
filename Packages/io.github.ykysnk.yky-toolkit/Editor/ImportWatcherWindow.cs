@@ -4,7 +4,6 @@ using System.Linq;
 using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
-using io.github.ykysnk.utils.Extensions;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEditorInternal;
@@ -21,24 +20,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const string TimeFormat = "HH:mm:ss";
 
         [SerializeField] private VisualTreeAsset? uxml;
+        private readonly List<DateGroup> _dates = new();
 
         private readonly List<ImportSession> _sessions = new();
-        private readonly List<DateGroup> _dates = new();
         private readonly List<TimeGroup> _times = new();
 
         private ListView? _dateList;
-        private ListView? _timeList;
-        private TreeView? _tree;
         private Label? _detailTitle;
         private Label? _emptyLabel;
-
-        // Ids keep increasing across selections, so the tree never mistakes an old row for a new one.
-        private int _nodeIdSeed;
+        private int _emptyReloads;
 
         private string _filter = string.Empty;
         private bool _historySubscribed;
         private bool _laidOut;
-        private int _emptyReloads;
+
+        // Ids keep increasing across selections, so the tree never mistakes an old row for a new one.
+        private int _nodeIdSeed;
+        private ListView? _timeList;
+        private TreeView? _tree;
 
         private void CreateGUI()
         {
@@ -181,10 +180,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var row = new VisualElement();
             row.AddToClassList("import-log-item");
 
-            var icon = new Image { name = "icon" };
+            var icon = new Image
+            {
+                name = "icon"
+            };
             icon.AddToClassList("import-log-item__icon");
 
-            var name = new Label { name = "name" };
+            var name = new Label
+            {
+                name = "name"
+            };
             name.AddToClassList("import-log-item__name");
 
             row.Add(icon);
