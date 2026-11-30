@@ -211,16 +211,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
                 return;
             }
 
-            var input = this.Q<VisualElement>(className: "unity-vector3-field__input");
-            if (input == null)
+            // The slot sits at the right edge of the label, in front of the inputs, so it does not take width from
+            // them. The label is laid out by the field and exists once the field is built.
+            var label = this.Q<Label>(className: "unity-base-field__label");
+            if (label == null)
             {
                 schedule.Execute(MoveLinkSlot).ExecuteLater(50);
                 return;
             }
 
-            if (LinkSlot.parent == input) return;
+            if (LinkSlot.parent == label) return;
             LinkSlot.RemoveFromHierarchy();
-            input.Insert(0, LinkSlot);
+            label.Add(LinkSlot);
         }
 
         public new class UxmlFactory : UxmlFactory<Vector3FieldExtra, UxmlTraits>

@@ -229,11 +229,15 @@
 }
 
 .link-slot {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
     width: 20px;
     min-width: 20px;
-    margin-right: 4px;
-    align-self: center;
+    margin-right: 2px;
     justify-content: center;
+    align-items: center;
 }
 
 .link-slot .icon-button {

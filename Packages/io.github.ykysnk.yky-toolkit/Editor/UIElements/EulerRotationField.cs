@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Reflection;
 using io.github.ykysnk.utils.Extensions;
@@ -26,8 +25,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
 
         private static readonly PropertyInfo? BindPropertyInfo = FindBindProperty();
 
-        private SerializedProperty? _rotation;
-        private SerializedProperty? _hint;
+        // A SerializedProperty is invalidated by the next SerializedObject.Update(), so only the object and the paths
+        // are kept and the properties are looked up again whenever one is needed.
+        private SerializedObject? _serializedObject;
+        private string _rotationPath = EulerRotation.LocalRotationProperty;
         private string _hintPath = EulerRotation.LocalEulerHintProperty;
         private bool _editing;
 
@@ -64,18 +65,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
         public string HintPath
         {
             get => _hintPath;
-            set
-            {
-                _hintPath = value;
-                ResolveHint();
-            }
+            set => _hintPath = value;
         }
 
         /// <summary>Binds the field to a rotation property, and to the hint beside it when there is one.</summary>
         public void Bind(SerializedProperty rotation)
         {
-            _rotation = rotation;
-            ResolveHint();
+            _serializedObject = rotation.serializedObject;
+            _rotationPath = rotation.propertyPath;
             Refresh(true);
         }
 
@@ -95,7 +92,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
         {
             if (_editing || _applying > 0) return;
 
-            var hint = _hint?.vector3Value ?? rotation.eulerAngles;
+            var hint = FindHint()?.vector3Value ?? rotation.eulerAngles;
             var shown = EulerRotation.Shown(rotation, hint).Clean();
             if (EulerRotation.IsSame(value, shown)) return;
 
@@ -117,16 +114,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
             }
         }
 
-        private void ResolveHint() =>
-            _hint = string.IsNullOrEmpty(_hintPath) || _rotation == null
-                ? null
-                : _rotation.serializedObject.FindProperty(_hintPath);
+        private SerializedProperty? FindRotation() => _serializedObject?.FindProperty(_rotationPath);
 
-        private void Release()
-        {
-            _rotation = null;
-            _hint = null;
-        }
+        private SerializedProperty? FindHint() =>
+            string.IsNullOrEmpty(_hintPath) ? null : _serializedObject?.FindProperty(_hintPath);
+
+        private void Release() => _serializedObject = null;
 
         /// <summary>
         ///     The binding pass raises an internal event for elements it binds itself; that event carries the property
@@ -149,14 +142,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
 
         private void Refresh(bool force)
         {
-            var rotation = _rotation;
-            if (rotation == null || _applying > 0 || (_editing && !force)) return;
+            var serialized = _serializedObject;
+            if (serialized == null || _applying > 0 || (_editing && !force)) return;
 
-            rotation.serializedObject.Update();
+            serialized.Update();
+
+            // The properties are looked up after the update: updating a SerializedObject invalidates the ones taken
+            // from it before.
+            var rotation = FindRotation();
+            if (rotation == null) return;
 
             showMixedValue = rotation.hasMultipleDifferentValues;
 
-            var hint = _hint?.vector3Value ?? rotation.quaternionValue.eulerAngles;
+            var hint = FindHint()?.vector3Value ?? rotation.quaternionValue.eulerAngles;
             var shown = EulerRotation.Shown(rotation.quaternionValue, hint).Clean();
             if (!force && EulerRotation.IsSame(value, shown)) return;
 
@@ -176,7 +174,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
         /// </summary>
         private void Apply(Vector3 previous, Vector3 next)
         {
-            if (_rotation == null || _applying > 0) return;
+            var serialized = _serializedObject;
+            if (serialized == null || _applying > 0) return;
 
             _applying++;
 
@@ -193,7 +192,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
                 var zChanged = !Mathf.Approximately(previous.z, next.z);
                 if (!xChanged && !yChanged && !zChanged) return;
 
-                var targets = _rotation.serializedObject.targetObjects.OfType<Transform>().ToArray();
+                var targets = serialized.targetObjects.OfType<Transform>().ToArray();
                 if (targets.Length == 0) return;
 
                 Undo.IncrementCurrentGroup();
