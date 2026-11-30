@@ -22,7 +22,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const float IconCellMinHeight = 24f;
         private const float RowBarWidth = 3f;
         private const float RowWash = 0.6f;
-        private const float FolderRowWash = 1.8f;
+        private const float FolderWash = 1.8f;
         private const float MinBarAlpha = 0.7f;
         private const double FadeIn = 0.30;
         private const double FadeOut = 1.20;
@@ -145,11 +145,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 PathLookup[highlight.path] = highlight;
 
-                var folder = Path.GetDirectoryName(highlight.path);
+                // Path.GetDirectoryName answers with the native separator while the asset paths the project
+                // window reports use "/", so the folders are normalised before they are looked up.
+                var folder = ParentFolder(highlight.path);
                 while (!string.IsNullOrEmpty(folder) && HighlightFolders.Add(folder))
-                    folder = Path.GetDirectoryName(folder);
+                    folder = ParentFolder(folder);
             }
         }
+
+        private static string? ParentFolder(string path)
+            => Path.GetDirectoryName(path)?.Replace('\\', '/');
 
         private static void AddOrUpdate(string path)
         {
@@ -179,10 +184,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var strength = isFile ? Fade(info!, now) : 1f;
             var body = new Rect(rect.x + 1f, rect.y + 1f, rect.width - 2f, rect.height - 2f);
 
-            // The folder tree only lists folders, and a folder row marked with the configured wash alone was
-            // too faint to notice there, so rows get a stronger wash than the one an icon cell uses.
+            // The folder tree only lists folders, and marking them with the configured wash alone was too faint to
+            // notice there, so a folder is washed stronger than a file row.
             var wash = CurrentHighlightColor;
-            wash.a *= strength * (iconCell ? 1f : isFile ? RowWash : FolderRowWash);
+            wash.a *= strength * (isFile ? (iconCell ? 1f : RowWash) : FolderWash);
             DrawRounded(body, wash, FillStyle);
 
             if (iconCell)
