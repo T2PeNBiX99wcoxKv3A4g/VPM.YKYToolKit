@@ -195,18 +195,6 @@ msgstr "Copy"
 msgid "label.paste"
 msgstr "Paste"
 
-msgid "label.copy_euler_angles"
-msgstr "Copy Euler Angles"
-
-msgid "label.copy_quaternion"
-msgstr "Copy Quaternion"
-
-msgid "label.copy_property_path"
-msgstr "Copy Property Path"
-
-msgid "label.search_for_same_property"
-msgstr "Search for Same Property"
-
 msgid "unity:label.position"
 msgstr "Position"
 
@@ -437,4 +425,16 @@ msgstr "Cannot delete protected directories"
 
 msgid "label.new_delete.restricted_warning"
 msgstr "These directories are protected and cannot be deleted. Remove them from the selection and try again."
+
+msgid "label.preferences_page.appearance"
+msgstr "Appearance"
+
+msgid "label.preferences_page.accent_color"
+msgstr "Accent Color"
+
+msgid "label.preferences_page.accent_color_hint"
+msgstr "Used for section titles, highlights and buttons across the toolkit and the Transform inspector."
+
+msgid "label.preferences_page.reset_appearance"
+msgstr "Reset the accent colour"
 

@@ -331,26 +331,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.copy_euler_angles
-    translate: "\u8907\u88FD\u6B50\u62C9\u89D2"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.copy_quaternion
-    translate: "\u8907\u88FD\u56DB\u5143\u6578"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.copy_property_path
-    translate: "\u8907\u88FD\u5C6C\u6027\u8DEF\u5F91"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.search_for_same_property
-    translate: "\u641C\u5C0B\u76F8\u540C\u5C6C\u6027"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: unity:label.position
     translate: Position
     tooltip: 

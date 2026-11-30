@@ -195,18 +195,6 @@ msgstr "复制"
 msgid "label.paste"
 msgstr "粘贴"
 
-msgid "label.copy_euler_angles"
-msgstr "复制欧拉角"
-
-msgid "label.copy_quaternion"
-msgstr "复制四元数"
-
-msgid "label.copy_property_path"
-msgstr "复制属性路径"
-
-msgid "label.search_for_same_property"
-msgstr "搜索相同属性"
-
 msgid "unity:label.position"
 msgstr "Position"
 
@@ -437,4 +425,16 @@ msgstr "无法删除受保护的目录"
 
 msgid "label.new_delete.restricted_warning"
 msgstr "这些目录受保护，无法删除。请从选择中移除后再试。"
+
+msgid "label.preferences_page.appearance"
+msgstr "外观"
+
+msgid "label.preferences_page.accent_color"
+msgstr "主题色"
+
+msgid "label.preferences_page.accent_color_hint"
+msgstr "用于工具包和 Transform 检查器的标题、高亮与按钮。"
+
+msgid "label.preferences_page.reset_appearance"
+msgstr "恢复默认主题色"
 

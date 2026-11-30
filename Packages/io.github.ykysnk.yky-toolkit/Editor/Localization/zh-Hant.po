@@ -195,18 +195,6 @@ msgstr "複製"
 msgid "label.paste"
 msgstr "貼上"
 
-msgid "label.copy_euler_angles"
-msgstr "複製歐拉角"
-
-msgid "label.copy_quaternion"
-msgstr "複製四元數"
-
-msgid "label.copy_property_path"
-msgstr "複製屬性路徑"
-
-msgid "label.search_for_same_property"
-msgstr "搜尋相同屬性"
-
 msgid "unity:label.position"
 msgstr "Position"
 
@@ -437,4 +425,16 @@ msgstr "無法刪除受保護的目錄"
 
 msgid "label.new_delete.restricted_warning"
 msgstr "這些目錄受保護，無法刪除。請從選取中移除後再試。"
+
+msgid "label.preferences_page.appearance"
+msgstr "外觀"
+
+msgid "label.preferences_page.accent_color"
+msgstr "主題色"
+
+msgid "label.preferences_page.accent_color_hint"
+msgstr "用於工具包與 Transform 檢視器的標題、醒目提示與按鈕。"
+
+msgid "label.preferences_page.reset_appearance"
+msgstr "恢復預設主題色"
 

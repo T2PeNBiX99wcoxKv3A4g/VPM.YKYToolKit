@@ -339,26 +339,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.copy_euler_angles
-    translate: Copy Euler Angles
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.copy_quaternion
-    translate: Copy Quaternion
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.copy_property_path
-    translate: Copy Property Path
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.search_for_same_property
-    translate: Search for Same Property
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: unity:label.position
     translate: Position
     tooltip: 
