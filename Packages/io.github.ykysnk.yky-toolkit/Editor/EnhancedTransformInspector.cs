@@ -203,9 +203,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     next = next.Round(exData.positionDecimalPrecision);
                 }
 
-                if (globalPositionFieldEditing)
-                    ApplyToTargetsInChanged(prev, next, t => t.position, (t, apply) => t.position = apply,
-                        "Set World Position");
+                ApplyToTargetsInChanged(prev, next, t => t.position, (t, apply) => t.position = apply,
+                    "Set World Position");
 
                 CleanTransforms();
 
@@ -352,9 +351,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     next = next.Round(exData.rotationDecimalPrecision);
                 }
 
-                if (globalRotationEditing)
-                    ApplyToTargetsInChanged(prev, next, t => GlobalEulerForEdit(t, prev),
-                        (t, apply) => EulerRotation.SetWorld(t, apply), "Set World Rotation");
+                ApplyToTargetsInChanged(prev, next, t => GlobalEulerForEdit(t, prev),
+                    (t, apply) => EulerRotation.SetWorld(t, apply), "Set World Rotation");
 
                 CleanTransforms();
 
@@ -516,9 +514,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     next = next.Round(exData.scaleDecimalPrecision);
                 }
 
-                if (lossyScaleFieldEditing)
-                    ApplyToTargetsInChanged(prev, next, t => t.lossyScale, (t, apply) => t.SetLossyScale(apply),
-                        "Set World Lossy Scale");
+                ApplyToTargetsInChanged(prev, next, t => t.lossyScale, (t, apply) => t.SetLossyScale(apply),
+                    "Set World Lossy Scale");
 
                 CleanTransforms();
 
