@@ -31,6 +31,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
         private string _hintPath = EulerRotation.LocalEulerHintProperty;
         private bool _editing;
 
+        /// <summary>
+        ///     Counts the nested writes of this field. A composite field can report a change for a value that was just
+        ///     given to it, and turning that into another edit applies the same rotation again, without end.
+        /// </summary>
+        private int _applying;
+
         public EulerRotationField()
         {
             RegisterCallback<FocusInEvent>(_ => _editing = true);
@@ -87,13 +93,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
 
         private void Show(Quaternion rotation)
         {
-            if (_editing) return;
+            if (_editing || _applying > 0) return;
 
             var hint = _hint?.vector3Value ?? rotation.eulerAngles;
             var shown = EulerRotation.Shown(rotation, hint).Clean();
             if (EulerRotation.IsSame(value, shown)) return;
 
-            SetValueWithoutNotify(shown);
+            SetShown(shown);
+        }
+
+        /// <summary>Writes the displayed angles, ignoring any change event the composite field reports for it.</summary>
+        private void SetShown(Vector3 shown)
+        {
+            _applying++;
+
+            try
+            {
+                SetValueWithoutNotify(shown);
+            }
+            finally
+            {
+                _applying--;
+            }
         }
 
         private void ResolveHint() =>
@@ -129,7 +150,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
         private void Refresh(bool force)
         {
             var rotation = _rotation;
-            if (rotation == null || (_editing && !force)) return;
+            if (rotation == null || _applying > 0 || (_editing && !force)) return;
 
             rotation.serializedObject.Update();
 
@@ -139,12 +160,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
             var shown = EulerRotation.Shown(rotation.quaternionValue, hint).Clean();
             if (!force && EulerRotation.IsSame(value, shown)) return;
 
-            SetValueWithoutNotify(shown);
+            SetShown(shown);
         }
 
         private void OnValueChanged(ChangeEvent<Vector3> evt)
         {
-            if (!_editing) return;
+            if (_applying > 0 || !_editing) return;
             Apply(evt.previousValue.Clean(), evt.newValue.Clean());
         }
 
@@ -155,32 +176,41 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
         /// </summary>
         private void Apply(Vector3 previous, Vector3 next)
         {
-            if (_rotation == null) return;
+            if (_rotation == null || _applying > 0) return;
 
-            if (DecimalPrecision > -1)
+            _applying++;
+
+            try
             {
-                previous = previous.Round(DecimalPrecision);
-                next = next.Round(DecimalPrecision);
+                if (DecimalPrecision > -1)
+                {
+                    previous = previous.Round(DecimalPrecision);
+                    next = next.Round(DecimalPrecision);
+                }
+
+                var xChanged = !Mathf.Approximately(previous.x, next.x);
+                var yChanged = !Mathf.Approximately(previous.y, next.y);
+                var zChanged = !Mathf.Approximately(previous.z, next.z);
+                if (!xChanged && !yChanged && !zChanged) return;
+
+                var targets = _rotation.serializedObject.targetObjects.OfType<Transform>().ToArray();
+                if (targets.Length == 0) return;
+
+                Undo.IncrementCurrentGroup();
+                var group = Undo.GetCurrentGroup();
+                Undo.SetCurrentGroupName("Set Local Rotation");
+
+                foreach (var transform in targets)
+                    Write(transform, next, xChanged, yChanged, zChanged);
+
+                Undo.CollapseUndoOperations(group);
+
+                Refresh(true);
             }
-
-            var xChanged = !Mathf.Approximately(previous.x, next.x);
-            var yChanged = !Mathf.Approximately(previous.y, next.y);
-            var zChanged = !Mathf.Approximately(previous.z, next.z);
-            if (!xChanged && !yChanged && !zChanged) return;
-
-            var targets = _rotation.serializedObject.targetObjects.OfType<Transform>().ToArray();
-            if (targets.Length == 0) return;
-
-            Undo.IncrementCurrentGroup();
-            var group = Undo.GetCurrentGroup();
-            Undo.SetCurrentGroupName("Set Local Rotation");
-
-            foreach (var transform in targets)
-                Write(transform, next, xChanged, yChanged, zChanged);
-
-            Undo.CollapseUndoOperations(group);
-
-            Refresh(true);
+            finally
+            {
+                _applying--;
+            }
         }
 
         private void Write(Transform transform, Vector3 next, bool xChanged, bool yChanged, bool zChanged)
