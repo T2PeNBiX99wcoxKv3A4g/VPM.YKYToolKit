@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using io.github.ykysnk.utils.Extensions;
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -22,7 +23,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
     {
         private const string BindEventTypeName = "UnityEditor.UIElements.SerializedPropertyBindEvent";
         private const string BindPropertyName = "bindProperty";
-        private const long RefreshIntervalMs = 1000;
 
         private static readonly PropertyInfo? BindProperty = FindBindProperty();
 
@@ -31,14 +31,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
         private string _hintPath = EulerRotation.LocalEulerHintProperty;
         private bool _editing;
         private bool _applying;
+        private bool _tracking;
 
         public EulerRotationField()
         {
             RegisterCallback<FocusInEvent>(_ => _editing = true);
-            RegisterCallback<FocusOutEvent>(_ => _editing = false);
+            RegisterCallback<FocusOutEvent>(_ =>
+            {
+                _editing = false;
+
+                // A rotation that changed while the field had focus was not shown, so catch up on the way out.
+                Refresh(false);
+            });
             RegisterCallback<DetachFromPanelEvent>(_ => Release());
             this.RegisterValueChangedCallback(OnValueChanged);
-            schedule.Execute(() => Refresh(false)).Every(RefreshIntervalMs);
         }
 
         /// <summary>Digits the entered angles are rounded to when they are written, or -1 to keep them as they are.</summary>
@@ -69,15 +75,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
         /// <summary>Shows the current value again, for example after the rotation was changed from elsewhere.</summary>
         public void RefreshValue() => Refresh(true);
 
-        private void ResolveHint() =>
+        private void ResolveHint()
+        {
             _hint = string.IsNullOrEmpty(_hintPath) || _rotation == null
                 ? null
                 : _rotation.serializedObject.FindProperty(_hintPath);
+            _tracking = false;
+            Track();
+        }
+
+        /// <summary>
+        ///     Follows the properties through the binding updater, which is what makes a bound field show a transform
+        ///     that is being dragged in the scene view while it is moving instead of once per timer.
+        /// </summary>
+        private void Track()
+        {
+            if (_tracking || _rotation == null) return;
+            _tracking = true;
+
+            this.TrackPropertyValue(_rotation, _ => Refresh(false));
+            if (_hint != null) this.TrackPropertyValue(_hint, _ => Refresh(false));
+        }
 
         private void Release()
         {
             _rotation = null;
             _hint = null;
+            _tracking = false;
         }
 
         /// <summary>
