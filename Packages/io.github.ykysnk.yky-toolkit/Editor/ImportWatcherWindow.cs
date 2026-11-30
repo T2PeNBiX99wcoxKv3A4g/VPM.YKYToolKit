@@ -36,6 +36,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         // Ids keep increasing across selections, so the tree never mistakes an old row for a new one.
         private int _nodeIdSeed;
+
+        // The session that is on screen, and the folders the user opened in it. A refresh rebuilds the rows with new
+        // ids, so the expansion is remembered by path and applied to the new ones.
+        private long? _shownSession;
+        private readonly HashSet<string> _expandedFolders = new();
+        private List<Node> _shownNodes = new();
         private ListView? _timeList;
         private TreeView? _tree;
 
@@ -369,7 +375,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            _timeList.SetSelection(0);
+            // Keep the session that was being looked at when it still exists: a refresh happens on every import, and
+            // jumping to the newest one each time made the tree look like it had changed by itself.
+            var index = _shownSession.HasValue
+                ? _times.FindIndex(group => group.UnixSeconds == _shownSession.Value)
+                : -1;
+
+            _timeList.SetSelection(index >= 0 ? index : 0);
             ShowSelectedSession();
         }
 
@@ -387,14 +399,59 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_detailTitle != null)
                 _detailTitle.text = $"{group.LocalTime:HH:mm:ss}  ({group.Records.Count})";
 
+            var sameSession = _shownSession == group.UnixSeconds;
+            if (sameSession)
+                SnapshotExpandedFolders();
+            else
+                _expandedFolders.Clear();
+
+            _shownSession = group.UnixSeconds;
+
             _tree.ClearSelection();
-            _tree.SetRootItems(BuildTree(group.Records, ref _nodeIdSeed).Select(CreateTreeViewItem).ToList());
-            _tree.schedule.Execute(() =>
+
+            var nodes = BuildTree(group.Records, ref _nodeIdSeed);
+            _shownNodes = Flatten(nodes);
+            _tree.SetRootItems(nodes.Select(CreateTreeViewItem).ToList());
+
+            if (!sameSession)
             {
-                // Expansion state does not follow new items, so the files stay hidden until every item is expanded.
-                _tree.ExpandAll();
-                _tree.ScrollToItem(0);
-            }).ExecuteLater(0);
+                _tree.schedule.Execute(() =>
+                {
+                    // A session that is shown for the first time opens fully.
+                    _tree.ExpandAll();
+                    _tree.ScrollToItem(0);
+                }).ExecuteLater(0);
+                return;
+            }
+
+            // The rows are new, so the folders that were open are opened again by path instead of unfolding all.
+            foreach (var node in _shownNodes)
+                if (node.Children.Count > 0 && _expandedFolders.Contains(node.FullPath))
+                    _tree.ExpandItem(node.Id);
+        }
+
+        /// <summary>Reads back which folders are open, before the tree is rebuilt with new ids.</summary>
+        private void SnapshotExpandedFolders()
+        {
+            _expandedFolders.Clear();
+            if (_tree == null) return;
+
+            foreach (var node in _shownNodes)
+                if (node.Children.Count > 0 && _tree.IsExpanded(node.Id))
+                    _expandedFolders.Add(node.FullPath);
+        }
+
+        private static List<Node> Flatten(IEnumerable<Node> nodes)
+        {
+            var flat = new List<Node>();
+
+            foreach (var node in nodes)
+            {
+                flat.Add(node);
+                flat.AddRange(Flatten(node.Children));
+            }
+
+            return flat;
         }
 
         private void ClearDetail()
