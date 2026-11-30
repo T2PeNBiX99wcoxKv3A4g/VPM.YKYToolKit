@@ -1,9 +1,9 @@
 using System.Linq;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
+using io.github.ykysnk.utils.Editor.UIElements;
 using io.github.ykysnk.utils.Extensions;
 using io.github.ykysnk.utils.NonUdon;
-using io.github.ykysnk.ykyToolkit.Editor.UIElements;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.UIElements;
@@ -100,6 +100,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             // Every axis label explains that the field accepts expressions, which is where the user needs it.
             foreach (var field in tree.Query<Vector3FieldExtra>().ToList())
                 AttachExpressionHint(field);
+
+            // The link button says what pressing it does; the control itself does not know the project's localization.
+            foreach (var field in tree.Query<Vector3FieldExtra>().ToList().Where(field => field.showLinkButton))
+            {
+                field.LinkedTooltip = "label.enhanced_transform_inspector.scale_link_disable".S();
+                field.UnlinkedTooltip = "label.enhanced_transform_inspector.scale_link_enable".S();
+            }
 
             tree.Bind(serializedObject);
 

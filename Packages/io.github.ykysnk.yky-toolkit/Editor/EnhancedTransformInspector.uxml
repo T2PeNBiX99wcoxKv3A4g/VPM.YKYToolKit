@@ -7,23 +7,23 @@
                 <ui:Label text="label.enhanced_transform_inspector.local_space" class="transform-card__title"/>
                 <ui:VisualElement class="yky-spacer"/>
                 <ui:VisualElement class="transform-actions">
-                    <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="copyLocalAll"
+                    <io.github.ykysnk.utils.Editor.UIElements.IconButton name="copyLocalAll"
                                                                               tooltip="label.enhanced_transform_inspector.copy_transform"
                                                                               class="transform-action"
                                                                               style="background-image: url(&quot;project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/Icons/copy.png?fileID=2800000&amp;guid=f8379f706ae3d4841838ff5cc924da0a&amp;type=3#copy&quot;);"/>
-                    <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="pasteLocalAll"
+                    <io.github.ykysnk.utils.Editor.UIElements.IconButton name="pasteLocalAll"
                                                                               tooltip="label.enhanced_transform_inspector.paste_transform"
                                                                               class="transform-action"
                                                                               style="background-image: url(&quot;project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/Icons/paste.png?fileID=2800000&amp;guid=3d32b439cc5c09f4f93312cf317a8019&amp;type=3#paste&quot;);"/>
-                    <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="randomLocalAll"
+                    <io.github.ykysnk.utils.Editor.UIElements.IconButton name="randomLocalAll"
                                                                               tooltip="label.enhanced_transform_inspector.random_all"
                                                                               class="transform-action"/>
-                    <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="resetLocalAll"
+                    <io.github.ykysnk.utils.Editor.UIElements.IconButton name="resetLocalAll"
                                                                               tooltip="label.enhanced_transform_inspector.reset_all"
                                                                               class="transform-action"/>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <io.github.ykysnk.ykyToolkit.Editor.UIElements.Vector3FieldExtra name="position" binding-path="m_LocalPosition"
+            <io.github.ykysnk.utils.Editor.UIElements.Vector3FieldExtra name="position" binding-path="m_LocalPosition"
                                                                              label="unity:label.position"
                                                                              reset-button-tooltip="label.enhanced_transform_inspector.reset_position"
                                                                              random-button-tooltip="label.enhanced_transform_inspector.random_position"
@@ -31,7 +31,7 @@
                                                                              copy-button-tooltip="label.enhanced_transform_inspector.copy_transform"
                                                                              paste-button-tooltip="label.enhanced_transform_inspector.paste_transform"
                                                                              class="localize-tooltip"/>
-            <io.github.ykysnk.ykyToolkit.Editor.UIElements.EulerRotationField name="rotation"
+            <io.github.ykysnk.utils.Editor.UIElements.EulerRotationField name="rotation"
                                                                               binding-path="m_LocalRotation"
                                                                               label="unity:label.rotation"
                                                                               reset-button-tooltip="label.enhanced_transform_inspector.reset_rotation"
@@ -40,7 +40,7 @@
                                                                               copy-button-tooltip="label.enhanced_transform_inspector.copy_transform"
                                                                               paste-button-tooltip="label.enhanced_transform_inspector.paste_transform"
                                                                               class="localize-tooltip"/>
-            <io.github.ykysnk.ykyToolkit.Editor.UIElements.Vector3FieldExtra name="scale"
+            <io.github.ykysnk.utils.Editor.UIElements.Vector3FieldExtra name="scale"
                                                                              label="unity:label.scale"
                                                                              show-link-button="true"
                                                                              random-button-tooltip="label.enhanced_transform_inspector.random_scale"
@@ -57,23 +57,23 @@
                 <ui:Label text="label.enhanced_transform_inspector.global_space" class="transform-card__title"/>
                 <ui:VisualElement class="yky-spacer"/>
                 <ui:VisualElement class="transform-actions">
-                    <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="copyGlobalAll"
+                    <io.github.ykysnk.utils.Editor.UIElements.IconButton name="copyGlobalAll"
                                                                               tooltip="label.enhanced_transform_inspector.copy_transform"
                                                                               class="transform-action"
                                                                               style="background-image: url(&quot;project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/Icons/copy.png?fileID=2800000&amp;guid=f8379f706ae3d4841838ff5cc924da0a&amp;type=3#copy&quot;);"/>
-                    <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="pasteGlobalAll"
+                    <io.github.ykysnk.utils.Editor.UIElements.IconButton name="pasteGlobalAll"
                                                                               tooltip="label.enhanced_transform_inspector.paste_transform"
                                                                               class="transform-action"
                                                                               style="background-image: url(&quot;project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/Icons/paste.png?fileID=2800000&amp;guid=3d32b439cc5c09f4f93312cf317a8019&amp;type=3#paste&quot;);"/>
-                    <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="randomGlobalAll"
+                    <io.github.ykysnk.utils.Editor.UIElements.IconButton name="randomGlobalAll"
                                                                               tooltip="label.enhanced_transform_inspector.random_all"
                                                                               class="transform-action"/>
-                    <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="resetGlobalAll"
+                    <io.github.ykysnk.utils.Editor.UIElements.IconButton name="resetGlobalAll"
                                                                               tooltip="label.enhanced_transform_inspector.reset_all"
                                                                               class="transform-action"/>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <io.github.ykysnk.ykyToolkit.Editor.UIElements.Vector3FieldExtra name="globalPosition"
+            <io.github.ykysnk.utils.Editor.UIElements.Vector3FieldExtra name="globalPosition"
                                                                              reset-button-tooltip="label.enhanced_transform_inspector.reset_position"
                                                                              random-button-tooltip="label.enhanced_transform_inspector.random_position"
                                                                              label="unity:label.position"
@@ -81,7 +81,7 @@
                                                                              copy-button-tooltip="label.enhanced_transform_inspector.copy_transform"
                                                                              paste-button-tooltip="label.enhanced_transform_inspector.paste_transform"
                                                                              class="localize-tooltip"/>
-            <io.github.ykysnk.ykyToolkit.Editor.UIElements.Vector3FieldExtra name="globalRotation"
+            <io.github.ykysnk.utils.Editor.UIElements.Vector3FieldExtra name="globalRotation"
                                                                              label="unity:label.rotation"
                                                                              reset-button-tooltip="label.enhanced_transform_inspector.reset_rotation"
                                                                              random-button-tooltip="label.enhanced_transform_inspector.random_rotation"
@@ -89,7 +89,7 @@
                                                                              copy-button-tooltip="label.enhanced_transform_inspector.copy_transform"
                                                                              paste-button-tooltip="label.enhanced_transform_inspector.paste_transform"
                                                                              class="localize-tooltip"/>
-            <io.github.ykysnk.ykyToolkit.Editor.UIElements.Vector3FieldExtra name="lossyScale"
+            <io.github.ykysnk.utils.Editor.UIElements.Vector3FieldExtra name="lossyScale"
                                                                              label="unity:label.scale"
                                                                              show-link-button="true"
                                                                              reset-button-tooltip="label.enhanced_transform_inspector.reset_scale"
@@ -105,10 +105,10 @@
             <ui:VisualElement class="transform-card__header">
                 <ui:Label text="label.enhanced_transform_inspector.other" class="transform-card__title"/>
                 <ui:VisualElement class="yky-spacer"/>
-                <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="lockTransform"
+                <io.github.ykysnk.utils.Editor.UIElements.IconButton name="lockTransform"
                                                                           tooltip="label.enhanced_transform_inspector.lock_transform"
                                                                           class="transform-action"/>
-                <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="openHelp"
+                <io.github.ykysnk.utils.Editor.UIElements.IconButton name="openHelp"
                                                                           tooltip="label.enhanced_transform_inspector.help"
                                                                           class="transform-action"/>
             </ui:VisualElement>
@@ -119,7 +119,7 @@
                 <ui:VisualElement class="transform-other__row">
                     <ui:TextField name="hierarchyPath" readonly="true" picking-mode="Ignore"
                                   class="transform-path transform-other__path"/>
-                    <io.github.ykysnk.ykyToolkit.Editor.UIElements.IconButton name="copyPath"
+                    <io.github.ykysnk.utils.Editor.UIElements.IconButton name="copyPath"
                                                                               tooltip="label.copy"
                                                                               class="transform-action"/>
                 </ui:VisualElement>

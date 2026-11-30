@@ -1,5 +1,5 @@
 using io.github.ykysnk.Localization.Editor;
-using io.github.ykysnk.ykyToolkit.Editor.UIElements;
+using io.github.ykysnk.utils.Editor.UIElements;
 using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
