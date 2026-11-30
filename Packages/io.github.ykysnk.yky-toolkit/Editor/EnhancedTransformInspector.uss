@@ -250,6 +250,28 @@
     justify-content: center;
     align-items: center;
     align-self: center;
+    flex-shrink: 0;
+}
+
+/* A long number has to give up width instead of squeezing the buttons of the row out of the card: the inputs
+   shrink and clip their text, the buttons keep their size. */
+.transform-card .unity-composite-field__input {
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+.transform-card .unity-composite-field__field {
+    min-width: 0;
+    flex-shrink: 1;
+}
+
+.transform-card .unity-base-text-field__input {
+    min-width: 0;
+}
+
+.transform-card .unity-text-element--inner-input-field-component {
+    overflow: hidden;
+    text-overflow: clip;
 }
 
 .icon-button {
@@ -258,7 +280,9 @@
     padding: 0;
     margin: 0;
     width: 16px;
+    min-width: 16px;
     height: 16px;
+    flex-shrink: 0;
     background-size: 13px 13px;
     background-position: center;
     background-repeat: no-repeat;

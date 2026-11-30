@@ -204,6 +204,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor.UIElements
 
         private void MoveLinkSlot()
         {
+            // Fields without the link do not get the slot at all, it would take a column of the row for nothing.
+            if (!_showLinkButton)
+            {
+                LinkSlot.RemoveFromHierarchy();
+                return;
+            }
+
             var input = this.Q<VisualElement>(className: "unity-vector3-field__input");
             if (input == null)
             {

@@ -71,7 +71,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _root.Q<EulerRotationField>("rotation")?.RefreshValue();
             _root.Q<Vector3FieldExtra>("scale")?.SetValueWithoutNotify(theTarget.localScale.Clean());
             _root.Q<Vector3FieldExtra>("globalPosition")?.SetValueWithoutNotify(theTarget.position.Clean());
-            SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("globalRotation"), theTarget.eulerAngles.Clean());
+            SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("globalRotation"), ShownWorldEuler(theTarget.eulerAngles));
             _root.Q<Vector3FieldExtra>("lossyScale")?.SetValueWithoutNotify(theTarget.lossyScale.Clean());
         }
 
@@ -253,7 +253,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             rotationField.DecimalPrecision = exData.rotationDecimalPrecision;
             rotationField.Bind(rotationProperty);
-            globalRotationField.SetValueWithoutNotify(theTarget.eulerAngles.Clean());
+            globalRotationField.SetValueWithoutNotify(ShownWorldEuler(theTarget.eulerAngles));
 
             // Euler angles are not unique, so an edit starts from the numbers the field shows when those still
             // describe the transform's rotation, the same way Unity's own transform inspector uses its Euler hint.
@@ -272,7 +272,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     rotationField.RefreshValue();
 
                     if (target is Transform current)
-                        SetEulerWithoutNotify(globalRotationField, current.eulerAngles.Clean());
+                        SetEulerWithoutNotify(globalRotationField, ShownWorldEuler(current.eulerAngles));
                 }, t => LocalEulerForEdit(t, rotationField.value));
             Vector3FieldApplyParsedInput(globalRotationField, t => t.eulerAngles,
                 (t, newVector) => EulerRotation.SetWorld(t, newVector), () =>
@@ -297,7 +297,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 CleanTransforms();
 
                 rotationField.SetValueWithoutNotify(next);
-                SetEulerWithoutNotify(globalRotationField, theTarget.eulerAngles);
+                SetEulerWithoutNotify(globalRotationField, ShownWorldEuler(theTarget.eulerAngles));
             });
 
             rotationField.CopyButton.clicked += () =>
@@ -360,7 +360,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 CleanTransforms();
 
                 rotationField.RefreshValue();
-                SetEulerShown(globalRotationField, next, theTarget.eulerAngles);
+                SetEulerShown(globalRotationField, ShownWorldEuler(next), ShownWorldEuler(theTarget.eulerAngles));
             });
 
             globalRotationField.AddManipulator(new ContextualMenuManipulator(evt =>
@@ -569,7 +569,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (theTarget == null) return;
                 if (!scaleFieldEditing) SetVectorWithoutNotify(scaleField, theTarget.localScale);
                 if (!globalPositionFieldEditing) SetVectorWithoutNotify(globalPositionField, theTarget.position);
-                if (!globalRotationEditing) SetEulerWithoutNotify(globalRotationField, theTarget.eulerAngles);
+                if (!globalRotationEditing) SetEulerWithoutNotify(globalRotationField, ShownWorldEuler(theTarget.eulerAngles));
                 if (!lossyScaleFieldEditing) SetVectorWithoutNotify(lossyScaleField, theTarget.lossyScale);
             }
 
@@ -921,7 +921,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _root.Q<EulerRotationField>("rotation")?.RefreshValue();
                 _root.Q<Vector3FieldExtra>("scale")?.SetValueWithoutNotify(t.localScale.Clean());
                 _root.Q<Vector3FieldExtra>("globalPosition")?.SetValueWithoutNotify(t.position.Clean());
-                SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("globalRotation"), t.eulerAngles.Clean());
+                SetEulerWithoutNotify(_root.Q<Vector3FieldExtra>("globalRotation"), ShownWorldEuler(t.eulerAngles));
                 _root.Q<Vector3FieldExtra>("lossyScale")?.SetValueWithoutNotify(t.lossyScale.Clean());
             }
 

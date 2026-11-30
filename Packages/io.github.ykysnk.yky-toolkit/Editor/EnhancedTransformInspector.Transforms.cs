@@ -16,6 +16,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static bool IsSameRotation(Vector3 a, Vector3 b) => EulerRotation.IsSame(a, b);
 
         /// <summary>
+        ///     The world angles to show. Reading Euler angles back out of a quaternion leaves noise such as 45.00001,
+        ///     which fills the whole input, so the displayed angles are rounded to 0.0001 degrees.
+        /// </summary>
+        private static Vector3 ShownWorldEuler(Vector3 euler) =>
+            new(RoundAngle(euler.x), RoundAngle(euler.y), RoundAngle(euler.z));
+
+        private static float RoundAngle(float value) => Mathf.Round(value * 10000f) / 10000f;
+
+        /// <summary>
         ///     Shows a vector without replacing numbers that already describe it. <see cref="Vector3" /> compares
         ///     approximately, so a value that only differs in float noise does not fire a change.
         /// </summary>
