@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.3.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.3.0..1.3.1) - 2026-12-01
+
+### ⛰️  Features
+
+- Give the local rotation and scale rows the property context menu - ([f848e62](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f848e624880242fcf231b626e6e113ecb965f249))
+
+### 🐛 Bug Fixes
+
+- Keep the rotation hint in the -180..180 range when it is derived - ([5ade76e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/5ade76e399af09002d9052afc7c61f6339ae0997))
+- Show the world rotation in the -180..180 range - ([6ae5a92](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6ae5a92c6af0892d14b44122ffd14008686d820d))
+
+### 🚜 Refactor
+
+- Split the transform inspector body into partial files - ([17ed153](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/17ed15315fced0da32048bbd9840020e435f0793))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump the package to 1.3.1 and require utils 1.11.1 - ([beda9d0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/beda9d0d92610f286b31ca489229d67c2420d8a7))
+- Drop the localization keys the inspector no longer uses - ([2fa1537](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2fa1537aed89dd30a324cd23cf763a3cee499775))
+
+### Action
+
+- Update `CHANGELOG.md` - ([4fdfc87](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/4fdfc874e17cff353bafc44c050c04e302629c98))
+
+
 ## [1.3.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.2.1..1.3.0) - 2026-11-30
 
 ### ⛰️  Features
