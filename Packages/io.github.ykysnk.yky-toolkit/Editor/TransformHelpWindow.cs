@@ -89,10 +89,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             search.AddToClassList("localize-skip");
 
             const string key = "label.search";
-            var helper = LocalizationHelper.For(typeof(TransformHelpWindow));
-            search.tooltip = helper.S(key);
-            var registration = helper.UpdateRegister(key, (text, _) => search.tooltip = text, search);
-            search.RegisterCallback<DetachFromPanelEvent>(_ => registration.Dispose());
+            UpdateHelper.Bind(key, (text, _) => search.tooltip = text, search);
 
             if (search.Q<Button>("unity-cancel") is { } cancel)
                 cancel.text = "×";

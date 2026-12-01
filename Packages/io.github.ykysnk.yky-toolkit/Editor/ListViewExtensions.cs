@@ -70,9 +70,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             label.AddToClassList(LocalizedClass);
             label.AddToClassList("yky-list-empty");
             label.text = EmptyLabelKey.S();
-
-            var registration = EmptyLabelKey.Register((text, _) => label.text = text, label);
-            label.RegisterCallback<DetachFromPanelEvent>(_ => registration.Dispose());
+            UpdateHelper.Bind(EmptyLabelKey, (text, _) => label.text = text, label);
 
             return true;
         }
