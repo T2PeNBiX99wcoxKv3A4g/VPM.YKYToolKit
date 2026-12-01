@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.3.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.3.1..1.3.2) - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(editor)* Drop localization registrations with the labels they update - ([3b967b3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3b967b3b0b43af8bc6d72f1bc780d344c49c0d33))
+
+### 🚜 Refactor
+
+- *(editor)* Bind the hints through UpdateHelper.Bind - ([85024a1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/85024a1a71c06b2944a0a5892dd69e202ce97f07))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump the package to 1.3.2 - ([b84db1d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b84db1d6037b10ca17d51f099de0ed40520cb2be))
+- Update VPM dependencies - ([b6bf2da](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b6bf2da4100aef64b138f06051079da638d5e4af))
+- Update VPM dependencies - ([3d05ae7](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3d05ae780bbab946837eca5b681baf9494dad23e))
+
+### Action
+
+- Update `CHANGELOG.md` - ([4431a6f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/4431a6f7e3edcb2b3440fe73b11bf676072bbc02))
+
+
 ## [1.3.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.3.0..1.3.1) - 2026-12-01
 
 ### ⛰️  Features
