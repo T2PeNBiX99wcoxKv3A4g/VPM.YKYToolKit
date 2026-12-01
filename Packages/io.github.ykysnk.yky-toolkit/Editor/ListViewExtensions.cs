@@ -71,7 +71,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             label.AddToClassList("yky-list-empty");
             label.text = EmptyLabelKey.S();
 
-            var registration = EmptyLabelKey.Register((text, _) => label.text = text);
+            var registration = EmptyLabelKey.Register((text, _) => label.text = text, label);
             label.RegisterCallback<DetachFromPanelEvent>(_ => registration.Dispose());
 
             return true;

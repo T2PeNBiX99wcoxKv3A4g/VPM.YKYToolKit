@@ -22,7 +22,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             // a key, and the label shows "Rotation" by the time it runs. Registering keeps the hint in sync with
             // the selected language.
             label.tooltip = helper.S(key);
-            var registration = helper.UpdateRegister(key, (text, _) => label.tooltip = text);
+            var registration = helper.UpdateRegister(key, (text, _) => label.tooltip = text, label);
             label.RegisterCallback<DetachFromPanelEvent>(_ => registration.Dispose());
         }
     }
