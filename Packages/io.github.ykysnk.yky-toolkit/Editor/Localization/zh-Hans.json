@@ -153,7 +153,7 @@
   "label.texture_container.clear": "清除",
   "label.folder_icon.folder": "文件夹",
   "label.folder_icon.icon": "图标",
-  "label.folder_icon.hint": "选择项目内任意 Texture2D/PNG 后点击应用。包含 foldericon.png 的文件夹也会自动显示该图标。",
+  "label.folder_icon.hint": "选择项目内的任意 Texture2D 或导入外部图片后点击“应用”。图片会被复制到文件夹内命名为 FolderIcon，并由 FolderIcon.asset 引用；包含 FolderIcon.png 的文件夹也会自动显示该图标。",
   "label.folder_icon.apply": "应用",
   "label.folder_icon.clear": "清除",
   "label.folder_icon.select_folder": "请选择要编辑的文件夹。",
@@ -276,5 +276,7 @@
   "label.animator_parameter.no_parameter_selected": "未选择参数",
   "label.animator_parameter.keys_of": "{0} 的关键帧",
   "label.animator_parameter.key_frame": "帧 {0}（{1:0.###} 秒）",
-  "label.animator_parameter.select_curve_tooltip": "点击以选择此参数"
+  "label.animator_parameter.select_curve_tooltip": "点击以选择此参数",
+  "label.folder_icon.import_external": "导入外部图片...",
+  "label.folder_icon.import_failed": "无法将外部图片复制到该文件夹。"
 }

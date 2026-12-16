@@ -469,7 +469,7 @@ msgid "label.folder_icon.icon"
 msgstr "Icon"
 
 msgid "label.folder_icon.hint"
-msgstr "Pick any Texture2D/PNG in the project and press Apply. A folder containing foldericon.png also shows that icon automatically."
+msgstr "Pick any Texture2D in the project or import an external image, then press Apply. The image is copied into the folder as FolderIcon and linked by FolderIcon.asset; a folder containing FolderIcon.png also shows it automatically."
 
 msgid "label.folder_icon.apply"
 msgstr "Apply"
@@ -839,4 +839,10 @@ msgstr "Frame {0} ({1:0.###} s)"
 
 msgid "label.animator_parameter.select_curve_tooltip"
 msgstr "Click to select this parameter"
+
+msgid "label.folder_icon.import_external"
+msgstr "Import External Image..."
+
+msgid "label.folder_icon.import_failed"
+msgstr "Could not copy the external image into the folder."
 

@@ -793,8 +793,9 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.folder_icon.hint
-    translate: "\u9009\u62E9\u9879\u76EE\u5185\u4EFB\u610F Texture2D/PNG \u540E\u70B9\u51FB\u5E94\u7528\u3002\u5305\u542B
-      foldericon.png \u7684\u6587\u4EF6\u5939\u4E5F\u4F1A\u81EA\u52A8\u663E\u793A\u8BE5\u56FE\u6807\u3002"
+    translate: "\u9009\u62E9\u9879\u76EE\u5185\u7684\u4EFB\u610F Texture2D \u6216\u5BFC\u5165\u5916\u90E8\u56FE\u7247\u540E\u70B9\u51FB\u201C\u5E94\u7528\u201D\u3002\u56FE\u7247\u4F1A\u88AB\u590D\u5236\u5230\u6587\u4EF6\u5939\u5185\u547D\u540D\u4E3A
+      FolderIcon\uFF0C\u5E76\u7531 FolderIcon.asset \u5F15\u7528\uFF1B\u5305\u542B
+      FolderIcon.png \u7684\u6587\u4EF6\u5939\u4E5F\u4F1A\u81EA\u52A8\u663E\u793A\u8BE5\u56FE\u6807\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1412,6 +1413,16 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.animator_parameter.select_curve_tooltip
     translate: "\u70B9\u51FB\u4EE5\u9009\u62E9\u6B64\u53C2\u6570"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.import_external
+    translate: "\u5BFC\u5165\u5916\u90E8\u56FE\u7247..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.import_failed
+    translate: "\u65E0\u6CD5\u5C06\u5916\u90E8\u56FE\u7247\u590D\u5236\u5230\u8BE5\u6587\u4EF6\u5939\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

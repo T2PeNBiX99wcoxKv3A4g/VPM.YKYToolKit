@@ -153,7 +153,7 @@
   "label.texture_container.clear": "Clear",
   "label.folder_icon.folder": "Folder",
   "label.folder_icon.icon": "Icon",
-  "label.folder_icon.hint": "Pick any Texture2D/PNG in the project and press Apply. A folder containing foldericon.png also shows that icon automatically.",
+  "label.folder_icon.hint": "Pick any Texture2D in the project or import an external image, then press Apply. The image is copied into the folder as FolderIcon and linked by FolderIcon.asset; a folder containing FolderIcon.png also shows it automatically.",
   "label.folder_icon.apply": "Apply",
   "label.folder_icon.clear": "Clear",
   "label.folder_icon.select_folder": "Select a folder to edit.",
@@ -276,5 +276,7 @@
   "label.animator_parameter.no_parameter_selected": "No parameter selected",
   "label.animator_parameter.keys_of": "Keys of {0}",
   "label.animator_parameter.key_frame": "Frame {0} ({1:0.###} s)",
-  "label.animator_parameter.select_curve_tooltip": "Click to select this parameter"
+  "label.animator_parameter.select_curve_tooltip": "Click to select this parameter",
+  "label.folder_icon.import_external": "Import External Image...",
+  "label.folder_icon.import_failed": "Could not copy the external image into the folder."
 }

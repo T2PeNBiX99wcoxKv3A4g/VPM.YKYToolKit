@@ -1,5 +1,8 @@
+using System;
+using System.IO;
 using System.Linq;
 using io.github.ykysnk.Localization.Editor;
+using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -61,6 +64,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             tree.Q<Button>("apply").clicked += Apply;
             tree.Q<Button>("clear").clicked += Clear;
+            tree.Q<Button>("importExternal").clicked += ImportExternalImage;
 
             if (folder == null)
             {
@@ -154,16 +158,43 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            FolderIconStore.SetIcon(folderPath, icon);
-            var guid = AssetDatabase.AssetPathToGUID(folderPath);
-            if (FolderIconStore.GetExplicitIconGuid(guid) == null)
+            if (!FolderIconStore.SetIcon(folderPath, icon))
             {
                 ShowError("label.folder_icon.assign_failed".S());
                 return;
             }
 
-            UpdatePreview();
+            LoadFromFolder();
             EditorGUIUtility.PingObject(folder);
+        }
+
+        private void ImportExternalImage()
+        {
+            if (folder == null || string.IsNullOrEmpty(folderPath))
+            {
+                ShowError("label.folder_icon.select_folder".S());
+                return;
+            }
+
+            var sourcePath = EditorUtility.OpenFilePanel("label.folder_icon.import_external".S(), "",
+                "png,jpg,jpeg,tga,bmp,psd");
+            if (string.IsNullOrEmpty(sourcePath)) return;
+
+            var imported = FolderIconStore.ImportExternalIcon(folderPath, sourcePath);
+            if (imported == null)
+            {
+                ShowError("label.folder_icon.import_failed".S());
+                return;
+            }
+
+            icon = imported;
+            if (_iconField != null)
+            {
+                _iconField.SetValueWithoutNotify(icon);
+                _preview!.image = icon;
+            }
+
+            Apply();
         }
 
         private void Clear()

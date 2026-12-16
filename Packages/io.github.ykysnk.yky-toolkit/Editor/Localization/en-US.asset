@@ -803,8 +803,9 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.folder_icon.hint
-    translate: Pick any Texture2D/PNG in the project and press Apply. A folder containing
-      foldericon.png also shows that icon automatically.
+    translate: Pick any Texture2D in the project or import an external image, then
+      press Apply. The image is copied into the folder as FolderIcon and linked by
+      FolderIcon.asset; a folder containing FolderIcon.png also shows it automatically.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1424,6 +1425,16 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.animator_parameter.select_curve_tooltip
     translate: Click to select this parameter
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.import_external
+    translate: Import External Image...
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.import_failed
+    translate: Could not copy the external image into the folder.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

@@ -153,7 +153,7 @@
   "label.texture_container.clear": "クリア",
   "label.folder_icon.folder": "フォルダー",
   "label.folder_icon.icon": "アイコン",
-  "label.folder_icon.hint": "プロジェクト内の任意の Texture2D/PNG を選んで適用してください。foldericon.png を含むフォルダーは自動的にそのアイコンになります。",
+  "label.folder_icon.hint": "プロジェクト内の Texture2D を選択するか外部画像をインポートして「適用」を押してください。画像は FolderIcon としてフォルダー内へコピーされ、FolderIcon.asset から参照されます。FolderIcon.png を含むフォルダーも自動的に表示されます。",
   "label.folder_icon.apply": "適用",
   "label.folder_icon.clear": "解除",
   "label.folder_icon.select_folder": "編集するフォルダーを選択してください。",
@@ -276,5 +276,7 @@
   "label.animator_parameter.no_parameter_selected": "パラメーターが選択されていません",
   "label.animator_parameter.keys_of": "{0} のキー",
   "label.animator_parameter.key_frame": "フレーム {0}（{1:0.###} 秒）",
-  "label.animator_parameter.select_curve_tooltip": "クリックしてこのパラメーターを選択"
+  "label.animator_parameter.select_curve_tooltip": "クリックしてこのパラメーターを選択",
+  "label.folder_icon.import_external": "外部画像をインポート...",
+  "label.folder_icon.import_failed": "外部画像をフォルダーへコピーできませんでした。"
 }

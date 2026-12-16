@@ -20,6 +20,8 @@
                 <ui:Image name="preview" class="folder-icon__preview"/>
                 <ui:VisualElement class="yky-column">
                     <uie:ObjectField name="icon" label="label.folder_icon.icon"/>
+                    <ui:Button name="importExternal" text="label.folder_icon.import_external"
+                               class="folder-icon__import"/>
                     <ui:Label name="status" class="yky-hint"/>
                 </ui:VisualElement>
             </ui:VisualElement>

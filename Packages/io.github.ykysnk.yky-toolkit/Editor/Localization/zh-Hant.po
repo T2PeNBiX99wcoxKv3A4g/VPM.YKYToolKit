@@ -469,7 +469,7 @@ msgid "label.folder_icon.icon"
 msgstr "圖示"
 
 msgid "label.folder_icon.hint"
-msgstr "選擇專案內任意 Texture2D/PNG 後按套用。包含 foldericon.png 的資料夾也會自動顯示該圖示。"
+msgstr "選擇專案內任意 Texture2D 或匯入外部圖片後按下「套用」。圖片會複製到資料夾內命名為 FolderIcon，並由 FolderIcon.asset 引用；包含 FolderIcon.png 的資料夾也會自動顯示該圖示。"
 
 msgid "label.folder_icon.apply"
 msgstr "套用"
@@ -839,4 +839,10 @@ msgstr "影格 {0}（{1:0.###} 秒）"
 
 msgid "label.animator_parameter.select_curve_tooltip"
 msgstr "點擊以選擇此參數"
+
+msgid "label.folder_icon.import_external"
+msgstr "匯入外部圖片..."
+
+msgid "label.folder_icon.import_failed"
+msgstr "無法將外部圖片複製到該資料夾。"
 

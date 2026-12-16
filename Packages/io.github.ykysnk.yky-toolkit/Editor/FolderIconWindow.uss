@@ -2,6 +2,13 @@
     padding: 10px;
 }
 
+.folder-icon__import {
+    align-self: flex-start;
+    margin: 4px 0;
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
 .folder-icon__preview {
     width: 64px;
     height: 64px;
