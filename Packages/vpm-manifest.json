@@ -23,6 +23,9 @@
     },
     "io.github.ykysnk.localization": {
       "version": "0.9.3"
+    },
+    "jp.lilxyzw.liltoon": {
+      "version": "2.4.1"
     }
   },
   "locked": {
@@ -84,6 +87,10 @@
     },
     "io.github.ykysnk.utils": {
       "version": "1.11.3",
+      "dependencies": {}
+    },
+    "jp.lilxyzw.liltoon": {
+      "version": "2.4.1",
       "dependencies": {}
     }
   }
