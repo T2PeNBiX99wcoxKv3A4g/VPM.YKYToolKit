@@ -8,137 +8,29 @@ using Object = UnityEngine.Object;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
-    /// <summary>Merges the enabled layers of a <see cref="TextureContainer" /> into a PNG asset in the project.</summary>
+    /// <summary>Merges the enabled layers of a texture container into one RGBA pixel buffer.</summary>
     internal static class TextureContainerBaker
     {
-        private const string DefaultSuffix = "_Baked";
+        /// <summary>Layers that are enabled and have a texture, in compositing order (first is the base).</summary>
+        internal static List<TextureContainerLayer> EnabledLayers(IEnumerable<TextureContainerLayer> layers) =>
+            layers.Where(layer => layer != null && layer.enabled && layer.ResolveTexture() != null).ToList();
 
-        /// <summary>Project-relative path the container bakes to, or empty when the container is not a project asset.</summary>
-        internal static string ResolveOutputPath(TextureContainer container)
+        /// <summary>Merges the enabled layers in list order. The first enabled layer sets the canvas size.</summary>
+        internal static Color32[] Render(IReadOnlyList<TextureContainerLayer> layers, out int width, out int height)
         {
-            if (!string.IsNullOrWhiteSpace(container.outputPath))
-                return container.outputPath.Replace('\\', '/');
-
-            var assetPath = AssetDatabase.GetAssetPath(container);
-            if (string.IsNullOrEmpty(assetPath)) return "";
-
-            var directory = Path.GetDirectoryName(assetPath)?.Replace('\\', '/') ?? "";
-            var name = Path.GetFileNameWithoutExtension(assetPath);
-            if (string.IsNullOrEmpty(name)) name = "TextureContainer";
-            return string.IsNullOrEmpty(directory)
-                ? $"{name}{DefaultSuffix}.png"
-                : $"{directory}/{name}{DefaultSuffix}.png";
-        }
-
-        internal static List<TextureContainerLayer> EnabledLayers(TextureContainer container) =>
-            container.layers.Where(layer => layer != null && layer.enabled && layer.texture != null).ToList();
-
-        internal static bool TryBake(TextureContainer container, out Texture2D? output, out string error)
-        {
-            output = null;
-            error = "";
-
-            try
-            {
-                if (EnabledLayers(container).Count == 0)
-                {
-                    error = "label.texture_container.error_no_layers";
-                    return false;
-                }
-
-                var path = ResolveOutputPath(container);
-                if (string.IsNullOrEmpty(path))
-                {
-                    error = "label.texture_container.error_no_output";
-                    return false;
-                }
-
-                if (container.layers.Any(layer => layer != null && layer.texture != null &&
-                                                  string.Equals(AssetDatabase.GetAssetPath(layer.texture), path,
-                                                      StringComparison.OrdinalIgnoreCase)))
-                {
-                    error = "label.texture_container.error_output_is_layer";
-                    return false;
-                }
-
-                var pixels = Render(container, out var width, out var height);
-                var fullPath = ToFullPath(path);
-                var directory = Path.GetDirectoryName(fullPath);
-                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-
-                var existed = File.Exists(fullPath);
-                var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-                try
-                {
-                    texture.SetPixels32(pixels);
-                    texture.Apply();
-                    File.WriteAllBytes(fullPath, texture.EncodeToPNG());
-                }
-                finally
-                {
-                    Object.DestroyImmediate(texture);
-                }
-
-                container.outputPath = path;
-                EditorUtility.SetDirty(container);
-
-                if (!existed)
-                {
-                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-                    if (AssetImporter.GetAtPath(path) is TextureImporter importer)
-                    {
-                        importer.textureType = TextureImporterType.Default;
-                        importer.sRGBTexture = true;
-                        importer.alphaIsTransparency = true;
-                        importer.mipmapEnabled = true;
-                        importer.npotScale = TextureImporterNPOTScale.None;
-                        importer.maxTextureSize = RequiredMaxTextureSize(width, height);
-                        importer.SaveAndReimport();
-                    }
-                }
-                else
-                {
-                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-                    // Keep the user's import settings, but never let the imported texture be downscaled below the
-                    // baked resolution when the container grew since the first bake.
-                    if (AssetImporter.GetAtPath(path) is TextureImporter existing &&
-                        existing.maxTextureSize < RequiredMaxTextureSize(width, height))
-                    {
-                        existing.maxTextureSize = RequiredMaxTextureSize(width, height);
-                        existing.SaveAndReimport();
-                    }
-                }
-
-                AssetDatabase.SaveAssets();
-                output = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-                if (output != null) return true;
-
-                error = "label.texture_container.error_import";
-                return false;
-            }
-            catch (Exception e)
-            {
-                error = e.Message;
-                Debug.LogException(e);
-                return false;
-            }
-        }
-
-        /// <summary>Merges the enabled layers from bottom to top. The first enabled layer sets the canvas size.</summary>
-        internal static Color32[] Render(TextureContainer container, out int width, out int height)
-        {
-            var layers = EnabledLayers(container);
-            if (layers.Count == 0) throw new InvalidOperationException("The container has no enabled layers.");
+            var enabled = EnabledLayers(layers);
+            if (enabled.Count == 0) throw new InvalidOperationException("The container has no enabled layers.");
 
             Color32[]? output = null;
             width = 0;
             height = 0;
 
-            foreach (var layer in layers)
+            foreach (var layer in enabled)
             {
-                var texture = layer.texture!;
-                var source = ReadPixels(texture, out var sourceWidth, out var sourceHeight);
+                var texture = layer.ResolveTexture();
+                if (texture == null) continue;
 
+                var source = ReadPixels(texture, out var sourceWidth, out var sourceHeight);
                 if (output == null)
                 {
                     width = Mathf.Max(1, sourceWidth);
@@ -236,9 +128,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static float Overlay(float backdrop, float source) =>
             backdrop < 0.5f ? 2f * backdrop * source : 1f - 2f * (1f - backdrop) * (1f - source);
-
-        private static int RequiredMaxTextureSize(int width, int height) =>
-            Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.Max(width, height)), 32, 16384);
 
         private static byte ToByte(float value) =>
             (byte)Mathf.RoundToInt(Mathf.Clamp01(value) * 255f);
@@ -354,7 +243,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[YKYToolkit] Failed to decode {path} from its file, falling back to the texture: {e.Message}");
+                Debug.LogWarning(
+                    $"[YKYToolkit] Failed to decode {path} from its file, falling back to the texture: {e.Message}");
                 return false;
             }
             finally

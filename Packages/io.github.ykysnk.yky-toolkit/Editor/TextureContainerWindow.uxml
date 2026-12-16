@@ -28,16 +28,13 @@
                 <ui:VisualElement class="yky-icon yky-icon--section"/>
                 <ui:Label text="label.texture_container.output" class="yky-section"/>
                 <ui:VisualElement class="yky-spacer"/>
-                <ui:Button name="bake" text="label.texture_container.bake" class="yky-button--primary"/>
+                <ui:Button name="pingTexture" text="label.texture_container.ping_asset"/>
             </ui:VisualElement>
             <ui:VisualElement class="yky-row">
                 <ui:Image name="preview" class="texture-container__preview"/>
                 <ui:VisualElement class="yky-column">
-                    <ui:Label name="outputPath" text="label.texture_container.no_output" class="yky-hint"/>
+                    <ui:Label name="containerPath" text="label.texture_container.error_no_container" class="yky-hint"/>
                     <ui:Label name="status" class="yky-hint"/>
-                    <ui:VisualElement class="yky-row">
-                        <ui:Button name="pingOutput" text="label.texture_container.ping_output"/>
-                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

@@ -454,7 +454,7 @@ msgid "label.texture_container.add"
 msgstr "Add"
 
 msgid "label.texture_container.hint"
-msgstr "Layers are merged in list order: the first enabled layer sets the output size, and later layers are composited on top. Drag Texture2D assets into this window to add them."
+msgstr "The container asset itself is a Texture2D and can be assigned directly to Material texture slots. Layers are merged in list order: the first enabled layer sets the output size, and later layers are composited on top. Changes reimport the texture automatically; drag Texture2D assets here to add layers."
 
 msgid "label.texture_container.layers"
 msgstr "Layers"
@@ -484,37 +484,13 @@ msgid "label.texture_container.no_layers"
 msgstr "No layers yet. Pick a Texture2D above and press Add, or drag textures here."
 
 msgid "label.texture_container.output"
-msgstr "Baked Texture"
-
-msgid "label.texture_container.no_output"
-msgstr "No baked texture yet."
-
-msgid "label.texture_container.bake"
-msgstr "Bake Texture"
-
-msgid "label.texture_container.ping_output"
-msgstr "Ping Baked Texture"
-
-msgid "label.texture_container.baked"
-msgstr "Baked."
+msgstr "Texture"
 
 msgid "label.texture_container.open"
 msgstr "Open Texture Container Editor"
 
-msgid "label.texture_container.error_no_layers"
-msgstr "Add at least one enabled layer with a texture."
-
-msgid "label.texture_container.error_no_output"
-msgstr "The container is not saved in the project, so it has no output path."
-
-msgid "label.texture_container.error_import"
-msgstr "Failed to import the baked texture."
-
 msgid "label.texture_container.error_no_container"
 msgstr "Select a Texture Container asset first."
-
-msgid "label.texture_container.error_output_is_layer"
-msgstr "The output path points at one of the source layers. Choose another path."
 
 msgid "label.folder_icon.folder"
 msgstr "Folder"
@@ -632,4 +608,16 @@ msgstr "Frame {0} = {1:0.###} s ({2:0.###} fps, clip length {3:0.###} s)"
 
 msgid "label.animator_parameter.key_summary"
 msgstr "Frame {0} ({1:0.###} s): {2:0.###}"
+
+msgid "label.texture_container.ping_asset"
+msgstr "Ping Texture"
+
+msgid "label.texture_container.not_container"
+msgstr "The selected asset is not a .texcontainer texture container."
+
+msgid "label.texture_container.error_save"
+msgstr "Failed to save the texture container."
+
+msgid "label.texture_container.error_container_layer"
+msgstr "A texture container cannot be used as a layer."
 

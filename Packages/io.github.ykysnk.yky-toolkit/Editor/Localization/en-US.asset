@@ -775,9 +775,10 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.hint
-    translate: 'Layers are merged in list order: the first enabled layer sets the
-      output size, and later layers are composited on top. Drag Texture2D assets
-      into this window to add them.'
+    translate: 'The container asset itself is a Texture2D and can be assigned directly
+      to Material texture slots. Layers are merged in list order: the first enabled
+      layer sets the output size, and later layers are composited on top. Changes
+      reimport the texture automatically; drag Texture2D assets here to add layers.'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -828,27 +829,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.output
-    translate: Baked Texture
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.no_output
-    translate: No baked texture yet.
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.bake
-    translate: Bake Texture
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.ping_output
-    translate: Ping Baked Texture
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.baked
-    translate: Baked.
+    translate: Texture
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -857,29 +838,8 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.error_no_layers
-    translate: Add at least one enabled layer with a texture.
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.error_no_output
-    translate: The container is not saved in the project, so it has no output path.
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.error_import
-    translate: Failed to import the baked texture.
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.error_no_container
     translate: Select a Texture Container asset first.
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.error_output_is_layer
-    translate: The output path points at one of the source layers. Choose another
-      path.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1080,6 +1040,26 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.animator_parameter.key_summary
     translate: 'Frame {0} ({1:0.###} s): {2:0.###}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.ping_asset
+    translate: Ping Texture
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.not_container
+    translate: The selected asset is not a .texcontainer texture container.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_save
+    translate: Failed to save the texture container.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_container_layer
+    translate: A texture container cannot be used as a layer.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

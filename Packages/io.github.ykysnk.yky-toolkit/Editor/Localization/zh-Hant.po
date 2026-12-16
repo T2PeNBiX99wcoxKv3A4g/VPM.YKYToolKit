@@ -454,7 +454,7 @@ msgid "label.texture_container.add"
 msgstr "新增"
 
 msgid "label.texture_container.hint"
-msgstr "圖層依清單順序合併：第一個啟用的圖層決定輸出尺寸，後續圖層疊加在上方。可將 Texture2D 拖入此視窗以新增圖層。"
+msgstr "容器資產本身就是一個 Texture2D，可直接放入材質的貼圖槽。圖層依清單順序合併：第一個啟用的圖層決定輸出尺寸，後續圖層疊加在上方。修改後會自動重新匯入；可將 Texture2D 拖入此處新增圖層。"
 
 msgid "label.texture_container.layers"
 msgstr "圖層"
@@ -484,37 +484,13 @@ msgid "label.texture_container.no_layers"
 msgstr "尚無圖層。請在上方選擇 Texture2D 並按新增，或將貼圖拖入此處。"
 
 msgid "label.texture_container.output"
-msgstr "烘焙後的貼圖"
-
-msgid "label.texture_container.no_output"
-msgstr "尚未烘焙貼圖。"
-
-msgid "label.texture_container.bake"
-msgstr "烘焙貼圖"
-
-msgid "label.texture_container.ping_output"
-msgstr "定位烘焙貼圖"
-
-msgid "label.texture_container.baked"
-msgstr "烘焙完成。"
+msgstr "貼圖"
 
 msgid "label.texture_container.open"
 msgstr "開啟貼圖容器編輯器"
 
-msgid "label.texture_container.error_no_layers"
-msgstr "請至少新增一個已啟用且包含貼圖的圖層。"
-
-msgid "label.texture_container.error_no_output"
-msgstr "容器尚未儲存在專案中，因此沒有輸出路徑。"
-
-msgid "label.texture_container.error_import"
-msgstr "匯入烘焙貼圖失敗。"
-
 msgid "label.texture_container.error_no_container"
 msgstr "請先選擇 Texture Container 資產。"
-
-msgid "label.texture_container.error_output_is_layer"
-msgstr "輸出路徑與某個來源圖層相同，請選擇其他路徑。"
 
 msgid "label.folder_icon.folder"
 msgstr "資料夾"
@@ -632,4 +608,16 @@ msgstr "影格 {0} = {1:0.###} 秒（{2:0.###} fps，片段長度 {3:0.###} 秒�
 
 msgid "label.animator_parameter.key_summary"
 msgstr "影格 {0}（{1:0.###} 秒）：{2:0.###}"
+
+msgid "label.texture_container.ping_asset"
+msgstr "定位貼圖"
+
+msgid "label.texture_container.not_container"
+msgstr "所選資產不是 .texcontainer 貼圖容器。"
+
+msgid "label.texture_container.error_save"
+msgstr "儲存貼圖容器失敗。"
+
+msgid "label.texture_container.error_container_layer"
+msgstr "不能將貼圖容器用作圖層。"
 

@@ -767,8 +767,8 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.hint
-    translate: "\u5716\u5C64\u4F9D\u6E05\u55AE\u9806\u5E8F\u5408\u4F75\uFF1A\u7B2C\u4E00\u500B\u555F\u7528\u7684\u5716\u5C64\u6C7A\u5B9A\u8F38\u51FA\u5C3A\u5BF8\uFF0C\u5F8C\u7E8C\u5716\u5C64\u758A\u52A0\u5728\u4E0A\u65B9\u3002\u53EF\u5C07
-      Texture2D \u62D6\u5165\u6B64\u8996\u7A97\u4EE5\u65B0\u589E\u5716\u5C64\u3002"
+    translate: "\u5BB9\u5668\u8CC7\u7522\u672C\u8EAB\u5C31\u662F\u4E00\u500B Texture2D\uFF0C\u53EF\u76F4\u63A5\u653E\u5165\u6750\u8CEA\u7684\u8CBC\u5716\u69FD\u3002\u5716\u5C64\u4F9D\u6E05\u55AE\u9806\u5E8F\u5408\u4F75\uFF1A\u7B2C\u4E00\u500B\u555F\u7528\u7684\u5716\u5C64\u6C7A\u5B9A\u8F38\u51FA\u5C3A\u5BF8\uFF0C\u5F8C\u7E8C\u5716\u5C64\u758A\u52A0\u5728\u4E0A\u65B9\u3002\u4FEE\u6539\u5F8C\u6703\u81EA\u52D5\u91CD\u65B0\u532F\u5165\uFF1B\u53EF\u5C07
+      Texture2D \u62D6\u5165\u6B64\u8655\u65B0\u589E\u5716\u5C64\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -819,27 +819,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.output
-    translate: "\u70D8\u7119\u5F8C\u7684\u8CBC\u5716"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.no_output
-    translate: "\u5C1A\u672A\u70D8\u7119\u8CBC\u5716\u3002"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.bake
-    translate: "\u70D8\u7119\u8CBC\u5716"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.ping_output
-    translate: "\u5B9A\u4F4D\u70D8\u7119\u8CBC\u5716"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.baked
-    translate: "\u70D8\u7119\u5B8C\u6210\u3002"
+    translate: "\u8CBC\u5716"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -848,28 +828,8 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.error_no_layers
-    translate: "\u8ACB\u81F3\u5C11\u65B0\u589E\u4E00\u500B\u5DF2\u555F\u7528\u4E14\u5305\u542B\u8CBC\u5716\u7684\u5716\u5C64\u3002"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.error_no_output
-    translate: "\u5BB9\u5668\u5C1A\u672A\u5132\u5B58\u5728\u5C08\u6848\u4E2D\uFF0C\u56E0\u6B64\u6C92\u6709\u8F38\u51FA\u8DEF\u5F91\u3002"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.error_import
-    translate: "\u532F\u5165\u70D8\u7119\u8CBC\u5716\u5931\u6557\u3002"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.error_no_container
     translate: "\u8ACB\u5148\u9078\u64C7 Texture Container \u8CC7\u7522\u3002"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.error_output_is_layer
-    translate: "\u8F38\u51FA\u8DEF\u5F91\u8207\u67D0\u500B\u4F86\u6E90\u5716\u5C64\u76F8\u540C\uFF0C\u8ACB\u9078\u64C7\u5176\u4ED6\u8DEF\u5F91\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1071,6 +1031,26 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.animator_parameter.key_summary
     translate: "\u5F71\u683C {0}\uFF08{1:0.###} \u79D2\uFF09\uFF1A{2:0.###}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.ping_asset
+    translate: "\u5B9A\u4F4D\u8CBC\u5716"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.not_container
+    translate: "\u6240\u9078\u8CC7\u7522\u4E0D\u662F .texcontainer \u8CBC\u5716\u5BB9\u5668\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_save
+    translate: "\u5132\u5B58\u8CBC\u5716\u5BB9\u5668\u5931\u6557\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_container_layer
+    translate: "\u4E0D\u80FD\u5C07\u8CBC\u5716\u5BB9\u5668\u7528\u4F5C\u5716\u5C64\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

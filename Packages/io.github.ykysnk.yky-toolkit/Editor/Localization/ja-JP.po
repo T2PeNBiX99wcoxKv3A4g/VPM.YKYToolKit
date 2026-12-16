@@ -454,7 +454,7 @@ msgid "label.texture_container.add"
 msgstr "追加"
 
 msgid "label.texture_container.hint"
-msgstr "レイヤーは一覧の順で合成されます。最初の有効なレイヤーが出力サイズを決め、後ろのレイヤーが上に重ねられます。Texture2D をこのウィンドウにドラッグして追加できます。"
+msgstr "コンテナアセット自体が Texture2D なので、マテリアルのテクスチャスロットに直接割り当てられます。レイヤーは一覧の順で合成され、最初の有効なレイヤーが出力サイズを決め、後ろのレイヤーほど上に重なります。変更は自動的に再インポートされます。Texture2D をここへドラッグして追加できます。"
 
 msgid "label.texture_container.layers"
 msgstr "レイヤー"
@@ -484,37 +484,13 @@ msgid "label.texture_container.no_layers"
 msgstr "レイヤーがありません。上の Texture2D を選んで追加を押すか、テクスチャをここへドラッグしてください。"
 
 msgid "label.texture_container.output"
-msgstr "ベイク結果テクスチャ"
-
-msgid "label.texture_container.no_output"
-msgstr "まだベイクされていません。"
-
-msgid "label.texture_container.bake"
-msgstr "テクスチャをベイク"
-
-msgid "label.texture_container.ping_output"
-msgstr "ベイク結果を表示"
-
-msgid "label.texture_container.baked"
-msgstr "ベイクしました。"
+msgstr "テクスチャ"
 
 msgid "label.texture_container.open"
 msgstr "テクスチャコンテナエディタを開く"
 
-msgid "label.texture_container.error_no_layers"
-msgstr "テクスチャのある有効なレイヤーを 1 つ以上追加してください。"
-
-msgid "label.texture_container.error_no_output"
-msgstr "コンテナがプロジェクトに保存されていないため、出力先がありません。"
-
-msgid "label.texture_container.error_import"
-msgstr "ベイクしたテクスチャのインポートに失敗しました。"
-
 msgid "label.texture_container.error_no_container"
 msgstr "先に Texture Container アセットを選択してください。"
-
-msgid "label.texture_container.error_output_is_layer"
-msgstr "出力先が元レイヤーの 1 つを指しています。別のパスを選んでください。"
 
 msgid "label.folder_icon.folder"
 msgstr "フォルダー"
@@ -632,4 +608,16 @@ msgstr "フレーム {0} = {1:0.###} 秒（{2:0.###} fps、クリップ長 {3:0.
 
 msgid "label.animator_parameter.key_summary"
 msgstr "フレーム {0} ({1:0.###} 秒): {2:0.###}"
+
+msgid "label.texture_container.ping_asset"
+msgstr "テクスチャを表示"
+
+msgid "label.texture_container.not_container"
+msgstr "選択したアセットは .texcontainer テクスチャコンテナではありません。"
+
+msgid "label.texture_container.error_save"
+msgstr "テクスチャコンテナの保存に失敗しました。"
+
+msgid "label.texture_container.error_container_layer"
+msgstr "テクスチャコンテナをレイヤーにすることはできません。"
 
