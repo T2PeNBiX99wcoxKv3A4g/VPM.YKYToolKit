@@ -18,6 +18,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal const int Two2 = One2 + Separator;
         internal const int Three2 = Two2 + Separator;
 
+        internal const int One3 = 500;
+        internal const int Two3 = One3 + Separator;
+        internal const int Three3 = Two3 + Separator;
+
         internal const long StopwatchWaitElapsedMilliseconds = 30;
 
         // Refs: https://discussions.unity.com/t/how-to-execute-menuitem-for-multiple-objects-once/91492/5

@@ -22,22 +22,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Image? _preview;
         private Label? _status;
 
-        internal static void Open(DefaultAsset? targetFolder)
-        {
-            var window = GetWindow<FolderIconWindow>();
-            window.titleContent = ToolkitIcons.Content(Title, "settings");
-            window.minSize = new Vector2(460, 300);
-            if (targetFolder != null)
-                window.folder = targetFolder;
-            window.Show();
-            // GetWindow may run CreateGUI before the folder is assigned, so refresh the built controls explicitly.
-            if (window._folderField != null)
-            {
-                window._folderField.SetValueWithoutNotify(window.folder);
-                window.LoadFromFolder();
-            }
-        }
-
         private void CreateGUI()
         {
             var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
@@ -87,6 +71,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _folderField.SetValueWithoutNotify(folder);
             LoadFromFolder();
+        }
+
+        internal static void Open(DefaultAsset? targetFolder)
+        {
+            var window = GetWindow<FolderIconWindow>();
+            window.titleContent = ToolkitIcons.Content(Title, "settings");
+            window.minSize = new(460, 300);
+            if (targetFolder != null)
+                window.folder = targetFolder;
+            window.Show();
+            // GetWindow may run CreateGUI before the folder is assigned, so refresh the built controls explicitly.
+            if (window._folderField != null)
+            {
+                window._folderField.SetValueWithoutNotify(window.folder);
+                window.LoadFromFolder();
+            }
         }
 
         private void LoadFromFolder()
@@ -176,7 +176,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void ShowError(string message) =>
             EditorUtility.DisplayDialog("YKY Toolkit", message, "OK");
 
-        [MenuItem("Assets/YKYToolkit/Edit Folder Icon...", false, Util.One)]
+        [MenuItem("Assets/YKYToolkit/Edit Folder Icon...", false, Util.One3)]
         private static void OpenFromContext()
         {
             if (Selection.activeObject is DefaultAsset folder)
@@ -194,7 +194,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static bool ValidateOpenFromContext() =>
             Selection.objects.Any(o => o is DefaultAsset && AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(o)));
 
-        [MenuItem("Tools/YKYToolkit/Folder Icon", false, Util.Three)]
+        [MenuItem("Tools/YKYToolkit/Folder Icon", false, Util.Three3)]
         private static void OpenFromTools()
         {
             var selected = Selection.activeObject as DefaultAsset;

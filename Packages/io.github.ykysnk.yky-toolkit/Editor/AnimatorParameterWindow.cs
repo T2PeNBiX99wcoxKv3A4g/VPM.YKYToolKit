@@ -24,77 +24,45 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const string UxmlPath = "Packages/io.github.ykysnk.yky-toolkit/Editor/AnimatorParameterWindow.uxml";
         private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        [SerializeField] private AnimationClip? clip;
-        [SerializeField] private AnimatorController? controller;
-
         private static readonly Type? AnimationWindowType = ReflectionUtils.FindType("UnityEditor.AnimationWindow");
+
         private static readonly PropertyInfo? AnimationClipProperty =
             AnimationWindowType?.GetProperty("animationClip", InstanceAny);
+
         private static readonly PropertyInfo? AnimationWindowStateProperty =
             AnimationWindowType?.GetProperty("state", InstanceAny);
+
         private static readonly PropertyInfo? AnimationWindowAnimEditorProperty =
             AnimationWindowType?.GetProperty("animEditor", InstanceAny);
 
+        [SerializeField] private AnimationClip? clip;
+        [SerializeField] private AnimatorController? controller;
+
         private ObjectField? _clipField;
-        private ObjectField? _controllerField;
-        private DropdownField? _parameterPicker;
-        private TextField? _parameterName;
-        private Label? _parameterHint;
-        private IntegerField? _frameField;
-        private FloatField? _valueField;
         private Toggle? _constantToggle;
-        private Label? _frameInfo;
+        private ObjectField? _controllerField;
+        private Label? _curveCount;
         private ScrollView? _curveList;
         private Label? _emptyCurves;
-        private Label? _curveCount;
-        private ScrollView? _keyList;
         private Label? _emptyKeys;
+        private IntegerField? _frameField;
+        private Label? _frameInfo;
+        private ScrollView? _keyList;
+        private Label? _parameterHint;
+        private TextField? _parameterName;
+        private DropdownField? _parameterPicker;
         private Button? _removeCurve;
-        private Button? _setWholeClip;
-        private Button? _setKey;
 
         private string _selectedParameter = "";
+        private Button? _setKey;
+        private Button? _setWholeClip;
         private bool _syncing;
+        private FloatField? _valueField;
 
-        internal static void Open(AnimationClip? targetClip = null, AnimatorController? targetController = null)
-        {
-            var window = GetWindow<AnimatorParameterWindow>();
-            window.titleContent = ToolkitIcons.Content(Title, "settings");
-            window.minSize = new Vector2(620, 560);
-            if (targetClip != null) window.clip = targetClip;
-            if (targetController != null) window.controller = targetController;
-            window.Show();
-            // GetWindow may build the UI before the target is assigned, so push the fields into the built tree.
-            if (window._clipField != null) window._clipField.SetValueWithoutNotify(window.clip);
-            if (window._controllerField != null) window._controllerField.SetValueWithoutNotify(window.controller);
-            window.RefreshAll();
-        }
+        private float FrameRate => clip != null && clip.frameRate > 0f ? clip.frameRate : 60f;
 
-        internal static AnimationClip? GetClipFromAnimationWindow(object? window)
-        {
-            if (window == null) return null;
-            try
-            {
-                return AnimationClipProperty?.GetValue(window) as AnimationClip;
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        private static object? GetStateFromAnimEditor(object? animEditor)
-        {
-            if (animEditor == null) return null;
-            try
-            {
-                return animEditor.GetType().GetProperty("state", InstanceAny)?.GetValue(animEditor);
-            }
-            catch
-            {
-                return null;
-            }
-        }
+        private EditorCurveBinding SelectedBinding =>
+            EditorCurveBinding.FloatCurve("", typeof(Animator), _selectedParameter);
 
         private void CreateGUI()
         {
@@ -193,6 +161,46 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RefreshAll();
         }
 
+        internal static void Open(AnimationClip? targetClip = null, AnimatorController? targetController = null)
+        {
+            var window = GetWindow<AnimatorParameterWindow>();
+            window.titleContent = ToolkitIcons.Content(Title, "settings");
+            window.minSize = new Vector2(620, 560);
+            if (targetClip != null) window.clip = targetClip;
+            if (targetController != null) window.controller = targetController;
+            window.Show();
+            // GetWindow may build the UI before the target is assigned, so push the fields into the built tree.
+            if (window._clipField != null) window._clipField.SetValueWithoutNotify(window.clip);
+            if (window._controllerField != null) window._controllerField.SetValueWithoutNotify(window.controller);
+            window.RefreshAll();
+        }
+
+        internal static AnimationClip? GetClipFromAnimationWindow(object? window)
+        {
+            if (window == null) return null;
+            try
+            {
+                return AnimationClipProperty?.GetValue(window) as AnimationClip;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static object? GetStateFromAnimEditor(object? animEditor)
+        {
+            if (animEditor == null) return null;
+            try
+            {
+                return animEditor.GetType().GetProperty("state", InstanceAny)?.GetValue(animEditor);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         private static AnimationClip? FindInitialClip()
         {
             if (AnimationWindowType == null) return null;
@@ -249,7 +257,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var player = state.GetType().GetProperty("activeAnimationPlayer", InstanceAny)?.GetValue(state);
                 if (player is Animator animator && animator != null) return animator;
 
-                var root = state.GetType().GetProperty("activeRootGameObject", InstanceAny)?.GetValue(state) as GameObject;
+                var root = state.GetType().GetProperty("activeRootGameObject", InstanceAny)
+                    ?.GetValue(state) as GameObject;
                 return root != null ? root.GetComponent<Animator>() : null;
             }
             catch
@@ -316,11 +325,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             UpdateParameterHint();
             RefreshKeys();
         }
-
-        private float FrameRate => clip != null && clip.frameRate > 0f ? clip.frameRate : 60f;
-
-        private EditorCurveBinding SelectedBinding =>
-            EditorCurveBinding.FloatCurve("", typeof(Animator), _selectedParameter);
 
         private void UpdateFrameInfo()
         {
@@ -416,12 +420,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 summary.AddToClassList("anim-parameter-curve-row__summary");
                 row.Add(summary);
 
-                var edit = new Button { text = "label.animator_parameter.edit".S(), tooltip = "label.animator_parameter.edit_tooltip".S() };
+                var edit = new Button
+                {
+                    text = "label.animator_parameter.edit".S(),
+                    tooltip = "label.animator_parameter.edit_tooltip".S()
+                };
                 edit.AddToClassList("yky-button--small");
                 edit.clicked += () => SetSelectedParameter(name);
                 row.Add(edit);
 
-                var remove = new Button { text = "×", tooltip = "label.animator_parameter.remove_curve".S() };
+                var remove = new Button
+                {
+                    text = "×",
+                    tooltip = "label.animator_parameter.remove_curve".S()
+                };
                 remove.AddToClassList("anim-parameter-row__button");
                 remove.clicked += () => RemoveCurve(binding);
                 row.Add(remove);
@@ -457,7 +469,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 summary.AddToClassList("anim-parameter-key-row__summary");
                 row.Add(summary);
 
-                var remove = new Button { text = "×", tooltip = "label.animator_parameter.remove_key".S() };
+                var remove = new Button
+                {
+                    text = "×",
+                    tooltip = "label.animator_parameter.remove_key".S()
+                };
                 remove.AddToClassList("anim-parameter-row__button");
                 remove.clicked += () => RemoveKeyAt(index);
                 row.Add(remove);
@@ -586,7 +602,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             Open(selected ?? FindInitialClip());
         }
 
-        [MenuItem("Assets/YKYToolkit/Edit Animator Parameter Curves...", false, Util.One)]
+        [MenuItem("Assets/YKYToolkit/Edit Animator Parameter Curves...", false, Util.One3)]
         private static void OpenFromContext() =>
             Open(Selection.activeObject as AnimationClip);
 
