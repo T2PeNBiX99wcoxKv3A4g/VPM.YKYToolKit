@@ -30,7 +30,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             "Packages/io.github.ykysnk.yky-toolkit/Editor/DeleteHistoryWindow.uss",
             "Packages/io.github.ykysnk.yky-toolkit/Editor/ImportWatcherWindow.uss",
             "Packages/io.github.ykysnk.yky-toolkit/Editor/PreferencesPage.uss",
-            "Packages/io.github.ykysnk.yky-toolkit/Editor/TransformHelpWindow.uss"
+            "Packages/io.github.ykysnk.yky-toolkit/Editor/TransformHelpWindow.uss",
+            "Packages/io.github.ykysnk.yky-toolkit/Editor/FolderIconWindow.uss",
+            "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerWindow.uss",
+            "Packages/io.github.ykysnk.yky-toolkit/Editor/AnimatorParameterWindow.uss"
         };
 
         /// <summary>One <c>var(--yky-…, fallback)</c> call; every accent variable has a plain colour as its fallback.</summary>

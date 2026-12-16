@@ -444,3 +444,192 @@ msgstr "用於工具包與 Transform 檢視器的標題、醒目提示與按鈕�
 msgid "label.preferences_page.reset_appearance"
 msgstr "恢復預設主題色"
 
+msgid "label.texture_container.container"
+msgstr "容器"
+
+msgid "label.texture_container.add_layer"
+msgstr "新增圖層"
+
+msgid "label.texture_container.add"
+msgstr "新增"
+
+msgid "label.texture_container.hint"
+msgstr "圖層依清單順序合併：第一個啟用的圖層決定輸出尺寸，後續圖層疊加在上方。可將 Texture2D 拖入此視窗以新增圖層。"
+
+msgid "label.texture_container.layers"
+msgstr "圖層"
+
+msgid "label.texture_container.layer_enabled"
+msgstr "啟用圖層"
+
+msgid "label.texture_container.layer_blend"
+msgstr "混合模式"
+
+msgid "label.texture_container.layer_opacity"
+msgstr "不透明度"
+
+msgid "label.texture_container.move_up"
+msgstr "向上移動圖層"
+
+msgid "label.texture_container.move_down"
+msgstr "向下移動圖層"
+
+msgid "label.texture_container.remove_layer"
+msgstr "移除圖層"
+
+msgid "label.texture_container.clear"
+msgstr "清除"
+
+msgid "label.texture_container.no_layers"
+msgstr "尚無圖層。請在上方選擇 Texture2D 並按新增，或將貼圖拖入此處。"
+
+msgid "label.texture_container.output"
+msgstr "烘焙後的貼圖"
+
+msgid "label.texture_container.no_output"
+msgstr "尚未烘焙貼圖。"
+
+msgid "label.texture_container.bake"
+msgstr "烘焙貼圖"
+
+msgid "label.texture_container.ping_output"
+msgstr "定位烘焙貼圖"
+
+msgid "label.texture_container.baked"
+msgstr "烘焙完成。"
+
+msgid "label.texture_container.open"
+msgstr "開啟貼圖容器編輯器"
+
+msgid "label.texture_container.error_no_layers"
+msgstr "請至少新增一個已啟用且包含貼圖的圖層。"
+
+msgid "label.texture_container.error_no_output"
+msgstr "容器尚未儲存在專案中，因此沒有輸出路徑。"
+
+msgid "label.texture_container.error_import"
+msgstr "匯入烘焙貼圖失敗。"
+
+msgid "label.texture_container.error_no_container"
+msgstr "請先選擇 Texture Container 資產。"
+
+msgid "label.texture_container.error_output_is_layer"
+msgstr "輸出路徑與某個來源圖層相同，請選擇其他路徑。"
+
+msgid "label.folder_icon.folder"
+msgstr "資料夾"
+
+msgid "label.folder_icon.icon"
+msgstr "圖示"
+
+msgid "label.folder_icon.hint"
+msgstr "選擇專案內任意 Texture2D/PNG 後按套用。包含 foldericon.png 的資料夾也會自動顯示該圖示。"
+
+msgid "label.folder_icon.apply"
+msgstr "套用"
+
+msgid "label.folder_icon.clear"
+msgstr "清除"
+
+msgid "label.folder_icon.select_folder"
+msgstr "請選擇要編輯的資料夾。"
+
+msgid "label.folder_icon.assigned"
+msgstr "已在此視窗指定圖示。"
+
+msgid "label.folder_icon.from_convention"
+msgstr "正在使用資料夾內的 foldericon.png。"
+
+msgid "label.folder_icon.none"
+msgstr "尚未設定圖示。"
+
+msgid "label.folder_icon.ready"
+msgstr "按套用即可設定此圖示。"
+
+msgid "label.folder_icon.select_texture"
+msgstr "請先選擇圖示 Texture2D。"
+
+msgid "label.folder_icon.assign_failed"
+msgstr "無法儲存資料夾圖示設定。"
+
+msgid "label.animator_parameter.clip_and_controller"
+msgstr "動畫剪輯與 Animator Controller"
+
+msgid "label.animator_parameter.clip"
+msgstr "動畫剪輯"
+
+msgid "label.animator_parameter.controller"
+msgstr "Animator Controller"
+
+msgid "label.animator_parameter.clip_hint"
+msgstr "曲線會寫入根節點的 Animator 元件。Unity 官方僅支援用曲線驅動 Float 參數，其他類型可能被忽略或重設。"
+
+msgid "label.animator_parameter.curves"
+msgstr "現有的 Animator 參數曲線"
+
+msgid "label.animator_parameter.no_curves"
+msgstr "此剪輯中沒有 Animator 參數曲線。"
+
+msgid "label.animator_parameter.edit_curve"
+msgstr "新增/編輯參數曲線"
+
+msgid "label.animator_parameter.parameter_picker"
+msgstr "控制器中的參數"
+
+msgid "label.animator_parameter.parameter_name"
+msgstr "參數名稱"
+
+msgid "label.animator_parameter.frame"
+msgstr "影格"
+
+msgid "label.animator_parameter.value"
+msgstr "值"
+
+msgid "label.animator_parameter.constant"
+msgstr "階梯關鍵影格（常數）"
+
+msgid "label.animator_parameter.set_key"
+msgstr "新增/更新關鍵影格"
+
+msgid "label.animator_parameter.set_whole_clip"
+msgstr "套用到整個片段"
+
+msgid "label.animator_parameter.remove_curve"
+msgstr "移除曲線"
+
+msgid "label.animator_parameter.edit"
+msgstr "編輯"
+
+msgid "label.animator_parameter.edit_tooltip"
+msgstr "選擇此參數以新增關鍵影格"
+
+msgid "label.animator_parameter.keys"
+msgstr "所選參數的關鍵影格"
+
+msgid "label.animator_parameter.no_keys"
+msgstr "所選參數沒有關鍵影格。"
+
+msgid "label.animator_parameter.remove_key"
+msgstr "移除關鍵影格"
+
+msgid "label.animator_parameter.no_controller_hint"
+msgstr "未選擇 Animator Controller；將顯示所有 Animator 屬性的曲線。"
+
+msgid "label.animator_parameter.choose_parameter_hint"
+msgstr "請選擇或輸入參數名稱。"
+
+msgid "label.animator_parameter.missing_parameter_hint"
+msgstr "所選控制器中不存在此參數；Unity 會忽略該曲線。"
+
+msgid "label.animator_parameter.float_hint"
+msgstr "Float 參數：由此曲線驅動。"
+
+msgid "label.animator_parameter.non_float_hint"
+msgstr "Unity 官方僅支援 Float 參數；Boolean、Int 與 Trigger 曲線可能被忽略或重設。"
+
+msgid "label.animator_parameter.frame_info"
+msgstr "影格 {0} = {1:0.###} 秒（{2:0.###} fps，片段長度 {3:0.###} 秒）"
+
+msgid "label.animator_parameter.key_summary"
+msgstr "影格 {0}（{1:0.###} 秒）：{2:0.###}"
+

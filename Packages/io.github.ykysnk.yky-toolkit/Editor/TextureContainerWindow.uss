@@ -1,0 +1,78 @@
+/* Texture container window: the shared theme styles the cards, this sheet only lays out the rows. */
+
+.yky-texture-container {
+    padding: 10px;
+}
+
+.texture-layer {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 0;
+    padding: 2px 3px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+.texture-layer:hover {
+    background-color: var(--yky-accent-10, rgba(76, 141, 255, 0.10));
+}
+
+.texture-layer__index {
+    width: 22px;
+    min-width: 22px;
+    font-size: 10px;
+    -unity-text-align: middle-center;
+    color: rgba(160, 160, 160, 0.9);
+}
+
+.texture-layer__enabled {
+    width: 22px;
+    margin: 0 6px 0 0;
+}
+
+.texture-layer__texture {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 140px;
+    margin: 0 4px 0 0;
+}
+
+.texture-layer__blend {
+    width: 110px;
+    min-width: 110px;
+    margin: 0 4px 0 0;
+}
+
+.texture-layer__opacity {
+    width: 110px;
+    min-width: 110px;
+    margin: 0 4px 0 0;
+}
+
+.texture-layer__button {
+    width: 22px;
+    min-width: 22px;
+    height: 20px;
+    min-height: 20px;
+    padding: 0;
+    margin: 0 0 0 2px;
+    font-size: 12px;
+    -unity-text-align: middle-center;
+}
+
+.texture-container__preview {
+    width: 160px;
+    height: 160px;
+    min-width: 160px;
+    min-height: 160px;
+    margin-right: 10px;
+    background-color: rgba(0, 0, 0, 0.25);
+    border-width: 1px;
+    border-color: rgba(128, 128, 128, 0.35);
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+}

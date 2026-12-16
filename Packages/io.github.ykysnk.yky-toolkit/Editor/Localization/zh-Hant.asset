@@ -751,5 +751,328 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.container
+    translate: "\u5BB9\u5668"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.add_layer
+    translate: "\u65B0\u589E\u5716\u5C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.add
+    translate: "\u65B0\u589E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.hint
+    translate: "\u5716\u5C64\u4F9D\u6E05\u55AE\u9806\u5E8F\u5408\u4F75\uFF1A\u7B2C\u4E00\u500B\u555F\u7528\u7684\u5716\u5C64\u6C7A\u5B9A\u8F38\u51FA\u5C3A\u5BF8\uFF0C\u5F8C\u7E8C\u5716\u5C64\u758A\u52A0\u5728\u4E0A\u65B9\u3002\u53EF\u5C07
+      Texture2D \u62D6\u5165\u6B64\u8996\u7A97\u4EE5\u65B0\u589E\u5716\u5C64\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layers
+    translate: "\u5716\u5C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layer_enabled
+    translate: "\u555F\u7528\u5716\u5C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layer_blend
+    translate: "\u6DF7\u5408\u6A21\u5F0F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layer_opacity
+    translate: "\u4E0D\u900F\u660E\u5EA6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.move_up
+    translate: "\u5411\u4E0A\u79FB\u52D5\u5716\u5C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.move_down
+    translate: "\u5411\u4E0B\u79FB\u52D5\u5716\u5C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.remove_layer
+    translate: "\u79FB\u9664\u5716\u5C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.clear
+    translate: "\u6E05\u9664"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.no_layers
+    translate: "\u5C1A\u7121\u5716\u5C64\u3002\u8ACB\u5728\u4E0A\u65B9\u9078\u64C7
+      Texture2D \u4E26\u6309\u65B0\u589E\uFF0C\u6216\u5C07\u8CBC\u5716\u62D6\u5165\u6B64\u8655\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.output
+    translate: "\u70D8\u7119\u5F8C\u7684\u8CBC\u5716"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.no_output
+    translate: "\u5C1A\u672A\u70D8\u7119\u8CBC\u5716\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.bake
+    translate: "\u70D8\u7119\u8CBC\u5716"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.ping_output
+    translate: "\u5B9A\u4F4D\u70D8\u7119\u8CBC\u5716"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.baked
+    translate: "\u70D8\u7119\u5B8C\u6210\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.open
+    translate: "\u958B\u555F\u8CBC\u5716\u5BB9\u5668\u7DE8\u8F2F\u5668"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_no_layers
+    translate: "\u8ACB\u81F3\u5C11\u65B0\u589E\u4E00\u500B\u5DF2\u555F\u7528\u4E14\u5305\u542B\u8CBC\u5716\u7684\u5716\u5C64\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_no_output
+    translate: "\u5BB9\u5668\u5C1A\u672A\u5132\u5B58\u5728\u5C08\u6848\u4E2D\uFF0C\u56E0\u6B64\u6C92\u6709\u8F38\u51FA\u8DEF\u5F91\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_import
+    translate: "\u532F\u5165\u70D8\u7119\u8CBC\u5716\u5931\u6557\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_no_container
+    translate: "\u8ACB\u5148\u9078\u64C7 Texture Container \u8CC7\u7522\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_output_is_layer
+    translate: "\u8F38\u51FA\u8DEF\u5F91\u8207\u67D0\u500B\u4F86\u6E90\u5716\u5C64\u76F8\u540C\uFF0C\u8ACB\u9078\u64C7\u5176\u4ED6\u8DEF\u5F91\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.folder
+    translate: "\u8CC7\u6599\u593E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.icon
+    translate: "\u5716\u793A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.hint
+    translate: "\u9078\u64C7\u5C08\u6848\u5167\u4EFB\u610F Texture2D/PNG \u5F8C\u6309\u5957\u7528\u3002\u5305\u542B
+      foldericon.png \u7684\u8CC7\u6599\u593E\u4E5F\u6703\u81EA\u52D5\u986F\u793A\u8A72\u5716\u793A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.apply
+    translate: "\u5957\u7528"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.clear
+    translate: "\u6E05\u9664"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.select_folder
+    translate: "\u8ACB\u9078\u64C7\u8981\u7DE8\u8F2F\u7684\u8CC7\u6599\u593E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.assigned
+    translate: "\u5DF2\u5728\u6B64\u8996\u7A97\u6307\u5B9A\u5716\u793A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.from_convention
+    translate: "\u6B63\u5728\u4F7F\u7528\u8CC7\u6599\u593E\u5167\u7684 foldericon.png\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.none
+    translate: "\u5C1A\u672A\u8A2D\u5B9A\u5716\u793A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.ready
+    translate: "\u6309\u5957\u7528\u5373\u53EF\u8A2D\u5B9A\u6B64\u5716\u793A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.select_texture
+    translate: "\u8ACB\u5148\u9078\u64C7\u5716\u793A Texture2D\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.assign_failed
+    translate: "\u7121\u6CD5\u5132\u5B58\u8CC7\u6599\u593E\u5716\u793A\u8A2D\u5B9A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.clip_and_controller
+    translate: "\u52D5\u756B\u526A\u8F2F\u8207 Animator Controller"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.clip
+    translate: "\u52D5\u756B\u526A\u8F2F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.controller
+    translate: Animator Controller
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.clip_hint
+    translate: "\u66F2\u7DDA\u6703\u5BEB\u5165\u6839\u7BC0\u9EDE\u7684 Animator \u5143\u4EF6\u3002Unity
+      \u5B98\u65B9\u50C5\u652F\u63F4\u7528\u66F2\u7DDA\u9A45\u52D5 Float \u53C3\u6578\uFF0C\u5176\u4ED6\u985E\u578B\u53EF\u80FD\u88AB\u5FFD\u7565\u6216\u91CD\u8A2D\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.curves
+    translate: "\u73FE\u6709\u7684 Animator \u53C3\u6578\u66F2\u7DDA"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.no_curves
+    translate: "\u6B64\u526A\u8F2F\u4E2D\u6C92\u6709 Animator \u53C3\u6578\u66F2\u7DDA\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.edit_curve
+    translate: "\u65B0\u589E/\u7DE8\u8F2F\u53C3\u6578\u66F2\u7DDA"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.parameter_picker
+    translate: "\u63A7\u5236\u5668\u4E2D\u7684\u53C3\u6578"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.parameter_name
+    translate: "\u53C3\u6578\u540D\u7A31"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.frame
+    translate: "\u5F71\u683C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.value
+    translate: "\u503C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.constant
+    translate: "\u968E\u68AF\u95DC\u9375\u5F71\u683C\uFF08\u5E38\u6578\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.set_key
+    translate: "\u65B0\u589E/\u66F4\u65B0\u95DC\u9375\u5F71\u683C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.set_whole_clip
+    translate: "\u5957\u7528\u5230\u6574\u500B\u7247\u6BB5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.remove_curve
+    translate: "\u79FB\u9664\u66F2\u7DDA"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.edit
+    translate: "\u7DE8\u8F2F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.edit_tooltip
+    translate: "\u9078\u64C7\u6B64\u53C3\u6578\u4EE5\u65B0\u589E\u95DC\u9375\u5F71\u683C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.keys
+    translate: "\u6240\u9078\u53C3\u6578\u7684\u95DC\u9375\u5F71\u683C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.no_keys
+    translate: "\u6240\u9078\u53C3\u6578\u6C92\u6709\u95DC\u9375\u5F71\u683C\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.remove_key
+    translate: "\u79FB\u9664\u95DC\u9375\u5F71\u683C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.no_controller_hint
+    translate: "\u672A\u9078\u64C7 Animator Controller\uFF1B\u5C07\u986F\u793A\u6240\u6709
+      Animator \u5C6C\u6027\u7684\u66F2\u7DDA\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.choose_parameter_hint
+    translate: "\u8ACB\u9078\u64C7\u6216\u8F38\u5165\u53C3\u6578\u540D\u7A31\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.missing_parameter_hint
+    translate: "\u6240\u9078\u63A7\u5236\u5668\u4E2D\u4E0D\u5B58\u5728\u6B64\u53C3\u6578\uFF1BUnity
+      \u6703\u5FFD\u7565\u8A72\u66F2\u7DDA\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.float_hint
+    translate: "Float \u53C3\u6578\uFF1A\u7531\u6B64\u66F2\u7DDA\u9A45\u52D5\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.non_float_hint
+    translate: "Unity \u5B98\u65B9\u50C5\u652F\u63F4 Float \u53C3\u6578\uFF1BBoolean\u3001Int
+      \u8207 Trigger \u66F2\u7DDA\u53EF\u80FD\u88AB\u5FFD\u7565\u6216\u91CD\u8A2D\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.frame_info
+    translate: "\u5F71\u683C {0} = {1:0.###} \u79D2\uFF08{2:0.###} fps\uFF0C\u7247\u6BB5\u9577\u5EA6
+      {3:0.###} \u79D2\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.key_summary
+    translate: "\u5F71\u683C {0}\uFF08{1:0.###} \u79D2\uFF09\uFF1A{2:0.###}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

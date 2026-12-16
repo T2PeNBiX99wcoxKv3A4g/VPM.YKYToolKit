@@ -1,0 +1,49 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/AnimatorParameterWindow.uss?fileID=7433441132597879392&amp;guid=40ec7bd1f3168654c993d0934c1d5454&amp;type=3#AnimatorParameterWindow"/>
+    <ui:ScrollView class="root yky-anim-param">
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:Label text="label.animator_parameter.clip_and_controller" class="yky-section"/>
+                <ui:VisualElement class="yky-spacer"/>
+            </ui:VisualElement>
+            <uie:ObjectField name="clip" label="label.animator_parameter.clip"/>
+            <uie:ObjectField name="controller" label="label.animator_parameter.controller"/>
+            <ui:Label text="label.animator_parameter.clip_hint" class="yky-hint"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:Label text="label.animator_parameter.curves" class="yky-section"/>
+                <ui:Label name="curveCount" text="0" class="yky-count"/>
+                <ui:VisualElement class="yky-spacer"/>
+            </ui:VisualElement>
+            <ui:ScrollView name="curveList" class="yky-scroll"/>
+            <ui:Label name="emptyCurves" text="label.animator_parameter.no_curves" class="yky-list-empty"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:Label text="label.animator_parameter.edit_curve" class="yky-section"/>
+                <ui:VisualElement class="yky-spacer"/>
+            </ui:VisualElement>
+            <ui:DropdownField name="parameterPicker" label="label.animator_parameter.parameter_picker"/>
+            <ui:TextField name="parameterName" label="label.animator_parameter.parameter_name"/>
+            <ui:Label name="parameterHint" class="yky-hint"/>
+            <ui:VisualElement class="yky-row">
+                <ui:IntegerField name="frame" label="label.animator_parameter.frame" class="cell"/>
+                <ui:FloatField name="value" label="label.animator_parameter.value" class="cell"/>
+                <ui:Toggle name="constantTangent" label="label.animator_parameter.constant" class="cell"/>
+            </ui:VisualElement>
+            <ui:Label name="frameInfo" class="yky-hint"/>
+            <ui:VisualElement class="yky-row yky-row--end">
+                <ui:Button name="removeCurve" text="label.animator_parameter.remove_curve"/>
+                <ui:Button name="setWholeClip" text="label.animator_parameter.set_whole_clip"/>
+                <ui:Button name="setKey" text="label.animator_parameter.set_key" class="yky-button--primary"/>
+            </ui:VisualElement>
+            <ui:Label name="keysTitle" text="label.animator_parameter.keys" class="yky-list-title"/>
+            <ui:ScrollView name="keyList" class="yky-scroll"/>
+            <ui:Label name="emptyKeys" text="label.animator_parameter.no_keys" class="yky-list-empty"/>
+        </ui:VisualElement>
+    </ui:ScrollView>
+</ui:UXML>

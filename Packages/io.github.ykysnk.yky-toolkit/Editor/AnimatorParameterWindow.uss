@@ -1,0 +1,56 @@
+.yky-anim-param {
+    padding: 10px;
+}
+
+.anim-parameter-curve-row,
+.anim-parameter-key-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 0;
+    padding: 2px 4px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+.anim-parameter-curve-row:hover,
+.anim-parameter-key-row:hover {
+    background-color: var(--yky-accent-10, rgba(76, 141, 255, 0.10));
+}
+
+.anim-parameter-curve-row__name {
+    width: 180px;
+    min-width: 120px;
+    margin-right: 8px;
+    -unity-font-style: bold;
+    color: var(--yky-accent-text-strong, rgb(160, 195, 255));
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.anim-parameter-curve-row__summary {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 10px;
+    color: rgba(190, 190, 190, 0.95);
+    white-space: normal;
+}
+
+.anim-parameter-key-row__summary {
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 11px;
+    color: rgba(205, 205, 205, 0.95);
+}
+
+.anim-parameter-row__button {
+    width: 22px;
+    min-width: 22px;
+    height: 20px;
+    min-height: 20px;
+    padding: 0;
+    margin: 0 0 0 3px;
+    font-size: 12px;
+    -unity-text-align: middle-center;
+}

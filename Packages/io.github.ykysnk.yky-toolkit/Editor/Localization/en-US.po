@@ -444,3 +444,192 @@ msgstr "Used for section titles, highlights and buttons across the toolkit and t
 msgid "label.preferences_page.reset_appearance"
 msgstr "Reset the accent colour"
 
+msgid "label.texture_container.container"
+msgstr "Container"
+
+msgid "label.texture_container.add_layer"
+msgstr "Add layer"
+
+msgid "label.texture_container.add"
+msgstr "Add"
+
+msgid "label.texture_container.hint"
+msgstr "Layers are merged in list order: the first enabled layer sets the output size, and later layers are composited on top. Drag Texture2D assets into this window to add them."
+
+msgid "label.texture_container.layers"
+msgstr "Layers"
+
+msgid "label.texture_container.layer_enabled"
+msgstr "Enable layer"
+
+msgid "label.texture_container.layer_blend"
+msgstr "Blend mode"
+
+msgid "label.texture_container.layer_opacity"
+msgstr "Opacity"
+
+msgid "label.texture_container.move_up"
+msgstr "Move layer earlier"
+
+msgid "label.texture_container.move_down"
+msgstr "Move layer later"
+
+msgid "label.texture_container.remove_layer"
+msgstr "Remove layer"
+
+msgid "label.texture_container.clear"
+msgstr "Clear"
+
+msgid "label.texture_container.no_layers"
+msgstr "No layers yet. Pick a Texture2D above and press Add, or drag textures here."
+
+msgid "label.texture_container.output"
+msgstr "Baked Texture"
+
+msgid "label.texture_container.no_output"
+msgstr "No baked texture yet."
+
+msgid "label.texture_container.bake"
+msgstr "Bake Texture"
+
+msgid "label.texture_container.ping_output"
+msgstr "Ping Baked Texture"
+
+msgid "label.texture_container.baked"
+msgstr "Baked."
+
+msgid "label.texture_container.open"
+msgstr "Open Texture Container Editor"
+
+msgid "label.texture_container.error_no_layers"
+msgstr "Add at least one enabled layer with a texture."
+
+msgid "label.texture_container.error_no_output"
+msgstr "The container is not saved in the project, so it has no output path."
+
+msgid "label.texture_container.error_import"
+msgstr "Failed to import the baked texture."
+
+msgid "label.texture_container.error_no_container"
+msgstr "Select a Texture Container asset first."
+
+msgid "label.texture_container.error_output_is_layer"
+msgstr "The output path points at one of the source layers. Choose another path."
+
+msgid "label.folder_icon.folder"
+msgstr "Folder"
+
+msgid "label.folder_icon.icon"
+msgstr "Icon"
+
+msgid "label.folder_icon.hint"
+msgstr "Pick any Texture2D/PNG in the project and press Apply. A folder containing foldericon.png also shows that icon automatically."
+
+msgid "label.folder_icon.apply"
+msgstr "Apply"
+
+msgid "label.folder_icon.clear"
+msgstr "Clear"
+
+msgid "label.folder_icon.select_folder"
+msgstr "Select a folder to edit."
+
+msgid "label.folder_icon.assigned"
+msgstr "Assigned from this window."
+
+msgid "label.folder_icon.from_convention"
+msgstr "Using foldericon.png inside the folder."
+
+msgid "label.folder_icon.none"
+msgstr "No icon assigned."
+
+msgid "label.folder_icon.ready"
+msgstr "Press Apply to assign this icon."
+
+msgid "label.folder_icon.select_texture"
+msgstr "Select an icon Texture2D first."
+
+msgid "label.folder_icon.assign_failed"
+msgstr "Could not save the folder icon assignment."
+
+msgid "label.animator_parameter.clip_and_controller"
+msgstr "Animation Clip and Animator Controller"
+
+msgid "label.animator_parameter.clip"
+msgstr "Animation Clip"
+
+msgid "label.animator_parameter.controller"
+msgstr "Animator Controller"
+
+msgid "label.animator_parameter.clip_hint"
+msgstr "Curves are written to the Animator component at the root. Unity only officially animates Float parameters; other types may be ignored or reset."
+
+msgid "label.animator_parameter.curves"
+msgstr "Existing Animator Parameter Curves"
+
+msgid "label.animator_parameter.no_curves"
+msgstr "No Animator parameter curves in this clip."
+
+msgid "label.animator_parameter.edit_curve"
+msgstr "Add / Edit Parameter Curve"
+
+msgid "label.animator_parameter.parameter_picker"
+msgstr "Parameters in Controller"
+
+msgid "label.animator_parameter.parameter_name"
+msgstr "Parameter Name"
+
+msgid "label.animator_parameter.frame"
+msgstr "Frame"
+
+msgid "label.animator_parameter.value"
+msgstr "Value"
+
+msgid "label.animator_parameter.constant"
+msgstr "Step key (constant)"
+
+msgid "label.animator_parameter.set_key"
+msgstr "Add / Update Key"
+
+msgid "label.animator_parameter.set_whole_clip"
+msgstr "Set Whole Clip"
+
+msgid "label.animator_parameter.remove_curve"
+msgstr "Remove Curve"
+
+msgid "label.animator_parameter.edit"
+msgstr "Edit"
+
+msgid "label.animator_parameter.edit_tooltip"
+msgstr "Select this parameter for adding keys"
+
+msgid "label.animator_parameter.keys"
+msgstr "Keys of the Selected Parameter"
+
+msgid "label.animator_parameter.no_keys"
+msgstr "No keys for the selected parameter."
+
+msgid "label.animator_parameter.remove_key"
+msgstr "Remove key"
+
+msgid "label.animator_parameter.no_controller_hint"
+msgstr "No Animator Controller selected; curves are shown for all Animator properties."
+
+msgid "label.animator_parameter.choose_parameter_hint"
+msgstr "Choose or type a parameter name."
+
+msgid "label.animator_parameter.missing_parameter_hint"
+msgstr "This parameter is not in the selected controller; Unity will ignore the curve."
+
+msgid "label.animator_parameter.float_hint"
+msgstr "Float parameter: animated by this curve."
+
+msgid "label.animator_parameter.non_float_hint"
+msgstr "Unity only officially animates Float parameters; Boolean, Int and Trigger curves may be ignored or reset."
+
+msgid "label.animator_parameter.frame_info"
+msgstr "Frame {0} = {1:0.###} s ({2:0.###} fps, clip length {3:0.###} s)"
+
+msgid "label.animator_parameter.key_summary"
+msgstr "Frame {0} ({1:0.###} s): {2:0.###}"
+

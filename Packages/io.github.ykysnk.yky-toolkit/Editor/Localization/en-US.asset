@@ -759,5 +759,329 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.container
+    translate: Container
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.add_layer
+    translate: Add layer
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.add
+    translate: Add
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.hint
+    translate: 'Layers are merged in list order: the first enabled layer sets the
+      output size, and later layers are composited on top. Drag Texture2D assets
+      into this window to add them.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layers
+    translate: Layers
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layer_enabled
+    translate: Enable layer
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layer_blend
+    translate: Blend mode
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layer_opacity
+    translate: Opacity
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.move_up
+    translate: Move layer earlier
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.move_down
+    translate: Move layer later
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.remove_layer
+    translate: Remove layer
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.clear
+    translate: Clear
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.no_layers
+    translate: No layers yet. Pick a Texture2D above and press Add, or drag textures
+      here.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.output
+    translate: Baked Texture
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.no_output
+    translate: No baked texture yet.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.bake
+    translate: Bake Texture
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.ping_output
+    translate: Ping Baked Texture
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.baked
+    translate: Baked.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.open
+    translate: Open Texture Container Editor
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_no_layers
+    translate: Add at least one enabled layer with a texture.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_no_output
+    translate: The container is not saved in the project, so it has no output path.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_import
+    translate: Failed to import the baked texture.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_no_container
+    translate: Select a Texture Container asset first.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_output_is_layer
+    translate: The output path points at one of the source layers. Choose another
+      path.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.folder
+    translate: Folder
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.icon
+    translate: Icon
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.hint
+    translate: Pick any Texture2D/PNG in the project and press Apply. A folder containing
+      foldericon.png also shows that icon automatically.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.apply
+    translate: Apply
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.clear
+    translate: Clear
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.select_folder
+    translate: Select a folder to edit.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.assigned
+    translate: Assigned from this window.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.from_convention
+    translate: Using foldericon.png inside the folder.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.none
+    translate: No icon assigned.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.ready
+    translate: Press Apply to assign this icon.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.select_texture
+    translate: Select an icon Texture2D first.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.assign_failed
+    translate: Could not save the folder icon assignment.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.clip_and_controller
+    translate: Animation Clip and Animator Controller
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.clip
+    translate: Animation Clip
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.controller
+    translate: Animator Controller
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.clip_hint
+    translate: Curves are written to the Animator component at the root. Unity only
+      officially animates Float parameters; other types may be ignored or reset.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.curves
+    translate: Existing Animator Parameter Curves
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.no_curves
+    translate: No Animator parameter curves in this clip.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.edit_curve
+    translate: Add / Edit Parameter Curve
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.parameter_picker
+    translate: Parameters in Controller
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.parameter_name
+    translate: Parameter Name
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.frame
+    translate: Frame
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.value
+    translate: Value
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.constant
+    translate: Step key (constant)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.set_key
+    translate: Add / Update Key
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.set_whole_clip
+    translate: Set Whole Clip
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.remove_curve
+    translate: Remove Curve
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.edit
+    translate: Edit
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.edit_tooltip
+    translate: Select this parameter for adding keys
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.keys
+    translate: Keys of the Selected Parameter
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.no_keys
+    translate: No keys for the selected parameter.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.remove_key
+    translate: Remove key
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.no_controller_hint
+    translate: No Animator Controller selected; curves are shown for all Animator
+      properties.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.choose_parameter_hint
+    translate: Choose or type a parameter name.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.missing_parameter_hint
+    translate: This parameter is not in the selected controller; Unity will ignore
+      the curve.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.float_hint
+    translate: 'Float parameter: animated by this curve.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.non_float_hint
+    translate: Unity only officially animates Float parameters; Boolean, Int and
+      Trigger curves may be ignored or reset.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.frame_info
+    translate: Frame {0} = {1:0.###} s ({2:0.###} fps, clip length {3:0.###} s)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.key_summary
+    translate: 'Frame {0} ({1:0.###} s): {2:0.###}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 6e72198484143e7449ee76937982b4cc, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 220dc13c173d4294c93efe037715c538, type: 3}

@@ -444,3 +444,192 @@ msgstr "ツールキットと Transform インスペクターの見出し、強�
 msgid "label.preferences_page.reset_appearance"
 msgstr "アクセントカラーを既定値に戻す"
 
+msgid "label.texture_container.container"
+msgstr "コンテナ"
+
+msgid "label.texture_container.add_layer"
+msgstr "レイヤーを追加"
+
+msgid "label.texture_container.add"
+msgstr "追加"
+
+msgid "label.texture_container.hint"
+msgstr "レイヤーは一覧の順で合成されます。最初の有効なレイヤーが出力サイズを決め、後ろのレイヤーが上に重ねられます。Texture2D をこのウィンドウにドラッグして追加できます。"
+
+msgid "label.texture_container.layers"
+msgstr "レイヤー"
+
+msgid "label.texture_container.layer_enabled"
+msgstr "レイヤーを有効にする"
+
+msgid "label.texture_container.layer_blend"
+msgstr "合成モード"
+
+msgid "label.texture_container.layer_opacity"
+msgstr "不透明度"
+
+msgid "label.texture_container.move_up"
+msgstr "レイヤーを前へ移動"
+
+msgid "label.texture_container.move_down"
+msgstr "レイヤーを後ろへ移動"
+
+msgid "label.texture_container.remove_layer"
+msgstr "レイヤーを削除"
+
+msgid "label.texture_container.clear"
+msgstr "クリア"
+
+msgid "label.texture_container.no_layers"
+msgstr "レイヤーがありません。上の Texture2D を選んで追加を押すか、テクスチャをここへドラッグしてください。"
+
+msgid "label.texture_container.output"
+msgstr "ベイク結果テクスチャ"
+
+msgid "label.texture_container.no_output"
+msgstr "まだベイクされていません。"
+
+msgid "label.texture_container.bake"
+msgstr "テクスチャをベイク"
+
+msgid "label.texture_container.ping_output"
+msgstr "ベイク結果を表示"
+
+msgid "label.texture_container.baked"
+msgstr "ベイクしました。"
+
+msgid "label.texture_container.open"
+msgstr "テクスチャコンテナエディタを開く"
+
+msgid "label.texture_container.error_no_layers"
+msgstr "テクスチャのある有効なレイヤーを 1 つ以上追加してください。"
+
+msgid "label.texture_container.error_no_output"
+msgstr "コンテナがプロジェクトに保存されていないため、出力先がありません。"
+
+msgid "label.texture_container.error_import"
+msgstr "ベイクしたテクスチャのインポートに失敗しました。"
+
+msgid "label.texture_container.error_no_container"
+msgstr "先に Texture Container アセットを選択してください。"
+
+msgid "label.texture_container.error_output_is_layer"
+msgstr "出力先が元レイヤーの 1 つを指しています。別のパスを選んでください。"
+
+msgid "label.folder_icon.folder"
+msgstr "フォルダー"
+
+msgid "label.folder_icon.icon"
+msgstr "アイコン"
+
+msgid "label.folder_icon.hint"
+msgstr "プロジェクト内の任意の Texture2D/PNG を選んで適用してください。foldericon.png を含むフォルダーは自動的にそのアイコンになります。"
+
+msgid "label.folder_icon.apply"
+msgstr "適用"
+
+msgid "label.folder_icon.clear"
+msgstr "解除"
+
+msgid "label.folder_icon.select_folder"
+msgstr "編集するフォルダーを選択してください。"
+
+msgid "label.folder_icon.assigned"
+msgstr "このウィンドウで設定されたアイコンです。"
+
+msgid "label.folder_icon.from_convention"
+msgstr "フォルダー内の foldericon.png を使用しています。"
+
+msgid "label.folder_icon.none"
+msgstr "アイコンは設定されていません。"
+
+msgid "label.folder_icon.ready"
+msgstr "適用するとこのアイコンが設定されます。"
+
+msgid "label.folder_icon.select_texture"
+msgstr "アイコンの Texture2D を選択してください。"
+
+msgid "label.folder_icon.assign_failed"
+msgstr "フォルダーアイコンの設定を保存できませんでした。"
+
+msgid "label.animator_parameter.clip_and_controller"
+msgstr "アニメーションクリップと Animator Controller"
+
+msgid "label.animator_parameter.clip"
+msgstr "アニメーションクリップ"
+
+msgid "label.animator_parameter.controller"
+msgstr "Animator Controller"
+
+msgid "label.animator_parameter.clip_hint"
+msgstr "カーブはルートの Animator コンポーネントに書き込まれます。Unity が公式にアニメーションできるのは Float パラメーターのみで、他の型は無視またはリセットされる場合があります。"
+
+msgid "label.animator_parameter.curves"
+msgstr "既存の Animator パラメーターカーブ"
+
+msgid "label.animator_parameter.no_curves"
+msgstr "このクリップには Animator パラメーターカーブがありません。"
+
+msgid "label.animator_parameter.edit_curve"
+msgstr "パラメーターカーブを追加・編集"
+
+msgid "label.animator_parameter.parameter_picker"
+msgstr "コントローラーのパラメーター"
+
+msgid "label.animator_parameter.parameter_name"
+msgstr "パラメーター名"
+
+msgid "label.animator_parameter.frame"
+msgstr "フレーム"
+
+msgid "label.animator_parameter.value"
+msgstr "値"
+
+msgid "label.animator_parameter.constant"
+msgstr "ステップキー（一定）"
+
+msgid "label.animator_parameter.set_key"
+msgstr "キーを追加・更新"
+
+msgid "label.animator_parameter.set_whole_clip"
+msgstr "クリップ全体に設定"
+
+msgid "label.animator_parameter.remove_curve"
+msgstr "カーブを削除"
+
+msgid "label.animator_parameter.edit"
+msgstr "編集"
+
+msgid "label.animator_parameter.edit_tooltip"
+msgstr "キーを追加するパラメーターとして選択"
+
+msgid "label.animator_parameter.keys"
+msgstr "選択パラメーターのキー"
+
+msgid "label.animator_parameter.no_keys"
+msgstr "選択したパラメーターにキーがありません。"
+
+msgid "label.animator_parameter.remove_key"
+msgstr "キーを削除"
+
+msgid "label.animator_parameter.no_controller_hint"
+msgstr "Animator Controller が未選択です。すべての Animator プロパティのカーブを表示します。"
+
+msgid "label.animator_parameter.choose_parameter_hint"
+msgstr "パラメーター名を選択または入力してください。"
+
+msgid "label.animator_parameter.missing_parameter_hint"
+msgstr "このパラメーターは選択したコントローラーにありません。Unity はカーブを無視します。"
+
+msgid "label.animator_parameter.float_hint"
+msgstr "Float パラメーター：このカーブでアニメーションします。"
+
+msgid "label.animator_parameter.non_float_hint"
+msgstr "Unity が公式にアニメーションできるのは Float パラメーターのみです。Boolean・Int・Trigger のカーブは無視またはリセットされる場合があります。"
+
+msgid "label.animator_parameter.frame_info"
+msgstr "フレーム {0} = {1:0.###} 秒（{2:0.###} fps、クリップ長 {3:0.###} 秒）"
+
+msgid "label.animator_parameter.key_summary"
+msgstr "フレーム {0} ({1:0.###} 秒): {2:0.###}"
+
