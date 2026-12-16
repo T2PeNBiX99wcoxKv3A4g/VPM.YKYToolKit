@@ -445,7 +445,7 @@ msgid "label.preferences_page.reset_appearance"
 msgstr "恢复默认主题色"
 
 msgid "label.texture_container.hint"
-msgstr "将 Texture2D 拖入此列表可添加图层，也可使用下方的 + 按钮。图层按列表顺序合并：第一个启用的图层决定输出尺寸，后续图层叠加在上方。修改后会自动重新导入。"
+msgstr "将 Texture2D 拖入此列表可添加图层，也可使用下方的 + 按钮。图层按列表顺序合并：第一个启用的图层决定输出尺寸，后续图层叠加在上方。只有点击“应用”才会保存更改，“还原”会恢复到上次应用的状态。"
 
 msgid "label.texture_container.layers"
 msgstr "图层"
@@ -461,9 +461,6 @@ msgstr "不透明度"
 
 msgid "label.texture_container.clear"
 msgstr "清除"
-
-msgid "label.texture_container.output"
-msgstr "贴图"
 
 msgid "label.folder_icon.folder"
 msgstr "文件夹"
@@ -582,9 +579,6 @@ msgstr "帧 {0} = {1:0.###} 秒（{2:0.###} fps，片段长度 {3:0.###} 秒）"
 msgid "label.animator_parameter.key_summary"
 msgstr "帧 {0}（{1:0.###} 秒）：{2:0.###}"
 
-msgid "label.texture_container.ping_asset"
-msgstr "定位贴图"
-
 msgid "label.texture_container.error_save"
 msgstr "保存贴图容器失败。"
 
@@ -615,11 +609,8 @@ msgstr "各向异性等级"
 msgid "label.texture_container.compression"
 msgstr "压缩"
 
-msgid "label.texture_container.compression_quality"
-msgstr "压缩质量"
-
 msgid "label.texture_container.options_hint"
-msgstr "这些设置会在生成容器贴图时应用。颜色贴图应开启 sRGB，遮罩等数据贴图应关闭。DXT1 不支持平滑 Alpha；DXT5 与 BC7 会保留 Alpha，其中 BC7 质量最好。"
+msgstr "这些设置会在生成容器贴图时应用。平台覆盖选项卡会在该平台成为当前构建目标时生效。"
 
 msgid "label.texture_container.size_hint"
 msgstr "最大尺寸会在保持宽高比的前提下缩小输出，不会放大。非 2 的幂用于选择非 2 的幂尺寸的调整方式。"
@@ -689,4 +680,151 @@ msgstr "缩放算法"
 
 msgid "label.texture_container.swizzle"
 msgstr "通道重排"
+
+msgid "label.texture_container.advanced"
+msgstr "高级"
+
+msgid "label.texture_container.texture_type"
+msgstr "纹理类型"
+
+msgid "label.texture_container.texture_shape"
+msgstr "纹理形状"
+
+msgid "label.texture_container.virtual_texture_only"
+msgstr "仅虚拟纹理"
+
+msgid "label.texture_container.use_mipmap_limits"
+msgstr "使用 Mipmap 限制"
+
+msgid "label.texture_container.mipmap_limit_group"
+msgstr "Mipmap 限制组"
+
+msgid "label.texture_container.mipmap_limit_group_none"
+msgstr "无（使用全局 Mipmap 限制）"
+
+msgid "label.texture_container.mip_streaming"
+msgstr "Mip 流式加载"
+
+msgid "label.texture_container.priority"
+msgstr "优先级"
+
+msgid "label.texture_container.mipmap_filtering"
+msgstr "Mipmap 过滤"
+
+msgid "label.texture_container.preserve_coverage"
+msgstr "保留覆盖率"
+
+msgid "label.texture_container.alpha_cutoff"
+msgstr "Alpha 阈值"
+
+msgid "label.texture_container.replicate_border"
+msgstr "复制边缘"
+
+msgid "label.texture_container.fadeout_to_gray"
+msgstr "渐隐为灰色"
+
+msgid "label.texture_container.ignore_png_gamma"
+msgstr "忽略 PNG Gamma"
+
+msgid "label.texture_container.platform_settings"
+msgstr "平台设置"
+
+msgid "label.texture_container.platform_default"
+msgstr "默认"
+
+msgid "label.texture_container.platform_standalone"
+msgstr "独立平台"
+
+msgid "label.texture_container.platform_android"
+msgstr "Android"
+
+msgid "label.texture_container.platform_ios"
+msgstr "iOS"
+
+msgid "label.texture_container.format"
+msgstr "格式"
+
+msgid "label.texture_container.crunch_compression"
+msgstr "使用 Crunch 压缩"
+
+msgid "label.texture_container.override_standalone"
+msgstr "覆盖独立平台"
+
+msgid "label.texture_container.override_android"
+msgstr "覆盖 Android"
+
+msgid "label.texture_container.override_ios"
+msgstr "覆盖 iOS"
+
+msgid "label.texture_container.compressor_quality"
+msgstr "压缩质量"
+
+msgid "label.texture_container.etc2_fallback"
+msgstr "覆盖 ETC2 回退"
+
+msgid "label.texture_container.format_automatic"
+msgstr "自动"
+
+msgid "label.texture_container.format_dxt1"
+msgstr "RGB 压缩 DXT1"
+
+msgid "label.texture_container.format_dxt5"
+msgstr "RGBA 压缩 DXT5"
+
+msgid "label.texture_container.format_bc7"
+msgstr "RGBA 压缩 BC7"
+
+msgid "label.texture_container.format_rgba32"
+msgstr "RGBA 32 位"
+
+msgid "label.texture_container.format_rgb24"
+msgstr "RGB 24 位"
+
+msgid "label.texture_container.etc2_use_build_settings"
+msgstr "使用构建设置"
+
+msgid "label.texture_container.etc2_quality32"
+msgstr "32 位"
+
+msgid "label.texture_container.etc2_quality16"
+msgstr "16 位"
+
+msgid "label.texture_container.etc2_quality32_downscaled"
+msgstr "32 位缩小"
+
+msgid "label.texture_container.apply"
+msgstr "应用"
+
+msgid "label.texture_container.revert"
+msgstr "还原"
+
+msgid "label.texture_container.save"
+msgstr "保存"
+
+msgid "label.texture_container.dont_save"
+msgstr "不保存"
+
+msgid "label.texture_container.cancel"
+msgstr "取消"
+
+msgid "label.texture_container.unsaved"
+msgstr "有未保存的更改"
+
+msgid "label.texture_container.unsaved_title"
+msgstr "未保存的更改"
+
+msgid "label.texture_container.unsaved_prompt"
+msgstr "是否保存对 {0} 的更改？"
+
+msgid "label.texture_container.format_astc4x4"
+msgstr "RGB(A) 压缩 ASTC 4x4 块"
+
+msgid "label.texture_container.format_astc6x6"
+msgstr "RGB(A) 压缩 ASTC 6x6 块"
+
+msgid "label.texture_container.format_astc8x8"
+msgstr "RGB(A) 压缩 ASTC 8x8 块"
+
+msgid "label.texture_container.format_etc2"
+msgstr "RGB(A) 压缩 ETC2 8 位"
 

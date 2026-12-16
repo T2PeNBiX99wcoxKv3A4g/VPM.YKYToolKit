@@ -14,63 +14,16 @@
                          virtualization-method="DynamicHeight"
                          class="yky-list texture-container__layers"/>
             <ui:Label text="label.texture_container.hint" class="yky-hint"/>
-        </ui:VisualElement>
-
-        <ui:VisualElement class="yky-card">
-            <ui:VisualElement class="yky-card__title">
-                <ui:VisualElement class="yky-icon yky-icon--section"/>
-                <ui:Label text="label.texture_container.texture_options" class="yky-section"/>
-            </ui:VisualElement>
-            <ui:Toggle label="label.texture_container.srgb" name="sRGBColor"/>
-            <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerAlphaSource, io.github.ykysnk.yky-toolkit.Editor"
-                          name="alphaSource" label="label.texture_container.alpha_source"/>
-            <ui:Toggle label="label.texture_container.alpha_is_transparency" name="alphaIsTransparency"/>
-            <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerNpotScale, io.github.ykysnk.yky-toolkit.Editor"
-                          name="npotScale" label="label.texture_container.npot_scale"/>
-            <ui:Toggle label="label.texture_container.readable" name="readable"/>
-            <ui:Toggle label="label.texture_container.mipmaps" name="mipmaps"/>
-            <ui:DropdownField name="maxSize" label="label.texture_container.max_size"/>
-            <ui:Label text="label.texture_container.size_hint" class="yky-hint"/>
-            <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerResizeAlgorithm, io.github.ykysnk.yky-toolkit.Editor"
-                          name="resizeAlgorithm" label="label.texture_container.resize_algorithm"/>
-            <ui:EnumField type="UnityEngine.TextureWrapMode, UnityEngine.CoreModule" name="wrapMode"
-                          label="label.texture_container.wrap_mode"/>
-            <ui:EnumField type="UnityEngine.FilterMode, UnityEngine.CoreModule" name="filterMode"
-                          label="label.texture_container.filter_mode"/>
-            <ui:SliderInt label="label.texture_container.aniso_level" name="anisoLevel" low-value="0"
-                          high-value="16" show-input-field="true"/>
-            <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerCompression, io.github.ykysnk.yky-toolkit.Editor"
-                          name="compression" label="label.texture_container.compression"/>
-            <ui:EnumField type="UnityEditor.TextureCompressionQuality, UnityEditor.CoreModule"
-                          name="compressionQuality" label="label.texture_container.compression_quality"/>
-            <ui:Label text="label.texture_container.swizzle" class="texture-layer__section"/>
-            <ui:VisualElement class="texture-container__swizzle-row">
-                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerSwizzle, io.github.ykysnk.yky-toolkit.Editor"
-                              name="swizzleR" label="R" class="texture-container__swizzle"/>
-                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerSwizzle, io.github.ykysnk.yky-toolkit.Editor"
-                              name="swizzleG" label="G" class="texture-container__swizzle"/>
-                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerSwizzle, io.github.ykysnk.yky-toolkit.Editor"
-                              name="swizzleB" label="B" class="texture-container__swizzle"/>
-                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerSwizzle, io.github.ykysnk.yky-toolkit.Editor"
-                              name="swizzleA" label="A" class="texture-container__swizzle"/>
-            </ui:VisualElement>
             <ui:Label text="label.texture_container.options_hint" class="yky-hint"/>
         </ui:VisualElement>
 
-        <ui:VisualElement class="yky-card">
-            <ui:VisualElement class="yky-card__title">
-                <ui:VisualElement class="yky-icon yky-icon--section"/>
-                <ui:Label text="label.texture_container.output" class="yky-section"/>
-                <ui:VisualElement class="yky-spacer"/>
-                <ui:Button name="pingTexture" text="label.texture_container.ping_asset"/>
-            </ui:VisualElement>
-            <ui:VisualElement class="yky-row">
-                <ui:Image name="preview" class="texture-container__preview"/>
-                <ui:VisualElement class="yky-column">
-                    <ui:Label name="containerPath" class="yky-hint"/>
-                    <ui:Label name="status" class="yky-hint"/>
-                </ui:VisualElement>
-            </ui:VisualElement>
+        <ui:VisualElement name="optionsHost"/>
+
+        <ui:Label name="status" class="yky-hint"/>
+        <ui:VisualElement class="texture-container__footer">
+            <ui:VisualElement class="yky-spacer"/>
+            <ui:Button name="revert" text="label.texture_container.revert"/>
+            <ui:Button name="apply" text="label.texture_container.apply" class="yky-button--primary"/>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

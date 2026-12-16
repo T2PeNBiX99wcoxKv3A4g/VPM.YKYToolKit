@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -36,7 +35,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
     /// <summary>
     ///     The serialized JSON body of a <c>.ykymaskcontainer</c> file: four black-and-white mask sources packed into
-    ///     R, G, B and A, plus the size and texture options used to generate the resulting texture.
+    ///     R, G, B and A, plus the texture options used to generate the resulting texture.
     /// </summary>
     [Serializable]
     public sealed class TextureMaskData
@@ -47,23 +46,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public TextureMaskChannel a = new();
 
         // Masks are data textures, so sRGB and alpha transparency default to off and wrap to Clamp.
-        public bool sRGBColor = false;
-        public bool alphaIsTransparency = false;
-        public bool mipmaps = true;
-        public TextureWrapMode wrapMode = TextureWrapMode.Clamp;
-        public FilterMode filterMode = FilterMode.Bilinear;
-        public int anisoLevel = 1;
-        public TextureContainerCompression compression = TextureContainerCompression.None;
-        public TextureCompressionQuality compressionQuality = TextureCompressionQuality.Normal;
-        public TextureContainerAlphaSource alphaSource = TextureContainerAlphaSource.FromInput;
-        public TextureContainerNpotScale npotScale = TextureContainerNpotScale.None;
-        public bool readable = false;
-        public int maxSize = 2048;
-        public TextureContainerResizeAlgorithm resizeAlgorithm = TextureContainerResizeAlgorithm.Bilinear;
-        public TextureContainerSwizzle swizzleR = TextureContainerSwizzle.R;
-        public TextureContainerSwizzle swizzleG = TextureContainerSwizzle.G;
-        public TextureContainerSwizzle swizzleB = TextureContainerSwizzle.B;
-        public TextureContainerSwizzle swizzleA = TextureContainerSwizzle.A;
+        public TextureContainerTextureOptions options = TextureContainerTextureOptions.CreateMaskDefaults();
     }
 
     /// <summary>Reads and writes the JSON source of a <c>.ykymaskcontainer</c> asset and recognises mask containers.</summary>
@@ -87,20 +70,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             data.g ??= new TextureMaskChannel();
                             data.b ??= new TextureMaskChannel();
                             data.a ??= new TextureMaskChannel();
-                            if (!json.Contains("\"maxSize\""))
+                            if (!json.Contains("\"options\""))
                             {
-                                data.alphaSource = TextureContainerAlphaSource.FromInput;
-                                data.npotScale = TextureContainerNpotScale.None;
-                                data.readable = true;
-                                data.maxSize = 2048;
-                                data.resizeAlgorithm = TextureContainerResizeAlgorithm.Bilinear;
-                                data.swizzleR = TextureContainerSwizzle.R;
-                                data.swizzleG = TextureContainerSwizzle.G;
-                                data.swizzleB = TextureContainerSwizzle.B;
-                                data.swizzleA = TextureContainerSwizzle.A;
+                                data.options = TextureContainerLegacyOptions.Read(json, true);
+                            }
+                            else
+                            {
+                                data.options ??= TextureContainerTextureOptions.CreateMaskDefaults();
+                                data.options.Normalize();
                             }
 
-                            data.maxSize = TextureContainerTextureFactory.NormalizeMaxSize(data.maxSize);
                             return data;
                         }
                     }

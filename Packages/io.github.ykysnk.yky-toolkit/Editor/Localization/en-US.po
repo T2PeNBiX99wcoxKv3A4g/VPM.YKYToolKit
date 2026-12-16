@@ -445,7 +445,7 @@ msgid "label.preferences_page.reset_appearance"
 msgstr "Reset the accent colour"
 
 msgid "label.texture_container.hint"
-msgstr "Drag Texture2D assets into this list to add layers, or use the + button below. Layers are merged in list order; the first enabled layer sets the output size and later layers are composited on top. Changes reimport the texture automatically."
+msgstr "Drag Texture2D assets into this list to add layers, or use the + button below. Layers are merged in list order; the first enabled layer sets the output size and later layers are composited on top. Changes are saved only when Apply is pressed; Revert restores the last applied state."
 
 msgid "label.texture_container.layers"
 msgstr "Layers"
@@ -461,9 +461,6 @@ msgstr "Opacity"
 
 msgid "label.texture_container.clear"
 msgstr "Clear"
-
-msgid "label.texture_container.output"
-msgstr "Texture"
 
 msgid "label.folder_icon.folder"
 msgstr "Folder"
@@ -582,9 +579,6 @@ msgstr "Frame {0} = {1:0.###} s ({2:0.###} fps, clip length {3:0.###} s)"
 msgid "label.animator_parameter.key_summary"
 msgstr "Frame {0} ({1:0.###} s): {2:0.###}"
 
-msgid "label.texture_container.ping_asset"
-msgstr "Ping Texture"
-
 msgid "label.texture_container.error_save"
 msgstr "Failed to save the texture container."
 
@@ -615,11 +609,8 @@ msgstr "Aniso Level"
 msgid "label.texture_container.compression"
 msgstr "Compression"
 
-msgid "label.texture_container.compression_quality"
-msgstr "Compression Quality"
-
 msgid "label.texture_container.options_hint"
-msgstr "These settings are applied when the container texture is generated. sRGB should be on for color textures and off for data such as masks. DXT1 has no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality."
+msgstr "These settings are applied when the container texture is generated. Platform override tabs take effect when that platform is the active build target."
 
 msgid "label.texture_container.size_hint"
 msgstr "Max Size downsizes the output to fit while keeping its aspect ratio; it never upscales. Non-Power of 2 chooses how sizes that are not a power of two are adjusted."
@@ -689,4 +680,151 @@ msgstr "Resize Algorithm"
 
 msgid "label.texture_container.swizzle"
 msgstr "Swizzle"
+
+msgid "label.texture_container.advanced"
+msgstr "Advanced"
+
+msgid "label.texture_container.texture_type"
+msgstr "Texture Type"
+
+msgid "label.texture_container.texture_shape"
+msgstr "Texture Shape"
+
+msgid "label.texture_container.virtual_texture_only"
+msgstr "Virtual Texture Only"
+
+msgid "label.texture_container.use_mipmap_limits"
+msgstr "Use Mipmap Limits"
+
+msgid "label.texture_container.mipmap_limit_group"
+msgstr "Mipmap Limit Group"
+
+msgid "label.texture_container.mipmap_limit_group_none"
+msgstr "None (Use Global Mipmap Limit)"
+
+msgid "label.texture_container.mip_streaming"
+msgstr "Mip Streaming"
+
+msgid "label.texture_container.priority"
+msgstr "Priority"
+
+msgid "label.texture_container.mipmap_filtering"
+msgstr "Mipmap Filtering"
+
+msgid "label.texture_container.preserve_coverage"
+msgstr "Preserve Coverage"
+
+msgid "label.texture_container.alpha_cutoff"
+msgstr "Alpha Cutoff"
+
+msgid "label.texture_container.replicate_border"
+msgstr "Replicate Border"
+
+msgid "label.texture_container.fadeout_to_gray"
+msgstr "Fadeout to Gray"
+
+msgid "label.texture_container.ignore_png_gamma"
+msgstr "Ignore PNG Gamma"
+
+msgid "label.texture_container.platform_settings"
+msgstr "Platform Settings"
+
+msgid "label.texture_container.platform_default"
+msgstr "Default"
+
+msgid "label.texture_container.platform_standalone"
+msgstr "Standalone"
+
+msgid "label.texture_container.platform_android"
+msgstr "Android"
+
+msgid "label.texture_container.platform_ios"
+msgstr "iOS"
+
+msgid "label.texture_container.format"
+msgstr "Format"
+
+msgid "label.texture_container.crunch_compression"
+msgstr "Use Crunch Compression"
+
+msgid "label.texture_container.override_standalone"
+msgstr "Override For Standalone"
+
+msgid "label.texture_container.override_android"
+msgstr "Override For Android"
+
+msgid "label.texture_container.override_ios"
+msgstr "Override For iOS"
+
+msgid "label.texture_container.compressor_quality"
+msgstr "Compressor Quality"
+
+msgid "label.texture_container.etc2_fallback"
+msgstr "Override ETC2 Fallback"
+
+msgid "label.texture_container.format_automatic"
+msgstr "Automatic"
+
+msgid "label.texture_container.format_dxt1"
+msgstr "RGB Compressed DXT1"
+
+msgid "label.texture_container.format_dxt5"
+msgstr "RGBA Compressed DXT5"
+
+msgid "label.texture_container.format_bc7"
+msgstr "RGBA Compressed BC7"
+
+msgid "label.texture_container.format_rgba32"
+msgstr "RGBA 32 bit"
+
+msgid "label.texture_container.format_rgb24"
+msgstr "RGB 24 bit"
+
+msgid "label.texture_container.etc2_use_build_settings"
+msgstr "Use build settings"
+
+msgid "label.texture_container.etc2_quality32"
+msgstr "32-bit"
+
+msgid "label.texture_container.etc2_quality16"
+msgstr "16-bit"
+
+msgid "label.texture_container.etc2_quality32_downscaled"
+msgstr "32-bit downscaled"
+
+msgid "label.texture_container.apply"
+msgstr "Apply"
+
+msgid "label.texture_container.revert"
+msgstr "Revert"
+
+msgid "label.texture_container.save"
+msgstr "Save"
+
+msgid "label.texture_container.dont_save"
+msgstr "Don't Save"
+
+msgid "label.texture_container.cancel"
+msgstr "Cancel"
+
+msgid "label.texture_container.unsaved"
+msgstr "Unsaved changes"
+
+msgid "label.texture_container.unsaved_title"
+msgstr "Unsaved Changes"
+
+msgid "label.texture_container.unsaved_prompt"
+msgstr "Save changes to {0}?"
+
+msgid "label.texture_container.format_astc4x4"
+msgstr "RGB(A) Compressed ASTC 4x4 block"
+
+msgid "label.texture_container.format_astc6x6"
+msgstr "RGB(A) Compressed ASTC 6x6 block"
+
+msgid "label.texture_container.format_astc8x8"
+msgstr "RGB(A) Compressed ASTC 8x8 block"
+
+msgid "label.texture_container.format_etc2"
+msgstr "RGB(A) Compressed ETC2 8 bits"
 

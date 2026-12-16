@@ -11,8 +11,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         ///     Each channel reads the luminance of its mask (inverted when requested). Empty channels are 0. Width,
         ///     height, Max Size and Non-Power of 2 decide the output size, and resizing uses the container algorithm.
         /// </summary>
-        internal static Color32[] Render(TextureMaskData data, out int width, out int height)
+        internal static Color32[] Render(TextureMaskData data, TextureContainerPlatformSettings platform,
+            out int width, out int height)
         {
+            var options = data.options;
             var channels = new[] { data.r, data.g, data.b, data.a };
             var pixels = new Color32[4][];
             var sourceWidths = new int[4];
@@ -44,12 +46,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var desiredWidth = Mathf.Max(1, hasSource ? automaticWidth : 1);
             var desiredHeight = Mathf.Max(1, hasSource ? automaticHeight : 1);
             var (targetWidth, targetHeight) = TextureContainerTextureFactory.ComputeSize(desiredWidth, desiredHeight,
-                data.maxSize, data.npotScale);
+                platform.maxSize, options.npotScale);
             width = targetWidth;
             height = targetHeight;
 
             var output = new Color32[targetWidth * targetHeight];
-            var algorithm = data.resizeAlgorithm;
+            var algorithm = platform.resizeAlgorithm;
             var parallel = (long)targetWidth * targetHeight >= 65536;
 
             void ProcessRow(int y)

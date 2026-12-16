@@ -762,7 +762,8 @@ MonoBehaviour:
   - key: label.texture_container.hint
     translate: Drag Texture2D assets into this list to add layers, or use the + button
       below. Layers are merged in list order; the first enabled layer sets the output
-      size and later layers are composited on top. Changes reimport the texture automatically.
+      size and later layers are composited on top. Changes are saved only when Apply
+      is pressed; Revert restores the last applied state.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -788,11 +789,6 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.clear
     translate: Clear
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.output
-    translate: Texture
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -996,11 +992,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.ping_asset
-    translate: Ping Texture
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.error_save
     translate: Failed to save the texture container.
     tooltip: 
@@ -1051,15 +1042,9 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.compression_quality
-    translate: Compression Quality
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.options_hint
     translate: These settings are applied when the container texture is generated.
-      sRGB should be on for color textures and off for data such as masks. DXT1 has
-      no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality.
+      Platform override tabs take effect when that platform is the active build target.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1179,6 +1164,251 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.swizzle
     translate: Swizzle
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.advanced
+    translate: Advanced
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.texture_type
+    translate: Texture Type
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.texture_shape
+    translate: Texture Shape
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.virtual_texture_only
+    translate: Virtual Texture Only
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.use_mipmap_limits
+    translate: Use Mipmap Limits
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.mipmap_limit_group
+    translate: Mipmap Limit Group
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.mipmap_limit_group_none
+    translate: None (Use Global Mipmap Limit)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.mip_streaming
+    translate: Mip Streaming
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.priority
+    translate: Priority
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.mipmap_filtering
+    translate: Mipmap Filtering
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.preserve_coverage
+    translate: Preserve Coverage
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.alpha_cutoff
+    translate: Alpha Cutoff
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.replicate_border
+    translate: Replicate Border
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.fadeout_to_gray
+    translate: Fadeout to Gray
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.ignore_png_gamma
+    translate: Ignore PNG Gamma
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.platform_settings
+    translate: Platform Settings
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.platform_default
+    translate: Default
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.platform_standalone
+    translate: Standalone
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.platform_android
+    translate: Android
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.platform_ios
+    translate: iOS
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format
+    translate: Format
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.crunch_compression
+    translate: Use Crunch Compression
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.override_standalone
+    translate: Override For Standalone
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.override_android
+    translate: Override For Android
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.override_ios
+    translate: Override For iOS
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.compressor_quality
+    translate: Compressor Quality
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.etc2_fallback
+    translate: Override ETC2 Fallback
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_automatic
+    translate: Automatic
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_dxt1
+    translate: RGB Compressed DXT1
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_dxt5
+    translate: RGBA Compressed DXT5
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_bc7
+    translate: RGBA Compressed BC7
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_rgba32
+    translate: RGBA 32 bit
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_rgb24
+    translate: RGB 24 bit
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.etc2_use_build_settings
+    translate: Use build settings
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.etc2_quality32
+    translate: 32-bit
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.etc2_quality16
+    translate: 16-bit
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.etc2_quality32_downscaled
+    translate: 32-bit downscaled
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.apply
+    translate: Apply
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.revert
+    translate: Revert
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.save
+    translate: Save
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.dont_save
+    translate: Don't Save
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.cancel
+    translate: Cancel
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.unsaved
+    translate: Unsaved changes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.unsaved_title
+    translate: Unsaved Changes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.unsaved_prompt
+    translate: Save changes to {0}?
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_astc4x4
+    translate: RGB(A) Compressed ASTC 4x4 block
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_astc6x6
+    translate: RGB(A) Compressed ASTC 6x6 block
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_astc8x8
+    translate: RGB(A) Compressed ASTC 8x8 block
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.format_etc2
+    translate: RGB(A) Compressed ETC2 8 bits
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

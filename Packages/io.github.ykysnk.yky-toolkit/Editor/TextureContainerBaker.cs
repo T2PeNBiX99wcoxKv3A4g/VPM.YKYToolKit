@@ -17,8 +17,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static List<TextureContainerLayer> EnabledLayers(IEnumerable<TextureContainerLayer> layers) =>
             layers.Where(layer => layer != null && layer.enabled && layer.ResolveTexture() != null).ToList();
 
-        /// <summary>Merges the enabled layers in list order.</summary>
-        internal static Color32[] Render(TextureContainerData data, out int width, out int height)
+        /// <summary>Merges the enabled layers in list order using the resolved platform settings.</summary>
+        internal static Color32[] Render(TextureContainerData data, TextureContainerPlatformSettings platform,
+            out int width, out int height)
         {
             var enabled = EnabledLayers(data.layers);
             if (enabled.Count == 0) throw new InvalidOperationException("The container has no enabled layers.");
@@ -26,14 +27,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var firstTexture = enabled[0].ResolveTexture();
             if (firstTexture == null) throw new InvalidOperationException("The container has no enabled layers.");
 
+            var options = data.options;
             var firstSource = ReadPixels(firstTexture, out var firstWidth, out var firstHeight);
             var (targetWidth, targetHeight) = TextureContainerTextureFactory.ComputeSize(firstWidth, firstHeight,
-                data.maxSize, data.npotScale);
+                platform.maxSize, options.npotScale);
             width = targetWidth;
             height = targetHeight;
 
             var output = new Color32[targetWidth * targetHeight];
-            var algorithm = data.resizeAlgorithm;
+            var algorithm = platform.resizeAlgorithm;
             var parallel = (long)targetWidth * targetHeight >= 65536;
 
             for (var layerIndex = 0; layerIndex < enabled.Count; layerIndex++)

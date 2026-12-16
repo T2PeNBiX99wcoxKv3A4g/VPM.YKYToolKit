@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -68,43 +69,310 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        internal static Texture2D Create(string name, Color32[] pixels, int width, int height, bool sRGBColor,
-            bool alphaIsTransparency, bool mipmaps, TextureWrapMode wrapMode, FilterMode filterMode, int anisoLevel,
-            TextureContainerCompression compression, TextureCompressionQuality compressionQuality,
-            TextureContainerAlphaSource alphaSource, TextureContainerSwizzle swizzleR, TextureContainerSwizzle swizzleG,
-            TextureContainerSwizzle swizzleB, TextureContainerSwizzle swizzleA, bool readable)
+        internal static Texture2D Create(string name, Color32[] pixels, int width, int height,
+            TextureContainerTextureOptions options, TextureContainerPlatformSettings platform)
         {
-            ApplyAlphaAndSwizzle(pixels, alphaSource, swizzleR, swizzleG, swizzleB, swizzleA);
+            options.Normalize();
+            platform.Normalize();
 
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, mipmaps, !sRGBColor)
+            ApplyAlphaAndSwizzle(pixels, options.alphaSource, options.swizzleR, options.swizzleG, options.swizzleB,
+                options.swizzleA);
+
+            var isDefaultPlatform = ReferenceEquals(platform, options.defaultPlatform);
+            var format = ResolveFormat(options, platform, isDefaultPlatform, out var compressionQuality);
+            var hasMipmaps = options.mipmaps;
+            var baseFormat = format == TextureContainerFormat.RGB24 ? TextureFormat.RGB24 : TextureFormat.RGBA32;
+
+            var texture = new Texture2D(width, height, baseFormat, hasMipmaps, !options.sRGBColor)
             {
                 name = name,
-                wrapMode = wrapMode,
-                filterMode = filterMode,
-                anisoLevel = Mathf.Clamp(anisoLevel, 0, 16),
-                alphaIsTransparency = alphaIsTransparency
+                wrapMode = options.wrapMode,
+                filterMode = options.filterMode,
+                anisoLevel = Mathf.Clamp(options.anisoLevel, 0, 16),
+                alphaIsTransparency = options.alphaIsTransparency &&
+                                     options.alphaSource != TextureContainerAlphaSource.None
             };
-            texture.SetPixels32(pixels);
-            texture.Apply(mipmaps, false);
 
-            // Only formats verified in this Editor are passed to the native compressor; unsupported formats can
-            // crash the Editor. Tiny textures are left uncompressed because block compression needs 4x4 blocks.
-            if (compression != TextureContainerCompression.None && width >= 4 && height >= 4)
+            if (hasMipmaps)
             {
-                var format = compression switch
-                {
-                    TextureContainerCompression.DXT1 => TextureFormat.DXT1,
-                    TextureContainerCompression.DXT5 => TextureFormat.DXT5,
-                    TextureContainerCompression.BC7 => TextureFormat.BC7,
-                    _ => TextureFormat.RGBA32
-                };
-                EditorUtility.CompressTexture(texture, format, compressionQuality);
+                var levels = BuildMipChain(pixels, width, height, options);
+                for (var level = 0; level < levels.Count; level++)
+                    texture.SetPixels32(levels[level], level);
+                texture.Apply(false, false);
+            }
+            else
+            {
+                texture.SetPixels32(pixels);
+                texture.Apply(false, false);
             }
 
-            if (!readable)
-                texture.Apply(false, true);
+            // Only formats verified in this Editor are passed to the native compressor; unsupported formats can
+            // crash the Editor. Tiny textures are left uncompressed because block compression needs whole blocks.
+            var compressed = false;
+            var blockSize = format switch
+            {
+                TextureContainerFormat.ASTC4x4 => 4,
+                TextureContainerFormat.ASTC6x6 => 6,
+                TextureContainerFormat.ASTC8x8 => 8,
+                TextureContainerFormat.ETC2RGBA8 => 4,
+                TextureContainerFormat.DXT1 or TextureContainerFormat.DXT5 or TextureContainerFormat.BC7 => 4,
+                _ => 0
+            };
+            if (blockSize > 0 && width >= blockSize && height >= blockSize &&
+                width % blockSize == 0 && height % blockSize == 0)
+            {
+                var textureFormat = format switch
+                {
+                    TextureContainerFormat.DXT1 => TextureFormat.DXT1,
+                    TextureContainerFormat.DXT5 => TextureFormat.DXT5,
+                    TextureContainerFormat.BC7 => TextureFormat.BC7,
+                    TextureContainerFormat.ASTC4x4 => TextureFormat.ASTC_4x4,
+                    TextureContainerFormat.ASTC6x6 => TextureFormat.ASTC_6x6,
+                    TextureContainerFormat.ASTC8x8 => TextureFormat.ASTC_8x8,
+                    TextureContainerFormat.ETC2RGBA8 => TextureFormat.ETC2_RGBA8,
+                    _ => TextureFormat.RGBA32
+                };
+                EditorUtility.CompressTexture(texture, textureFormat, compressionQuality);
+                compressed = true;
+            }
 
+            if (!options.readable)
+                texture.Apply(false, true);
+            else if (compressed)
+                texture.Apply(false, false);
+
+            ApplySerializedProperties(texture, options);
             return texture;
+        }
+
+        private static TextureContainerFormat ResolveFormat(TextureContainerTextureOptions options,
+            TextureContainerPlatformSettings platform, bool isDefaultPlatform,
+            out TextureCompressionQuality compressionQuality)
+        {
+            if (isDefaultPlatform)
+            {
+                compressionQuality = platform.compression switch
+                {
+                    TextureContainerCompressionMode.HighQuality => TextureCompressionQuality.Best,
+                    TextureContainerCompressionMode.LowQuality => TextureCompressionQuality.Fast,
+                    TextureContainerCompressionMode.Uncompressed => TextureCompressionQuality.Normal,
+                    _ => platform.compressorQuality
+                };
+            }
+            else
+            {
+                compressionQuality = platform.compressorQuality;
+            }
+
+            if (platform.format != TextureContainerFormat.Automatic) return platform.format;
+
+            var hasAlpha = options.alphaSource != TextureContainerAlphaSource.None;
+            if (isDefaultPlatform)
+            {
+                return platform.compression switch
+                {
+                    TextureContainerCompressionMode.Uncompressed => TextureContainerFormat.RGBA32,
+                    TextureContainerCompressionMode.HighQuality => TextureContainerFormat.BC7,
+                    _ => hasAlpha ? TextureContainerFormat.DXT5 : TextureContainerFormat.DXT1
+                };
+            }
+
+            return platform.compressorQuality switch
+            {
+                TextureCompressionQuality.Best => TextureContainerFormat.BC7,
+                _ => hasAlpha ? TextureContainerFormat.DXT5 : TextureContainerFormat.DXT1
+            };
+        }
+
+        private static void ApplySerializedProperties(Texture2D texture, TextureContainerTextureOptions options)
+        {
+            var serialized = new SerializedObject(texture);
+            var ignoreLimit = serialized.FindProperty("m_IgnoreMipmapLimit");
+            if (ignoreLimit != null) ignoreLimit.boolValue = !options.useMipmapLimits;
+            var limitGroup = serialized.FindProperty("m_MipmapLimitGroupName");
+            if (limitGroup != null) limitGroup.stringValue = options.mipmapLimitGroup ?? "";
+            var streaming = serialized.FindProperty("m_StreamingMipmaps");
+            if (streaming != null) streaming.boolValue = options.mipStreaming && options.mipmaps;
+            var priority = serialized.FindProperty("m_StreamingMipmapsPriority");
+            if (priority != null) priority.intValue = Mathf.Clamp(options.streamingMipmapsPriority, 0, 255);
+            var vtOnly = serialized.FindProperty("m_VTOnly");
+            if (vtOnly != null) vtOnly.boolValue = options.virtualTextureOnly;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static List<Color32[]> BuildMipChain(Color32[] basePixels, int width, int height,
+            TextureContainerTextureOptions options)
+        {
+            var levels = new List<Color32[]> { basePixels };
+            var previous = basePixels;
+            var previousWidth = width;
+            var previousHeight = height;
+            var baseCoverage = options.preserveCoverage &&
+                               options.alphaSource != TextureContainerAlphaSource.None
+                ? ComputeCoverage(basePixels, options.alphaCutoff)
+                : -1f;
+
+            while (previousWidth > 1 || previousHeight > 1)
+            {
+                var nextWidth = Mathf.Max(1, previousWidth / 2);
+                var nextHeight = Mathf.Max(1, previousHeight / 2);
+                var next = Downsample(previous, previousWidth, previousHeight, nextWidth, nextHeight,
+                    options.mipmapFilter);
+                if (baseCoverage >= 0f)
+                    PreserveCoverage(next, baseCoverage);
+                levels.Add(next);
+                previous = next;
+                previousWidth = nextWidth;
+                previousHeight = nextHeight;
+            }
+
+            return levels;
+        }
+
+        private static float ComputeCoverage(Color32[] pixels, float cutoff)
+        {
+            if (pixels.Length == 0) return 0f;
+            var cutoffByte = Mathf.RoundToInt(Mathf.Clamp01(cutoff) * 255f);
+            var covered = 0;
+            for (var i = 0; i < pixels.Length; i++)
+                if (pixels[i].a >= cutoffByte) covered++;
+            return (float)covered / pixels.Length;
+        }
+
+        private static void PreserveCoverage(Color32[] pixels, float targetCoverage)
+        {
+            if (pixels.Length == 0) return;
+            var targetCount = Mathf.RoundToInt(Mathf.Clamp01(targetCoverage) * pixels.Length);
+            var histogram = new int[256];
+            for (var i = 0; i < pixels.Length; i++) histogram[pixels[i].a]++;
+
+            var threshold = 128;
+            var covered = 0;
+            var bestDifference = int.MaxValue;
+            for (var value = 255; value >= 0; value--)
+            {
+                covered += histogram[value];
+                var difference = Mathf.Abs(covered - targetCount);
+                if (difference >= bestDifference) continue;
+                bestDifference = difference;
+                threshold = value;
+            }
+
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                var pixel = pixels[i];
+                var alpha = pixel.a >= threshold ? (byte)255 : (byte)0;
+                pixels[i] = new Color32(pixel.r, pixel.g, pixel.b, alpha);
+            }
+        }
+
+        private static Color32[] Downsample(Color32[] source, int sourceWidth, int sourceHeight, int targetWidth,
+            int targetHeight, TextureContainerMipmapFilter filter)
+        {
+            var result = new Color32[targetWidth * targetHeight];
+            var parallel = (long)targetWidth * targetHeight >= 65536;
+
+            void ProcessRow(int y)
+            {
+                for (var x = 0; x < targetWidth; x++)
+                {
+                    result[y * targetWidth + x] = filter == TextureContainerMipmapFilter.Kaiser
+                        ? FilterKaiser(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y)
+                        : FilterBox(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y);
+                }
+            }
+
+            if (parallel) System.Threading.Tasks.Parallel.For(0, targetHeight, ProcessRow);
+            else for (var y = 0; y < targetHeight; y++) ProcessRow(y);
+            return result;
+        }
+
+        private static Color32 FilterBox(Color32[] source, int sw, int sh, int tw, int th, int x, int y)
+        {
+            var startX = Mathf.Clamp(Mathf.FloorToInt((float)x * sw / tw), 0, sw - 1);
+            var endX = Mathf.Clamp(Mathf.CeilToInt((float)(x + 1) * sw / tw) - 1, startX, sw - 1);
+            var startY = Mathf.Clamp(Mathf.FloorToInt((float)y * sh / th), 0, sh - 1);
+            var endY = Mathf.Clamp(Mathf.CeilToInt((float)(y + 1) * sh / th) - 1, startY, sh - 1);
+
+            var sum = Vector4.zero;
+            var count = 0;
+            for (var sy = startY; sy <= endY; sy++)
+            for (var sx = startX; sx <= endX; sx++)
+            {
+                var color = source[sy * sw + sx];
+                var alpha = color.a / 255f;
+                sum += new Vector4(color.r / 255f * alpha, color.g / 255f * alpha, color.b / 255f * alpha,
+                    alpha);
+                count++;
+            }
+
+            return ToColor(sum / count);
+        }
+
+        private static Color32 FilterKaiser(Color32[] source, int sw, int sh, int tw, int th, int x, int y)
+        {
+            var fx = (x + 0.5f) * sw / tw - 0.5f;
+            var fy = (y + 0.5f) * sh / th - 0.5f;
+            var baseX = Mathf.FloorToInt(fx);
+            var baseY = Mathf.FloorToInt(fy);
+            var tx = fx - baseX;
+            var ty = fy - baseY;
+
+            var sum = Vector4.zero;
+            var weightSum = 0f;
+            for (var j = -1; j <= 2; j++)
+            {
+                var wy = KaiserWeight(j - ty);
+                for (var i = -1; i <= 2; i++)
+                {
+                    var weight = KaiserWeight(i - tx) * wy;
+                    if (Mathf.Abs(weight) < 1e-6f) continue;
+                    var sx = Mathf.Clamp(baseX + i, 0, sw - 1);
+                    var sy = Mathf.Clamp(baseY + j, 0, sh - 1);
+                    var color = source[sy * sw + sx];
+                    var alpha = color.a / 255f;
+                    sum += new Vector4(color.r / 255f * alpha, color.g / 255f * alpha, color.b / 255f * alpha,
+                        alpha) * weight;
+                    weightSum += weight;
+                }
+            }
+
+            return Mathf.Abs(weightSum) < 1e-6f ? default : ToColor(sum / weightSum);
+        }
+
+        private static float KaiserWeight(float x)
+        {
+            const float radius = 2f;
+            const float alpha = 3f;
+            if (Mathf.Abs(x) >= radius) return 0f;
+            var sinc = Mathf.Abs(x) < 1e-5f ? 1f : Mathf.Sin(Mathf.PI * x) / (Mathf.PI * x);
+            var t = x / radius;
+            var window = BesselI0(alpha * Mathf.Sqrt(Mathf.Max(0f, 1f - t * t))) / BesselI0(alpha);
+            return sinc * window;
+        }
+
+        private static float BesselI0(float x)
+        {
+            var sum = 1f;
+            var term = 1f;
+            var halfX = x * 0.5f;
+            for (var k = 1; k <= 12; k++)
+            {
+                term *= halfX / k;
+                sum += term * term;
+            }
+
+            return sum;
+        }
+
+        private static Color32 ToColor(Vector4 value)
+        {
+            if (value.w <= 0f) return default;
+            return new Color(
+                Mathf.Clamp01(value.x / value.w),
+                Mathf.Clamp01(value.y / value.w),
+                Mathf.Clamp01(value.z / value.w),
+                Mathf.Clamp01(value.w));
         }
 
         private static void ApplyAlphaAndSwizzle(Color32[] pixels, TextureContainerAlphaSource alphaSource,

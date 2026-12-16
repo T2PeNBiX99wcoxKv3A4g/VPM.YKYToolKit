@@ -445,7 +445,7 @@ msgid "label.preferences_page.reset_appearance"
 msgstr "アクセントカラーを既定値に戻す"
 
 msgid "label.texture_container.hint"
-msgstr "Texture2D をこの一覧へドラッグしてレイヤーを追加するか、下の + ボタンを使用してください。レイヤーは一覧の順で合成され、最初の有効なレイヤーが出力サイズを決め、後ろのレイヤーほど上に重なります。変更は自動的に再インポートされます。"
+msgstr "Texture2D をこの一覧へドラッグしてレイヤーを追加するか、下の + ボタンを使用してください。レイヤーは一覧の順で合成され、最初の有効なレイヤーが出力サイズを決め、後ろのレイヤーほど上に重なります。変更は「適用」を押したときだけ保存され、「元に戻す」で最後に適用した状態へ戻ります。"
 
 msgid "label.texture_container.layers"
 msgstr "レイヤー"
@@ -461,9 +461,6 @@ msgstr "不透明度"
 
 msgid "label.texture_container.clear"
 msgstr "クリア"
-
-msgid "label.texture_container.output"
-msgstr "テクスチャ"
 
 msgid "label.folder_icon.folder"
 msgstr "フォルダー"
@@ -582,9 +579,6 @@ msgstr "フレーム {0} = {1:0.###} 秒（{2:0.###} fps、クリップ長 {3:0.
 msgid "label.animator_parameter.key_summary"
 msgstr "フレーム {0} ({1:0.###} 秒): {2:0.###}"
 
-msgid "label.texture_container.ping_asset"
-msgstr "テクスチャを表示"
-
 msgid "label.texture_container.error_save"
 msgstr "テクスチャコンテナの保存に失敗しました。"
 
@@ -615,11 +609,8 @@ msgstr "異方性レベル"
 msgid "label.texture_container.compression"
 msgstr "圧縮"
 
-msgid "label.texture_container.compression_quality"
-msgstr "圧縮品質"
-
 msgid "label.texture_container.options_hint"
-msgstr "これらの設定はコンテナのテクスチャ生成時に適用されます。sRGB はカラーテクスチャではオン、マスクなどのデータではオフにしてください。DXT1 は滑らかなアルファを持たず、DXT5 と BC7 はアルファを保持します（BC7 が最高品質）。"
+msgstr "これらの設定はコンテナテクスチャの生成時に適用されます。プラットフォーム上書きタブは、そのプラットフォームが現在のビルドターゲットのときに有効になります。"
 
 msgid "label.texture_container.size_hint"
 msgstr "最大サイズは縦横比を保ったまま出力を縮小し、拡大はしません。2 のべき乗以外は、2 のべき乗でないサイズの調整方法を選びます。"
@@ -689,4 +680,151 @@ msgstr "リサイズアルゴリズム"
 
 msgid "label.texture_container.swizzle"
 msgstr "スウィズル"
+
+msgid "label.texture_container.advanced"
+msgstr "詳細設定"
+
+msgid "label.texture_container.texture_type"
+msgstr "テクスチャタイプ"
+
+msgid "label.texture_container.texture_shape"
+msgstr "テクスチャ形状"
+
+msgid "label.texture_container.virtual_texture_only"
+msgstr "仮想テクスチャのみ"
+
+msgid "label.texture_container.use_mipmap_limits"
+msgstr "Mipmap 制限を使用"
+
+msgid "label.texture_container.mipmap_limit_group"
+msgstr "Mipmap 制限グループ"
+
+msgid "label.texture_container.mipmap_limit_group_none"
+msgstr "なし (グローバル Mipmap 制限を使用)"
+
+msgid "label.texture_container.mip_streaming"
+msgstr "Mip ストリーミング"
+
+msgid "label.texture_container.priority"
+msgstr "優先度"
+
+msgid "label.texture_container.mipmap_filtering"
+msgstr "Mipmap フィルタリング"
+
+msgid "label.texture_container.preserve_coverage"
+msgstr "カバレッジを保持"
+
+msgid "label.texture_container.alpha_cutoff"
+msgstr "Alpha カットオフ"
+
+msgid "label.texture_container.replicate_border"
+msgstr "境界を複製"
+
+msgid "label.texture_container.fadeout_to_gray"
+msgstr "グレーへフェードアウト"
+
+msgid "label.texture_container.ignore_png_gamma"
+msgstr "PNG ガンマを無視"
+
+msgid "label.texture_container.platform_settings"
+msgstr "プラットフォーム設定"
+
+msgid "label.texture_container.platform_default"
+msgstr "デフォルト"
+
+msgid "label.texture_container.platform_standalone"
+msgstr "スタンドアロン"
+
+msgid "label.texture_container.platform_android"
+msgstr "Android"
+
+msgid "label.texture_container.platform_ios"
+msgstr "iOS"
+
+msgid "label.texture_container.format"
+msgstr "フォーマット"
+
+msgid "label.texture_container.crunch_compression"
+msgstr "Crunch 圧縮を使用"
+
+msgid "label.texture_container.override_standalone"
+msgstr "スタンドアロン用に上書き"
+
+msgid "label.texture_container.override_android"
+msgstr "Android 用に上書き"
+
+msgid "label.texture_container.override_ios"
+msgstr "iOS 用に上書き"
+
+msgid "label.texture_container.compressor_quality"
+msgstr "圧縮品質"
+
+msgid "label.texture_container.etc2_fallback"
+msgstr "ETC2 フォールバックを上書き"
+
+msgid "label.texture_container.format_automatic"
+msgstr "自動"
+
+msgid "label.texture_container.format_dxt1"
+msgstr "RGB 圧縮 DXT1"
+
+msgid "label.texture_container.format_dxt5"
+msgstr "RGBA 圧縮 DXT5"
+
+msgid "label.texture_container.format_bc7"
+msgstr "RGBA 圧縮 BC7"
+
+msgid "label.texture_container.format_rgba32"
+msgstr "RGBA 32 ビット"
+
+msgid "label.texture_container.format_rgb24"
+msgstr "RGB 24 ビット"
+
+msgid "label.texture_container.etc2_use_build_settings"
+msgstr "ビルド設定を使用"
+
+msgid "label.texture_container.etc2_quality32"
+msgstr "32 ビット"
+
+msgid "label.texture_container.etc2_quality16"
+msgstr "16 ビット"
+
+msgid "label.texture_container.etc2_quality32_downscaled"
+msgstr "32 ビット縮小"
+
+msgid "label.texture_container.apply"
+msgstr "適用"
+
+msgid "label.texture_container.revert"
+msgstr "元に戻す"
+
+msgid "label.texture_container.save"
+msgstr "保存"
+
+msgid "label.texture_container.dont_save"
+msgstr "保存しない"
+
+msgid "label.texture_container.cancel"
+msgstr "キャンセル"
+
+msgid "label.texture_container.unsaved"
+msgstr "未保存の変更"
+
+msgid "label.texture_container.unsaved_title"
+msgstr "未保存の変更"
+
+msgid "label.texture_container.unsaved_prompt"
+msgstr "{0} の変更を保存しますか？"
+
+msgid "label.texture_container.format_astc4x4"
+msgstr "RGB(A) 圧縮 ASTC 4x4 ブロック"
+
+msgid "label.texture_container.format_astc6x6"
+msgstr "RGB(A) 圧縮 ASTC 6x6 ブロック"
+
+msgid "label.texture_container.format_astc8x8"
+msgstr "RGB(A) 圧縮 ASTC 8x8 ブロック"
+
+msgid "label.texture_container.format_etc2"
+msgstr "RGB(A) 圧縮 ETC2 8 ビット"
 

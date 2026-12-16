@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
-    /// <summary>How the merged texture is compressed when it is imported.</summary>
+    /// <summary>Legacy compression mode kept for reading files written before the format/platform settings existed.</summary>
     public enum TextureContainerCompression
     {
         None,
@@ -37,8 +37,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// <summary>Resampling filter used when a source must change size.</summary>
     public enum TextureContainerResizeAlgorithm
     {
-        Bilinear,
-        Mitchell
+        Mitchell,
+        Bilinear
     }
 
     /// <summary>Input channel fed into one output channel by the swizzle setting.</summary>
@@ -49,6 +49,68 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         G,
         B,
         A
+    }
+
+    /// <summary>Matches the Texture Type choices of Unity's TextureImporter.</summary>
+    public enum TextureContainerTextureType
+    {
+        Default,
+        NormalMap,
+        GUI,
+        Sprite,
+        Cursor,
+        Cookie,
+        Lightmap,
+        SingleChannel
+    }
+
+    /// <summary>Matches the Texture Shape choices of Unity's TextureImporter.</summary>
+    public enum TextureContainerTextureShape
+    {
+        Texture2D,
+        TextureCube,
+        Texture2DArray,
+        Texture3D
+    }
+
+    /// <summary>Safe output formats supported by the generator.</summary>
+    public enum TextureContainerFormat
+    {
+        Automatic,
+        DXT1,
+        DXT5,
+        BC7,
+        ASTC4x4,
+        ASTC6x6,
+        ASTC8x8,
+        ETC2RGBA8,
+        RGBA32,
+        RGB24
+    }
+
+    /// <summary>Compression quality selected on the Default platform tab.</summary>
+    public enum TextureContainerCompressionMode
+    {
+        Uncompressed,
+        NormalQuality,
+        HighQuality,
+        LowQuality
+    }
+
+    /// <summary>Mipmap generation filter.</summary>
+    public enum TextureContainerMipmapFilter
+    {
+        Box,
+        Kaiser
+    }
+
+    /// <summary>Android ETC2 fallback override choice.</summary>
+    public enum TextureContainerEtc2Fallback
+    {
+        UseBuildSettings,
+        Quality32Bit,
+        Quality16Bit,
+        Quality32BitDownscaled
     }
 
     /// <summary>How one layer is combined with the layers below it in a texture container.</summary>
@@ -101,13 +163,119 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         }
     }
 
+    /// <summary>Platform override settings copied from Unity's per-platform texture settings.</summary>
+    [Serializable]
+    public sealed class TextureContainerPlatformSettings
+    {
+        public bool overridden;
+        public int maxSize = 2048;
+        public TextureContainerResizeAlgorithm resizeAlgorithm = TextureContainerResizeAlgorithm.Mitchell;
+        public TextureContainerFormat format = TextureContainerFormat.Automatic;
+        public TextureContainerCompressionMode compression = TextureContainerCompressionMode.NormalQuality;
+        public TextureCompressionQuality compressorQuality = TextureCompressionQuality.Normal;
+        public bool crunchCompression;
+        public TextureContainerEtc2Fallback etc2FallbackOverride = TextureContainerEtc2Fallback.UseBuildSettings;
+
+        public void Normalize()
+        {
+            maxSize = TextureContainerTextureFactory.NormalizeMaxSize(maxSize);
+        }
+    }
+
+    /// <summary>All TextureImporter-style settings applied when a container builds its Texture2D.</summary>
+    [Serializable]
+    public sealed class TextureContainerTextureOptions
+    {
+        public TextureContainerTextureType textureType = TextureContainerTextureType.Default;
+        public TextureContainerTextureShape textureShape = TextureContainerTextureShape.Texture2D;
+        public bool sRGBColor = true;
+        public TextureContainerAlphaSource alphaSource = TextureContainerAlphaSource.FromInput;
+        public bool alphaIsTransparency = false;
+
+        public TextureContainerNpotScale npotScale = TextureContainerNpotScale.None;
+        public bool readable = false;
+        public bool virtualTextureOnly = false;
+        public bool mipmaps = true;
+        public bool useMipmapLimits = true;
+        public string mipmapLimitGroup = "";
+        public bool mipStreaming = false;
+        public int streamingMipmapsPriority = 0;
+        public TextureContainerMipmapFilter mipmapFilter = TextureContainerMipmapFilter.Kaiser;
+        public bool preserveCoverage = false;
+        public float alphaCutoff = 0.5f;
+        public bool replicateBorder = false;
+        public bool fadeoutToGray = false;
+        public bool ignorePngGamma = false;
+        public TextureWrapMode wrapMode = TextureWrapMode.Repeat;
+        public FilterMode filterMode = FilterMode.Bilinear;
+        public int anisoLevel = 1;
+        public TextureContainerSwizzle swizzleR = TextureContainerSwizzle.R;
+        public TextureContainerSwizzle swizzleG = TextureContainerSwizzle.G;
+        public TextureContainerSwizzle swizzleB = TextureContainerSwizzle.B;
+        public TextureContainerSwizzle swizzleA = TextureContainerSwizzle.A;
+
+        public TextureContainerPlatformSettings defaultPlatform = new();
+        public TextureContainerPlatformSettings standalone = new();
+        public TextureContainerPlatformSettings android = new();
+        public TextureContainerPlatformSettings ios = new();
+
+        public static TextureContainerTextureOptions CreateMaskDefaults() => new()
+        {
+            sRGBColor = false,
+            alphaIsTransparency = false,
+            wrapMode = TextureWrapMode.Clamp
+        };
+
+        public TextureContainerPlatformSettings GetPlatformSettings(BuildTarget target)
+        {
+            switch (target)
+            {
+                case BuildTarget.Android:
+                    return android is { overridden: true } ? android : defaultPlatform;
+                case BuildTarget.iOS:
+                    return ios is { overridden: true } ? ios : defaultPlatform;
+                case BuildTarget.StandaloneWindows:
+                case BuildTarget.StandaloneWindows64:
+                case BuildTarget.StandaloneOSX:
+                case BuildTarget.StandaloneLinux64:
+                    return standalone is { overridden: true } ? standalone : defaultPlatform;
+                default:
+                    return defaultPlatform;
+            }
+        }
+
+        public TextureContainerPlatformSettings GetActivePlatform() =>
+            GetPlatformSettings(EditorUserBuildSettings.activeBuildTarget);
+
+        public void Normalize()
+        {
+            defaultPlatform ??= new TextureContainerPlatformSettings();
+            standalone ??= new TextureContainerPlatformSettings();
+            android ??= new TextureContainerPlatformSettings();
+            ios ??= new TextureContainerPlatformSettings();
+            defaultPlatform.Normalize();
+            standalone.Normalize();
+            android.Normalize();
+            ios.Normalize();
+            anisoLevel = Mathf.Clamp(anisoLevel, 0, 16);
+            streamingMipmapsPriority = Mathf.Clamp(streamingMipmapsPriority, 0, 255);
+            alphaCutoff = Mathf.Clamp01(alphaCutoff);
+            mipmapLimitGroup ??= "";
+        }
+    }
+
     /// <summary>The serialized JSON body of a <c>.ykytexcontainer</c> file.</summary>
     [Serializable]
     public sealed class TextureContainerData
     {
         public List<TextureContainerLayer> layers = new();
+        public TextureContainerTextureOptions options = new();
+    }
 
-        // Texture options applied when the importer builds the Texture2D. The defaults match Unity's defaults.
+    /// <summary>Reads old root-level option fields from files created before options became a nested object.</summary>
+    [Serializable]
+    internal sealed class TextureContainerLegacyOptions
+    {
         public bool sRGBColor = true;
         public bool alphaIsTransparency = true;
         public bool mipmaps = true;
@@ -120,11 +288,83 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public TextureContainerNpotScale npotScale = TextureContainerNpotScale.None;
         public bool readable = false;
         public int maxSize = 2048;
-        public TextureContainerResizeAlgorithm resizeAlgorithm = TextureContainerResizeAlgorithm.Bilinear;
+        // Old enum order: 0 = Bilinear, 1 = Mitchell. Kept as an int so old files do not swap the algorithm.
+        public int resizeAlgorithm = 0;
         public TextureContainerSwizzle swizzleR = TextureContainerSwizzle.R;
         public TextureContainerSwizzle swizzleG = TextureContainerSwizzle.G;
         public TextureContainerSwizzle swizzleB = TextureContainerSwizzle.B;
         public TextureContainerSwizzle swizzleA = TextureContainerSwizzle.A;
+
+        internal static TextureContainerTextureOptions Read(string json, bool maskDefaults)
+        {
+            var legacy = new TextureContainerLegacyOptions
+            {
+                sRGBColor = !maskDefaults,
+                alphaIsTransparency = !maskDefaults,
+                wrapMode = maskDefaults ? TextureWrapMode.Clamp : TextureWrapMode.Repeat
+            };
+            JsonUtility.FromJsonOverwrite(json, legacy);
+
+            var hasExtendedOptions = json.Contains("\"maxSize\"");
+            if (!hasExtendedOptions)
+            {
+                legacy.alphaSource = TextureContainerAlphaSource.FromInput;
+                legacy.npotScale = TextureContainerNpotScale.None;
+                legacy.readable = true;
+                legacy.maxSize = 2048;
+                legacy.resizeAlgorithm = 0;
+                legacy.swizzleR = TextureContainerSwizzle.R;
+                legacy.swizzleG = TextureContainerSwizzle.G;
+                legacy.swizzleB = TextureContainerSwizzle.B;
+                legacy.swizzleA = TextureContainerSwizzle.A;
+            }
+
+            var options = maskDefaults
+                ? TextureContainerTextureOptions.CreateMaskDefaults()
+                : new TextureContainerTextureOptions();
+            options.sRGBColor = legacy.sRGBColor;
+            options.alphaIsTransparency = legacy.alphaIsTransparency;
+            options.mipmaps = legacy.mipmaps;
+            options.wrapMode = legacy.wrapMode;
+            options.filterMode = legacy.filterMode;
+            options.anisoLevel = legacy.anisoLevel;
+            options.alphaSource = legacy.alphaSource;
+            options.npotScale = legacy.npotScale;
+            options.readable = legacy.readable;
+            options.swizzleR = legacy.swizzleR;
+            options.swizzleG = legacy.swizzleG;
+            options.swizzleB = legacy.swizzleB;
+            options.swizzleA = legacy.swizzleA;
+
+            var platform = options.defaultPlatform;
+            platform.maxSize = legacy.maxSize;
+            platform.resizeAlgorithm = legacy.resizeAlgorithm == 1
+                ? TextureContainerResizeAlgorithm.Mitchell
+                : TextureContainerResizeAlgorithm.Bilinear;
+            platform.compressorQuality = legacy.compressionQuality;
+            switch (legacy.compression)
+            {
+                case TextureContainerCompression.DXT1:
+                    platform.format = TextureContainerFormat.DXT1;
+                    platform.compression = TextureContainerCompressionMode.NormalQuality;
+                    break;
+                case TextureContainerCompression.DXT5:
+                    platform.format = TextureContainerFormat.DXT5;
+                    platform.compression = TextureContainerCompressionMode.NormalQuality;
+                    break;
+                case TextureContainerCompression.BC7:
+                    platform.format = TextureContainerFormat.BC7;
+                    platform.compression = TextureContainerCompressionMode.NormalQuality;
+                    break;
+                default:
+                    platform.format = TextureContainerFormat.Automatic;
+                    platform.compression = TextureContainerCompressionMode.Uncompressed;
+                    break;
+            }
+
+            options.Normalize();
+            return options;
+        }
     }
 
     /// <summary>Reads and writes the JSON source of a <c>.ykytexcontainer</c> asset and recognises containers.</summary>
@@ -162,35 +402,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                 }
                             }
 
-                            // Files written before the texture options existed lack these keys; keep the old
-                            // behaviour (sRGB, mipmaps, alpha transparency, bilinear, repeat, aniso 1, uncompressed).
-                            if (!json.Contains("\"sRGBColor\""))
+                            if (!json.Contains("\"options\""))
                             {
-                                data.sRGBColor = true;
-                                data.alphaIsTransparency = true;
-                                data.mipmaps = true;
-                                data.wrapMode = TextureWrapMode.Repeat;
-                                data.filterMode = FilterMode.Bilinear;
-                                data.anisoLevel = 1;
-                                data.compression = TextureContainerCompression.None;
-                                data.compressionQuality = TextureCompressionQuality.Normal;
+                                data.options = TextureContainerLegacyOptions.Read(json, false);
+                            }
+                            else
+                            {
+                                data.options ??= new TextureContainerTextureOptions();
+                                data.options.Normalize();
                             }
 
-                            // Same for the options added with the full TextureImporter-style option set.
-                            if (!json.Contains("\"maxSize\""))
-                            {
-                                data.alphaSource = TextureContainerAlphaSource.FromInput;
-                                data.npotScale = TextureContainerNpotScale.None;
-                                data.readable = true;
-                                data.maxSize = 2048;
-                                data.resizeAlgorithm = TextureContainerResizeAlgorithm.Bilinear;
-                                data.swizzleR = TextureContainerSwizzle.R;
-                                data.swizzleG = TextureContainerSwizzle.G;
-                                data.swizzleB = TextureContainerSwizzle.B;
-                                data.swizzleA = TextureContainerSwizzle.A;
-                            }
-
-                            data.maxSize = TextureContainerTextureFactory.NormalizeMaxSize(data.maxSize);
                             return data;
                         }
                     }

@@ -23,11 +23,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     ctx.DependsOnSourceAsset(sourcePath);
             }
 
-            var pixels = TextureMaskBaker.Render(data, out var width, out var height);
+            var platform = data.options.GetActivePlatform();
+            var pixels = TextureMaskBaker.Render(data, platform, out var width, out var height);
             var texture = TextureContainerTextureFactory.Create(Path.GetFileNameWithoutExtension(ctx.assetPath),
-                pixels, width, height, data.sRGBColor, data.alphaIsTransparency, data.mipmaps, data.wrapMode,
-                data.filterMode, data.anisoLevel, data.compression, data.compressionQuality, data.alphaSource,
-                data.swizzleR, data.swizzleG, data.swizzleB, data.swizzleA, data.readable);
+                pixels, width, height, data.options, platform);
 
             ctx.AddObjectToAsset("main", texture);
             ctx.SetMainObject(texture);

@@ -1,0 +1,113 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <ui:VisualElement class="texture-options">
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:VisualElement class="yky-icon yky-icon--section"/>
+                <ui:Label text="label.texture_container.texture_options" class="yky-section"/>
+            </ui:VisualElement>
+            <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerTextureType, io.github.ykysnk.yky-toolkit.Editor"
+                          name="textureType" label="label.texture_container.texture_type"/>
+            <ui:DropdownField name="textureShape" label="label.texture_container.texture_shape"/>
+            <ui:Toggle label="label.texture_container.srgb" name="sRGBColor"/>
+            <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerAlphaSource, io.github.ykysnk.yky-toolkit.Editor"
+                          name="alphaSource" label="label.texture_container.alpha_source"/>
+            <ui:Toggle label="label.texture_container.alpha_is_transparency" name="alphaIsTransparency"/>
+
+            <ui:Foldout name="advancedFoldout" text="label.texture_container.advanced" value="true">
+                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerNpotScale, io.github.ykysnk.yky-toolkit.Editor"
+                              name="npotScale" label="label.texture_container.npot_scale"/>
+                <ui:Toggle label="label.texture_container.readable" name="readable"/>
+                <ui:Toggle label="label.texture_container.virtual_texture_only" name="virtualTextureOnly"/>
+                <ui:Toggle label="label.texture_container.mipmaps" name="mipmaps"/>
+                <ui:Toggle label="label.texture_container.use_mipmap_limits" name="useMipmapLimits"/>
+                <ui:DropdownField name="mipmapLimitGroup" label="label.texture_container.mipmap_limit_group"/>
+                <ui:Toggle label="label.texture_container.mip_streaming" name="mipStreaming"/>
+                <ui:IntegerField name="streamingMipmapsPriority" label="label.texture_container.priority"/>
+                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerMipmapFilter, io.github.ykysnk.yky-toolkit.Editor"
+                              name="mipmapFilter" label="label.texture_container.mipmap_filtering"/>
+                <ui:Toggle label="label.texture_container.preserve_coverage" name="preserveCoverage"/>
+                <ui:Slider name="alphaCutoff" label="label.texture_container.alpha_cutoff" low-value="0" high-value="1"
+                           show-input-field="true"/>
+                <ui:Toggle label="label.texture_container.replicate_border" name="replicateBorder"/>
+                <ui:Toggle label="label.texture_container.fadeout_to_gray" name="fadeoutToGray"/>
+                <ui:Toggle label="label.texture_container.ignore_png_gamma" name="ignorePngGamma"/>
+                <ui:Label text="label.texture_container.swizzle" class="texture-layer__section"/>
+                <ui:VisualElement class="texture-container__swizzle-row">
+                    <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerSwizzle, io.github.ykysnk.yky-toolkit.Editor"
+                                  name="swizzleR" label="R" class="texture-container__swizzle"/>
+                    <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerSwizzle, io.github.ykysnk.yky-toolkit.Editor"
+                                  name="swizzleG" label="G" class="texture-container__swizzle"/>
+                    <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerSwizzle, io.github.ykysnk.yky-toolkit.Editor"
+                                  name="swizzleB" label="B" class="texture-container__swizzle"/>
+                    <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerSwizzle, io.github.ykysnk.yky-toolkit.Editor"
+                                  name="swizzleA" label="A" class="texture-container__swizzle"/>
+                </ui:VisualElement>
+                <ui:EnumField type="UnityEngine.TextureWrapMode, UnityEngine.CoreModule" name="wrapMode"
+                              label="label.texture_container.wrap_mode"/>
+                <ui:EnumField type="UnityEngine.FilterMode, UnityEngine.CoreModule" name="filterMode"
+                              label="label.texture_container.filter_mode"/>
+                <ui:SliderInt label="label.texture_container.aniso_level" name="anisoLevel" low-value="0"
+                              high-value="16" show-input-field="true"/>
+            </ui:Foldout>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:VisualElement class="yky-icon yky-icon--section"/>
+                <ui:Label text="label.texture_container.platform_settings" class="yky-section"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="texture-container__tabs">
+                <ui:Button name="tabDefault" text="label.texture_container.platform_default"
+                           class="texture-container__tab"/>
+                <ui:Button name="tabStandalone" text="label.texture_container.platform_standalone"
+                           class="texture-container__tab"/>
+                <ui:Button name="tabAndroid" text="label.texture_container.platform_android"
+                           class="texture-container__tab"/>
+                <ui:Button name="tabIos" text="label.texture_container.platform_ios"
+                           class="texture-container__tab"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="platformDefault" class="texture-container__platform-panel">
+                <ui:DropdownField name="defaultMaxSize" label="label.texture_container.max_size"/>
+                <ui:Label text="label.texture_container.size_hint" class="yky-hint"/>
+                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerResizeAlgorithm, io.github.ykysnk.yky-toolkit.Editor"
+                              name="defaultResizeAlgorithm" label="label.texture_container.resize_algorithm"/>
+                <ui:DropdownField name="defaultFormat" label="label.texture_container.format"/>
+                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerCompressionMode, io.github.ykysnk.yky-toolkit.Editor"
+                              name="defaultCompression" label="label.texture_container.compression"/>
+                <ui:Toggle label="label.texture_container.crunch_compression" name="defaultCrunchCompression"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="platformStandalone" class="texture-container__platform-panel">
+                <ui:Toggle label="label.texture_container.override_standalone" name="standaloneOverride"/>
+                <ui:DropdownField name="standaloneMaxSize" label="label.texture_container.max_size"/>
+                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerResizeAlgorithm, io.github.ykysnk.yky-toolkit.Editor"
+                              name="standaloneResizeAlgorithm" label="label.texture_container.resize_algorithm"/>
+                <ui:DropdownField name="standaloneFormat" label="label.texture_container.format"/>
+                <ui:EnumField type="UnityEditor.TextureCompressionQuality, UnityEditor.CoreModule"
+                              name="standaloneCompressorQuality" label="label.texture_container.compressor_quality"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="platformAndroid" class="texture-container__platform-panel">
+                <ui:Toggle label="label.texture_container.override_android" name="androidOverride"/>
+                <ui:DropdownField name="androidMaxSize" label="label.texture_container.max_size"/>
+                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerResizeAlgorithm, io.github.ykysnk.yky-toolkit.Editor"
+                              name="androidResizeAlgorithm" label="label.texture_container.resize_algorithm"/>
+                <ui:DropdownField name="androidFormat" label="label.texture_container.format"/>
+                <ui:EnumField type="UnityEditor.TextureCompressionQuality, UnityEditor.CoreModule"
+                              name="androidCompressorQuality" label="label.texture_container.compressor_quality"/>
+                <ui:DropdownField name="androidEtc2Fallback" label="label.texture_container.etc2_fallback"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="platformIos" class="texture-container__platform-panel">
+                <ui:Toggle label="label.texture_container.override_ios" name="iosOverride"/>
+                <ui:DropdownField name="iosMaxSize" label="label.texture_container.max_size"/>
+                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerResizeAlgorithm, io.github.ykysnk.yky-toolkit.Editor"
+                              name="iosResizeAlgorithm" label="label.texture_container.resize_algorithm"/>
+                <ui:DropdownField name="iosFormat" label="label.texture_container.format"/>
+                <ui:EnumField type="UnityEditor.TextureCompressionQuality, UnityEditor.CoreModule"
+                              name="iosCompressorQuality" label="label.texture_container.compressor_quality"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
