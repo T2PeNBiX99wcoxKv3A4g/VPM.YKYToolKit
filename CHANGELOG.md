@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.4.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.3.2..1.4.0) - 2026-12-16
+
+### ⛰️  Features
+
+- *(editor)* Turn texture layers into an editable list with color adjustments - ([3005a68](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3005a68a238098dd7f76bdb6ccb8068f9f6ad1d2))
+- *(editor)* Add mask texture containers and output size options - ([37125f4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/37125f44ed63bca6dfe80f365be0b62604a668b9))
+- *(editor)* Edit texture containers in the Inspector with texture options - ([90abb04](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/90abb041b2fbdc8b4facb5148d274e9f3cc0fdbf))
+- *(editor)* Add folder icons, animator parameter curves and texture containers - ([ee5ebf3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ee5ebf30d6fae6a2f26984e0e5caa91cf4db7a0f))
+- *(editor)* Add feature switches for the Inspector icons and enhanced Transform inspector - ([5ec988c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/5ec988c60a856f371a04839a549dc07d17d82382))
+- *(editor)* Show lilEditorToolbox VRChat component icons in the Inspector - ([ab3e80a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ab3e80a182977b8565f69cc15ee5eabce315bdcc))
+- Add custom Inspector for FolderIcon assets - ([ab2f28f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ab2f28f3027e47bce5fc9ea1da86f8c41b16d2c7))
+- Store folder icons inside folders and import external images - ([80eaa32](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/80eaa32714f5e5ef8a073dc991728f219e426c8e))
+- Improve animator parameter curve editing and live refresh - ([b9b4641](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b9b4641dcaa2b24b2a8d30d97a4db95e75f04958))
+- Add layer context menu actions - ([25d345d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/25d345de054445ecc385f08619e029231b8cf455))
+- Add full texture importer options with manual apply and revert - ([265c538](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/265c538effb707713d3c401e7e83e3aad5377687))
+- Expand texture container options and defer reimports - ([8b9ee68](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8b9ee689019c195dffbea6e7631a7a9c1e746466))
+
+### 🐛 Bug Fixes
+
+- Allow dropping textures onto layer texture field - ([32b6c39](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/32b6c39364145f9f89e171721d260295b0f1c7d2))
+- Show layer alpha toggle and localize its tooltip - ([8727c0f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8727c0f3d2b9b15376e3cc5cfa84957fdf9a16fd))
+- Refine compression options, custom unsaved dialog and fold styling - ([8dbdccd](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8dbdccd1978d1d6e370d586fb24e9d4366779a52))
+
+### 🚜 Refactor
+
+- *(editor)* Import texture containers directly as Texture2D - ([8d5ce55](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8d5ce55e20feea7390a129325aa1e521ea3cfff3))
+- *(editor)* Remove the lilEditorToolbox patch now that the fix is merged upstream - ([93a5d16](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/93a5d168e212ef910e1838fd71b0cf376294fe1e))
+- Keep only FolderIcon asset format and add script icon - ([58aaa27](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/58aaa275ee816e3bc2ddb2068cfb0a6bb51599c7))
+
+### ⚙️ Miscellaneous Tasks
+
+- *(editor)* Rename the container extension and route logging through Utils - ([b53159d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b53159d7dfbcf0b81a5737d82758b1a61bea1d0e))
+- Release 1.4.0 - ([63a243e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/63a243e94ace30eb3f9d4ed45e7f6a69b24110a6))
+- Add folder icon SVG source - ([1cb87ef](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/1cb87ef313bb97cc82214dcac4f6a0c286df9fda))
+- Adjust menu item priorities - ([b3cbb23](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b3cbb23ff68c1e032ed442807c4cdc35c9608d06))
+- Set iPhone API compatibility level - ([9f45375](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/9f45375d18ab0270c48a33cf2a3436b2605d73f4))
+- Add lilToon VPM dependency - ([64d86c8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/64d86c896e06a433552304e62a3c80dec70c9359))
+- Clean up unused using directives - ([3aa5a46](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3aa5a46f91f661577f467f528b17a1d6a6c8eca3))
+- Sync Unity project settings for the unity-mcp 2.1.0 update - ([151ad06](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/151ad0648eec7b2ce53d44972636ce9e0acdff4c))
+- Update VPM dependencies - ([f502f63](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f502f6357adaaa8530cc97fe89a1eccda63eb623))
+- Update VPM dependencies - ([df3d6c6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/df3d6c67dd3718ffbc302234785263b9ca4fdfa1))
+
+### Action
+
+- Update `CHANGELOG.md` - ([becde7f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/becde7f66f0fe01d60acc60e14f00a361cc29789))
+
+
 ## [1.3.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.3.1..1.3.2) - 2026-12-01
 
 ### 🐛 Bug Fixes
