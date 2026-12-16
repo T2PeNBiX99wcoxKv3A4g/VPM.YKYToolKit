@@ -23,6 +23,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerInspector.uxml";
         private const string LayerRowUxmlPath =
             "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerLayerRow.uxml";
+        private const string TextureDropClass = "texture-layer__texture-field--drag";
 
         private TextureContainerData? _data;
         private VisualTreeAsset? _layerRowTemplate;
@@ -126,6 +127,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 layer.SetTexture(texture);
                 MarkDirty();
             });
+            BindTextureDropTarget(row, textureField);
 
             var tintField = row.Q<ColorField>("tint")!;
             tintField.RegisterValueChangedCallback(evt =>
@@ -191,6 +193,59 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             });
 
             return row;
+        }
+
+        private void BindTextureDropTarget(VisualElement row, ObjectField field)
+        {
+            field.RegisterCallback<DragEnterEvent>(evt =>
+            {
+                if (!TryGetDroppedTexture(row, out _)) return;
+                DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+                field.AddToClassList(TextureDropClass);
+                evt.StopPropagation();
+            });
+
+            field.RegisterCallback<DragUpdatedEvent>(evt =>
+            {
+                if (!TryGetDroppedTexture(row, out _))
+                {
+                    field.RemoveFromClassList(TextureDropClass);
+                    return;
+                }
+
+                DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+                field.AddToClassList(TextureDropClass);
+                evt.StopPropagation();
+            });
+
+            field.RegisterCallback<DragLeaveEvent>(_ => field.RemoveFromClassList(TextureDropClass));
+            field.RegisterCallback<DragExitedEvent>(_ => field.RemoveFromClassList(TextureDropClass));
+            field.RegisterCallback<DragPerformEvent>(evt =>
+            {
+                field.RemoveFromClassList(TextureDropClass);
+                if (!TryGetDroppedTexture(row, out var texture)) return;
+                if (RowLayer(row) is not { } layer) return;
+
+                DragAndDrop.AcceptDrag();
+                layer.SetTexture(texture);
+                field.SetValueWithoutNotify(layer.ResolveTexture());
+                MarkDirty();
+                evt.StopPropagation();
+            });
+        }
+
+        private static bool TryGetDroppedTexture(VisualElement row, out Texture2D? texture)
+        {
+            texture = null;
+            if (RowLayer(row) == null) return false;
+            foreach (var obj in DragAndDrop.objectReferences)
+            {
+                if (obj is not Texture2D candidate || IsContainerSource(candidate)) continue;
+                texture = candidate;
+                return true;
+            }
+
+            return false;
         }
 
         private static TextureContainerLayer? RowLayer(VisualElement row) => row.userData as TextureContainerLayer;
@@ -323,9 +378,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static bool IsContainerSource(Texture2D? texture) =>
             texture != null && (TextureContainerFile.IsContainer(texture) || TextureMaskFile.IsContainer(texture));
 
+        private static bool IsLayerTextureDropTarget(VisualElement? element)
+        {
+            while (element != null)
+            {
+                if (element.ClassListContains("texture-layer__texture-field")) return true;
+                element = element.parent;
+            }
+
+            return false;
+        }
+
         private void OnDragUpdated(DragUpdatedEvent evt)
         {
             if (_data == null) return;
+            if (IsLayerTextureDropTarget(evt.target as VisualElement)) return;
             if (!DragAndDrop.objectReferences.OfType<Texture2D>().Any(texture => !IsContainerSource(texture))) return;
             DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
             evt.StopPropagation();
@@ -334,6 +401,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void OnDragPerform(DragPerformEvent evt)
         {
             if (_data == null) return;
+            if (IsLayerTextureDropTarget(evt.target as VisualElement)) return;
             var textures = DragAndDrop.objectReferences.OfType<Texture2D>()
                 .Where(texture => !IsContainerSource(texture)).ToArray();
             if (textures.Length == 0) return;

@@ -101,6 +101,10 @@
     margin: 0;
 }
 
+.texture-layer__texture-field--drag {
+    background-color: rgba(96, 141, 235, 0.18);
+}
+
 .texture-layer__tint,
 .texture-layer__alpha {
     margin: 1px 0;
