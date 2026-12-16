@@ -178,8 +178,6 @@
   "label.animator_parameter.set_key": "新增/更新關鍵影格",
   "label.animator_parameter.set_whole_clip": "套用到整個片段",
   "label.animator_parameter.remove_curve": "移除曲線",
-  "label.animator_parameter.edit": "編輯",
-  "label.animator_parameter.edit_tooltip": "選擇此參數以新增關鍵影格",
   "label.animator_parameter.keys": "所選參數的關鍵影格",
   "label.animator_parameter.no_keys": "所選參數沒有關鍵影格。",
   "label.animator_parameter.remove_key": "移除關鍵影格",
@@ -189,7 +187,6 @@
   "label.animator_parameter.float_hint": "Float 參數：由此曲線驅動。",
   "label.animator_parameter.non_float_hint": "Unity 官方僅支援 Float 參數；Boolean、Int 與 Trigger 曲線可能被忽略或重設。",
   "label.animator_parameter.frame_info": "影格 {0} = {1:0.###} 秒（{2:0.###} fps，片段長度 {3:0.###} 秒）",
-  "label.animator_parameter.key_summary": "影格 {0}（{1:0.###} 秒）：{2:0.###}",
   "label.texture_container.error_save": "儲存貼圖容器失敗。",
   "label.texture_container.error_container_layer": "不能將貼圖容器用作圖層。",
   "label.texture_container.texture_options": "貼圖選項",
@@ -275,5 +272,9 @@
   "label.texture_container.move_up": "上移",
   "label.texture_container.move_down": "下移",
   "label.texture_container.duplicate_layer": "複製",
-  "label.texture_container.delete_layer": "刪除"
+  "label.texture_container.delete_layer": "刪除",
+  "label.animator_parameter.no_parameter_selected": "未選擇參數",
+  "label.animator_parameter.keys_of": "{0} 的關鍵影格",
+  "label.animator_parameter.key_frame": "影格 {0}（{1:0.###} 秒）",
+  "label.animator_parameter.select_curve_tooltip": "點擊以選擇此參數"
 }

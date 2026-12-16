@@ -543,12 +543,6 @@ msgstr "应用到整个片段"
 msgid "label.animator_parameter.remove_curve"
 msgstr "移除曲线"
 
-msgid "label.animator_parameter.edit"
-msgstr "编辑"
-
-msgid "label.animator_parameter.edit_tooltip"
-msgstr "选择此参数以添加关键帧"
-
 msgid "label.animator_parameter.keys"
 msgstr "所选参数的关键帧"
 
@@ -575,9 +569,6 @@ msgstr "Unity 官方仅支持 Float 参数；Boolean、Int 与 Trigger 曲线可
 
 msgid "label.animator_parameter.frame_info"
 msgstr "帧 {0} = {1:0.###} 秒（{2:0.###} fps，片段长度 {3:0.###} 秒）"
-
-msgid "label.animator_parameter.key_summary"
-msgstr "帧 {0}（{1:0.###} 秒）：{2:0.###}"
 
 msgid "label.texture_container.error_save"
 msgstr "保存贴图容器失败。"
@@ -836,4 +827,16 @@ msgstr "复制"
 
 msgid "label.texture_container.delete_layer"
 msgstr "删除"
+
+msgid "label.animator_parameter.no_parameter_selected"
+msgstr "未选择参数"
+
+msgid "label.animator_parameter.keys_of"
+msgstr "{0} 的关键帧"
+
+msgid "label.animator_parameter.key_frame"
+msgstr "帧 {0}（{1:0.###} 秒）"
+
+msgid "label.animator_parameter.select_curve_tooltip"
+msgstr "点击以选择此参数"
 

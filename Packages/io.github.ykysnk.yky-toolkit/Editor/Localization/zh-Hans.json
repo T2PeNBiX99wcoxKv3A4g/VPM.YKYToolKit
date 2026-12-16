@@ -178,8 +178,6 @@
   "label.animator_parameter.set_key": "添加/更新关键帧",
   "label.animator_parameter.set_whole_clip": "应用到整个片段",
   "label.animator_parameter.remove_curve": "移除曲线",
-  "label.animator_parameter.edit": "编辑",
-  "label.animator_parameter.edit_tooltip": "选择此参数以添加关键帧",
   "label.animator_parameter.keys": "所选参数的关键帧",
   "label.animator_parameter.no_keys": "所选参数没有关键帧。",
   "label.animator_parameter.remove_key": "移除关键帧",
@@ -189,7 +187,6 @@
   "label.animator_parameter.float_hint": "Float 参数：由此曲线驱动。",
   "label.animator_parameter.non_float_hint": "Unity 官方仅支持 Float 参数；Boolean、Int 与 Trigger 曲线可能被忽略或重置。",
   "label.animator_parameter.frame_info": "帧 {0} = {1:0.###} 秒（{2:0.###} fps，片段长度 {3:0.###} 秒）",
-  "label.animator_parameter.key_summary": "帧 {0}（{1:0.###} 秒）：{2:0.###}",
   "label.texture_container.error_save": "保存贴图容器失败。",
   "label.texture_container.error_container_layer": "不能将贴图容器用作图层。",
   "label.texture_container.texture_options": "贴图选项",
@@ -275,5 +272,9 @@
   "label.texture_container.move_up": "上移",
   "label.texture_container.move_down": "下移",
   "label.texture_container.duplicate_layer": "复制",
-  "label.texture_container.delete_layer": "删除"
+  "label.texture_container.delete_layer": "删除",
+  "label.animator_parameter.no_parameter_selected": "未选择参数",
+  "label.animator_parameter.keys_of": "{0} 的关键帧",
+  "label.animator_parameter.key_frame": "帧 {0}（{1:0.###} 秒）",
+  "label.animator_parameter.select_curve_tooltip": "点击以选择此参数"
 }

@@ -929,16 +929,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.animator_parameter.edit
-    translate: Edit
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_parameter.edit_tooltip
-    translate: Select this parameter for adding keys
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.animator_parameter.keys
     translate: Keys of the Selected Parameter
     tooltip: 
@@ -984,11 +974,6 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.animator_parameter.frame_info
     translate: Frame {0} = {1:0.###} s ({2:0.###} fps, clip length {3:0.###} s)
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_parameter.key_summary
-    translate: 'Frame {0} ({1:0.###} s): {2:0.###}'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1419,6 +1404,26 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.delete_layer
     translate: Delete
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.no_parameter_selected
+    translate: No parameter selected
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.keys_of
+    translate: Keys of {0}
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.key_frame
+    translate: Frame {0} ({1:0.###} s)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.select_curve_tooltip
+    translate: Click to select this parameter
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

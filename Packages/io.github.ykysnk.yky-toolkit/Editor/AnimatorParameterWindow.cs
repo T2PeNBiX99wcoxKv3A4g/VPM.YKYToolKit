@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
@@ -51,18 +52,38 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _parameterHint;
         private TextField? _parameterName;
         private DropdownField? _parameterPicker;
-        private Button? _removeCurve;
+        private Label? _selectedParameterName;
+        private Label? _keysTitle;
 
         private string _selectedParameter = "";
         private Button? _setKey;
         private Button? _setWholeClip;
         private bool _syncing;
         private FloatField? _valueField;
+        private string _lastSignature = "";
+        private double _nextPollTime;
+        private bool _savingClip;
 
         private float FrameRate => clip != null && clip.frameRate > 0f ? clip.frameRate : 60f;
 
         private EditorCurveBinding SelectedBinding =>
             EditorCurveBinding.FloatCurve("", typeof(Animator), _selectedParameter);
+
+        private void OnEnable()
+        {
+            EditorApplication.update += PollExternalChanges;
+            Undo.undoRedoPerformed += RefreshFromExternalChange;
+            EditorApplication.projectChanged += RefreshFromExternalChange;
+        }
+
+        private void OnDisable()
+        {
+            EditorApplication.update -= PollExternalChanges;
+            Undo.undoRedoPerformed -= RefreshFromExternalChange;
+            EditorApplication.projectChanged -= RefreshFromExternalChange;
+        }
+
+        private void OnFocus() => RefreshFromExternalChange();
 
         private void CreateGUI()
         {
@@ -84,6 +105,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _parameterPicker = tree.Q<DropdownField>("parameterPicker");
             _parameterName = tree.Q<TextField>("parameterName");
             _parameterHint = tree.Q<Label>("parameterHint");
+            _selectedParameterName = tree.Q<Label>("selectedParameterName");
+            _keysTitle = tree.Q<Label>("keysTitle");
             _frameField = tree.Q<IntegerField>("frame");
             _valueField = tree.Q<FloatField>("value");
             _constantToggle = tree.Q<Toggle>("constantTangent");
@@ -93,7 +116,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _curveCount = tree.Q<Label>("curveCount");
             _keyList = tree.Q<ScrollView>("keyList");
             _emptyKeys = tree.Q<Label>("emptyKeys");
-            _removeCurve = tree.Q<Button>("removeCurve");
             _setWholeClip = tree.Q<Button>("setWholeClip");
             _setKey = tree.Q<Button>("setKey");
 
@@ -137,10 +159,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _parameterName!.RegisterValueChangedCallback(evt =>
             {
                 if (_syncing) return;
-                _selectedParameter = evt.newValue?.Trim() ?? "";
-                SyncPicker();
-                UpdateParameterHint();
-                RefreshKeys();
+                SetSelectedParameter(evt.newValue);
             });
 
             _parameterPicker!.RegisterValueChangedCallback(evt =>
@@ -155,7 +174,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _frameField.RegisterValueChangedCallback(_ => UpdateFrameInfo());
             _setKey!.clicked += AddOrUpdateKey;
             _setWholeClip!.clicked += SetWholeClip;
-            _removeCurve!.clicked += RemoveSelectedCurve;
 
             RefreshControllerParameters();
             RefreshAll();
@@ -282,8 +300,88 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RefreshControllerParameters();
             RefreshCurveList();
             UpdateParameterHint();
+            UpdateSelectedParameterLabel();
             RefreshKeys();
             UpdateFrameInfo();
+            UpdateSignature();
+        }
+
+        private void RefreshFromExternalChange()
+        {
+            if (_curveList == null || _savingClip) return;
+            RefreshAll();
+        }
+
+        private void PollExternalChanges()
+        {
+            if (_curveList == null) return;
+            var now = EditorApplication.timeSinceStartup;
+            if (now < _nextPollTime) return;
+            _nextPollTime = now + 0.2;
+
+            var signature = BuildSignature();
+            if (signature == _lastSignature) return;
+            _lastSignature = signature;
+            RefreshControllerParameters();
+            RefreshCurveList();
+            UpdateParameterHint();
+            UpdateSelectedParameterLabel();
+            RefreshKeys();
+            UpdateFrameInfo();
+        }
+
+        private void UpdateSignature() => _lastSignature = BuildSignature();
+
+        private string BuildSignature()
+        {
+            var builder = new StringBuilder();
+            if (controller != null)
+            {
+                foreach (var parameter in controller.parameters)
+                {
+                    builder.Append(parameter.name).Append(':').Append((int)parameter.type).Append(':')
+                        .Append(parameter.defaultFloat).Append('|');
+                }
+            }
+
+            builder.Append('#').Append(clip != null ? clip.GetInstanceID() : 0).Append('#');
+            if (clip != null)
+            {
+                foreach (var binding in GetAnimatorBindings().OrderBy(binding => binding.propertyName,
+                             StringComparer.Ordinal))
+                {
+                    builder.Append(binding.propertyName).Append('=');
+                    var curve = AnimationUtility.GetEditorCurve(clip, binding);
+                    if (curve == null) continue;
+                    foreach (var key in curve.keys)
+                    {
+                        builder.Append(key.time.ToString("R", CultureInfo.InvariantCulture)).Append(',')
+                            .Append(key.value.ToString("R", CultureInfo.InvariantCulture)).Append(';');
+                    }
+
+                    builder.Append('|');
+                }
+            }
+
+            builder.Append('#').Append(_selectedParameter);
+            return builder.ToString();
+        }
+
+        private void UpdateSelectedParameterLabel()
+        {
+            if (_selectedParameterName != null)
+            {
+                _selectedParameterName.text = string.IsNullOrEmpty(_selectedParameter)
+                    ? "label.animator_parameter.no_parameter_selected".S()
+                    : _selectedParameter;
+            }
+
+            if (_keysTitle != null)
+            {
+                _keysTitle.text = string.IsNullOrEmpty(_selectedParameter)
+                    ? "label.animator_parameter.keys".S()
+                    : "label.animator_parameter.keys_of".Sf(_selectedParameter);
+            }
         }
 
         private void RefreshControllerParameters()
@@ -323,7 +421,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             SyncPicker();
             UpdateParameterHint();
+            UpdateSelectedParameterLabel();
+            RefreshCurveList();
             RefreshKeys();
+            UpdateSignature();
         }
 
         private void UpdateFrameInfo()
@@ -411,6 +512,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 var row = new VisualElement();
                 row.AddToClassList("anim-parameter-curve-row");
+                if (string.Equals(name, _selectedParameter, StringComparison.Ordinal))
+                    row.AddToClassList("anim-parameter-curve-row--selected");
+                row.tooltip = "label.animator_parameter.select_curve_tooltip".S();
+                row.RegisterCallback<ClickEvent>(_ => SetSelectedParameter(name));
 
                 var nameLabel = new Label(name);
                 nameLabel.AddToClassList("anim-parameter-curve-row__name");
@@ -420,21 +525,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 summary.AddToClassList("anim-parameter-curve-row__summary");
                 row.Add(summary);
 
-                var edit = new Button
-                {
-                    text = "label.animator_parameter.edit".S(),
-                    tooltip = "label.animator_parameter.edit_tooltip".S()
-                };
-                edit.AddToClassList("yky-button--small");
-                edit.clicked += () => SetSelectedParameter(name);
-                row.Add(edit);
-
                 var remove = new Button
                 {
-                    text = "×",
+                    text = "✕",
                     tooltip = "label.animator_parameter.remove_curve".S()
                 };
                 remove.AddToClassList("anim-parameter-row__button");
+                remove.RegisterCallback<ClickEvent>(evt => evt.StopPropagation());
                 remove.clicked += () => RemoveCurve(binding);
                 row.Add(remove);
 
@@ -463,15 +560,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var row = new VisualElement();
                 row.AddToClassList("anim-parameter-key-row");
 
-                var summary = new Label(string.Format(CultureInfo.InvariantCulture,
-                    "label.animator_parameter.key_summary".S(),
-                    Mathf.RoundToInt(key.time * FrameRate), key.time, key.value));
-                summary.AddToClassList("anim-parameter-key-row__summary");
-                row.Add(summary);
+                var frame = new Label(string.Format(CultureInfo.InvariantCulture,
+                    "label.animator_parameter.key_frame".S(), Mathf.RoundToInt(key.time * FrameRate), key.time));
+                frame.AddToClassList("anim-parameter-key-row__frame");
+                row.Add(frame);
+
+                var valueField = new FloatField("label.animator_parameter.value".S())
+                {
+                    value = key.value,
+                    isDelayed = true
+                };
+                valueField.AddToClassList("anim-parameter-key-row__value");
+                valueField.RegisterValueChangedCallback(evt => UpdateKeyValue(index, evt.newValue));
+                row.Add(valueField);
 
                 var remove = new Button
                 {
-                    text = "×",
+                    text = "✕",
                     tooltip = "label.animator_parameter.remove_key".S()
                 };
                 remove.AddToClassList("anim-parameter-row__button");
@@ -549,16 +654,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private void RemoveSelectedCurve()
-        {
-            if (clip == null || string.IsNullOrEmpty(_selectedParameter)) return;
-            Undo.RegisterCompleteObjectUndo(clip, "Remove Animator Parameter Curve");
-            AnimationUtility.SetEditorCurve(clip, SelectedBinding, null);
-            SaveClip();
-            RefreshCurveList();
-            RefreshKeys();
-        }
-
         private void RemoveCurve(EditorCurveBinding binding)
         {
             if (clip == null) return;
@@ -567,6 +662,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             SaveClip();
             RefreshCurveList();
             if (_selectedParameter == binding.propertyName) RefreshKeys();
+        }
+
+        private void UpdateKeyValue(int index, float value)
+        {
+            if (clip == null || string.IsNullOrEmpty(_selectedParameter)) return;
+            var binding = SelectedBinding;
+            var curve = AnimationUtility.GetEditorCurve(clip, binding);
+            if (curve == null || index < 0 || index >= curve.keys.Length) return;
+            var key = curve.keys[index];
+            if (Mathf.Approximately(key.value, value)) return;
+            key.value = value;
+            Undo.RegisterCompleteObjectUndo(clip, "Edit Animator Parameter Key Value");
+            curve.MoveKey(index, key);
+            AnimationUtility.SetEditorCurve(clip, binding, curve);
+            SaveClip();
+            RefreshCurveList();
         }
 
         private void RemoveKeyAt(int index)
@@ -590,8 +701,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void SaveClip()
         {
             if (clip == null) return;
-            EditorUtility.SetDirty(clip);
-            AssetDatabase.SaveAssets();
+            _savingClip = true;
+            try
+            {
+                EditorUtility.SetDirty(clip);
+                AssetDatabase.SaveAssets();
+                UpdateSignature();
+            }
+            finally
+            {
+                _savingClip = false;
+            }
+
             Repaint();
         }
 

@@ -919,16 +919,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.animator_parameter.edit
-    translate: "\u7F16\u8F91"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_parameter.edit_tooltip
-    translate: "\u9009\u62E9\u6B64\u53C2\u6570\u4EE5\u6DFB\u52A0\u5173\u952E\u5E27"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.animator_parameter.keys
     translate: "\u6240\u9009\u53C2\u6570\u7684\u5173\u952E\u5E27"
     tooltip: 
@@ -975,11 +965,6 @@ MonoBehaviour:
   - key: label.animator_parameter.frame_info
     translate: "\u5E27 {0} = {1:0.###} \u79D2\uFF08{2:0.###} fps\uFF0C\u7247\u6BB5\u957F\u5EA6
       {3:0.###} \u79D2\uFF09"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.animator_parameter.key_summary
-    translate: "\u5E27 {0}\uFF08{1:0.###} \u79D2\uFF09\uFF1A{2:0.###}"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1407,6 +1392,26 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.delete_layer
     translate: "\u5220\u9664"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.no_parameter_selected
+    translate: "\u672A\u9009\u62E9\u53C2\u6570"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.keys_of
+    translate: "{0} \u7684\u5173\u952E\u5E27"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.key_frame
+    translate: "\u5E27 {0}\uFF08{1:0.###} \u79D2\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.animator_parameter.select_curve_tooltip
+    translate: "\u70B9\u51FB\u4EE5\u9009\u62E9\u6B64\u53C2\u6570"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

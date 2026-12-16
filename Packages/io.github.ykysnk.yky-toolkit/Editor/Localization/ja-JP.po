@@ -543,12 +543,6 @@ msgstr "クリップ全体に設定"
 msgid "label.animator_parameter.remove_curve"
 msgstr "カーブを削除"
 
-msgid "label.animator_parameter.edit"
-msgstr "編集"
-
-msgid "label.animator_parameter.edit_tooltip"
-msgstr "キーを追加するパラメーターとして選択"
-
 msgid "label.animator_parameter.keys"
 msgstr "選択パラメーターのキー"
 
@@ -575,9 +569,6 @@ msgstr "Unity が公式にアニメーションできるのは Float パラメ�
 
 msgid "label.animator_parameter.frame_info"
 msgstr "フレーム {0} = {1:0.###} 秒（{2:0.###} fps、クリップ長 {3:0.###} 秒）"
-
-msgid "label.animator_parameter.key_summary"
-msgstr "フレーム {0} ({1:0.###} 秒): {2:0.###}"
 
 msgid "label.texture_container.error_save"
 msgstr "テクスチャコンテナの保存に失敗しました。"
@@ -836,4 +827,16 @@ msgstr "複製"
 
 msgid "label.texture_container.delete_layer"
 msgstr "削除"
+
+msgid "label.animator_parameter.no_parameter_selected"
+msgstr "パラメーターが選択されていません"
+
+msgid "label.animator_parameter.keys_of"
+msgstr "{0} のキー"
+
+msgid "label.animator_parameter.key_frame"
+msgstr "フレーム {0}（{1:0.###} 秒）"
+
+msgid "label.animator_parameter.select_curve_tooltip"
+msgstr "クリックしてこのパラメーターを選択"
 

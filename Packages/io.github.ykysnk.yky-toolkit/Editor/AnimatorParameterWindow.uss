@@ -19,6 +19,20 @@
     background-color: var(--yky-accent-10, rgba(76, 141, 255, 0.10));
 }
 
+.anim-parameter-curve-row--selected {
+    background-color: var(--yky-accent-10, rgba(76, 141, 255, 0.18));
+    border-left-width: 2px;
+    border-left-color: var(--yky-accent-line, rgba(96, 141, 235, 0.75));
+}
+
+.anim-parameter-selected-name {
+    margin: 2px 0 6px 0;
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: var(--yky-accent-text-strong, rgb(160, 195, 255));
+    white-space: normal;
+}
+
 .anim-parameter-curve-row__name {
     width: 180px;
     min-width: 120px;
@@ -37,11 +51,25 @@
     white-space: normal;
 }
 
-.anim-parameter-key-row__summary {
-    flex-grow: 1;
-    flex-shrink: 1;
+.anim-parameter-key-row__frame {
+    min-width: 130px;
+    flex-shrink: 0;
+    margin-right: 6px;
     font-size: 11px;
     color: rgba(205, 205, 205, 0.95);
+}
+
+.anim-parameter-key-row__value {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 80px;
+    margin: 0;
+}
+
+.anim-parameter-key-row__value .unity-base-field__label {
+    min-width: 42px;
+    width: 42px;
+    flex-shrink: 0;
 }
 
 .anim-parameter-row__button {

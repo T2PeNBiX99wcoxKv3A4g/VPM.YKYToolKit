@@ -543,12 +543,6 @@ msgstr "Set Whole Clip"
 msgid "label.animator_parameter.remove_curve"
 msgstr "Remove Curve"
 
-msgid "label.animator_parameter.edit"
-msgstr "Edit"
-
-msgid "label.animator_parameter.edit_tooltip"
-msgstr "Select this parameter for adding keys"
-
 msgid "label.animator_parameter.keys"
 msgstr "Keys of the Selected Parameter"
 
@@ -575,9 +569,6 @@ msgstr "Unity only officially animates Float parameters; Boolean, Int and Trigge
 
 msgid "label.animator_parameter.frame_info"
 msgstr "Frame {0} = {1:0.###} s ({2:0.###} fps, clip length {3:0.###} s)"
-
-msgid "label.animator_parameter.key_summary"
-msgstr "Frame {0} ({1:0.###} s): {2:0.###}"
 
 msgid "label.texture_container.error_save"
 msgstr "Failed to save the texture container."
@@ -836,4 +827,16 @@ msgstr "Duplicate"
 
 msgid "label.texture_container.delete_layer"
 msgstr "Delete"
+
+msgid "label.animator_parameter.no_parameter_selected"
+msgstr "No parameter selected"
+
+msgid "label.animator_parameter.keys_of"
+msgstr "Keys of {0}"
+
+msgid "label.animator_parameter.key_frame"
+msgstr "Frame {0} ({1:0.###} s)"
+
+msgid "label.animator_parameter.select_curve_tooltip"
+msgstr "Click to select this parameter"
 

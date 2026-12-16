@@ -178,8 +178,6 @@
   "label.animator_parameter.set_key": "Add / Update Key",
   "label.animator_parameter.set_whole_clip": "Set Whole Clip",
   "label.animator_parameter.remove_curve": "Remove Curve",
-  "label.animator_parameter.edit": "Edit",
-  "label.animator_parameter.edit_tooltip": "Select this parameter for adding keys",
   "label.animator_parameter.keys": "Keys of the Selected Parameter",
   "label.animator_parameter.no_keys": "No keys for the selected parameter.",
   "label.animator_parameter.remove_key": "Remove key",
@@ -189,7 +187,6 @@
   "label.animator_parameter.float_hint": "Float parameter: animated by this curve.",
   "label.animator_parameter.non_float_hint": "Unity only officially animates Float parameters; Boolean, Int and Trigger curves may be ignored or reset.",
   "label.animator_parameter.frame_info": "Frame {0} = {1:0.###} s ({2:0.###} fps, clip length {3:0.###} s)",
-  "label.animator_parameter.key_summary": "Frame {0} ({1:0.###} s): {2:0.###}",
   "label.texture_container.error_save": "Failed to save the texture container.",
   "label.texture_container.error_container_layer": "A texture container cannot be used as a layer.",
   "label.texture_container.texture_options": "Texture Options",
@@ -275,5 +272,9 @@
   "label.texture_container.move_up": "Move Up",
   "label.texture_container.move_down": "Move Down",
   "label.texture_container.duplicate_layer": "Duplicate",
-  "label.texture_container.delete_layer": "Delete"
+  "label.texture_container.delete_layer": "Delete",
+  "label.animator_parameter.no_parameter_selected": "No parameter selected",
+  "label.animator_parameter.keys_of": "Keys of {0}",
+  "label.animator_parameter.key_frame": "Frame {0} ({1:0.###} s)",
+  "label.animator_parameter.select_curve_tooltip": "Click to select this parameter"
 }

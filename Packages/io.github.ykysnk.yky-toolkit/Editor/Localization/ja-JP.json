@@ -178,8 +178,6 @@
   "label.animator_parameter.set_key": "キーを追加・更新",
   "label.animator_parameter.set_whole_clip": "クリップ全体に設定",
   "label.animator_parameter.remove_curve": "カーブを削除",
-  "label.animator_parameter.edit": "編集",
-  "label.animator_parameter.edit_tooltip": "キーを追加するパラメーターとして選択",
   "label.animator_parameter.keys": "選択パラメーターのキー",
   "label.animator_parameter.no_keys": "選択したパラメーターにキーがありません。",
   "label.animator_parameter.remove_key": "キーを削除",
@@ -189,7 +187,6 @@
   "label.animator_parameter.float_hint": "Float パラメーター：このカーブでアニメーションします。",
   "label.animator_parameter.non_float_hint": "Unity が公式にアニメーションできるのは Float パラメーターのみです。Boolean・Int・Trigger のカーブは無視またはリセットされる場合があります。",
   "label.animator_parameter.frame_info": "フレーム {0} = {1:0.###} 秒（{2:0.###} fps、クリップ長 {3:0.###} 秒）",
-  "label.animator_parameter.key_summary": "フレーム {0} ({1:0.###} 秒): {2:0.###}",
   "label.texture_container.error_save": "テクスチャコンテナの保存に失敗しました。",
   "label.texture_container.error_container_layer": "テクスチャコンテナをレイヤーにすることはできません。",
   "label.texture_container.texture_options": "テクスチャ設定",
@@ -275,5 +272,9 @@
   "label.texture_container.move_up": "上へ移動",
   "label.texture_container.move_down": "下へ移動",
   "label.texture_container.duplicate_layer": "複製",
-  "label.texture_container.delete_layer": "削除"
+  "label.texture_container.delete_layer": "削除",
+  "label.animator_parameter.no_parameter_selected": "パラメーターが選択されていません",
+  "label.animator_parameter.keys_of": "{0} のキー",
+  "label.animator_parameter.key_frame": "フレーム {0}（{1:0.###} 秒）",
+  "label.animator_parameter.select_curve_tooltip": "クリックしてこのパラメーターを選択"
 }
