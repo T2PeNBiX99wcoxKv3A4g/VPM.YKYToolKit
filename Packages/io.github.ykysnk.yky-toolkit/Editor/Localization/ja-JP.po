@@ -469,7 +469,7 @@ msgid "label.folder_icon.icon"
 msgstr "アイコン"
 
 msgid "label.folder_icon.hint"
-msgstr "プロジェクト内の Texture2D を選択するか外部画像をインポートして「適用」を押してください。画像は FolderIcon としてフォルダー内へコピーされ、FolderIcon.asset から参照されます。FolderIcon.png を含むフォルダーも自動的に表示されます。"
+msgstr "プロジェクト内の Texture2D を選択するか外部画像をインポートして「適用」を押してください。画像は FolderIcon としてフォルダー内へコピーされ、FolderIcon.asset から参照されます。"
 
 msgid "label.folder_icon.apply"
 msgstr "適用"
@@ -481,10 +481,7 @@ msgid "label.folder_icon.select_folder"
 msgstr "編集するフォルダーを選択してください。"
 
 msgid "label.folder_icon.assigned"
-msgstr "このウィンドウで設定されたアイコンです。"
-
-msgid "label.folder_icon.from_convention"
-msgstr "フォルダー内の foldericon.png を使用しています。"
+msgstr "FolderIcon.asset で設定されています。"
 
 msgid "label.folder_icon.none"
 msgstr "アイコンは設定されていません。"

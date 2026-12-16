@@ -469,7 +469,7 @@ msgid "label.folder_icon.icon"
 msgstr "图标"
 
 msgid "label.folder_icon.hint"
-msgstr "选择项目内的任意 Texture2D 或导入外部图片后点击“应用”。图片会被复制到文件夹内命名为 FolderIcon，并由 FolderIcon.asset 引用；包含 FolderIcon.png 的文件夹也会自动显示该图标。"
+msgstr "选择项目内的任意 Texture2D 或导入外部图片后点击“应用”。图片会被复制到文件夹内命名为 FolderIcon，并由 FolderIcon.asset 引用。"
 
 msgid "label.folder_icon.apply"
 msgstr "应用"
@@ -481,10 +481,7 @@ msgid "label.folder_icon.select_folder"
 msgstr "请选择要编辑的文件夹。"
 
 msgid "label.folder_icon.assigned"
-msgstr "已在此窗口指定图标。"
-
-msgid "label.folder_icon.from_convention"
-msgstr "正在使用文件夹内的 foldericon.png。"
+msgstr "已由 FolderIcon.asset 指定。"
 
 msgid "label.folder_icon.none"
 msgstr "尚未设置图标。"

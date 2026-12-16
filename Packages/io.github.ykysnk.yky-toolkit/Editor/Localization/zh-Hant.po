@@ -469,7 +469,7 @@ msgid "label.folder_icon.icon"
 msgstr "圖示"
 
 msgid "label.folder_icon.hint"
-msgstr "選擇專案內任意 Texture2D 或匯入外部圖片後按下「套用」。圖片會複製到資料夾內命名為 FolderIcon，並由 FolderIcon.asset 引用；包含 FolderIcon.png 的資料夾也會自動顯示該圖示。"
+msgstr "選擇專案內任意 Texture2D 或匯入外部圖片後按下「套用」。圖片會複製到資料夾內命名為 FolderIcon，並由 FolderIcon.asset 引用。"
 
 msgid "label.folder_icon.apply"
 msgstr "套用"
@@ -481,10 +481,7 @@ msgid "label.folder_icon.select_folder"
 msgstr "請選擇要編輯的資料夾。"
 
 msgid "label.folder_icon.assigned"
-msgstr "已在此視窗指定圖示。"
-
-msgid "label.folder_icon.from_convention"
-msgstr "正在使用資料夾內的 foldericon.png。"
+msgstr "已由 FolderIcon.asset 指定。"
 
 msgid "label.folder_icon.none"
 msgstr "尚未設定圖示。"

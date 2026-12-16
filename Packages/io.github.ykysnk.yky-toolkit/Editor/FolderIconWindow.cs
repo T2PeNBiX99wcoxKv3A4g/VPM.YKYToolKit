@@ -1,5 +1,3 @@
-using System;
-using System.IO;
 using System.Linq;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
@@ -80,7 +78,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static void Open(DefaultAsset? targetFolder)
         {
             var window = GetWindow<FolderIconWindow>();
-            window.titleContent = ToolkitIcons.Content(Title, "settings");
+            window.titleContent = ToolkitIcons.Content(Title, "folder-icon");
             window.minSize = new(460, 300);
             if (targetFolder != null)
                 window.folder = targetFolder;
@@ -105,18 +103,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            var explicitGuid = FolderIconStore.GetExplicitIconGuid(guid);
-            if (!string.IsNullOrEmpty(explicitGuid))
-            {
-                var explicitPath = AssetDatabase.GUIDToAssetPath(explicitGuid);
-                icon = string.IsNullOrEmpty(explicitPath)
-                    ? null
-                    : AssetDatabase.LoadAssetAtPath<Texture2D>(explicitPath);
-            }
-            else
-            {
-                icon = FolderIconStore.GetIcon(guid);
-            }
+            icon = FolderIconStore.GetIcon(guid);
 
             if (_iconField != null) _iconField.SetValueWithoutNotify(icon);
             UpdatePreview();
@@ -136,8 +123,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var guid = AssetDatabase.AssetPathToGUID(folderPath);
             if (FolderIconStore.GetExplicitIconGuid(guid) != null)
                 _status.text = "label.folder_icon.assigned".S();
-            else if (FolderIconStore.HasConventionIcon(guid))
-                _status.text = "label.folder_icon.from_convention".S();
             else if (icon == null)
                 _status.text = "label.folder_icon.none".S();
             else

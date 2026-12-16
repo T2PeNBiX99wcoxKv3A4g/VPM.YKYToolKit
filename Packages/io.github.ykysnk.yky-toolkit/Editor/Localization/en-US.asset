@@ -805,7 +805,7 @@ MonoBehaviour:
   - key: label.folder_icon.hint
     translate: Pick any Texture2D in the project or import an external image, then
       press Apply. The image is copied into the folder as FolderIcon and linked by
-      FolderIcon.asset; a folder containing FolderIcon.png also shows it automatically.
+      FolderIcon.asset.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -825,12 +825,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.folder_icon.assigned
-    translate: Assigned from this window.
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.folder_icon.from_convention
-    translate: Using foldericon.png inside the folder.
+    translate: Assigned by FolderIcon.asset.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

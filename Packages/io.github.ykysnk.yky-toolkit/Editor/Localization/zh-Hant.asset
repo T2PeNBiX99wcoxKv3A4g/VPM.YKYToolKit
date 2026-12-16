@@ -794,8 +794,7 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.folder_icon.hint
     translate: "\u9078\u64C7\u5C08\u6848\u5167\u4EFB\u610F Texture2D \u6216\u532F\u5165\u5916\u90E8\u5716\u7247\u5F8C\u6309\u4E0B\u300C\u5957\u7528\u300D\u3002\u5716\u7247\u6703\u8907\u88FD\u5230\u8CC7\u6599\u593E\u5167\u547D\u540D\u70BA
-      FolderIcon\uFF0C\u4E26\u7531 FolderIcon.asset \u5F15\u7528\uFF1B\u5305\u542B
-      FolderIcon.png \u7684\u8CC7\u6599\u593E\u4E5F\u6703\u81EA\u52D5\u986F\u793A\u8A72\u5716\u793A\u3002"
+      FolderIcon\uFF0C\u4E26\u7531 FolderIcon.asset \u5F15\u7528\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -815,12 +814,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.folder_icon.assigned
-    translate: "\u5DF2\u5728\u6B64\u8996\u7A97\u6307\u5B9A\u5716\u793A\u3002"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.folder_icon.from_convention
-    translate: "\u6B63\u5728\u4F7F\u7528\u8CC7\u6599\u593E\u5167\u7684 foldericon.png\u3002"
+    translate: "\u5DF2\u7531 FolderIcon.asset \u6307\u5B9A\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

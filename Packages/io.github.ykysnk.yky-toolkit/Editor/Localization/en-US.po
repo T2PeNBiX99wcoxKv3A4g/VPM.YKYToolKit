@@ -469,7 +469,7 @@ msgid "label.folder_icon.icon"
 msgstr "Icon"
 
 msgid "label.folder_icon.hint"
-msgstr "Pick any Texture2D in the project or import an external image, then press Apply. The image is copied into the folder as FolderIcon and linked by FolderIcon.asset; a folder containing FolderIcon.png also shows it automatically."
+msgstr "Pick any Texture2D in the project or import an external image, then press Apply. The image is copied into the folder as FolderIcon and linked by FolderIcon.asset."
 
 msgid "label.folder_icon.apply"
 msgstr "Apply"
@@ -481,10 +481,7 @@ msgid "label.folder_icon.select_folder"
 msgstr "Select a folder to edit."
 
 msgid "label.folder_icon.assigned"
-msgstr "Assigned from this window."
-
-msgid "label.folder_icon.from_convention"
-msgstr "Using foldericon.png inside the folder."
+msgstr "Assigned by FolderIcon.asset."
 
 msgid "label.folder_icon.none"
 msgstr "No icon assigned."
