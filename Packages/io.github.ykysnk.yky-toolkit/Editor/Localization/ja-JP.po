@@ -613,7 +613,7 @@ msgid "label.texture_container.ping_asset"
 msgstr "テクスチャを表示"
 
 msgid "label.texture_container.not_container"
-msgstr "選択したアセットは .texcontainer テクスチャコンテナではありません。"
+msgstr "選択したアセットは .ykytexcontainer テクスチャコンテナではありません。"
 
 msgid "label.texture_container.error_save"
 msgstr "テクスチャコンテナの保存に失敗しました。"

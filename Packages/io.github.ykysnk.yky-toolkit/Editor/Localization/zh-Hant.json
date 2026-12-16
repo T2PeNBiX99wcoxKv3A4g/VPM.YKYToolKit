@@ -201,7 +201,7 @@
   "label.animator_parameter.frame_info": "影格 {0} = {1:0.###} 秒（{2:0.###} fps，片段長度 {3:0.###} 秒）",
   "label.animator_parameter.key_summary": "影格 {0}（{1:0.###} 秒）：{2:0.###}",
   "label.texture_container.ping_asset": "定位貼圖",
-  "label.texture_container.not_container": "所選資產不是 .texcontainer 貼圖容器。",
+  "label.texture_container.not_container": "所選資產不是 .ykytexcontainer 貼圖容器。",
   "label.texture_container.error_save": "儲存貼圖容器失敗。",
   "label.texture_container.error_container_layer": "不能將貼圖容器用作圖層。"
 }

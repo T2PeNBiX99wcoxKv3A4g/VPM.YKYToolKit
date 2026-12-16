@@ -613,7 +613,7 @@ msgid "label.texture_container.ping_asset"
 msgstr "定位贴图"
 
 msgid "label.texture_container.not_container"
-msgstr "所选资产不是 .texcontainer 贴图容器。"
+msgstr "所选资产不是 .ykytexcontainer 贴图容器。"
 
 msgid "label.texture_container.error_save"
 msgstr "保存贴图容器失败。"

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
+using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -267,8 +268,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception e)
             {
-                Debug.LogWarning(
-                    $"YKY Toolkit: the accent colour could not be applied, using the default one. {e.Message}");
+                Utils.LogWarning(nameof(YkyTheme),
+                    $"The accent colour could not be applied, using the default one. {e.Message}");
                 return null;
             }
 
@@ -277,8 +278,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (_importWarningLogged) return null;
 
                 _importWarningLogged = true;
-                Debug.LogWarning("YKY Toolkit: this Unity version cannot build the accent style sheets at runtime, " +
-                                 "so the toolkit keeps its default accent colour.");
+                Utils.LogWarning(nameof(YkyTheme),
+                    "This Unity version cannot build the accent style sheets at runtime, " +
+                    "so the toolkit keeps its default accent colour.");
                 return null;
             }
         }

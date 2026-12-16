@@ -1049,7 +1049,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.not_container
-    translate: The selected asset is not a .texcontainer texture container.
+    translate: The selected asset is not a .ykytexcontainer texture container.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

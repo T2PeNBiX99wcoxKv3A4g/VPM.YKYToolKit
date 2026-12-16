@@ -201,7 +201,7 @@
   "label.animator_parameter.frame_info": "フレーム {0} = {1:0.###} 秒（{2:0.###} fps、クリップ長 {3:0.###} 秒）",
   "label.animator_parameter.key_summary": "フレーム {0} ({1:0.###} 秒): {2:0.###}",
   "label.texture_container.ping_asset": "テクスチャを表示",
-  "label.texture_container.not_container": "選択したアセットは .texcontainer テクスチャコンテナではありません。",
+  "label.texture_container.not_container": "選択したアセットは .ykytexcontainer テクスチャコンテナではありません。",
   "label.texture_container.error_save": "テクスチャコンテナの保存に失敗しました。",
   "label.texture_container.error_container_layer": "テクスチャコンテナをレイヤーにすることはできません。"
 }

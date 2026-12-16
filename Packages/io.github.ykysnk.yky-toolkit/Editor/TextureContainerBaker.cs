@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -243,8 +244,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception e)
             {
-                Debug.LogWarning(
-                    $"[YKYToolkit] Failed to decode {path} from its file, falling back to the texture: {e.Message}");
+                Utils.LogWarning(nameof(TextureContainerBaker),
+                    $"Failed to decode {path} from its file, falling back to the texture: {e.Message}");
                 return false;
             }
             finally

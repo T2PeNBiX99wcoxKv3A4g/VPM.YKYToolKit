@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
 
@@ -139,7 +140,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[YKYToolkit] Failed to read {FileName}: {e.Message}");
+                Utils.LogWarning(nameof(FolderIconStore), $"Failed to read {FileName}: {e.Message}");
             }
 
             return _mappings;

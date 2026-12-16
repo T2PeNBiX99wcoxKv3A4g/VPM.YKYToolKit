@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using io.github.ykysnk.Localization.Editor;
+using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -11,7 +12,7 @@ using UnityEngine.UIElements;
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
     /// <summary>
-    ///     Edits the layer list stored in a <c>.texcontainer</c> file. The asset itself is the merged
+    ///     Edits the layer list stored in a <c>.ykytexcontainer</c> file. The asset itself is the merged
     ///     <see cref="Texture2D" />, so changing a layer writes the JSON source and reimports it in place.
     /// </summary>
     internal sealed class TextureContainerWindow : EditorWindow
@@ -390,7 +391,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             catch (Exception e)
             {
                 SetStatus("label.texture_container.error_save".S());
-                Debug.LogException(e);
+                Utils.LogError(nameof(TextureContainerWindow),
+                    $"Failed to save the texture container: {e.Message}\n{e.StackTrace}");
                 return;
             }
 
@@ -413,7 +415,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
                 catch (Exception e)
                 {
-                    Debug.LogException(e);
+                    Utils.LogError(nameof(TextureContainerWindow),
+                        $"Failed to save the texture container: {e.Message}\n{e.StackTrace}");
                 }
             }
         }
@@ -447,7 +450,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception e)
             {
-                Debug.LogException(e);
+                Utils.LogError(nameof(TextureContainerWindow),
+                    $"Failed to create the texture container: {e.Message}\n{e.StackTrace}");
                 return;
             }
 

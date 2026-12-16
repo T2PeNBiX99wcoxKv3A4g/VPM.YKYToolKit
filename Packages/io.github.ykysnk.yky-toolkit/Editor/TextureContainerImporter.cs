@@ -7,11 +7,11 @@ using UnityEngine;
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
     /// <summary>
-    ///     Imports a <c>.texcontainer</c> JSON file into a real <see cref="Texture2D" /> main object, so the container
+    ///     Imports a <c>.ykytexcontainer</c> JSON file into a real <see cref="Texture2D" /> main object, so the container
     ///     asset itself can be assigned to Material texture slots. Layers stay in the JSON source, and editing it
     ///     reimports the texture in place while keeping the asset GUID and existing Material references.
     /// </summary>
-    [ScriptedImporter(1, "texcontainer")]
+    [ScriptedImporter(1, "ykytexcontainer")]
     public sealed class TextureContainerImporter : ScriptedImporter
     {
         public override void OnImportAsset(AssetImportContext ctx)

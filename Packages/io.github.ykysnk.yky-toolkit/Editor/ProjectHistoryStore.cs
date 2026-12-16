@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using io.github.ykysnk.utils;
 using UnityEngine;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -36,7 +37,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[YKYToolkit] Failed to read {fileName}: {ex.Message}");
+                Utils.LogWarning(nameof(ProjectHistoryStore), $"Failed to read {fileName}: {ex.Message}");
                 return string.Empty;
             }
         }
@@ -53,7 +54,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[YKYToolkit] Failed to write {fileName}: {ex.Message}");
+                Utils.LogWarning(nameof(ProjectHistoryStore), $"Failed to write {fileName}: {ex.Message}");
             }
         }
     }

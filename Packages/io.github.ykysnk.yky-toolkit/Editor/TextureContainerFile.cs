@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -47,17 +48,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         }
     }
 
-    /// <summary>The serialized JSON body of a <c>.texcontainer</c> file.</summary>
+    /// <summary>The serialized JSON body of a <c>.ykytexcontainer</c> file.</summary>
     [Serializable]
     public sealed class TextureContainerData
     {
         public List<TextureContainerLayer> layers = new();
     }
 
-    /// <summary>Reads and writes the JSON source of a <c>.texcontainer</c> asset and recognises containers.</summary>
+    /// <summary>Reads and writes the JSON source of a <c>.ykytexcontainer</c> asset and recognises containers.</summary>
     internal static class TextureContainerFile
     {
-        internal const string Extension = ".texcontainer";
+        internal const string Extension = ".ykytexcontainer";
 
         internal static TextureContainerData Load(string assetPath)
         {
@@ -80,7 +81,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[YKYToolkit] Failed to read texture container {assetPath}: {e.Message}");
+                Utils.LogWarning(nameof(TextureContainerFile),
+                    $"Failed to read texture container {assetPath}: {e.Message}");
             }
 
             return new TextureContainerData();

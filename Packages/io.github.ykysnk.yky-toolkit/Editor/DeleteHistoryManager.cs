@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
 using UnityEngine;
@@ -66,7 +67,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             // A file that exists but cannot be parsed would otherwise look like an empty history.
             if (!string.IsNullOrEmpty(json))
-                Debug.LogWarning($"[YKYToolkit] Could not read {HistoryFileName}: {exception?.Message}");
+                Utils.LogWarning(nameof(DeleteHistoryManager),
+                    $"Could not read {HistoryFileName}: {exception?.Message}");
 
             return new();
         }

@@ -1040,7 +1040,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.not_container
-    translate: "\u6240\u9009\u8D44\u4EA7\u4E0D\u662F .texcontainer \u8D34\u56FE\u5BB9\u5668\u3002"
+    translate: "\u6240\u9009\u8D44\u4EA7\u4E0D\u662F .ykytexcontainer \u8D34\u56FE\u5BB9\u5668\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

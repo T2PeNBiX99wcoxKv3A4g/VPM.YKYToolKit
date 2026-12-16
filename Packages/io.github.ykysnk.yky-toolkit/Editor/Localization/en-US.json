@@ -201,7 +201,7 @@
   "label.animator_parameter.frame_info": "Frame {0} = {1:0.###} s ({2:0.###} fps, clip length {3:0.###} s)",
   "label.animator_parameter.key_summary": "Frame {0} ({1:0.###} s): {2:0.###}",
   "label.texture_container.ping_asset": "Ping Texture",
-  "label.texture_container.not_container": "The selected asset is not a .texcontainer texture container.",
+  "label.texture_container.not_container": "The selected asset is not a .ykytexcontainer texture container.",
   "label.texture_container.error_save": "Failed to save the texture container.",
   "label.texture_container.error_container_layer": "A texture container cannot be used as a layer."
 }

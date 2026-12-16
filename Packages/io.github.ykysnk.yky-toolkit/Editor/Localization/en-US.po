@@ -613,7 +613,7 @@ msgid "label.texture_container.ping_asset"
 msgstr "Ping Texture"
 
 msgid "label.texture_container.not_container"
-msgstr "The selected asset is not a .texcontainer texture container."
+msgstr "The selected asset is not a .ykytexcontainer texture container."
 
 msgid "label.texture_container.error_save"
 msgstr "Failed to save the texture container."
