@@ -271,5 +271,9 @@
   "label.texture_container.format_astc4x4": "RGB(A) 压缩 ASTC 4x4 块",
   "label.texture_container.format_astc6x6": "RGB(A) 压缩 ASTC 6x6 块",
   "label.texture_container.format_astc8x8": "RGB(A) 压缩 ASTC 8x8 块",
-  "label.texture_container.format_etc2": "RGB(A) 压缩 ETC2 8 位"
+  "label.texture_container.format_etc2": "RGB(A) 压缩 ETC2 8 位",
+  "label.texture_container.move_up": "上移",
+  "label.texture_container.move_down": "下移",
+  "label.texture_container.duplicate_layer": "复制",
+  "label.texture_container.delete_layer": "删除"
 }

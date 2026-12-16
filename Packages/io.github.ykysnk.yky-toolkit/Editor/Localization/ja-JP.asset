@@ -1395,5 +1395,25 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.move_up
+    translate: "\u4E0A\u3078\u79FB\u52D5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.move_down
+    translate: "\u4E0B\u3078\u79FB\u52D5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.duplicate_layer
+    translate: "\u8907\u88FD"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.delete_layer
+    translate: "\u524A\u9664"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 7b3209e0616e1124bb35ec590e95cabb, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 3b2e9f0ca3cf1ef4bb361ec89a927d5e, type: 3}

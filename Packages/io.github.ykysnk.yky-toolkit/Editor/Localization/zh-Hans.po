@@ -825,3 +825,15 @@ msgstr "RGB(A) 压缩 ASTC 8x8 块"
 msgid "label.texture_container.format_etc2"
 msgstr "RGB(A) 压缩 ETC2 8 位"
 
+msgid "label.texture_container.move_up"
+msgstr "上移"
+
+msgid "label.texture_container.move_down"
+msgstr "下移"
+
+msgid "label.texture_container.duplicate_layer"
+msgstr "复制"
+
+msgid "label.texture_container.delete_layer"
+msgstr "删除"
+

@@ -825,3 +825,15 @@ msgstr "RGB(A) 圧縮 ASTC 8x8 ブロック"
 msgid "label.texture_container.format_etc2"
 msgstr "RGB(A) 圧縮 ETC2 8 ビット"
 
+msgid "label.texture_container.move_up"
+msgstr "上へ移動"
+
+msgid "label.texture_container.move_down"
+msgstr "下へ移動"
+
+msgid "label.texture_container.duplicate_layer"
+msgstr "複製"
+
+msgid "label.texture_container.delete_layer"
+msgstr "削除"
+

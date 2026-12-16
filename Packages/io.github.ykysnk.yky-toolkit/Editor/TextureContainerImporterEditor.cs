@@ -80,6 +80,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var row = _layerRowTemplate.CloneTree();
             row.style.flexGrow = 1;
             row.UILocalize(false);
+            row.AddManipulator(new ContextualMenuManipulator(evt => PopulateLayerContextMenu(evt, row)));
 
             row.Q<Toggle>("enabled")!.RegisterValueChangedCallback(evt =>
             {
@@ -213,7 +214,29 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             element.Q<Slider>("gamma")!.SetValueWithoutNotify(layer.gamma);
         }
 
-        private void OnLayerIndexChanged(int from, int to)
+        private void OnLayerIndexChanged(int from, int to) => MoveLayer(from, to, false);
+
+        private void PopulateLayerContextMenu(ContextualMenuPopulateEvent evt, VisualElement row)
+        {
+            if (_data == null || RowLayer(row) is not { } layer) return;
+            var index = _data.layers.IndexOf(layer);
+            if (index < 0) return;
+            var count = _data.layers.Count;
+
+            evt.menu.AppendAction("label.texture_container.move_up".S(),
+                _ => MoveLayer(index, index - 1, true),
+                index > 0 ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled);
+            evt.menu.AppendAction("label.texture_container.move_down".S(),
+                _ => MoveLayer(index, index + 1, true),
+                index < count - 1 ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled);
+            evt.menu.AppendSeparator();
+            evt.menu.AppendAction("label.texture_container.duplicate_layer".S(),
+                _ => DuplicateLayer(index));
+            evt.menu.AppendAction("label.texture_container.delete_layer".S(),
+                _ => DeleteLayer(index));
+        }
+
+        private void MoveLayer(int from, int to, bool rebuild)
         {
             if (_data == null || from == to) return;
             if (from < 0 || to < 0 || from >= _data.layers.Count || to >= _data.layers.Count) return;
@@ -222,6 +245,38 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _data.layers.RemoveAt(from);
             _data.layers.Insert(to, layer);
             MarkDirty();
+            if (rebuild) RebuildLayerList();
+        }
+
+        private void DuplicateLayer(int index)
+        {
+            if (_data == null || index < 0 || index >= _data.layers.Count) return;
+            var source = _data.layers[index];
+            var copy = new TextureContainerLayer
+            {
+                textureGuid = source.textureGuid,
+                enabled = source.enabled,
+                blendMode = source.blendMode,
+                opacity = source.opacity,
+                tint = source.tint,
+                useTextureAlpha = source.useTextureAlpha,
+                hue = source.hue,
+                saturation = source.saturation,
+                value = source.value,
+                gamma = source.gamma,
+                texture = source.ResolveTexture()
+            };
+            _data.layers.Insert(index + 1, copy);
+            MarkDirty();
+            RebuildLayerList();
+        }
+
+        private void DeleteLayer(int index)
+        {
+            if (_data == null || index < 0 || index >= _data.layers.Count) return;
+            _data.layers.RemoveAt(index);
+            MarkDirty();
+            RebuildLayerList();
         }
 
         private void AddEmptyLayer()

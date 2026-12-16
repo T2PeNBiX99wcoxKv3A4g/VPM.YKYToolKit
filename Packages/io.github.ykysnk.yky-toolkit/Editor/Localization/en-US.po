@@ -825,3 +825,15 @@ msgstr "RGB(A) Compressed ASTC 8x8 block"
 msgid "label.texture_container.format_etc2"
 msgstr "RGB(A) Compressed ETC2 8 bits"
 
+msgid "label.texture_container.move_up"
+msgstr "Move Up"
+
+msgid "label.texture_container.move_down"
+msgstr "Move Down"
+
+msgid "label.texture_container.duplicate_layer"
+msgstr "Duplicate"
+
+msgid "label.texture_container.delete_layer"
+msgstr "Delete"
+
