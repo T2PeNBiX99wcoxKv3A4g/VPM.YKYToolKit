@@ -3,23 +3,17 @@
     <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerInspector.uss?fileID=7433441132597879392&amp;guid=f01c9c49212bb294cb2ccd590af316a1&amp;type=3#TextureContainerInspector"/>
     <ui:VisualElement class="root yky-texture-container">
         <ui:VisualElement class="yky-card">
-            <ui:VisualElement class="yky-row">
-                <uie:ObjectField name="layerPicker" label="label.texture_container.add_layer" class="cell"/>
-                <ui:Button name="addLayer" text="label.texture_container.add" class="yky-button--primary"/>
-            </ui:VisualElement>
-            <ui:Label text="label.texture_container.hint" class="yky-hint"/>
-        </ui:VisualElement>
-
-        <ui:VisualElement class="yky-card">
             <ui:VisualElement class="yky-card__title">
                 <ui:VisualElement class="yky-icon yky-icon--section"/>
                 <ui:Label text="label.texture_container.layers" class="yky-section"/>
                 <ui:Label name="layerCount" text="0" class="yky-count"/>
                 <ui:VisualElement class="yky-spacer"/>
-                <ui:Button name="clearLayers" text="label.texture_container.clear" class="yky-button--small"/>
             </ui:VisualElement>
-            <ui:VisualElement name="layerList" class="texture-container__layers"/>
-            <ui:Label name="emptyLayers" text="label.texture_container.no_layers" class="yky-list-empty"/>
+            <ui:ListView name="layerList" reorder-mode="Animated" reorderable="true"
+                         show-alternating-row-backgrounds="ContentOnly" selection-type="Multiple"
+                         virtualization-method="DynamicHeight"
+                         class="yky-list texture-container__layers"/>
+            <ui:Label text="label.texture_container.hint" class="yky-hint"/>
         </ui:VisualElement>
 
         <ui:VisualElement class="yky-card">
@@ -27,10 +21,8 @@
                 <ui:VisualElement class="yky-icon yky-icon--section"/>
                 <ui:Label text="label.texture_container.texture_options" class="yky-section"/>
             </ui:VisualElement>
-            <ui:VisualElement class="yky-row">
-                <ui:IntegerField name="width" label="label.texture_container.width" class="cell"/>
-                <ui:IntegerField name="height" label="label.texture_container.height" class="cell"/>
-            </ui:VisualElement>
+            <ui:IntegerField name="width" label="label.texture_container.width" class="cell"/>
+            <ui:IntegerField name="height" label="label.texture_container.height" class="cell"/>
             <ui:Label text="label.texture_container.size_hint" class="yky-hint"/>
             <ui:Toggle label="label.texture_container.srgb" name="sRGBColor"/>
             <ui:Toggle label="label.texture_container.alpha_is_transparency" name="alphaIsTransparency"/>

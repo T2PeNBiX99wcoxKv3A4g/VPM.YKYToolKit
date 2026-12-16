@@ -444,14 +444,8 @@ msgstr "Used for section titles, highlights and buttons across the toolkit and t
 msgid "label.preferences_page.reset_appearance"
 msgstr "Reset the accent colour"
 
-msgid "label.texture_container.add_layer"
-msgstr "Add layer"
-
-msgid "label.texture_container.add"
-msgstr "Add"
-
 msgid "label.texture_container.hint"
-msgstr "The container asset itself is a Texture2D and can be assigned directly to Material texture slots. Layers are merged in list order: the first enabled layer sets the output size, and later layers are composited on top. Changes reimport the texture automatically; drag Texture2D assets here to add layers."
+msgstr "Drag Texture2D assets into this list to add layers, or use the + button below. Layers are merged in list order; the first enabled layer sets the output size and later layers are composited on top. Changes reimport the texture automatically."
 
 msgid "label.texture_container.layers"
 msgstr "Layers"
@@ -465,20 +459,8 @@ msgstr "Blend mode"
 msgid "label.texture_container.layer_opacity"
 msgstr "Opacity"
 
-msgid "label.texture_container.move_up"
-msgstr "Move layer earlier"
-
-msgid "label.texture_container.move_down"
-msgstr "Move layer later"
-
-msgid "label.texture_container.remove_layer"
-msgstr "Remove layer"
-
 msgid "label.texture_container.clear"
 msgstr "Clear"
-
-msgid "label.texture_container.no_layers"
-msgstr "No layers yet. Pick a Texture2D above and press Add, or drag textures here."
 
 msgid "label.texture_container.output"
 msgstr "Texture"
@@ -640,13 +622,13 @@ msgid "label.texture_container.options_hint"
 msgstr "These settings are applied when the container texture is generated. sRGB should be on for color textures and off for data such as masks. DXT1 has no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality."
 
 msgid "label.texture_container.width"
-msgstr "Width (0 = auto)"
+msgstr "Width"
 
 msgid "label.texture_container.height"
-msgstr "Height (0 = auto)"
+msgstr "Height"
 
 msgid "label.texture_container.size_hint"
-msgstr "Width and height 0 use the first enabled layer / first mask's source size; other values resample to that size."
+msgstr "0 = auto: uses the first enabled layer / first mask's source size. Other values resample to that size."
 
 msgid "label.texture_mask.channels"
 msgstr "Mask Channels"
@@ -662,4 +644,37 @@ msgstr "Mask texture for this channel (uses luminance)"
 
 msgid "label.texture_mask.error_container_source"
 msgstr "A texture container cannot be used as a mask."
+
+msgid "label.texture_container.clear_all"
+msgstr "Clear all layers"
+
+msgid "label.texture_container.layer_title"
+msgstr "Layer {0}"
+
+msgid "label.texture_container.tint"
+msgstr "Tint"
+
+msgid "label.texture_container.use_texture_alpha"
+msgstr "Use Alpha"
+
+msgid "label.texture_container.use_texture_alpha_tooltip"
+msgstr "Use the texture's alpha channel; turn off to treat the layer as opaque."
+
+msgid "label.texture_container.color_correction"
+msgstr "HSV / Gamma"
+
+msgid "label.texture_container.hue"
+msgstr "Hue"
+
+msgid "label.texture_container.saturation"
+msgstr "Saturation"
+
+msgid "label.texture_container.value"
+msgstr "Value"
+
+msgid "label.texture_container.gamma"
+msgstr "Gamma"
+
+msgid "label.texture_container.reset_layer"
+msgstr "Reset color adjustments"
 

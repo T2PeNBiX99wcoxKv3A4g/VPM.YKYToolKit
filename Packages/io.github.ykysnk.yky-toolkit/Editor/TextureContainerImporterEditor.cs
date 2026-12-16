@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using io.github.ykysnk.Localization.Editor;
@@ -14,17 +13,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 {
     /// <summary>
     ///     Inspector UI for a <c>.ykytexcontainer</c> asset. The importer produces the merged <see cref="Texture2D" />
-    ///     main object, and editing a layer or texture option writes the JSON source and reimports it in place.
+    ///     main object; the layer list and texture options edit the JSON source and reimport it in place.
     /// </summary>
     [CustomEditor(typeof(TextureContainerImporter))]
     internal sealed class TextureContainerImporterEditor : ScriptedImporterEditor
     {
         private const string UxmlPath = "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerInspector.uxml";
+        private const string LayerRowUxmlPath =
+            "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerLayerRow.uxml";
 
         private TextureContainerData? _data;
-        private ObjectField? _layerPicker;
-        private VisualElement? _layerList;
-        private Label? _emptyLayers;
+        private VisualTreeAsset? _layerRowTemplate;
+        private ListView? _layerList;
         private Label? _layerCount;
         private Label? _status;
         private Label? _containerPathLabel;
@@ -44,6 +44,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private double _applyAt;
 
         private string ContainerPath => (target as TextureContainerImporter)?.assetPath ?? "";
+
+        public override bool showImportedObject => false;
         protected override bool needsApplyRevert => false;
 
         public override void OnInspectorGUI()
@@ -62,15 +64,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return root;
             }
 
+            _layerRowTemplate = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LayerRowUxmlPath);
+
             var tree = uxml.CloneTree();
             tree.style.flexGrow = 1;
             tree.UILocalize(false);
             YkyTheme.Apply(tree);
             root.Add(tree);
 
-            _layerPicker = tree.Q<ObjectField>("layerPicker");
-            _layerList = tree.Q<VisualElement>("layerList");
-            _emptyLayers = tree.Q<Label>("emptyLayers");
+            _layerList = tree.Q<ListView>("layerList");
             _layerCount = tree.Q<Label>("layerCount");
             _status = tree.Q<Label>("status");
             _containerPathLabel = tree.Q<Label>("containerPath");
@@ -87,13 +89,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _compressionField = tree.Q<EnumField>("compression");
             _compressionQualityField = tree.Q<EnumField>("compressionQuality");
 
-            _layerPicker!.objectType = typeof(Texture2D);
-            _layerPicker.allowSceneObjects = false;
             _preview!.scaleMode = ScaleMode.ScaleToFit;
-
-            tree.Q<Button>("addLayer").clicked += AddPickedLayer;
-            tree.Q<Button>("clearLayers").clicked += ClearLayers;
             _pingTexture!.clicked += PingTexture;
+
+            ConfigureLayerList();
 
             _widthField!.RegisterValueChangedCallback(evt =>
             {
@@ -158,18 +157,217 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 SaveContainer();
             });
 
-            root.RegisterCallback<DragUpdatedEvent>(OnDragUpdated);
-            root.RegisterCallback<DragPerformEvent>(OnDragPerform);
+            root.RegisterCallback<DragUpdatedEvent>(OnDragUpdated, TrickleDown.TrickleDown);
+            root.RegisterCallback<DragPerformEvent>(OnDragPerform, TrickleDown.TrickleDown);
 
             LoadContainer();
             return root;
         }
 
+        private void ConfigureLayerList()
+        {
+            if (_layerList == null) return;
+            _layerList.makeItem = CreateLayerRow;
+            _layerList.bindItem = BindLayerRow;
+            _layerList.LocalizeEmptyLabel();
+            _layerList.itemIndexChanged += OnLayerIndexChanged;
+            _layerList.AddFooterButtons(AddEmptyLayer, RemoveSelectedLayers, ClearLayers,
+                "label.texture_container.clear_all".S());
+        }
+
+        private VisualElement CreateLayerRow()
+        {
+            if (_layerRowTemplate == null) return new Label(LayerRowUxmlPath);
+
+            var row = _layerRowTemplate.CloneTree();
+            row.style.flexGrow = 1;
+            row.UILocalize(false);
+
+            row.Q<Toggle>("enabled")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.enabled = evt.newValue;
+                SaveContainer();
+            });
+
+            row.Q<Button>("reset")!.clicked += () =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.tint = Color.white;
+                layer.useTextureAlpha = true;
+                layer.opacity = 1f;
+                layer.hue = 0f;
+                layer.saturation = 1f;
+                layer.value = 1f;
+                layer.gamma = 1f;
+                row.Q<ColorField>("tint")!.SetValueWithoutNotify(layer.tint);
+                row.Q<Toggle>("useTextureAlpha")!.SetValueWithoutNotify(layer.useTextureAlpha);
+                row.Q<Slider>("opacity")!.SetValueWithoutNotify(layer.opacity);
+                row.Q<Slider>("hue")!.SetValueWithoutNotify(layer.hue);
+                row.Q<Slider>("saturation")!.SetValueWithoutNotify(layer.saturation);
+                row.Q<Slider>("value")!.SetValueWithoutNotify(layer.value);
+                row.Q<Slider>("gamma")!.SetValueWithoutNotify(layer.gamma);
+                SaveContainer();
+            };
+
+            var textureField = row.Q<ObjectField>("texture")!;
+            textureField.objectType = typeof(Texture2D);
+            textureField.allowSceneObjects = false;
+            textureField.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                var texture = evt.newValue as Texture2D;
+                if (texture != null && IsContainerSource(texture))
+                {
+                    SetStatus("label.texture_container.error_container_layer".S());
+                    textureField.SetValueWithoutNotify(layer.ResolveTexture());
+                    return;
+                }
+
+                layer.SetTexture(texture);
+                SaveContainer();
+            });
+
+            row.Q<ColorField>("tint")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                var color = evt.newValue;
+                layer.tint = new Color(color.r, color.g, color.b, color.a);
+                ScheduleSave();
+            });
+
+            row.Q<Toggle>("useTextureAlpha")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.useTextureAlpha = evt.newValue;
+                SaveContainer();
+            });
+
+            row.Q<Slider>("opacity")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.opacity = Mathf.Clamp01(evt.newValue);
+                ScheduleSave();
+            });
+
+            row.Q<EnumField>("blendMode")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                if (evt.newValue is TextureContainerBlendMode mode) layer.blendMode = mode;
+                SaveContainer();
+            });
+
+            row.Q<Slider>("hue")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.hue = evt.newValue;
+                ScheduleSave();
+            });
+
+            row.Q<Slider>("saturation")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.saturation = evt.newValue;
+                ScheduleSave();
+            });
+
+            row.Q<Slider>("value")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.value = evt.newValue;
+                ScheduleSave();
+            });
+
+            row.Q<Slider>("gamma")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.gamma = evt.newValue;
+                ScheduleSave();
+            });
+
+            return row;
+        }
+
+        private static TextureContainerLayer? RowLayer(VisualElement row) => row.userData as TextureContainerLayer;
+
+        private void BindLayerRow(VisualElement element, int index)
+        {
+            if (_data == null || index < 0 || index >= _data.layers.Count) return;
+            var layer = _data.layers[index];
+            element.userData = layer;
+
+            element.Q<Label>("title")!.text = "label.texture_container.layer_title".Sf(index + 1);
+            element.Q<Toggle>("enabled")!.SetValueWithoutNotify(layer.enabled);
+            element.Q<ObjectField>("texture")!.SetValueWithoutNotify(layer.ResolveTexture());
+            element.Q<ColorField>("tint")!.SetValueWithoutNotify(layer.tint);
+            element.Q<Toggle>("useTextureAlpha")!.SetValueWithoutNotify(layer.useTextureAlpha);
+            element.Q<Slider>("opacity")!.SetValueWithoutNotify(layer.opacity);
+            element.Q<EnumField>("blendMode")!.SetValueWithoutNotify(layer.blendMode);
+            element.Q<Slider>("hue")!.SetValueWithoutNotify(layer.hue);
+            element.Q<Slider>("saturation")!.SetValueWithoutNotify(layer.saturation);
+            element.Q<Slider>("value")!.SetValueWithoutNotify(layer.value);
+            element.Q<Slider>("gamma")!.SetValueWithoutNotify(layer.gamma);
+        }
+
+        private void OnLayerIndexChanged(int from, int to)
+        {
+            if (_data == null || from == to) return;
+            if (from < 0 || to < 0 || from >= _data.layers.Count || to >= _data.layers.Count) return;
+
+            var layer = _data.layers[from];
+            _data.layers.RemoveAt(from);
+            _data.layers.Insert(to, layer);
+            SaveContainer();
+        }
+
+        private void AddEmptyLayer()
+        {
+            if (_data == null) return;
+            _data.layers.Add(new TextureContainerLayer());
+            SaveContainer();
+            RebuildLayerList();
+        }
+
+        private void RemoveSelectedLayers()
+        {
+            if (_data == null || _layerList == null) return;
+            var selected = _layerList.selectedIndices.OrderByDescending(index => index).ToList();
+            if (selected.Count == 0) return;
+
+            foreach (var index in selected)
+                if (index >= 0 && index < _data.layers.Count)
+                    _data.layers.RemoveAt(index);
+
+            SaveContainer();
+            RebuildLayerList();
+        }
+
+        private void ClearLayers()
+        {
+            if (_data == null || _data.layers.Count == 0) return;
+            _data.layers.Clear();
+            SaveContainer();
+            RebuildLayerList();
+        }
+
+        private void RebuildLayerList()
+        {
+            _layerList?.Rebuild();
+            UpdateLayerCount();
+        }
+
+        private void UpdateLayerCount()
+        {
+            if (_layerCount != null) _layerCount.text = (_data?.layers.Count ?? 0).ToString();
+        }
+
+        private static bool IsContainerSource(Texture2D? texture) =>
+            texture != null && (TextureContainerFile.IsContainer(texture) || TextureMaskFile.IsContainer(texture));
+
         private void OnDragUpdated(DragUpdatedEvent evt)
         {
             if (_data == null) return;
-            if (!DragAndDrop.objectReferences.OfType<Texture2D>()
-                    .Any(texture => !TextureContainerFile.IsContainer(texture))) return;
+            if (!DragAndDrop.objectReferences.OfType<Texture2D>().Any(texture => !IsContainerSource(texture))) return;
             DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
             evt.StopPropagation();
         }
@@ -178,10 +376,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (_data == null) return;
             var textures = DragAndDrop.objectReferences.OfType<Texture2D>()
-                .Where(texture => !TextureContainerFile.IsContainer(texture)).ToArray();
+                .Where(texture => !IsContainerSource(texture)).ToArray();
             if (textures.Length == 0) return;
+
             DragAndDrop.AcceptDrag();
-            AddTextures(textures);
+            foreach (var texture in textures)
+            {
+                var layer = new TextureContainerLayer();
+                layer.SetTexture(texture);
+                _data.layers.Add(layer);
+            }
+
+            SaveContainer();
+            RebuildLayerList();
             evt.StopPropagation();
         }
 
@@ -197,8 +404,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     layer?.ResolveTexture();
             }
 
+            if (_layerList != null)
+            {
+                _layerList.itemsSource = _data?.layers;
+                _layerList.Rebuild();
+            }
+
+            UpdateLayerCount();
             if (_status != null && _data != null) SetStatus("");
-            RefreshLayerList();
             RefreshOptions();
             UpdateTexturePanel();
         }
@@ -218,187 +431,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _compressionField?.SetValueWithoutNotify(_data.compression);
             _compressionQualityField?.SetValueWithoutNotify(_data.compressionQuality);
             _compressionQualityField?.SetEnabled(_data.compression != TextureContainerCompression.None);
-        }
-
-        private void AddPickedLayer()
-        {
-            if (_data == null)
-            {
-                SetStatus("label.texture_container.error_save".S());
-                return;
-            }
-
-            if (_layerPicker?.value is not Texture2D texture) return;
-            if (TextureContainerFile.IsContainer(texture))
-            {
-                SetStatus("label.texture_container.error_container_layer".S());
-                _layerPicker.SetValueWithoutNotify(null);
-                return;
-            }
-
-            AddTextures(new[] { texture });
-            _layerPicker.SetValueWithoutNotify(null);
-        }
-
-        private void AddTextures(IEnumerable<Texture2D> textures)
-        {
-            if (_data == null) return;
-
-            var added = 0;
-            foreach (var texture in textures)
-            {
-                if (texture == null || TextureContainerFile.IsContainer(texture)) continue;
-                var layer = new TextureContainerLayer();
-                layer.SetTexture(texture);
-                _data.layers.Add(layer);
-                added++;
-            }
-
-            if (added == 0) return;
-            SaveContainer();
-            RefreshLayerList();
-        }
-
-        private void ClearLayers()
-        {
-            if (_data == null || _data.layers.Count == 0) return;
-            _data.layers.Clear();
-            SaveContainer();
-            RefreshLayerList();
-        }
-
-        private void RefreshLayerList()
-        {
-            if (_layerList == null || _layerCount == null || _emptyLayers == null) return;
-
-            _layerList.Clear();
-            var count = _data != null ? _data.layers.Count : 0;
-            _layerCount.text = count.ToString();
-            _emptyLayers.style.display = count > 0 ? DisplayStyle.None : DisplayStyle.Flex;
-
-            if (_data == null) return;
-
-            for (var i = 0; i < _data.layers.Count; i++)
-            {
-                var layer = _data.layers[i];
-                if (layer == null) continue;
-                _layerList.Add(CreateLayerRow(layer, i));
-            }
-        }
-
-        private VisualElement CreateLayerRow(TextureContainerLayer layer, int index)
-        {
-            var row = new VisualElement();
-            row.AddToClassList("texture-layer");
-
-            var topRow = new VisualElement();
-            topRow.AddToClassList("texture-layer__row");
-            row.Add(topRow);
-
-            var indexLabel = new Label((index + 1).ToString());
-            indexLabel.AddToClassList("texture-layer__index");
-            topRow.Add(indexLabel);
-
-            var enabledToggle = new Toggle
-            {
-                value = layer.enabled,
-                tooltip = "label.texture_container.layer_enabled".S()
-            };
-            enabledToggle.AddToClassList("texture-layer__enabled");
-            enabledToggle.RegisterValueChangedCallback(evt =>
-            {
-                layer.enabled = evt.newValue;
-                SaveContainer();
-            });
-            topRow.Add(enabledToggle);
-
-            var textureField = new ObjectField
-            {
-                objectType = typeof(Texture2D),
-                allowSceneObjects = false,
-                value = layer.ResolveTexture()
-            };
-            textureField.AddToClassList("texture-layer__texture");
-            textureField.RegisterValueChangedCallback(evt =>
-            {
-                var texture = evt.newValue as Texture2D;
-                if (texture != null && TextureContainerFile.IsContainer(texture))
-                {
-                    SetStatus("label.texture_container.error_container_layer".S());
-                    textureField.SetValueWithoutNotify(layer.ResolveTexture());
-                    return;
-                }
-
-                layer.SetTexture(texture);
-                SaveContainer();
-            });
-            topRow.Add(textureField);
-
-            var bottomRow = new VisualElement();
-            bottomRow.AddToClassList("texture-layer__row");
-            row.Add(bottomRow);
-
-            var blendField = new EnumField(layer.blendMode)
-            {
-                tooltip = "label.texture_container.layer_blend".S()
-            };
-            blendField.AddToClassList("texture-layer__blend");
-            blendField.RegisterValueChangedCallback(evt =>
-            {
-                layer.blendMode = (TextureContainerBlendMode)evt.newValue;
-                SaveContainer();
-            });
-            bottomRow.Add(blendField);
-
-            var opacity = new Slider(0f, 1f)
-            {
-                value = layer.opacity,
-                tooltip = "label.texture_container.layer_opacity".S()
-            };
-            opacity.AddToClassList("texture-layer__opacity");
-            opacity.RegisterValueChangedCallback(evt =>
-            {
-                layer.opacity = evt.newValue;
-                ScheduleSave();
-            });
-            bottomRow.Add(opacity);
-
-            bottomRow.Add(CreateLayerButton("↑", "label.texture_container.move_up", () =>
-            {
-                var current = _data!.layers.IndexOf(layer);
-                if (current <= 0) return;
-                _data.layers.RemoveAt(current);
-                _data.layers.Insert(current - 1, layer);
-                SaveContainer();
-                RefreshLayerList();
-            }));
-
-            bottomRow.Add(CreateLayerButton("↓", "label.texture_container.move_down", () =>
-            {
-                var current = _data!.layers.IndexOf(layer);
-                if (current < 0 || current >= _data.layers.Count - 1) return;
-                _data.layers.RemoveAt(current);
-                _data.layers.Insert(current + 1, layer);
-                SaveContainer();
-                RefreshLayerList();
-            }));
-
-            bottomRow.Add(CreateLayerButton("×", "label.texture_container.remove_layer", () =>
-            {
-                _data!.layers.Remove(layer);
-                SaveContainer();
-                RefreshLayerList();
-            }));
-
-            return row;
-        }
-
-        private static Button CreateLayerButton(string glyph, string tooltipKey, Action clicked)
-        {
-            var button = new Button { text = glyph, tooltip = tooltipKey.S() };
-            button.AddToClassList("texture-layer__button");
-            button.clicked += clicked;
-            return button;
         }
 
         private void UpdateTexturePanel()

@@ -44,6 +44,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private double _applyAt;
 
         private string ContainerPath => (target as TextureMaskImporter)?.assetPath ?? "";
+        public override bool showImportedObject => false;
         protected override bool needsApplyRevert => false;
 
         public override void OnInspectorGUI()

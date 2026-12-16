@@ -24,7 +24,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         Multiply,
         Add,
         Screen,
-        Overlay
+        Overlay,
+        Darken,
+        Lighten,
+        Difference,
+        Subtract
     }
 
     /// <summary>One source texture in a texture container, stored as a GUID so moving files keeps the link.</summary>
@@ -35,6 +39,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public bool enabled = true;
         public TextureContainerBlendMode blendMode = TextureContainerBlendMode.Normal;
         [Range(0f, 1f)] public float opacity = 1f;
+        public Color tint = Color.white;
+        public bool useTextureAlpha = true;
+        public float hue = 0f;
+        public float saturation = 1f;
+        public float value = 1f;
+        public float gamma = 1f;
 
         [NonSerialized] public Texture2D? texture;
 
@@ -97,6 +107,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         {
                             data.layers ??= new List<TextureContainerLayer>();
                             data.layers.RemoveAll(layer => layer == null);
+
+                            // Files written before the layer colour adjustments existed lack these keys; keep the
+                            // old behaviour (white tint, alpha used, hue 0, saturation/value/gamma 1).
+                            if (!json.Contains("\"saturation\""))
+                            {
+                                foreach (var layer in data.layers)
+                                {
+                                    layer.tint = Color.white;
+                                    layer.useTextureAlpha = true;
+                                    layer.hue = 0f;
+                                    layer.saturation = 1f;
+                                    layer.value = 1f;
+                                    layer.gamma = 1f;
+                                }
+                            }
 
                             // Files written before the texture options existed lack these keys; keep the old
                             // behaviour (sRGB, mipmaps, alpha transparency, bilinear, repeat, aniso 1, uncompressed).

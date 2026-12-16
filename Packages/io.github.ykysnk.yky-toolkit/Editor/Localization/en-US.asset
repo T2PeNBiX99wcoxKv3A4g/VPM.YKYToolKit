@@ -759,21 +759,10 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.add_layer
-    translate: Add layer
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.add
-    translate: Add
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.hint
-    translate: 'The container asset itself is a Texture2D and can be assigned directly
-      to Material texture slots. Layers are merged in list order: the first enabled
-      layer sets the output size, and later layers are composited on top. Changes
-      reimport the texture automatically; drag Texture2D assets here to add layers.'
+    translate: Drag Texture2D assets into this list to add layers, or use the + button
+      below. Layers are merged in list order; the first enabled layer sets the output
+      size and later layers are composited on top. Changes reimport the texture automatically.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -797,29 +786,8 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.move_up
-    translate: Move layer earlier
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.move_down
-    translate: Move layer later
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.remove_layer
-    translate: Remove layer
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.clear
     translate: Clear
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.no_layers
-    translate: No layers yet. Pick a Texture2D above and press Add, or drag textures
-      here.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1096,18 +1064,18 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.width
-    translate: Width (0 = auto)
+    translate: Width
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.height
-    translate: Height (0 = auto)
+    translate: Height
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.size_hint
-    translate: Width and height 0 use the first enabled layer / first mask's source
-      size; other values resample to that size.
+    translate: '0 = auto: uses the first enabled layer / first mask''s source size.
+      Other values resample to that size.'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1135,6 +1103,61 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_mask.error_container_source
     translate: A texture container cannot be used as a mask.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.clear_all
+    translate: Clear all layers
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layer_title
+    translate: Layer {0}
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.tint
+    translate: Tint
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.use_texture_alpha
+    translate: Use Alpha
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.use_texture_alpha_tooltip
+    translate: Use the texture's alpha channel; turn off to treat the layer as opaque.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_correction
+    translate: HSV / Gamma
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.hue
+    translate: Hue
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.saturation
+    translate: Saturation
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.value
+    translate: Value
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.gamma
+    translate: Gamma
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.reset_layer
+    translate: Reset color adjustments
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

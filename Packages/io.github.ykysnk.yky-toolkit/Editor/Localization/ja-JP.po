@@ -444,14 +444,8 @@ msgstr "ツールキットと Transform インスペクターの見出し、強�
 msgid "label.preferences_page.reset_appearance"
 msgstr "アクセントカラーを既定値に戻す"
 
-msgid "label.texture_container.add_layer"
-msgstr "レイヤーを追加"
-
-msgid "label.texture_container.add"
-msgstr "追加"
-
 msgid "label.texture_container.hint"
-msgstr "コンテナアセット自体が Texture2D なので、マテリアルのテクスチャスロットに直接割り当てられます。レイヤーは一覧の順で合成され、最初の有効なレイヤーが出力サイズを決め、後ろのレイヤーほど上に重なります。変更は自動的に再インポートされます。Texture2D をここへドラッグして追加できます。"
+msgstr "Texture2D をこの一覧へドラッグしてレイヤーを追加するか、下の + ボタンを使用してください。レイヤーは一覧の順で合成され、最初の有効なレイヤーが出力サイズを決め、後ろのレイヤーほど上に重なります。変更は自動的に再インポートされます。"
 
 msgid "label.texture_container.layers"
 msgstr "レイヤー"
@@ -465,20 +459,8 @@ msgstr "合成モード"
 msgid "label.texture_container.layer_opacity"
 msgstr "不透明度"
 
-msgid "label.texture_container.move_up"
-msgstr "レイヤーを前へ移動"
-
-msgid "label.texture_container.move_down"
-msgstr "レイヤーを後ろへ移動"
-
-msgid "label.texture_container.remove_layer"
-msgstr "レイヤーを削除"
-
 msgid "label.texture_container.clear"
 msgstr "クリア"
-
-msgid "label.texture_container.no_layers"
-msgstr "レイヤーがありません。上の Texture2D を選んで追加を押すか、テクスチャをここへドラッグしてください。"
 
 msgid "label.texture_container.output"
 msgstr "テクスチャ"
@@ -640,13 +622,13 @@ msgid "label.texture_container.options_hint"
 msgstr "これらの設定はコンテナのテクスチャ生成時に適用されます。sRGB はカラーテクスチャではオン、マスクなどのデータではオフにしてください。DXT1 は滑らかなアルファを持たず、DXT5 と BC7 はアルファを保持します（BC7 が最高品質）。"
 
 msgid "label.texture_container.width"
-msgstr "幅 (0 = 自動)"
+msgstr "幅"
 
 msgid "label.texture_container.height"
-msgstr "高さ (0 = 自動)"
+msgstr "高さ"
 
 msgid "label.texture_container.size_hint"
-msgstr "幅と高さを 0 にすると、最初の有効なレイヤー／最初のマスクの元サイズを使用します。それ以外の値にするとそのサイズへリサンプルします。"
+msgstr "0 = 自動：最初の有効なレイヤー／最初のマスクの元サイズを使用します。それ以外の値にするとそのサイズへリサンプルします。"
 
 msgid "label.texture_mask.channels"
 msgstr "マスクチャンネル"
@@ -662,4 +644,37 @@ msgstr "このチャンネルのマスクテクスチャ（輝度を使用）"
 
 msgid "label.texture_mask.error_container_source"
 msgstr "テクスチャコンテナはマスクとして使用できません。"
+
+msgid "label.texture_container.clear_all"
+msgstr "すべてのレイヤーをクリア"
+
+msgid "label.texture_container.layer_title"
+msgstr "レイヤー {0}"
+
+msgid "label.texture_container.tint"
+msgstr "色"
+
+msgid "label.texture_container.use_texture_alpha"
+msgstr "アルファ使用"
+
+msgid "label.texture_container.use_texture_alpha_tooltip"
+msgstr "テクスチャのアルファチャンネルを使用します。オフにするとレイヤーを不透明として扱います。"
+
+msgid "label.texture_container.color_correction"
+msgstr "HSV / Gamma"
+
+msgid "label.texture_container.hue"
+msgstr "色相"
+
+msgid "label.texture_container.saturation"
+msgstr "彩度"
+
+msgid "label.texture_container.value"
+msgstr "明度"
+
+msgid "label.texture_container.gamma"
+msgstr "ガンマ"
+
+msgid "label.texture_container.reset_layer"
+msgstr "色調整をリセット"
 

@@ -444,14 +444,8 @@ msgstr "用於工具包與 Transform 檢視器的標題、醒目提示與按鈕�
 msgid "label.preferences_page.reset_appearance"
 msgstr "恢復預設主題色"
 
-msgid "label.texture_container.add_layer"
-msgstr "新增圖層"
-
-msgid "label.texture_container.add"
-msgstr "新增"
-
 msgid "label.texture_container.hint"
-msgstr "容器資產本身就是一個 Texture2D，可直接放入材質的貼圖槽。圖層依清單順序合併：第一個啟用的圖層決定輸出尺寸，後續圖層疊加在上方。修改後會自動重新匯入；可將 Texture2D 拖入此處新增圖層。"
+msgstr "將 Texture2D 拖入此清單可新增圖層，也可使用下方的 + 按鈕。圖層依清單順序合併：第一個啟用的圖層決定輸出尺寸，後續圖層疊加在上方。修改後會自動重新匯入。"
 
 msgid "label.texture_container.layers"
 msgstr "圖層"
@@ -465,20 +459,8 @@ msgstr "混合模式"
 msgid "label.texture_container.layer_opacity"
 msgstr "不透明度"
 
-msgid "label.texture_container.move_up"
-msgstr "向上移動圖層"
-
-msgid "label.texture_container.move_down"
-msgstr "向下移動圖層"
-
-msgid "label.texture_container.remove_layer"
-msgstr "移除圖層"
-
 msgid "label.texture_container.clear"
 msgstr "清除"
-
-msgid "label.texture_container.no_layers"
-msgstr "尚無圖層。請在上方選擇 Texture2D 並按新增，或將貼圖拖入此處。"
 
 msgid "label.texture_container.output"
 msgstr "貼圖"
@@ -640,13 +622,13 @@ msgid "label.texture_container.options_hint"
 msgstr "這些設定會在產生容器貼圖時套用。色彩貼圖應開啟 sRGB，遮罩等資料貼圖應關閉。DXT1 不支援平滑 Alpha；DXT5 與 BC7 會保留 Alpha，其中 BC7 品質最好。"
 
 msgid "label.texture_container.width"
-msgstr "寬度（0 = 自動）"
+msgstr "寬度"
 
 msgid "label.texture_container.height"
-msgstr "高度（0 = 自動）"
+msgstr "高度"
 
 msgid "label.texture_container.size_hint"
-msgstr "寬度與高度為 0 時使用第一個啟用的圖層／第一個遮罩的原始尺寸；其他值會重新取樣至該尺寸。"
+msgstr "0 = 自動：使用第一個啟用的圖層／第一個遮罩的原始尺寸。其他值會重新取樣至該尺寸。"
 
 msgid "label.texture_mask.channels"
 msgstr "遮罩通道"
@@ -662,4 +644,37 @@ msgstr "此通道的遮罩貼圖（使用亮度）"
 
 msgid "label.texture_mask.error_container_source"
 msgstr "貼圖容器不能用作遮罩。"
+
+msgid "label.texture_container.clear_all"
+msgstr "清空所有圖層"
+
+msgid "label.texture_container.layer_title"
+msgstr "圖層 {0}"
+
+msgid "label.texture_container.tint"
+msgstr "著色"
+
+msgid "label.texture_container.use_texture_alpha"
+msgstr "使用 Alpha"
+
+msgid "label.texture_container.use_texture_alpha_tooltip"
+msgstr "使用貼圖的 Alpha 通道；關閉後將圖層視為不透明。"
+
+msgid "label.texture_container.color_correction"
+msgstr "HSV / Gamma"
+
+msgid "label.texture_container.hue"
+msgstr "色相"
+
+msgid "label.texture_container.saturation"
+msgstr "飽和度"
+
+msgid "label.texture_container.value"
+msgstr "明度"
+
+msgid "label.texture_container.gamma"
+msgstr "Gamma"
+
+msgid "label.texture_container.reset_layer"
+msgstr "重設顏色調整"
 

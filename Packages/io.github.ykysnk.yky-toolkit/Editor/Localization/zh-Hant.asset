@@ -751,19 +751,9 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.add_layer
-    translate: "\u65B0\u589E\u5716\u5C64"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.add
-    translate: "\u65B0\u589E"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.hint
-    translate: "\u5BB9\u5668\u8CC7\u7522\u672C\u8EAB\u5C31\u662F\u4E00\u500B Texture2D\uFF0C\u53EF\u76F4\u63A5\u653E\u5165\u6750\u8CEA\u7684\u8CBC\u5716\u69FD\u3002\u5716\u5C64\u4F9D\u6E05\u55AE\u9806\u5E8F\u5408\u4F75\uFF1A\u7B2C\u4E00\u500B\u555F\u7528\u7684\u5716\u5C64\u6C7A\u5B9A\u8F38\u51FA\u5C3A\u5BF8\uFF0C\u5F8C\u7E8C\u5716\u5C64\u758A\u52A0\u5728\u4E0A\u65B9\u3002\u4FEE\u6539\u5F8C\u6703\u81EA\u52D5\u91CD\u65B0\u532F\u5165\uFF1B\u53EF\u5C07
-      Texture2D \u62D6\u5165\u6B64\u8655\u65B0\u589E\u5716\u5C64\u3002"
+    translate: "\u5C07 Texture2D \u62D6\u5165\u6B64\u6E05\u55AE\u53EF\u65B0\u589E\u5716\u5C64\uFF0C\u4E5F\u53EF\u4F7F\u7528\u4E0B\u65B9\u7684
+      + \u6309\u9215\u3002\u5716\u5C64\u4F9D\u6E05\u55AE\u9806\u5E8F\u5408\u4F75\uFF1A\u7B2C\u4E00\u500B\u555F\u7528\u7684\u5716\u5C64\u6C7A\u5B9A\u8F38\u51FA\u5C3A\u5BF8\uFF0C\u5F8C\u7E8C\u5716\u5C64\u758A\u52A0\u5728\u4E0A\u65B9\u3002\u4FEE\u6539\u5F8C\u6703\u81EA\u52D5\u91CD\u65B0\u532F\u5165\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -787,29 +777,8 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.move_up
-    translate: "\u5411\u4E0A\u79FB\u52D5\u5716\u5C64"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.move_down
-    translate: "\u5411\u4E0B\u79FB\u52D5\u5716\u5C64"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.remove_layer
-    translate: "\u79FB\u9664\u5716\u5C64"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.clear
     translate: "\u6E05\u9664"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.no_layers
-    translate: "\u5C1A\u7121\u5716\u5C64\u3002\u8ACB\u5728\u4E0A\u65B9\u9078\u64C7
-      Texture2D \u4E26\u6309\u65B0\u589E\uFF0C\u6216\u5C07\u8CBC\u5716\u62D6\u5165\u6B64\u8655\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1088,17 +1057,17 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.width
-    translate: "\u5BEC\u5EA6\uFF080 = \u81EA\u52D5\uFF09"
+    translate: "\u5BEC\u5EA6"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.height
-    translate: "\u9AD8\u5EA6\uFF080 = \u81EA\u52D5\uFF09"
+    translate: "\u9AD8\u5EA6"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.size_hint
-    translate: "\u5BEC\u5EA6\u8207\u9AD8\u5EA6\u70BA 0 \u6642\u4F7F\u7528\u7B2C\u4E00\u500B\u555F\u7528\u7684\u5716\u5C64\uFF0F\u7B2C\u4E00\u500B\u906E\u7F69\u7684\u539F\u59CB\u5C3A\u5BF8\uFF1B\u5176\u4ED6\u503C\u6703\u91CD\u65B0\u53D6\u6A23\u81F3\u8A72\u5C3A\u5BF8\u3002"
+    translate: "0 = \u81EA\u52D5\uFF1A\u4F7F\u7528\u7B2C\u4E00\u500B\u555F\u7528\u7684\u5716\u5C64\uFF0F\u7B2C\u4E00\u500B\u906E\u7F69\u7684\u539F\u59CB\u5C3A\u5BF8\u3002\u5176\u4ED6\u503C\u6703\u91CD\u65B0\u53D6\u6A23\u81F3\u8A72\u5C3A\u5BF8\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1125,6 +1094,61 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_mask.error_container_source
     translate: "\u8CBC\u5716\u5BB9\u5668\u4E0D\u80FD\u7528\u4F5C\u906E\u7F69\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.clear_all
+    translate: "\u6E05\u7A7A\u6240\u6709\u5716\u5C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.layer_title
+    translate: "\u5716\u5C64 {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.tint
+    translate: "\u8457\u8272"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.use_texture_alpha
+    translate: "\u4F7F\u7528 Alpha"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.use_texture_alpha_tooltip
+    translate: "\u4F7F\u7528\u8CBC\u5716\u7684 Alpha \u901A\u9053\uFF1B\u95DC\u9589\u5F8C\u5C07\u5716\u5C64\u8996\u70BA\u4E0D\u900F\u660E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_correction
+    translate: HSV / Gamma
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.hue
+    translate: "\u8272\u76F8"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.saturation
+    translate: "\u98FD\u548C\u5EA6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.value
+    translate: "\u660E\u5EA6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.gamma
+    translate: Gamma
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.reset_layer
+    translate: "\u91CD\u8A2D\u984F\u8272\u8ABF\u6574"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

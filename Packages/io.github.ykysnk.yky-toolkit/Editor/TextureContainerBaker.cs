@@ -51,7 +51,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             ? source[index]
                             : SampleBilinear(source, sourceWidth, sourceHeight, width, height, x, y);
 
-                        var srcA = sourceColor.a / 255f * opacity;
+                        var adjusted = AdjustColor(sourceColor, layer);
+                        var srcA = (layer.useTextureAlpha ? sourceColor.a / 255f : 1f) * opacity *
+                                   Mathf.Clamp01(layer.tint.a);
                         var dst = output[index];
                         var dstA = dst.a / 255f;
 
@@ -61,9 +63,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             continue;
                         }
 
-                        var srcR = sourceColor.r / 255f;
-                        var srcG = sourceColor.g / 255f;
-                        var srcB = sourceColor.b / 255f;
+                        var srcR = adjusted.x;
+                        var srcG = adjusted.y;
+                        var srcB = adjusted.z;
                         var dstR = dst.r / 255f;
                         var dstG = dst.g / 255f;
                         var dstB = dst.b / 255f;
@@ -94,6 +96,81 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return output ?? throw new InvalidOperationException("The container has no enabled layers.");
         }
 
+        private static Vector3 AdjustColor(Color32 pixel, TextureContainerLayer layer)
+        {
+            var r = pixel.r / 255f;
+            var g = pixel.g / 255f;
+            var b = pixel.b / 255f;
+
+            var tint = layer.tint;
+            if (!Mathf.Approximately(tint.r, 1f) || !Mathf.Approximately(tint.g, 1f) ||
+                !Mathf.Approximately(tint.b, 1f))
+            {
+                r = Mathf.Clamp01(r * tint.r);
+                g = Mathf.Clamp01(g * tint.g);
+                b = Mathf.Clamp01(b * tint.b);
+            }
+
+            if (!Mathf.Approximately(layer.hue, 0f) || !Mathf.Approximately(layer.saturation, 1f) ||
+                !Mathf.Approximately(layer.value, 1f))
+            {
+                var max = Mathf.Max(r, Mathf.Max(g, b));
+                var min = Mathf.Min(r, Mathf.Min(g, b));
+                var delta = max - min;
+                var h = 0f;
+                if (delta > 1e-6f)
+                {
+                    if (max == r)
+                        h = (g - b) / delta;
+                    else if (max == g)
+                        h = (b - r) / delta + 2f;
+                    else
+                        h = (r - g) / delta + 4f;
+                    h /= 6f;
+                    if (h < 0f) h += 1f;
+                }
+
+                var s = max <= 1e-6f ? 0f : delta / max;
+                var v = max;
+
+                h = Mathf.Repeat(h + layer.hue / 360f, 1f);
+                s = Mathf.Clamp01(s * layer.saturation);
+                v = Mathf.Clamp01(v * layer.value);
+
+                if (s <= 1e-6f)
+                {
+                    r = g = b = v;
+                }
+                else
+                {
+                    var sector = Mathf.FloorToInt(h * 6f);
+                    var f = h * 6f - sector;
+                    var p = v * (1f - s);
+                    var q = v * (1f - s * f);
+                    var t = v * (1f - s * (1f - f));
+                    switch (sector % 6)
+                    {
+                        case 0: r = v; g = t; b = p; break;
+                        case 1: r = q; g = v; b = p; break;
+                        case 2: r = p; g = v; b = t; break;
+                        case 3: r = p; g = q; b = v; break;
+                        case 4: r = t; g = p; b = v; break;
+                        default: r = v; g = p; b = q; break;
+                    }
+                }
+            }
+
+            if (layer.gamma > 0.0001f && !Mathf.Approximately(layer.gamma, 1f))
+            {
+                var inverseGamma = 1f / layer.gamma;
+                r = Mathf.Pow(Mathf.Clamp01(r), inverseGamma);
+                g = Mathf.Pow(Mathf.Clamp01(g), inverseGamma);
+                b = Mathf.Pow(Mathf.Clamp01(b), inverseGamma);
+            }
+
+            return new Vector3(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b));
+        }
+
         private static void Blend(TextureContainerBlendMode mode, float dstR, float dstG, float dstB, float srcR,
             float srcG, float srcB, out float outR, out float outG, out float outB)
         {
@@ -118,6 +195,26 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     outR = Overlay(dstR, srcR);
                     outG = Overlay(dstG, srcG);
                     outB = Overlay(dstB, srcB);
+                    return;
+                case TextureContainerBlendMode.Darken:
+                    outR = Mathf.Min(dstR, srcR);
+                    outG = Mathf.Min(dstG, srcG);
+                    outB = Mathf.Min(dstB, srcB);
+                    return;
+                case TextureContainerBlendMode.Lighten:
+                    outR = Mathf.Max(dstR, srcR);
+                    outG = Mathf.Max(dstG, srcG);
+                    outB = Mathf.Max(dstB, srcB);
+                    return;
+                case TextureContainerBlendMode.Difference:
+                    outR = Mathf.Abs(dstR - srcR);
+                    outG = Mathf.Abs(dstG - srcG);
+                    outB = Mathf.Abs(dstB - srcB);
+                    return;
+                case TextureContainerBlendMode.Subtract:
+                    outR = Mathf.Max(0f, dstR - srcR);
+                    outG = Mathf.Max(0f, dstG - srcG);
+                    outB = Mathf.Max(0f, dstB - srcB);
                     return;
                 default:
                     outR = srcR;
