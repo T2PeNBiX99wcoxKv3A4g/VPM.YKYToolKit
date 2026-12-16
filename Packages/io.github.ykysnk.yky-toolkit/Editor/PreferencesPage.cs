@@ -4,6 +4,9 @@ using System.Linq;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
 using io.github.ykysnk.utils.Extensions;
+#if YKYTOOLKIT_LILEDITORTOOLBOX
+using io.github.ykysnk.ykyToolkit.Editor.Patches;
+#endif
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -169,6 +172,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     enableDiscordRichPresenceToggle.RegisterValueChangedCallback(evt =>
                         DiscordEditorRPC.EnableDiscordRichPresence = evt.newValue);
 
+                    var enhancedTransformInspectorToggle = tree.Q<Toggle>("enhancedTransformInspector");
+                    enhancedTransformInspectorToggle.SetValueWithoutNotify(EnhancedTransformInspector.IsEnabled);
+                    enhancedTransformInspectorToggle.RegisterValueChangedCallback(evt =>
+                        EnhancedTransformInspector.IsEnabled = evt.newValue);
+
+                    var inspectorComponentIconsToggle = tree.Q<Toggle>("inspectorComponentIcons");
+#if YKYTOOLKIT_LILEDITORTOOLBOX
+                    inspectorComponentIconsToggle.SetValueWithoutNotify(
+                        LilEditorToolboxIconPatches.InspectorIconsEnabled);
+                    inspectorComponentIconsToggle.RegisterValueChangedCallback(evt =>
+                        LilEditorToolboxIconPatches.InspectorIconsEnabled = evt.newValue);
+#else
+                    // The icons live in lilEditorToolbox, so the switch has nothing to offer without it.
+                    inspectorComponentIconsToggle.style.display = DisplayStyle.None;
+#endif
+
                     var deleteHistoryManagerMaxRecordsField = tree.Q<SliderInt>("deleteHistoryManagerMaxRecords");
                     deleteHistoryManagerMaxRecordsField.SetValueWithoutNotify(DeleteHistoryManager.MaxRecords);
                     deleteHistoryManagerMaxRecordsField.RegisterValueChangedCallback(evt =>
@@ -179,10 +198,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         ShaderAsync.ResetSettings();
                         NewDelete.ResetSettings();
                         DiscordEditorRPC.ResetSettings();
+                        EnhancedTransformInspector.ResetSettings();
+#if YKYTOOLKIT_LILEDITORTOOLBOX
+                        LilEditorToolboxIconPatches.ResetSettings();
+#endif
                         allowAsyncCompilationToggle.SetValueWithoutNotify(ShaderAsync.AllowAsyncCompilation);
                         deleteSelectedWarnWindowToggle.SetValueWithoutNotify(NewDelete.ShowWarnWindow);
                         enableDiscordRichPresenceToggle.SetValueWithoutNotify(
                             DiscordEditorRPC.EnableDiscordRichPresence);
+                        enhancedTransformInspectorToggle.SetValueWithoutNotify(EnhancedTransformInspector.IsEnabled);
+#if YKYTOOLKIT_LILEDITORTOOLBOX
+                        inspectorComponentIconsToggle.SetValueWithoutNotify(
+                            LilEditorToolboxIconPatches.InspectorIconsEnabled);
+#endif
                     };
 
                     tree.Q<Button>("resetDeleteHistory").clicked += () =>

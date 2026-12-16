@@ -7,6 +7,7 @@ using io.github.ykysnk.utils.Editor.Patches;
 using io.github.ykysnk.utils.NonUdon;
 using JetBrains.Annotations;
 using UnityEditor;
+using UnityEditorInternal;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -19,8 +20,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// </summary>
     internal sealed class LilEditorToolboxIconPatches : PatchLoader<LilEditorToolboxIconPatches>
     {
+        private const string EnabledKey = "YKYToolkit/InspectorComponentIcons";
+
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.lil-editor-toolbox-icons";
         public override string DisplayName => "YKY Toolkit / lilEditorToolbox icons";
+
+        /// <summary>Whether the patch replaces the Inspector icons; defaults to on and is stored per user.</summary>
+        internal static bool InspectorIconsEnabled
+        {
+            get => EditorPrefs.GetBool(EnabledKey, true);
+            set
+            {
+                if (InspectorIconsEnabled == value) return;
+                EditorPrefs.SetBool(EnabledKey, value);
+                InternalEditorUtility.RepaintAllViews();
+            }
+        }
+
+        internal static void ResetSettings() => InspectorIconsEnabled = true;
 
         public override void Load(Harmony harmony) => Run(ComponentIcons.Instance);
 
@@ -67,7 +84,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
                 [UsedImplicitly]
                 private static void Postfix(Object? obj, ref Texture2D __result)
                 {
-                    if (obj == null) return;
+                    if (!InspectorIconsEnabled || obj == null) return;
 
                     // Components from the VRChat SDK derive from one of the mapped types, e.g. VRCPhysBone from
                     // VRCPhysBoneBase, so the whole base chain is checked.

@@ -234,6 +234,12 @@ msgstr "選択項目削除の警告ウィンドウ"
 msgid "label.preferences_page.enable_discord_rich_presence"
 msgstr "Discord リッチプレゼンスを有効にする"
 
+msgid "label.preferences_page.enhanced_transform_inspector"
+msgstr "拡張 Transform インスペクター"
+
+msgid "label.preferences_page.inspector_component_icons"
+msgstr "Inspector に VRChat コンポーネントのアイコンを表示"
+
 msgid "label.preferences_page.import_watcher"
 msgstr "インポートウォッチャー"
 

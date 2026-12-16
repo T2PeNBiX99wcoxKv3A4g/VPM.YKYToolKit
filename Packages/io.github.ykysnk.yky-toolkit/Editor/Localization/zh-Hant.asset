@@ -396,6 +396,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences_page.enhanced_transform_inspector
+    translate: "\u589E\u5F37 Transform \u6AA2\u8996\u5668"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.inspector_component_icons
+    translate: "\u5728\u6AA2\u8996\u5668\u4E2D\u986F\u793A VRChat \u5143\u4EF6\u5716\u793A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences_page.import_watcher
     translate: "\u532F\u5165\u76E3\u8996\u5668"
     tooltip: 

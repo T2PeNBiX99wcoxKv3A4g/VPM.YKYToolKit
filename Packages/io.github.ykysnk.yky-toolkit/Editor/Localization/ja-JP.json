@@ -75,6 +75,8 @@
   "label.preferences_page.allow_async_compilation": "非同期コンパイルを許可",
   "label.preferences_page.delete_selected_warn_window": "選択項目削除の警告ウィンドウ",
   "label.preferences_page.enable_discord_rich_presence": "Discord リッチプレゼンスを有効にする",
+  "label.preferences_page.enhanced_transform_inspector": "拡張 Transform インスペクター",
+  "label.preferences_page.inspector_component_icons": "Inspector に VRChat コンポーネントのアイコンを表示",
   "label.preferences_page.import_watcher": "インポートウォッチャー",
   "label.refresh": "再読み込み",
   "label.clear": "クリア",

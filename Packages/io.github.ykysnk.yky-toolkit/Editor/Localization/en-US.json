@@ -75,6 +75,8 @@
   "label.preferences_page.allow_async_compilation": "Allow Async Compilation",
   "label.preferences_page.delete_selected_warn_window": "Warning Window for Delete Selected",
   "label.preferences_page.enable_discord_rich_presence": "Enable Discord Rich Presence",
+  "label.preferences_page.enhanced_transform_inspector": "Enhanced Transform Inspector",
+  "label.preferences_page.inspector_component_icons": "Show VRChat Component Icons in the Inspector",
   "label.preferences_page.import_watcher": "Import Watcher",
   "label.refresh": "Refresh",
   "label.clear": "Clear",

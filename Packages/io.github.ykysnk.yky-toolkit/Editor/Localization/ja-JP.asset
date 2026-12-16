@@ -396,6 +396,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences_page.enhanced_transform_inspector
+    translate: "\u62E1\u5F35 Transform \u30A4\u30F3\u30B9\u30DA\u30AF\u30BF\u30FC"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.inspector_component_icons
+    translate: "Inspector \u306B VRChat \u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u306E\u30A2\u30A4\u30B3\u30F3\u3092\u8868\u793A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences_page.import_watcher
     translate: "\u30A4\u30F3\u30DD\u30FC\u30C8\u30A6\u30A9\u30C3\u30C1\u30E3\u30FC"
     tooltip: 

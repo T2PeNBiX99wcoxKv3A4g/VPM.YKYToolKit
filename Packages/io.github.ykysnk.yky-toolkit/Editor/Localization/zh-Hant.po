@@ -234,6 +234,12 @@ msgstr "刪除選取項目時的警告視窗"
 msgid "label.preferences_page.enable_discord_rich_presence"
 msgstr "啟用 Discord Rich Presence"
 
+msgid "label.preferences_page.enhanced_transform_inspector"
+msgstr "增強 Transform 檢視器"
+
+msgid "label.preferences_page.inspector_component_icons"
+msgstr "在檢視器中顯示 VRChat 元件圖示"
+
 msgid "label.preferences_page.import_watcher"
 msgstr "匯入監視器"
 

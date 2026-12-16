@@ -75,6 +75,8 @@
   "label.preferences_page.allow_async_compilation": "允许异步编译",
   "label.preferences_page.delete_selected_warn_window": "删除所选时的警告窗口",
   "label.preferences_page.enable_discord_rich_presence": "启用 Discord Rich Presence",
+  "label.preferences_page.enhanced_transform_inspector": "增强 Transform 检查器",
+  "label.preferences_page.inspector_component_icons": "在检查器中显示 VRChat 组件图标",
   "label.preferences_page.import_watcher": "导入监视器",
   "label.refresh": "刷新",
   "label.clear": "清除",
