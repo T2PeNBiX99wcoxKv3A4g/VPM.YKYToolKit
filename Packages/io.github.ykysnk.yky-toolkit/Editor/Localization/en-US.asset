@@ -1433,5 +1433,17 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.folder_icon.inspector_hint
+    translate: This asset stores the folder's custom icon reference. Changing the
+      icon copies the selected texture into this folder as FolderIcon and updates
+      FolderIcon.asset.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.open_window
+    translate: Open Folder Icon Window
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 6e72198484143e7449ee76937982b4cc, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 220dc13c173d4294c93efe037715c538, type: 3}

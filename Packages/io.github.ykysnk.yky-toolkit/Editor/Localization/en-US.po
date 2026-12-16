@@ -843,3 +843,9 @@ msgstr "Import External Image..."
 msgid "label.folder_icon.import_failed"
 msgstr "Could not copy the external image into the folder."
 
+msgid "label.folder_icon.inspector_hint"
+msgstr "This asset stores the folder's custom icon reference. Changing the icon copies the selected texture into this folder as FolderIcon and updates FolderIcon.asset."
+
+msgid "label.folder_icon.open_window"
+msgstr "Open Folder Icon Window"
+

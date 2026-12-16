@@ -843,3 +843,9 @@ msgstr "外部画像をインポート..."
 msgid "label.folder_icon.import_failed"
 msgstr "外部画像をフォルダーへコピーできませんでした。"
 
+msgid "label.folder_icon.inspector_hint"
+msgstr "このアセットはフォルダーのカスタムアイコンの参照を保存します。アイコンを変更すると、選択したテクスチャが FolderIcon としてこのフォルダーへコピーされ、FolderIcon.asset が更新されます。"
+
+msgid "label.folder_icon.open_window"
+msgstr "フォルダーアイコンウィンドウを開く"
+

@@ -277,5 +277,7 @@
   "label.animator_parameter.key_frame": "影格 {0}（{1:0.###} 秒）",
   "label.animator_parameter.select_curve_tooltip": "點擊以選擇此參數",
   "label.folder_icon.import_external": "匯入外部圖片...",
-  "label.folder_icon.import_failed": "無法將外部圖片複製到該資料夾。"
+  "label.folder_icon.import_failed": "無法將外部圖片複製到該資料夾。",
+  "label.folder_icon.inspector_hint": "此資產儲存該資料夾的自訂圖示參照。變更圖示會將所選貼圖複製到該資料夾並命名為 FolderIcon，同時更新 FolderIcon.asset。",
+  "label.folder_icon.open_window": "開啟資料夾圖示視窗"
 }

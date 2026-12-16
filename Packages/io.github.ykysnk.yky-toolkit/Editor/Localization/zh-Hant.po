@@ -843,3 +843,9 @@ msgstr "匯入外部圖片..."
 msgid "label.folder_icon.import_failed"
 msgstr "無法將外部圖片複製到該資料夾。"
 
+msgid "label.folder_icon.inspector_hint"
+msgstr "此資產儲存該資料夾的自訂圖示參照。變更圖示會將所選貼圖複製到該資料夾並命名為 FolderIcon，同時更新 FolderIcon.asset。"
+
+msgid "label.folder_icon.open_window"
+msgstr "開啟資料夾圖示視窗"
+

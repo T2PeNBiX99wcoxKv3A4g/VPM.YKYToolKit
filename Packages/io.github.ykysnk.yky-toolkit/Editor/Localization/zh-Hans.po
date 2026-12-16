@@ -843,3 +843,9 @@ msgstr "导入外部图片..."
 msgid "label.folder_icon.import_failed"
 msgstr "无法将外部图片复制到该文件夹。"
 
+msgid "label.folder_icon.inspector_hint"
+msgstr "此资产保存该文件夹的自定义图标引用。更改图标会将所选贴图复制到该文件夹并命名为 FolderIcon，同时更新 FolderIcon.asset。"
+
+msgid "label.folder_icon.open_window"
+msgstr "打开文件夹图标窗口"
+

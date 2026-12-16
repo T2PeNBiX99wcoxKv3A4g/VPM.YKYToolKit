@@ -277,5 +277,7 @@
   "label.animator_parameter.key_frame": "フレーム {0}（{1:0.###} 秒）",
   "label.animator_parameter.select_curve_tooltip": "クリックしてこのパラメーターを選択",
   "label.folder_icon.import_external": "外部画像をインポート...",
-  "label.folder_icon.import_failed": "外部画像をフォルダーへコピーできませんでした。"
+  "label.folder_icon.import_failed": "外部画像をフォルダーへコピーできませんでした。",
+  "label.folder_icon.inspector_hint": "このアセットはフォルダーのカスタムアイコンの参照を保存します。アイコンを変更すると、選択したテクスチャが FolderIcon としてこのフォルダーへコピーされ、FolderIcon.asset が更新されます。",
+  "label.folder_icon.open_window": "フォルダーアイコンウィンドウを開く"
 }

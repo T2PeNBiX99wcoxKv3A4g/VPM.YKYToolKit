@@ -1420,5 +1420,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.folder_icon.inspector_hint
+    translate: "\u6B64\u8D44\u4EA7\u4FDD\u5B58\u8BE5\u6587\u4EF6\u5939\u7684\u81EA\u5B9A\u4E49\u56FE\u6807\u5F15\u7528\u3002\u66F4\u6539\u56FE\u6807\u4F1A\u5C06\u6240\u9009\u8D34\u56FE\u590D\u5236\u5230\u8BE5\u6587\u4EF6\u5939\u5E76\u547D\u540D\u4E3A
+      FolderIcon\uFF0C\u540C\u65F6\u66F4\u65B0 FolderIcon.asset\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.folder_icon.open_window
+    translate: "\u6253\u5F00\u6587\u4EF6\u5939\u56FE\u6807\u7A97\u53E3"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

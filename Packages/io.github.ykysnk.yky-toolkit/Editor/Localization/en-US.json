@@ -277,5 +277,7 @@
   "label.animator_parameter.key_frame": "Frame {0} ({1:0.###} s)",
   "label.animator_parameter.select_curve_tooltip": "Click to select this parameter",
   "label.folder_icon.import_external": "Import External Image...",
-  "label.folder_icon.import_failed": "Could not copy the external image into the folder."
+  "label.folder_icon.import_failed": "Could not copy the external image into the folder.",
+  "label.folder_icon.inspector_hint": "This asset stores the folder's custom icon reference. Changing the icon copies the selected texture into this folder as FolderIcon and updates FolderIcon.asset.",
+  "label.folder_icon.open_window": "Open Folder Icon Window"
 }

@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/FolderIconWindow.uss?fileID=7433441132597879392&amp;guid=f2841ddad601c6f4fb9b692bf747fa6c&amp;type=3#FolderIconWindow"/>
+    <ui:ScrollView class="root yky-folder-icon">
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:Label text="label.folder_icon.icon" class="yky-section"/>
+                <ui:VisualElement class="yky-spacer"/>
+            </ui:VisualElement>
+            <ui:Label name="folderPath" class="yky-hint"/>
+            <ui:VisualElement class="yky-row">
+                <ui:Image name="preview" class="folder-icon__preview"/>
+                <ui:VisualElement class="yky-column">
+                    <uie:ObjectField name="icon" label="label.folder_icon.icon"/>
+                    <ui:Button name="importExternal" text="label.folder_icon.import_external"
+                               class="folder-icon__import"/>
+                    <ui:Label name="status" class="yky-hint"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label text="label.folder_icon.inspector_hint" class="yky-hint"/>
+            <ui:VisualElement class="yky-row yky-row--end">
+                <ui:Button name="clear" text="label.folder_icon.clear"/>
+                <ui:Button name="openWindow" text="label.folder_icon.open_window" class="yky-button--primary"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:ScrollView>
+</ui:UXML>
