@@ -642,7 +642,7 @@ msgstr "Tint"
 msgid "label.texture_container.use_texture_alpha"
 msgstr "Use Alpha"
 
-msgid "label.texture_container.use_texture_alpha_tooltip"
+msgid "label.texture_container.use_texture_alpha:tooltip"
 msgstr "Use the texture's alpha channel; turn off to treat the layer as opaque."
 
 msgid "label.texture_container.color_correction"

@@ -211,7 +211,7 @@
   "label.texture_container.layer_title": "レイヤー {0}",
   "label.texture_container.tint": "色",
   "label.texture_container.use_texture_alpha": "アルファ使用",
-  "label.texture_container.use_texture_alpha_tooltip": "テクスチャのアルファチャンネルを使用します。オフにするとレイヤーを不透明として扱います。",
+  "label.texture_container.use_texture_alpha:tooltip": "テクスチャのアルファチャンネルを使用します。オフにするとレイヤーを不透明として扱います。",
   "label.texture_container.color_correction": "HSV / Gamma",
   "label.texture_container.hue": "色相",
   "label.texture_container.saturation": "彩度",

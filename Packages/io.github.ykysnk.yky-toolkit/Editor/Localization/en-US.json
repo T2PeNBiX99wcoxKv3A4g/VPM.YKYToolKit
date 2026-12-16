@@ -211,7 +211,7 @@
   "label.texture_container.layer_title": "Layer {0}",
   "label.texture_container.tint": "Tint",
   "label.texture_container.use_texture_alpha": "Use Alpha",
-  "label.texture_container.use_texture_alpha_tooltip": "Use the texture's alpha channel; turn off to treat the layer as opaque.",
+  "label.texture_container.use_texture_alpha:tooltip": "Use the texture's alpha channel; turn off to treat the layer as opaque.",
   "label.texture_container.color_correction": "HSV / Gamma",
   "label.texture_container.hue": "Hue",
   "label.texture_container.saturation": "Saturation",

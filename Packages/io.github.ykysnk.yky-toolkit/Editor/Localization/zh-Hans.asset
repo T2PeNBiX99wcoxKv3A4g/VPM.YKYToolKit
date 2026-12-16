@@ -1087,13 +1087,8 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.use_texture_alpha
     translate: "\u4F7F\u7528 Alpha"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.use_texture_alpha_tooltip
-    translate: "\u4F7F\u7528\u8D34\u56FE\u7684 Alpha \u901A\u9053\uFF1B\u5173\u95ED\u540E\u5C06\u56FE\u5C42\u89C6\u4E3A\u4E0D\u900F\u660E\u3002"
-    tooltip: 
-    useTooltip: 0
+    tooltip: "\u4F7F\u7528\u8D34\u56FE\u7684 Alpha \u901A\u9053\uFF1B\u5173\u95ED\u540E\u5C06\u8BE5\u56FE\u5C42\u89C6\u4E3A\u4E0D\u900F\u660E\u3002"
+    useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.texture_container.color_correction
     translate: HSV / Gamma

@@ -4,15 +4,14 @@
             <ui:Label name="title" class="texture-layer__title"/>
             <ui:VisualElement class="yky-spacer"/>
             <ui:Button name="reset" tooltip="label.texture_container.reset_layer"
-                       class="yky-icon-button yky-button-icon--reset"/>
-            <ui:Toggle name="enabled" tooltip="label.texture_container.layer_enabled"/>
+                       class="yky-icon-button yky-button-icon--reset localize-tooltip"/>
+            <ui:Toggle name="enabled" tooltip="label.texture_container.layer_enabled" class="localize-tooltip"/>
         </ui:VisualElement>
         <uie:ObjectField name="texture" class="texture-layer__texture-field"/>
-        <ui:VisualElement class="texture-layer__row">
-            <uie:ColorField name="tint" label="label.texture_container.tint" class="cell"/>
-            <ui:Toggle name="useTextureAlpha" label="label.texture_container.use_texture_alpha"
-                       tooltip="label.texture_container.use_texture_alpha_tooltip"/>
-        </ui:VisualElement>
+        <uie:ColorField name="tint" label="label.texture_container.tint" class="texture-layer__tint"/>
+        <ui:Toggle name="useTextureAlpha" label="label.texture_container.use_texture_alpha"
+                   tooltip="label.texture_container.use_texture_alpha:tooltip"
+                   class="texture-layer__alpha localize-tooltip"/>
         <ui:Slider name="opacity" label="label.texture_container.layer_opacity" low-value="0" high-value="1"
                    show-input-field="true"/>
         <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerBlendMode, io.github.ykysnk.yky-toolkit.Editor"

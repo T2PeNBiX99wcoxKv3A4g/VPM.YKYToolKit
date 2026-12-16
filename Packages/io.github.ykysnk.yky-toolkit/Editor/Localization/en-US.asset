@@ -1099,13 +1099,8 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.use_texture_alpha
     translate: Use Alpha
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.use_texture_alpha_tooltip
-    translate: Use the texture's alpha channel; turn off to treat the layer as opaque.
-    tooltip: 
-    useTooltip: 0
+    tooltip: Use the texture's alpha channel; turn off to treat the layer as opaque.
+    useTooltip: 1
     tooltipSuffix: :tooltip
   - key: label.texture_container.color_correction
     translate: HSV / Gamma

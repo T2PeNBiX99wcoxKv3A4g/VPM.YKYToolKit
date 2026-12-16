@@ -211,7 +211,7 @@
   "label.texture_container.layer_title": "圖層 {0}",
   "label.texture_container.tint": "著色",
   "label.texture_container.use_texture_alpha": "使用 Alpha",
-  "label.texture_container.use_texture_alpha_tooltip": "使用貼圖的 Alpha 通道；關閉後將圖層視為不透明。",
+  "label.texture_container.use_texture_alpha:tooltip": "使用貼圖的 Alpha 通道；關閉後將圖層視為不透明。",
   "label.texture_container.color_correction": "HSV / Gamma",
   "label.texture_container.hue": "色相",
   "label.texture_container.saturation": "飽和度",

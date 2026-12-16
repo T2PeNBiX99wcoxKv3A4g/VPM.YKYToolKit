@@ -642,7 +642,7 @@ msgstr "色"
 msgid "label.texture_container.use_texture_alpha"
 msgstr "アルファ使用"
 
-msgid "label.texture_container.use_texture_alpha_tooltip"
+msgid "label.texture_container.use_texture_alpha:tooltip"
 msgstr "テクスチャのアルファチャンネルを使用します。オフにするとレイヤーを不透明として扱います。"
 
 msgid "label.texture_container.color_correction"

@@ -642,7 +642,7 @@ msgstr "著色"
 msgid "label.texture_container.use_texture_alpha"
 msgstr "使用 Alpha"
 
-msgid "label.texture_container.use_texture_alpha_tooltip"
+msgid "label.texture_container.use_texture_alpha:tooltip"
 msgstr "使用貼圖的 Alpha 通道；關閉後將圖層視為不透明。"
 
 msgid "label.texture_container.color_correction"

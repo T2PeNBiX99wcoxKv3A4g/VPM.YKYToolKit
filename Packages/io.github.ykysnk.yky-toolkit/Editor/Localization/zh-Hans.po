@@ -642,8 +642,8 @@ msgstr "着色"
 msgid "label.texture_container.use_texture_alpha"
 msgstr "使用 Alpha"
 
-msgid "label.texture_container.use_texture_alpha_tooltip"
-msgstr "使用贴图的 Alpha 通道；关闭后将图层视为不透明。"
+msgid "label.texture_container.use_texture_alpha:tooltip"
+msgstr "使用贴图的 Alpha 通道；关闭后将该图层视为不透明。"
 
 msgid "label.texture_container.color_correction"
 msgstr "HSV / Gamma"
