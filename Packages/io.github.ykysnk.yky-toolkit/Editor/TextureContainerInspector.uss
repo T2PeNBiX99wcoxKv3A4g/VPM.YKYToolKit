@@ -20,6 +20,28 @@
     padding: 2px;
 }
 
+.texture-container__swizzle-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.yky-texture-container .texture-container__swizzle {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin: 1px 2px;
+}
+
+.yky-texture-container .texture-container__swizzle .unity-base-field__label {
+    min-width: 12px;
+    width: 12px;
+    margin-right: 2px;
+}
+
+.yky-texture-container .texture-container__swizzle .unity-base-field__input {
+    min-width: 0;
+}
+
 .texture-layer {
     flex-direction: column;
     margin: 3px 0;

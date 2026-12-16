@@ -1063,19 +1063,10 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.width
-    translate: Width
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.height
-    translate: Height
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.size_hint
-    translate: '0 = auto: uses the first enabled layer / first mask''s source size.
-      Other values resample to that size.'
+    translate: Max Size downsizes the output to fit while keeping its aspect ratio;
+      it never upscales. Non-Power of 2 chooses how sizes that are not a power of
+      two are adjusted.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1158,6 +1149,36 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.reset_layer
     translate: Reset color adjustments
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.alpha_source
+    translate: Alpha Source
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.npot_scale
+    translate: Non-Power of 2
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.readable
+    translate: Read/Write
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.max_size
+    translate: Max Size
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.resize_algorithm
+    translate: Resize Algorithm
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.swizzle
+    translate: Swizzle
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

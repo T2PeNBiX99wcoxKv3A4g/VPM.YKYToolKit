@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using io.github.ykysnk.Localization.Editor;
@@ -30,16 +31,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _containerPathLabel;
         private Image? _preview;
         private Button? _pingTexture;
-        private IntegerField? _widthField;
-        private IntegerField? _heightField;
         private Toggle? _sRGBColorToggle;
+        private EnumField? _alphaSourceField;
         private Toggle? _alphaIsTransparencyToggle;
+        private EnumField? _npotScaleField;
+        private Toggle? _readableToggle;
         private Toggle? _mipmapsToggle;
+        private DropdownField? _maxSizeField;
+        private EnumField? _resizeAlgorithmField;
         private EnumField? _wrapModeField;
         private EnumField? _filterModeField;
         private SliderInt? _anisoLevelField;
         private EnumField? _compressionField;
         private EnumField? _compressionQualityField;
+        private EnumField? _swizzleRField;
+        private EnumField? _swizzleGField;
+        private EnumField? _swizzleBField;
+        private EnumField? _swizzleAField;
+        private readonly List<int> _maxSizeValues = new(TextureContainerTextureFactory.MaxSizeOptions);
+        private bool _dataDirty;
         private bool _applyScheduled;
         private double _applyAt;
 
@@ -78,83 +88,139 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _containerPathLabel = tree.Q<Label>("containerPath");
             _preview = tree.Q<Image>("preview");
             _pingTexture = tree.Q<Button>("pingTexture");
-            _widthField = tree.Q<IntegerField>("width");
-            _heightField = tree.Q<IntegerField>("height");
             _sRGBColorToggle = tree.Q<Toggle>("sRGBColor");
+            _alphaSourceField = tree.Q<EnumField>("alphaSource");
             _alphaIsTransparencyToggle = tree.Q<Toggle>("alphaIsTransparency");
+            _npotScaleField = tree.Q<EnumField>("npotScale");
+            _readableToggle = tree.Q<Toggle>("readable");
             _mipmapsToggle = tree.Q<Toggle>("mipmaps");
+            _maxSizeField = tree.Q<DropdownField>("maxSize");
+            _resizeAlgorithmField = tree.Q<EnumField>("resizeAlgorithm");
             _wrapModeField = tree.Q<EnumField>("wrapMode");
             _filterModeField = tree.Q<EnumField>("filterMode");
             _anisoLevelField = tree.Q<SliderInt>("anisoLevel");
             _compressionField = tree.Q<EnumField>("compression");
             _compressionQualityField = tree.Q<EnumField>("compressionQuality");
+            _swizzleRField = tree.Q<EnumField>("swizzleR");
+            _swizzleGField = tree.Q<EnumField>("swizzleG");
+            _swizzleBField = tree.Q<EnumField>("swizzleB");
+            _swizzleAField = tree.Q<EnumField>("swizzleA");
+            if (_maxSizeField != null)
+                _maxSizeField.choices = _maxSizeValues.Select(MaxSizeLabel).ToList();
 
             _preview!.scaleMode = ScaleMode.ScaleToFit;
             _pingTexture!.clicked += PingTexture;
 
             ConfigureLayerList();
 
-            _widthField!.RegisterValueChangedCallback(evt =>
-            {
-                if (_data == null) return;
-                _data.width = Mathf.Max(0, evt.newValue);
-                SaveContainer();
-            });
-            _heightField!.RegisterValueChangedCallback(evt =>
-            {
-                if (_data == null) return;
-                _data.height = Mathf.Max(0, evt.newValue);
-                SaveContainer();
-            });
             _sRGBColorToggle!.RegisterValueChangedCallback(evt =>
             {
                 if (_data == null) return;
                 _data.sRGBColor = evt.newValue;
-                SaveContainer();
+                CommitDiscrete();
+            });
+            _alphaSourceField!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null || evt.newValue is not TextureContainerAlphaSource source) return;
+                _data.alphaSource = source;
+                _alphaIsTransparencyToggle?.SetEnabled(source != TextureContainerAlphaSource.None);
+                CommitDiscrete();
             });
             _alphaIsTransparencyToggle!.RegisterValueChangedCallback(evt =>
             {
                 if (_data == null) return;
                 _data.alphaIsTransparency = evt.newValue;
-                SaveContainer();
+                CommitDiscrete();
+            });
+            _npotScaleField!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null || evt.newValue is not TextureContainerNpotScale scale) return;
+                _data.npotScale = scale;
+                CommitDiscrete();
+            });
+            _readableToggle!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null) return;
+                _data.readable = evt.newValue;
+                CommitDiscrete();
             });
             _mipmapsToggle!.RegisterValueChangedCallback(evt =>
             {
                 if (_data == null) return;
                 _data.mipmaps = evt.newValue;
-                SaveContainer();
+                CommitDiscrete();
+            });
+            var maxSizeField = _maxSizeField!;
+            maxSizeField.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null) return;
+                var index = maxSizeField.choices.IndexOf(evt.newValue);
+                if (index < 0 || index >= _maxSizeValues.Count) return;
+                _data.maxSize = _maxSizeValues[index];
+                CommitDiscrete();
+            });
+            _resizeAlgorithmField!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null || evt.newValue is not TextureContainerResizeAlgorithm algorithm) return;
+                _data.resizeAlgorithm = algorithm;
+                CommitDiscrete();
             });
             _wrapModeField!.RegisterValueChangedCallback(evt =>
             {
                 if (_data == null || evt.newValue is not TextureWrapMode wrapMode) return;
                 _data.wrapMode = wrapMode;
-                SaveContainer();
+                CommitDiscrete();
             });
             _filterModeField!.RegisterValueChangedCallback(evt =>
             {
                 if (_data == null || evt.newValue is not FilterMode filterMode) return;
                 _data.filterMode = filterMode;
-                SaveContainer();
+                CommitDiscrete();
             });
             _anisoLevelField!.RegisterValueChangedCallback(evt =>
             {
                 if (_data == null) return;
                 _data.anisoLevel = Mathf.Clamp(evt.newValue, 0, 16);
-                ScheduleSave();
+                MarkDataDirty();
             });
+            BindCommitCallbacks(_anisoLevelField);
             _compressionField!.RegisterValueChangedCallback(evt =>
             {
                 if (_data == null || evt.newValue is not TextureContainerCompression compression) return;
                 _data.compression = compression;
                 if (_compressionQualityField != null)
                     _compressionQualityField.SetEnabled(compression != TextureContainerCompression.None);
-                SaveContainer();
+                CommitDiscrete();
             });
             _compressionQualityField!.RegisterValueChangedCallback(evt =>
             {
                 if (_data == null || evt.newValue is not TextureCompressionQuality quality) return;
                 _data.compressionQuality = quality;
-                SaveContainer();
+                CommitDiscrete();
+            });
+            _swizzleRField!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null || evt.newValue is not TextureContainerSwizzle swizzle) return;
+                _data.swizzleR = swizzle;
+                CommitDiscrete();
+            });
+            _swizzleGField!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null || evt.newValue is not TextureContainerSwizzle swizzle) return;
+                _data.swizzleG = swizzle;
+                CommitDiscrete();
+            });
+            _swizzleBField!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null || evt.newValue is not TextureContainerSwizzle swizzle) return;
+                _data.swizzleB = swizzle;
+                CommitDiscrete();
+            });
+            _swizzleAField!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null || evt.newValue is not TextureContainerSwizzle swizzle) return;
+                _data.swizzleA = swizzle;
+                CommitDiscrete();
             });
 
             root.RegisterCallback<DragUpdatedEvent>(OnDragUpdated, TrickleDown.TrickleDown);
@@ -175,6 +241,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 "label.texture_container.clear_all".S());
         }
 
+        private static string MaxSizeLabel(int value) => value.ToString();
+
         private VisualElement CreateLayerRow()
         {
             if (_layerRowTemplate == null) return new Label(LayerRowUxmlPath);
@@ -187,7 +255,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 if (RowLayer(row) is not { } layer) return;
                 layer.enabled = evt.newValue;
-                SaveContainer();
+                CommitDiscrete();
             });
 
             row.Q<Button>("reset")!.clicked += () =>
@@ -207,7 +275,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 row.Q<Slider>("saturation")!.SetValueWithoutNotify(layer.saturation);
                 row.Q<Slider>("value")!.SetValueWithoutNotify(layer.value);
                 row.Q<Slider>("gamma")!.SetValueWithoutNotify(layer.gamma);
-                SaveContainer();
+                CommitDiscrete();
             };
 
             var textureField = row.Q<ObjectField>("texture")!;
@@ -225,67 +293,88 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
 
                 layer.SetTexture(texture);
-                SaveContainer();
+                CommitDiscrete();
             });
 
-            row.Q<ColorField>("tint")!.RegisterValueChangedCallback(evt =>
+            var tintField = row.Q<ColorField>("tint")!;
+            tintField.RegisterValueChangedCallback(evt =>
             {
                 if (RowLayer(row) is not { } layer) return;
                 var color = evt.newValue;
                 layer.tint = new Color(color.r, color.g, color.b, color.a);
-                ScheduleSave();
+                MarkDataDirty();
+                ScheduleApply(0.35);
             });
+            BindCommitCallbacks(tintField);
 
             row.Q<Toggle>("useTextureAlpha")!.RegisterValueChangedCallback(evt =>
             {
                 if (RowLayer(row) is not { } layer) return;
                 layer.useTextureAlpha = evt.newValue;
-                SaveContainer();
+                CommitDiscrete();
             });
 
-            row.Q<Slider>("opacity")!.RegisterValueChangedCallback(evt =>
+            var opacitySlider = row.Q<Slider>("opacity")!;
+            opacitySlider.RegisterValueChangedCallback(evt =>
             {
                 if (RowLayer(row) is not { } layer) return;
                 layer.opacity = Mathf.Clamp01(evt.newValue);
-                ScheduleSave();
+                MarkDataDirty();
             });
+            BindCommitCallbacks(opacitySlider);
 
             row.Q<EnumField>("blendMode")!.RegisterValueChangedCallback(evt =>
             {
                 if (RowLayer(row) is not { } layer) return;
                 if (evt.newValue is TextureContainerBlendMode mode) layer.blendMode = mode;
-                SaveContainer();
+                CommitDiscrete();
             });
 
-            row.Q<Slider>("hue")!.RegisterValueChangedCallback(evt =>
+            var hueSlider = row.Q<Slider>("hue")!;
+            hueSlider.RegisterValueChangedCallback(evt =>
             {
                 if (RowLayer(row) is not { } layer) return;
                 layer.hue = evt.newValue;
-                ScheduleSave();
+                MarkDataDirty();
             });
+            BindCommitCallbacks(hueSlider);
 
-            row.Q<Slider>("saturation")!.RegisterValueChangedCallback(evt =>
+            var saturationSlider = row.Q<Slider>("saturation")!;
+            saturationSlider.RegisterValueChangedCallback(evt =>
             {
                 if (RowLayer(row) is not { } layer) return;
                 layer.saturation = evt.newValue;
-                ScheduleSave();
+                MarkDataDirty();
             });
+            BindCommitCallbacks(saturationSlider);
 
-            row.Q<Slider>("value")!.RegisterValueChangedCallback(evt =>
+            var valueSlider = row.Q<Slider>("value")!;
+            valueSlider.RegisterValueChangedCallback(evt =>
             {
                 if (RowLayer(row) is not { } layer) return;
                 layer.value = evt.newValue;
-                ScheduleSave();
+                MarkDataDirty();
             });
+            BindCommitCallbacks(valueSlider);
 
-            row.Q<Slider>("gamma")!.RegisterValueChangedCallback(evt =>
+            var gammaSlider = row.Q<Slider>("gamma")!;
+            gammaSlider.RegisterValueChangedCallback(evt =>
             {
                 if (RowLayer(row) is not { } layer) return;
                 layer.gamma = evt.newValue;
-                ScheduleSave();
+                MarkDataDirty();
             });
+            BindCommitCallbacks(gammaSlider);
 
             return row;
+        }
+
+        private void BindCommitCallbacks(VisualElement element)
+        {
+            element.RegisterCallback<PointerUpEvent>(_ => CommitContinuous(), TrickleDown.TrickleDown);
+            element.RegisterCallback<PointerCancelEvent>(_ => CommitContinuous(), TrickleDown.TrickleDown);
+            element.RegisterCallback<KeyUpEvent>(_ => CommitContinuous(), TrickleDown.TrickleDown);
+            element.RegisterCallback<FocusOutEvent>(_ => CommitContinuous(), TrickleDown.TrickleDown);
         }
 
         private static TextureContainerLayer? RowLayer(VisualElement row) => row.userData as TextureContainerLayer;
@@ -317,14 +406,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var layer = _data.layers[from];
             _data.layers.RemoveAt(from);
             _data.layers.Insert(to, layer);
-            SaveContainer();
+            CommitDiscrete();
         }
 
         private void AddEmptyLayer()
         {
             if (_data == null) return;
             _data.layers.Add(new TextureContainerLayer());
-            SaveContainer();
+            // An empty layer does not affect the generated pixels, so update the JSON and the list without a reimport.
+            MarkDataDirty();
+            WriteJson();
             RebuildLayerList();
         }
 
@@ -338,7 +429,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (index >= 0 && index < _data.layers.Count)
                     _data.layers.RemoveAt(index);
 
-            SaveContainer();
+            CommitDiscrete();
             RebuildLayerList();
         }
 
@@ -346,7 +437,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (_data == null || _data.layers.Count == 0) return;
             _data.layers.Clear();
-            SaveContainer();
+            CommitDiscrete();
             RebuildLayerList();
         }
 
@@ -387,7 +478,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _data.layers.Add(layer);
             }
 
-            SaveContainer();
+            CommitDiscrete();
             RebuildLayerList();
             evt.StopPropagation();
         }
@@ -420,17 +511,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (_data == null) return;
 
-            _widthField?.SetValueWithoutNotify(_data.width);
-            _heightField?.SetValueWithoutNotify(_data.height);
             _sRGBColorToggle?.SetValueWithoutNotify(_data.sRGBColor);
+            _alphaSourceField?.SetValueWithoutNotify(_data.alphaSource);
             _alphaIsTransparencyToggle?.SetValueWithoutNotify(_data.alphaIsTransparency);
+            _alphaIsTransparencyToggle?.SetEnabled(_data.alphaSource != TextureContainerAlphaSource.None);
+            _npotScaleField?.SetValueWithoutNotify(_data.npotScale);
+            _readableToggle?.SetValueWithoutNotify(_data.readable);
             _mipmapsToggle?.SetValueWithoutNotify(_data.mipmaps);
+            _maxSizeField?.SetValueWithoutNotify(MaxSizeLabel(_data.maxSize));
+            _resizeAlgorithmField?.SetValueWithoutNotify(_data.resizeAlgorithm);
             _wrapModeField?.SetValueWithoutNotify(_data.wrapMode);
             _filterModeField?.SetValueWithoutNotify(_data.filterMode);
             _anisoLevelField?.SetValueWithoutNotify(Mathf.Clamp(_data.anisoLevel, 0, 16));
             _compressionField?.SetValueWithoutNotify(_data.compression);
             _compressionQualityField?.SetValueWithoutNotify(_data.compressionQuality);
             _compressionQualityField?.SetEnabled(_data.compression != TextureContainerCompression.None);
+            _swizzleRField?.SetValueWithoutNotify(_data.swizzleR);
+            _swizzleGField?.SetValueWithoutNotify(_data.swizzleG);
+            _swizzleBField?.SetValueWithoutNotify(_data.swizzleB);
+            _swizzleAField?.SetValueWithoutNotify(_data.swizzleA);
         }
 
         private void UpdateTexturePanel()
@@ -456,11 +555,45 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (texture != null) EditorGUIUtility.PingObject(texture);
         }
 
-        private void ScheduleSave()
+        private void MarkDataDirty() => _dataDirty = true;
+
+        private void WriteJson()
         {
+            var path = ContainerPath;
+            if (_data == null || string.IsNullOrEmpty(path)) return;
+
+            try
+            {
+                TextureContainerFile.Save(path, _data);
+                _dataDirty = false;
+            }
+            catch (Exception e)
+            {
+                SetStatus("label.texture_container.error_save".S());
+                Utils.LogError(nameof(TextureContainerImporterEditor),
+                    $"Failed to save the texture container: {e.Message}\n{e.StackTrace}");
+            }
+        }
+
+        private void CommitDiscrete()
+        {
+            MarkDataDirty();
+            WriteJson();
+            ScheduleApply(0.03);
+        }
+
+        private void CommitContinuous()
+        {
+            if (!_dataDirty) return;
+            WriteJson();
+            ScheduleApply(0.03);
+        }
+
+        private void ScheduleApply(double delay)
+        {
+            _applyAt = EditorApplication.timeSinceStartup + delay;
             if (_applyScheduled) return;
             _applyScheduled = true;
-            _applyAt = EditorApplication.timeSinceStartup + 0.12;
             EditorApplication.update += ApplyWhenDue;
         }
 
@@ -470,32 +603,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (EditorApplication.timeSinceStartup < _applyAt) return;
             _applyScheduled = false;
             EditorApplication.update -= ApplyWhenDue;
-            SaveContainer();
+            ApplyNow();
         }
 
-        private void SaveContainer()
+        private void ApplyNow()
         {
-            if (_applyScheduled)
-            {
-                _applyScheduled = false;
-                EditorApplication.update -= ApplyWhenDue;
-            }
-
             var path = ContainerPath;
             if (_data == null || string.IsNullOrEmpty(path)) return;
-
-            try
-            {
-                TextureContainerFile.Save(path, _data);
-            }
-            catch (Exception e)
-            {
-                SetStatus("label.texture_container.error_save".S());
-                Utils.LogError(nameof(TextureContainerImporterEditor),
-                    $"Failed to save the texture container: {e.Message}\n{e.StackTrace}");
-                return;
-            }
-
+            if (_dataDirty) WriteJson();
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
             SetStatus("");
             UpdateTexturePanel();
@@ -504,15 +619,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public override void OnDisable()
         {
             base.OnDisable();
-            if (!_applyScheduled) return;
-            _applyScheduled = false;
-            EditorApplication.update -= ApplyWhenDue;
+            var hadPending = _applyScheduled || _dataDirty;
+            if (_applyScheduled)
+            {
+                _applyScheduled = false;
+                EditorApplication.update -= ApplyWhenDue;
+            }
+
+            if (!hadPending) return;
             var path = ContainerPath;
             if (_data == null || string.IsNullOrEmpty(path)) return;
 
             try
             {
                 TextureContainerFile.Save(path, _data);
+                _dataDirty = false;
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
             }
             catch (Exception e)

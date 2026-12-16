@@ -1056,18 +1056,9 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.width
-    translate: "\u5BEC\u5EA6"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.height
-    translate: "\u9AD8\u5EA6"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.size_hint
-    translate: "0 = \u81EA\u52D5\uFF1A\u4F7F\u7528\u7B2C\u4E00\u500B\u555F\u7528\u7684\u5716\u5C64\uFF0F\u7B2C\u4E00\u500B\u906E\u7F69\u7684\u539F\u59CB\u5C3A\u5BF8\u3002\u5176\u4ED6\u503C\u6703\u91CD\u65B0\u53D6\u6A23\u81F3\u8A72\u5C3A\u5BF8\u3002"
+    translate: "\u6700\u5927\u5C3A\u5BF8\u6703\u5728\u4FDD\u6301\u5BEC\u9AD8\u6BD4\u7684\u524D\u63D0\u4E0B\u7E2E\u5C0F\u8F38\u51FA\uFF0C\u4E0D\u6703\u653E\u5927\u3002\u975E
+      2 \u7684\u6B21\u65B9\u7528\u65BC\u9078\u64C7\u975E 2 \u7684\u6B21\u65B9\u5C3A\u5BF8\u7684\u8ABF\u6574\u65B9\u5F0F\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1149,6 +1140,36 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.reset_layer
     translate: "\u91CD\u8A2D\u984F\u8272\u8ABF\u6574"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.alpha_source
+    translate: "Alpha \u4F86\u6E90"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.npot_scale
+    translate: "\u975E 2 \u7684\u6B21\u65B9"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.readable
+    translate: "\u8B80\u53D6/\u5BEB\u5165"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.max_size
+    translate: "\u6700\u5927\u5C3A\u5BF8"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.resize_algorithm
+    translate: "\u7E2E\u653E\u6F14\u7B97\u6CD5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.swizzle
+    translate: "\u901A\u9053\u91CD\u6392"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

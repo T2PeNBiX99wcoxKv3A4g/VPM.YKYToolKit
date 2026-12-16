@@ -43,7 +43,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var texture = TextureContainerTextureFactory.Create(Path.GetFileNameWithoutExtension(ctx.assetPath),
                 pixels, width, height, data.sRGBColor, data.alphaIsTransparency, data.mipmaps, data.wrapMode,
-                data.filterMode, data.anisoLevel, data.compression, data.compressionQuality);
+                data.filterMode, data.anisoLevel, data.compression, data.compressionQuality, data.alphaSource,
+                data.swizzleR, data.swizzleG, data.swizzleB, data.swizzleA, data.readable);
 
             ctx.AddObjectToAsset("main", texture);
             ctx.SetMainObject(texture);

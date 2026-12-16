@@ -17,6 +17,40 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         BC7
     }
 
+    /// <summary>How the output alpha is produced before swizzling.</summary>
+    public enum TextureContainerAlphaSource
+    {
+        None,
+        FromInput,
+        FromGrayScale
+    }
+
+    /// <summary>Non-power-of-two scaling applied to the output size.</summary>
+    public enum TextureContainerNpotScale
+    {
+        None,
+        ToNearest,
+        ToLarger,
+        ToSmaller
+    }
+
+    /// <summary>Resampling filter used when a source must change size.</summary>
+    public enum TextureContainerResizeAlgorithm
+    {
+        Bilinear,
+        Mitchell
+    }
+
+    /// <summary>Input channel fed into one output channel by the swizzle setting.</summary>
+    public enum TextureContainerSwizzle
+    {
+        None,
+        R,
+        G,
+        B,
+        A
+    }
+
     /// <summary>How one layer is combined with the layers below it in a texture container.</summary>
     public enum TextureContainerBlendMode
     {
@@ -73,10 +107,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         public List<TextureContainerLayer> layers = new();
 
-        /// <summary>Output size; 0 uses the first enabled layer's source size.</summary>
-        public int width = 0;
-        public int height = 0;
-
         // Texture options applied when the importer builds the Texture2D. The defaults match Unity's defaults.
         public bool sRGBColor = true;
         public bool alphaIsTransparency = true;
@@ -86,6 +116,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public int anisoLevel = 1;
         public TextureContainerCompression compression = TextureContainerCompression.None;
         public TextureCompressionQuality compressionQuality = TextureCompressionQuality.Normal;
+        public TextureContainerAlphaSource alphaSource = TextureContainerAlphaSource.FromInput;
+        public TextureContainerNpotScale npotScale = TextureContainerNpotScale.None;
+        public bool readable = false;
+        public int maxSize = 2048;
+        public TextureContainerResizeAlgorithm resizeAlgorithm = TextureContainerResizeAlgorithm.Bilinear;
+        public TextureContainerSwizzle swizzleR = TextureContainerSwizzle.R;
+        public TextureContainerSwizzle swizzleG = TextureContainerSwizzle.G;
+        public TextureContainerSwizzle swizzleB = TextureContainerSwizzle.B;
+        public TextureContainerSwizzle swizzleA = TextureContainerSwizzle.A;
     }
 
     /// <summary>Reads and writes the JSON source of a <c>.ykytexcontainer</c> asset and recognises containers.</summary>
@@ -137,6 +176,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                 data.compressionQuality = TextureCompressionQuality.Normal;
                             }
 
+                            // Same for the options added with the full TextureImporter-style option set.
+                            if (!json.Contains("\"maxSize\""))
+                            {
+                                data.alphaSource = TextureContainerAlphaSource.FromInput;
+                                data.npotScale = TextureContainerNpotScale.None;
+                                data.readable = true;
+                                data.maxSize = 2048;
+                                data.resizeAlgorithm = TextureContainerResizeAlgorithm.Bilinear;
+                                data.swizzleR = TextureContainerSwizzle.R;
+                                data.swizzleG = TextureContainerSwizzle.G;
+                                data.swizzleB = TextureContainerSwizzle.B;
+                                data.swizzleA = TextureContainerSwizzle.A;
+                            }
+
+                            data.maxSize = TextureContainerTextureFactory.NormalizeMaxSize(data.maxSize);
                             return data;
                         }
                     }

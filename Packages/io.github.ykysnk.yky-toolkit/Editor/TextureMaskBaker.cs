@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -7,8 +8,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal static class TextureMaskBaker
     {
         /// <summary>
-        ///     Each channel reads the luminance of its mask (inverted when requested). Empty channels are 0. A custom
-        ///     width/height resamples the masks; otherwise the first assigned mask sets the output size.
+        ///     Each channel reads the luminance of its mask (inverted when requested). Empty channels are 0. Width,
+        ///     height, Max Size and Non-Power of 2 decide the output size, and resizing uses the container algorithm.
         /// </summary>
         internal static Color32[] Render(TextureMaskData data, out int width, out int height)
         {
@@ -40,38 +41,51 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
             }
 
-            width = data.width > 0 ? data.width : Mathf.Max(1, hasSource ? automaticWidth : 1);
-            height = data.height > 0 ? data.height : Mathf.Max(1, hasSource ? automaticHeight : 1);
+            var desiredWidth = Mathf.Max(1, hasSource ? automaticWidth : 1);
+            var desiredHeight = Mathf.Max(1, hasSource ? automaticHeight : 1);
+            var (targetWidth, targetHeight) = TextureContainerTextureFactory.ComputeSize(desiredWidth, desiredHeight,
+                data.maxSize, data.npotScale);
+            width = targetWidth;
+            height = targetHeight;
 
-            var output = new Color32[width * height];
-            var cache = new Color32[4];
+            var output = new Color32[targetWidth * targetHeight];
+            var algorithm = data.resizeAlgorithm;
+            var parallel = (long)targetWidth * targetHeight >= 65536;
 
-            for (var y = 0; y < height; y++)
+            void ProcessRow(int y)
             {
-                for (var x = 0; x < width; x++)
+                var cache = new Color32[4];
+                for (var x = 0; x < targetWidth; x++)
                 {
                     for (var i = 0; i < 4; i++)
                     {
                         cache[i] = SampleChannel(i, x, y, channels, pixels, sourceWidths, sourceHeights, present,
-                            width, height);
+                            targetWidth, targetHeight, algorithm);
                     }
 
-                    output[y * width + x] = new Color32(cache[0].r, cache[1].r, cache[2].r, cache[3].r);
+                    output[y * targetWidth + x] = new Color32(cache[0].r, cache[1].r, cache[2].r, cache[3].r);
                 }
             }
+
+            if (parallel)
+                Parallel.For(0, targetHeight, ProcessRow);
+            else
+                for (var y = 0; y < targetHeight; y++)
+                    ProcessRow(y);
 
             return output;
         }
 
         private static Color32 SampleChannel(int index, int x, int y, TextureMaskChannel[] channels,
-            Color32[][] pixels, int[] sourceWidths, int[] sourceHeights, bool[] present, int width, int height)
+            Color32[][] pixels, int[] sourceWidths, int[] sourceHeights, bool[] present, int width, int height,
+            TextureContainerResizeAlgorithm algorithm)
         {
             if (!present[index]) return new Color32(0, 0, 0, 255);
 
             var color = sourceWidths[index] == width && sourceHeights[index] == height
                 ? pixels[index][y * width + x]
-                : TextureContainerBaker.SampleBilinear(pixels[index], sourceWidths[index], sourceHeights[index], width,
-                    height, x, y);
+                : TextureContainerBaker.SampleImage(pixels[index], sourceWidths[index], sourceHeights[index], width,
+                    height, x, y, algorithm);
 
             var luminance = Mathf.Clamp(0.299f * color.r + 0.587f * color.g + 0.114f * color.b, 0f, 255f);
             var value = (byte)Mathf.RoundToInt(luminance);

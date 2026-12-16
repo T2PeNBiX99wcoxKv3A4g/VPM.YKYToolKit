@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
@@ -22,34 +23,51 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var enabled = EnabledLayers(data.layers);
             if (enabled.Count == 0) throw new InvalidOperationException("The container has no enabled layers.");
 
-            Color32[]? output = null;
-            width = 0;
-            height = 0;
+            var firstTexture = enabled[0].ResolveTexture();
+            if (firstTexture == null) throw new InvalidOperationException("The container has no enabled layers.");
 
-            foreach (var layer in enabled)
+            var firstSource = ReadPixels(firstTexture, out var firstWidth, out var firstHeight);
+            var (targetWidth, targetHeight) = TextureContainerTextureFactory.ComputeSize(firstWidth, firstHeight,
+                data.maxSize, data.npotScale);
+            width = targetWidth;
+            height = targetHeight;
+
+            var output = new Color32[targetWidth * targetHeight];
+            var algorithm = data.resizeAlgorithm;
+            var parallel = (long)targetWidth * targetHeight >= 65536;
+
+            for (var layerIndex = 0; layerIndex < enabled.Count; layerIndex++)
             {
+                var layer = enabled[layerIndex];
                 var texture = layer.ResolveTexture();
                 if (texture == null) continue;
 
-                var source = ReadPixels(texture, out var sourceWidth, out var sourceHeight);
-                if (output == null)
+                Color32[] source;
+                int sourceWidth;
+                int sourceHeight;
+                if (layerIndex == 0)
                 {
-                    width = data.width > 0 ? data.width : Mathf.Max(1, sourceWidth);
-                    height = data.height > 0 ? data.height : Mathf.Max(1, sourceHeight);
-                    output = new Color32[width * height];
+                    source = firstSource;
+                    sourceWidth = firstWidth;
+                    sourceHeight = firstHeight;
+                }
+                else
+                {
+                    source = ReadPixels(texture, out sourceWidth, out sourceHeight);
                 }
 
-                var sameSize = sourceWidth == width && sourceHeight == height;
+                var sameSize = sourceWidth == targetWidth && sourceHeight == targetHeight;
                 var opacity = Mathf.Clamp01(layer.opacity);
 
-                for (var y = 0; y < height; y++)
+                void ProcessRow(int y)
                 {
-                    for (var x = 0; x < width; x++)
+                    for (var x = 0; x < targetWidth; x++)
                     {
-                        var index = y * width + x;
+                        var index = y * targetWidth + x;
                         var sourceColor = sameSize
                             ? source[index]
-                            : SampleBilinear(source, sourceWidth, sourceHeight, width, height, x, y);
+                            : SampleImage(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y,
+                                algorithm);
 
                         var adjusted = AdjustColor(sourceColor, layer);
                         var srcA = (layer.useTextureAlpha ? sourceColor.a / 255f : 1f) * opacity *
@@ -91,9 +109,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             ToByte(outA));
                     }
                 }
+
+                if (parallel)
+                    Parallel.For(0, targetHeight, ProcessRow);
+                else
+                    for (var y = 0; y < targetHeight; y++)
+                        ProcessRow(y);
             }
 
-            return output ?? throw new InvalidOperationException("The container has no enabled layers.");
+            return output;
         }
 
         private static Vector3 AdjustColor(Color32 pixel, TextureContainerLayer layer)
@@ -229,6 +253,69 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static byte ToByte(float value) =>
             (byte)Mathf.RoundToInt(Mathf.Clamp01(value) * 255f);
+
+        internal static Color32 SampleImage(Color32[] source, int sourceWidth, int sourceHeight, int targetWidth,
+            int targetHeight, int x, int y, TextureContainerResizeAlgorithm algorithm) =>
+            algorithm == TextureContainerResizeAlgorithm.Mitchell
+                ? SampleMitchell(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y)
+                : SampleBilinear(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y);
+
+        private static Color32 SampleMitchell(Color32[] source, int sourceWidth, int sourceHeight, int targetWidth,
+            int targetHeight, int x, int y)
+        {
+            var fx = (x + 0.5f) * sourceWidth / targetWidth - 0.5f;
+            var fy = (y + 0.5f) * sourceHeight / targetHeight - 0.5f;
+            var baseX = Mathf.FloorToInt(fx);
+            var baseY = Mathf.FloorToInt(fy);
+            var tx = fx - baseX;
+            var ty = fy - baseY;
+
+            var sum = Vector4.zero;
+            var weightSum = 0f;
+
+            for (var j = -1; j <= 2; j++)
+            {
+                var wy = MitchellKernel(j - ty);
+                if (wy == 0f) continue;
+
+                for (var i = -1; i <= 2; i++)
+                {
+                    var weight = MitchellKernel(i - tx) * wy;
+                    if (weight == 0f) continue;
+
+                    var color = At(source, sourceWidth, sourceHeight, baseX + i, baseY + j);
+                    var alpha = color.a / 255f;
+                    sum += new Vector4(color.r / 255f * alpha, color.g / 255f * alpha, color.b / 255f * alpha,
+                        alpha) * weight;
+                    weightSum += weight;
+                }
+            }
+
+            if (Mathf.Abs(weightSum) < 1e-6f) return default;
+            var a = sum.w / weightSum;
+            if (a <= 0f) return default;
+
+            return new Color(
+                Mathf.Clamp01(sum.x / weightSum / a),
+                Mathf.Clamp01(sum.y / weightSum / a),
+                Mathf.Clamp01(sum.z / weightSum / a),
+                Mathf.Clamp01(a));
+        }
+
+        private static float MitchellKernel(float x)
+        {
+            x = Mathf.Abs(x);
+            const float b = 1f / 3f;
+            const float c = 1f / 3f;
+            var x2 = x * x;
+            var x3 = x2 * x;
+            if (x < 1f)
+                return ((12f - 9f * b - 6f * c) * x3 + (-18f + 12f * b + 6f * c) * x2 + (6f - 2f * b)) / 6f;
+            if (x < 2f)
+                return ((-b - 6f * c) * x3 + (6f * b + 30f * c) * x2 + (-12f * b - 48f * c) * x +
+                        (8f * b + 24f * c)) / 6f;
+            return 0f;
+        }
 
         internal static Color32 SampleBilinear(Color32[] source, int sourceWidth, int sourceHeight, int targetWidth,
             int targetHeight, int x, int y)

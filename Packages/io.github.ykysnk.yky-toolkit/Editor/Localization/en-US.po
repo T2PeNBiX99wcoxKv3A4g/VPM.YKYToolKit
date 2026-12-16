@@ -621,14 +621,8 @@ msgstr "Compression Quality"
 msgid "label.texture_container.options_hint"
 msgstr "These settings are applied when the container texture is generated. sRGB should be on for color textures and off for data such as masks. DXT1 has no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality."
 
-msgid "label.texture_container.width"
-msgstr "Width"
-
-msgid "label.texture_container.height"
-msgstr "Height"
-
 msgid "label.texture_container.size_hint"
-msgstr "0 = auto: uses the first enabled layer / first mask's source size. Other values resample to that size."
+msgstr "Max Size downsizes the output to fit while keeping its aspect ratio; it never upscales. Non-Power of 2 chooses how sizes that are not a power of two are adjusted."
 
 msgid "label.texture_mask.channels"
 msgstr "Mask Channels"
@@ -677,4 +671,22 @@ msgstr "Gamma"
 
 msgid "label.texture_container.reset_layer"
 msgstr "Reset color adjustments"
+
+msgid "label.texture_container.alpha_source"
+msgstr "Alpha Source"
+
+msgid "label.texture_container.npot_scale"
+msgstr "Non-Power of 2"
+
+msgid "label.texture_container.readable"
+msgstr "Read/Write"
+
+msgid "label.texture_container.max_size"
+msgstr "Max Size"
+
+msgid "label.texture_container.resize_algorithm"
+msgstr "Resize Algorithm"
+
+msgid "label.texture_container.swizzle"
+msgstr "Swizzle"
 

@@ -204,9 +204,7 @@
   "label.texture_container.compression": "圧縮",
   "label.texture_container.compression_quality": "圧縮品質",
   "label.texture_container.options_hint": "これらの設定はコンテナのテクスチャ生成時に適用されます。sRGB はカラーテクスチャではオン、マスクなどのデータではオフにしてください。DXT1 は滑らかなアルファを持たず、DXT5 と BC7 はアルファを保持します（BC7 が最高品質）。",
-  "label.texture_container.width": "幅",
-  "label.texture_container.height": "高さ",
-  "label.texture_container.size_hint": "0 = 自動：最初の有効なレイヤー／最初のマスクの元サイズを使用します。それ以外の値にするとそのサイズへリサンプルします。",
+  "label.texture_container.size_hint": "最大サイズは縦横比を保ったまま出力を縮小し、拡大はしません。2 のべき乗以外は、2 のべき乗でないサイズの調整方法を選びます。",
   "label.texture_mask.channels": "マスクチャンネル",
   "label.texture_mask.hint": "各チャンネルに白黒のマスクテクスチャを割り当てます。マスクの輝度がその RGBA チャンネルの値になり、未設定のチャンネルは 0 になります。反転でマスクを反転でき、マスクは出力サイズへリサンプルされます。",
   "label.texture_mask.invert": "マスクを反転",
@@ -222,5 +220,11 @@
   "label.texture_container.saturation": "彩度",
   "label.texture_container.value": "明度",
   "label.texture_container.gamma": "ガンマ",
-  "label.texture_container.reset_layer": "色調整をリセット"
+  "label.texture_container.reset_layer": "色調整をリセット",
+  "label.texture_container.alpha_source": "アルファソース",
+  "label.texture_container.npot_scale": "2 のべき乗以外",
+  "label.texture_container.readable": "読み取り/書き込み",
+  "label.texture_container.max_size": "最大サイズ",
+  "label.texture_container.resize_algorithm": "リサイズアルゴリズム",
+  "label.texture_container.swizzle": "スウィズル"
 }

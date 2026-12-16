@@ -621,14 +621,8 @@ msgstr "圧縮品質"
 msgid "label.texture_container.options_hint"
 msgstr "これらの設定はコンテナのテクスチャ生成時に適用されます。sRGB はカラーテクスチャではオン、マスクなどのデータではオフにしてください。DXT1 は滑らかなアルファを持たず、DXT5 と BC7 はアルファを保持します（BC7 が最高品質）。"
 
-msgid "label.texture_container.width"
-msgstr "幅"
-
-msgid "label.texture_container.height"
-msgstr "高さ"
-
 msgid "label.texture_container.size_hint"
-msgstr "0 = 自動：最初の有効なレイヤー／最初のマスクの元サイズを使用します。それ以外の値にするとそのサイズへリサンプルします。"
+msgstr "最大サイズは縦横比を保ったまま出力を縮小し、拡大はしません。2 のべき乗以外は、2 のべき乗でないサイズの調整方法を選びます。"
 
 msgid "label.texture_mask.channels"
 msgstr "マスクチャンネル"
@@ -677,4 +671,22 @@ msgstr "ガンマ"
 
 msgid "label.texture_container.reset_layer"
 msgstr "色調整をリセット"
+
+msgid "label.texture_container.alpha_source"
+msgstr "アルファソース"
+
+msgid "label.texture_container.npot_scale"
+msgstr "2 のべき乗以外"
+
+msgid "label.texture_container.readable"
+msgstr "読み取り/書き込み"
+
+msgid "label.texture_container.max_size"
+msgstr "最大サイズ"
+
+msgid "label.texture_container.resize_algorithm"
+msgstr "リサイズアルゴリズム"
+
+msgid "label.texture_container.swizzle"
+msgstr "スウィズル"
 

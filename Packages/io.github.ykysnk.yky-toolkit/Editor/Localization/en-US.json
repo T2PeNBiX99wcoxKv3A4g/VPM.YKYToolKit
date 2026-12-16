@@ -204,9 +204,7 @@
   "label.texture_container.compression": "Compression",
   "label.texture_container.compression_quality": "Compression Quality",
   "label.texture_container.options_hint": "These settings are applied when the container texture is generated. sRGB should be on for color textures and off for data such as masks. DXT1 has no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality.",
-  "label.texture_container.width": "Width",
-  "label.texture_container.height": "Height",
-  "label.texture_container.size_hint": "0 = auto: uses the first enabled layer / first mask's source size. Other values resample to that size.",
+  "label.texture_container.size_hint": "Max Size downsizes the output to fit while keeping its aspect ratio; it never upscales. Non-Power of 2 chooses how sizes that are not a power of two are adjusted.",
   "label.texture_mask.channels": "Mask Channels",
   "label.texture_mask.hint": "Assign a black-and-white mask texture to each channel. The mask luminance becomes that RGBA channel; empty channels output 0. Invert flips a mask, and masks are resampled to the output size.",
   "label.texture_mask.invert": "Invert mask",
@@ -222,5 +220,11 @@
   "label.texture_container.saturation": "Saturation",
   "label.texture_container.value": "Value",
   "label.texture_container.gamma": "Gamma",
-  "label.texture_container.reset_layer": "Reset color adjustments"
+  "label.texture_container.reset_layer": "Reset color adjustments",
+  "label.texture_container.alpha_source": "Alpha Source",
+  "label.texture_container.npot_scale": "Non-Power of 2",
+  "label.texture_container.readable": "Read/Write",
+  "label.texture_container.max_size": "Max Size",
+  "label.texture_container.resize_algorithm": "Resize Algorithm",
+  "label.texture_container.swizzle": "Swizzle"
 }
