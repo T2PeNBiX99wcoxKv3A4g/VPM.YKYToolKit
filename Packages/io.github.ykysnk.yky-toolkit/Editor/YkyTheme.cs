@@ -33,7 +33,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             "Packages/io.github.ykysnk.yky-toolkit/Editor/PreferencesPage.uss",
             "Packages/io.github.ykysnk.yky-toolkit/Editor/TransformHelpWindow.uss",
             "Packages/io.github.ykysnk.yky-toolkit/Editor/FolderIconWindow.uss",
-            "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerWindow.uss",
+            "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerInspector.uss",
             "Packages/io.github.ykysnk.yky-toolkit/Editor/AnimatorParameterWindow.uss"
         };
 

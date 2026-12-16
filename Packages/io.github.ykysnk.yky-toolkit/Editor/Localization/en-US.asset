@@ -759,11 +759,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.container
-    translate: Container
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.add_layer
     translate: Add layer
     tooltip: 
@@ -830,16 +825,6 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.output
     translate: Texture
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.open
-    translate: Open Texture Container Editor
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.error_no_container
-    translate: Select a Texture Container asset first.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1048,11 +1033,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.not_container
-    translate: The selected asset is not a .ykytexcontainer texture container.
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.error_save
     translate: Failed to save the texture container.
     tooltip: 
@@ -1060,6 +1040,58 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.error_container_layer
     translate: A texture container cannot be used as a layer.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.texture_options
+    translate: Texture Options
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.srgb
+    translate: sRGB (Color Texture)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.alpha_is_transparency
+    translate: Alpha Is Transparency
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.mipmaps
+    translate: Generate Mip Maps
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.wrap_mode
+    translate: Wrap Mode
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.filter_mode
+    translate: Filter Mode
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.aniso_level
+    translate: Aniso Level
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.compression
+    translate: Compression
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.compression_quality
+    translate: Compression Quality
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.options_hint
+    translate: These settings are applied when the container texture is generated.
+      sRGB should be on for color textures and off for data such as masks. DXT1 has
+      no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

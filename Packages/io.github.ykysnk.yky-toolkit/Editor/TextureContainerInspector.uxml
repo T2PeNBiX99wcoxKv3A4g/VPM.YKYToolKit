@@ -1,9 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
     <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
-    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerWindow.uss?fileID=7433441132597879392&amp;guid=576f4c74cb70a4a4b8d91e43d3a7076a&amp;type=3#TextureContainerWindow"/>
-    <ui:ScrollView class="root yky-texture-container">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerInspector.uss?fileID=7433441132597879392&amp;guid=f01c9c49212bb294cb2ccd590af316a1&amp;type=3#TextureContainerInspector"/>
+    <ui:VisualElement class="root yky-texture-container">
         <ui:VisualElement class="yky-card">
-            <uie:ObjectField name="container" label="label.texture_container.container"/>
             <ui:VisualElement class="yky-row">
                 <uie:ObjectField name="layerPicker" label="label.texture_container.add_layer" class="cell"/>
                 <ui:Button name="addLayer" text="label.texture_container.add" class="yky-button--primary"/>
@@ -19,8 +18,29 @@
                 <ui:VisualElement class="yky-spacer"/>
                 <ui:Button name="clearLayers" text="label.texture_container.clear" class="yky-button--small"/>
             </ui:VisualElement>
-            <ui:ScrollView name="layerList" class="yky-scroll"/>
+            <ui:VisualElement name="layerList" class="texture-container__layers"/>
             <ui:Label name="emptyLayers" text="label.texture_container.no_layers" class="yky-list-empty"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:VisualElement class="yky-icon yky-icon--section"/>
+                <ui:Label text="label.texture_container.texture_options" class="yky-section"/>
+            </ui:VisualElement>
+            <ui:Toggle label="label.texture_container.srgb" name="sRGBColor"/>
+            <ui:Toggle label="label.texture_container.alpha_is_transparency" name="alphaIsTransparency"/>
+            <ui:Toggle label="label.texture_container.mipmaps" name="mipmaps"/>
+            <ui:EnumField type="UnityEngine.TextureWrapMode, UnityEngine.CoreModule" name="wrapMode"
+                          label="label.texture_container.wrap_mode"/>
+            <ui:EnumField type="UnityEngine.FilterMode, UnityEngine.CoreModule" name="filterMode"
+                          label="label.texture_container.filter_mode"/>
+            <ui:SliderInt label="label.texture_container.aniso_level" name="anisoLevel" low-value="0"
+                          high-value="16" show-input-field="true"/>
+            <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerCompression, io.github.ykysnk.yky-toolkit.Editor"
+                          name="compression" label="label.texture_container.compression"/>
+            <ui:EnumField type="UnityEditor.TextureCompressionQuality, UnityEditor.CoreModule"
+                          name="compressionQuality" label="label.texture_container.compression_quality"/>
+            <ui:Label text="label.texture_container.options_hint" class="yky-hint"/>
         </ui:VisualElement>
 
         <ui:VisualElement class="yky-card">
@@ -33,10 +53,10 @@
             <ui:VisualElement class="yky-row">
                 <ui:Image name="preview" class="texture-container__preview"/>
                 <ui:VisualElement class="yky-column">
-                    <ui:Label name="containerPath" text="label.texture_container.error_no_container" class="yky-hint"/>
+                    <ui:Label name="containerPath" class="yky-hint"/>
                     <ui:Label name="status" class="yky-hint"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
-    </ui:ScrollView>
+    </ui:VisualElement>
 </ui:UXML>

@@ -1,14 +1,16 @@
-/* Texture container window: the shared theme styles the cards, this sheet only lays out the rows. */
+/* Texture container inspector: the shared theme styles the cards, this sheet only lays out the rows. */
 
 .yky-texture-container {
-    padding: 10px;
+    padding: 6px 2px;
 }
 
 .texture-layer {
-    flex-direction: row;
-    align-items: center;
-    margin: 2px 0;
-    padding: 2px 3px;
+    flex-direction: column;
+    margin: 3px 0;
+    padding: 4px;
+    background-color: rgba(128, 128, 128, 0.05);
+    border-width: 1px;
+    border-color: rgba(128, 128, 128, 0.20);
     border-top-left-radius: 4px;
     border-top-right-radius: 4px;
     border-bottom-left-radius: 4px;
@@ -16,12 +18,18 @@
 }
 
 .texture-layer:hover {
-    background-color: var(--yky-accent-10, rgba(76, 141, 255, 0.10));
+    border-color: var(--yky-accent-line, rgba(96, 141, 235, 0.55));
+}
+
+.texture-layer__row {
+    flex-direction: row;
+    align-items: center;
+    margin: 1px 0;
 }
 
 .texture-layer__index {
-    width: 22px;
-    min-width: 22px;
+    width: 20px;
+    min-width: 20px;
     font-size: 10px;
     -unity-text-align: middle-center;
     color: rgba(160, 160, 160, 0.9);
@@ -35,19 +43,21 @@
 .texture-layer__texture {
     flex-grow: 1;
     flex-shrink: 1;
-    min-width: 140px;
-    margin: 0 4px 0 0;
+    min-width: 120px;
+    margin: 0;
 }
 
 .texture-layer__blend {
-    width: 110px;
-    min-width: 110px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 90px;
     margin: 0 4px 0 0;
 }
 
 .texture-layer__opacity {
-    width: 110px;
-    min-width: 110px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 90px;
     margin: 0 4px 0 0;
 }
 
@@ -62,12 +72,16 @@
     -unity-text-align: middle-center;
 }
 
+.texture-container__layers {
+    flex-grow: 1;
+}
+
 .texture-container__preview {
-    width: 160px;
-    height: 160px;
-    min-width: 160px;
-    min-height: 160px;
-    margin-right: 10px;
+    width: 120px;
+    height: 120px;
+    min-width: 120px;
+    min-height: 120px;
+    margin-right: 8px;
     background-color: rgba(0, 0, 0, 0.25);
     border-width: 1px;
     border-color: rgba(128, 128, 128, 0.35);

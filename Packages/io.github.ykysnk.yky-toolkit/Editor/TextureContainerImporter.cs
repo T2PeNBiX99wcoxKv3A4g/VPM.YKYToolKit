@@ -41,14 +41,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 pixels = new[] { new Color32(0, 0, 0, 0) };
             }
 
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true)
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, data.mipmaps, !data.sRGBColor)
             {
                 name = Path.GetFileNameWithoutExtension(ctx.assetPath),
-                wrapMode = TextureWrapMode.Repeat,
-                filterMode = FilterMode.Bilinear
+                wrapMode = data.wrapMode,
+                filterMode = data.filterMode,
+                anisoLevel = Mathf.Clamp(data.anisoLevel, 0, 16),
+                alphaIsTransparency = data.alphaIsTransparency
             };
             texture.SetPixels32(pixels);
-            texture.Apply(true, false);
+            texture.Apply(data.mipmaps, false);
+
+            if (data.compression != TextureContainerCompression.None && width >= 4 && height >= 4)
+            {
+                var format = data.compression switch
+                {
+                    TextureContainerCompression.DXT1 => TextureFormat.DXT1,
+                    TextureContainerCompression.DXT5 => TextureFormat.DXT5,
+                    TextureContainerCompression.BC7 => TextureFormat.BC7,
+                    _ => TextureFormat.RGBA32
+                };
+                EditorUtility.CompressTexture(texture, format, data.compressionQuality);
+            }
 
             ctx.AddObjectToAsset("main", texture);
             ctx.SetMainObject(texture);

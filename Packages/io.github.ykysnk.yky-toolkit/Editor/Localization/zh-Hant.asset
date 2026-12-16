@@ -751,11 +751,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.container
-    translate: "\u5BB9\u5668"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.add_layer
     translate: "\u65B0\u589E\u5716\u5C64"
     tooltip: 
@@ -820,16 +815,6 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.output
     translate: "\u8CBC\u5716"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.open
-    translate: "\u958B\u555F\u8CBC\u5716\u5BB9\u5668\u7DE8\u8F2F\u5668"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
-  - key: label.texture_container.error_no_container
-    translate: "\u8ACB\u5148\u9078\u64C7 Texture Container \u8CC7\u7522\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1039,11 +1024,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.not_container
-    translate: "\u6240\u9078\u8CC7\u7522\u4E0D\u662F .ykytexcontainer \u8CBC\u5716\u5BB9\u5668\u3002"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.error_save
     translate: "\u5132\u5B58\u8CBC\u5716\u5BB9\u5668\u5931\u6557\u3002"
     tooltip: 
@@ -1051,6 +1031,59 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.texture_container.error_container_layer
     translate: "\u4E0D\u80FD\u5C07\u8CBC\u5716\u5BB9\u5668\u7528\u4F5C\u5716\u5C64\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.texture_options
+    translate: "\u8CBC\u5716\u9078\u9805"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.srgb
+    translate: "sRGB\uFF08\u8272\u5F69\u8CBC\u5716\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.alpha_is_transparency
+    translate: "Alpha \u70BA\u900F\u660E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.mipmaps
+    translate: "\u7522\u751F Mipmap"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.wrap_mode
+    translate: "\u74B0\u7E5E\u6A21\u5F0F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.filter_mode
+    translate: "\u6FFE\u6CE2\u6A21\u5F0F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.aniso_level
+    translate: "\u5404\u5411\u7570\u6027\u7B49\u7D1A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.compression
+    translate: "\u58D3\u7E2E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.compression_quality
+    translate: "\u58D3\u7E2E\u54C1\u8CEA"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.options_hint
+    translate: "\u9019\u4E9B\u8A2D\u5B9A\u6703\u5728\u7522\u751F\u5BB9\u5668\u8CBC\u5716\u6642\u5957\u7528\u3002\u8272\u5F69\u8CBC\u5716\u61C9\u958B\u555F
+      sRGB\uFF0C\u906E\u7F69\u7B49\u8CC7\u6599\u8CBC\u5716\u61C9\u95DC\u9589\u3002DXT1
+      \u4E0D\u652F\u63F4\u5E73\u6ED1 Alpha\uFF1BDXT5 \u8207 BC7 \u6703\u4FDD\u7559
+      Alpha\uFF0C\u5176\u4E2D BC7 \u54C1\u8CEA\u6700\u597D\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

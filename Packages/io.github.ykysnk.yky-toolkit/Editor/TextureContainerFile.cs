@@ -8,6 +8,15 @@ using Object = UnityEngine.Object;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
+    /// <summary>How the merged texture is compressed when it is imported.</summary>
+    public enum TextureContainerCompression
+    {
+        None,
+        DXT1,
+        DXT5,
+        BC7
+    }
+
     /// <summary>How one layer is combined with the layers below it in a texture container.</summary>
     public enum TextureContainerBlendMode
     {
@@ -53,6 +62,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     public sealed class TextureContainerData
     {
         public List<TextureContainerLayer> layers = new();
+
+        // Texture options applied when the importer builds the Texture2D. The defaults match Unity's defaults.
+        public bool sRGBColor = true;
+        public bool alphaIsTransparency = true;
+        public bool mipmaps = true;
+        public TextureWrapMode wrapMode = TextureWrapMode.Repeat;
+        public FilterMode filterMode = FilterMode.Bilinear;
+        public int anisoLevel = 1;
+        public TextureContainerCompression compression = TextureContainerCompression.None;
+        public TextureCompressionQuality compressionQuality = TextureCompressionQuality.Normal;
     }
 
     /// <summary>Reads and writes the JSON source of a <c>.ykytexcontainer</c> asset and recognises containers.</summary>
@@ -74,6 +93,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         {
                             data.layers ??= new List<TextureContainerLayer>();
                             data.layers.RemoveAll(layer => layer == null);
+
+                            // Files written before the texture options existed lack these keys; keep the old
+                            // behaviour (sRGB, mipmaps, alpha transparency, bilinear, repeat, aniso 1, uncompressed).
+                            if (!json.Contains("\"sRGBColor\""))
+                            {
+                                data.sRGBColor = true;
+                                data.alphaIsTransparency = true;
+                                data.mipmaps = true;
+                                data.wrapMode = TextureWrapMode.Repeat;
+                                data.filterMode = FilterMode.Bilinear;
+                                data.anisoLevel = 1;
+                                data.compression = TextureContainerCompression.None;
+                                data.compressionQuality = TextureCompressionQuality.Normal;
+                            }
+
                             return data;
                         }
                     }

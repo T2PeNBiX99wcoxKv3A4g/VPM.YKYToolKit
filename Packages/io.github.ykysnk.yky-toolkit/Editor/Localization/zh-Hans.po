@@ -444,9 +444,6 @@ msgstr "用于工具包和 Transform 检查器的标题、高亮与按钮。"
 msgid "label.preferences_page.reset_appearance"
 msgstr "恢复默认主题色"
 
-msgid "label.texture_container.container"
-msgstr "容器"
-
 msgid "label.texture_container.add_layer"
 msgstr "添加图层"
 
@@ -485,12 +482,6 @@ msgstr "尚无图层。请在上方选择 Texture2D 并点击添加，或将贴�
 
 msgid "label.texture_container.output"
 msgstr "贴图"
-
-msgid "label.texture_container.open"
-msgstr "打开贴图容器编辑器"
-
-msgid "label.texture_container.error_no_container"
-msgstr "请先选择 Texture Container 资产。"
 
 msgid "label.folder_icon.folder"
 msgstr "文件夹"
@@ -612,12 +603,39 @@ msgstr "帧 {0}（{1:0.###} 秒）：{2:0.###}"
 msgid "label.texture_container.ping_asset"
 msgstr "定位贴图"
 
-msgid "label.texture_container.not_container"
-msgstr "所选资产不是 .ykytexcontainer 贴图容器。"
-
 msgid "label.texture_container.error_save"
 msgstr "保存贴图容器失败。"
 
 msgid "label.texture_container.error_container_layer"
 msgstr "不能将贴图容器用作图层。"
+
+msgid "label.texture_container.texture_options"
+msgstr "贴图选项"
+
+msgid "label.texture_container.srgb"
+msgstr "sRGB（颜色贴图）"
+
+msgid "label.texture_container.alpha_is_transparency"
+msgstr "Alpha 为透明"
+
+msgid "label.texture_container.mipmaps"
+msgstr "生成 Mipmap"
+
+msgid "label.texture_container.wrap_mode"
+msgstr "环绕模式"
+
+msgid "label.texture_container.filter_mode"
+msgstr "过滤模式"
+
+msgid "label.texture_container.aniso_level"
+msgstr "各向异性等级"
+
+msgid "label.texture_container.compression"
+msgstr "压缩"
+
+msgid "label.texture_container.compression_quality"
+msgstr "压缩质量"
+
+msgid "label.texture_container.options_hint"
+msgstr "这些设置会在生成容器贴图时应用。颜色贴图应开启 sRGB，遮罩等数据贴图应关闭。DXT1 不支持平滑 Alpha；DXT5 与 BC7 会保留 Alpha，其中 BC7 质量最好。"
 

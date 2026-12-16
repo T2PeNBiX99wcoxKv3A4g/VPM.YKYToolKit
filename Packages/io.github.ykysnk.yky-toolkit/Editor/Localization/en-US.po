@@ -444,9 +444,6 @@ msgstr "Used for section titles, highlights and buttons across the toolkit and t
 msgid "label.preferences_page.reset_appearance"
 msgstr "Reset the accent colour"
 
-msgid "label.texture_container.container"
-msgstr "Container"
-
 msgid "label.texture_container.add_layer"
 msgstr "Add layer"
 
@@ -485,12 +482,6 @@ msgstr "No layers yet. Pick a Texture2D above and press Add, or drag textures he
 
 msgid "label.texture_container.output"
 msgstr "Texture"
-
-msgid "label.texture_container.open"
-msgstr "Open Texture Container Editor"
-
-msgid "label.texture_container.error_no_container"
-msgstr "Select a Texture Container asset first."
 
 msgid "label.folder_icon.folder"
 msgstr "Folder"
@@ -612,12 +603,39 @@ msgstr "Frame {0} ({1:0.###} s): {2:0.###}"
 msgid "label.texture_container.ping_asset"
 msgstr "Ping Texture"
 
-msgid "label.texture_container.not_container"
-msgstr "The selected asset is not a .ykytexcontainer texture container."
-
 msgid "label.texture_container.error_save"
 msgstr "Failed to save the texture container."
 
 msgid "label.texture_container.error_container_layer"
 msgstr "A texture container cannot be used as a layer."
+
+msgid "label.texture_container.texture_options"
+msgstr "Texture Options"
+
+msgid "label.texture_container.srgb"
+msgstr "sRGB (Color Texture)"
+
+msgid "label.texture_container.alpha_is_transparency"
+msgstr "Alpha Is Transparency"
+
+msgid "label.texture_container.mipmaps"
+msgstr "Generate Mip Maps"
+
+msgid "label.texture_container.wrap_mode"
+msgstr "Wrap Mode"
+
+msgid "label.texture_container.filter_mode"
+msgstr "Filter Mode"
+
+msgid "label.texture_container.aniso_level"
+msgstr "Aniso Level"
+
+msgid "label.texture_container.compression"
+msgstr "Compression"
+
+msgid "label.texture_container.compression_quality"
+msgstr "Compression Quality"
+
+msgid "label.texture_container.options_hint"
+msgstr "These settings are applied when the container texture is generated. sRGB should be on for color textures and off for data such as masks. DXT1 has no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality."
 

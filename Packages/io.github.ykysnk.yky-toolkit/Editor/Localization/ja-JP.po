@@ -444,9 +444,6 @@ msgstr "ツールキットと Transform インスペクターの見出し、強�
 msgid "label.preferences_page.reset_appearance"
 msgstr "アクセントカラーを既定値に戻す"
 
-msgid "label.texture_container.container"
-msgstr "コンテナ"
-
 msgid "label.texture_container.add_layer"
 msgstr "レイヤーを追加"
 
@@ -485,12 +482,6 @@ msgstr "レイヤーがありません。上の Texture2D を選んで追加を�
 
 msgid "label.texture_container.output"
 msgstr "テクスチャ"
-
-msgid "label.texture_container.open"
-msgstr "テクスチャコンテナエディタを開く"
-
-msgid "label.texture_container.error_no_container"
-msgstr "先に Texture Container アセットを選択してください。"
 
 msgid "label.folder_icon.folder"
 msgstr "フォルダー"
@@ -612,12 +603,39 @@ msgstr "フレーム {0} ({1:0.###} 秒): {2:0.###}"
 msgid "label.texture_container.ping_asset"
 msgstr "テクスチャを表示"
 
-msgid "label.texture_container.not_container"
-msgstr "選択したアセットは .ykytexcontainer テクスチャコンテナではありません。"
-
 msgid "label.texture_container.error_save"
 msgstr "テクスチャコンテナの保存に失敗しました。"
 
 msgid "label.texture_container.error_container_layer"
 msgstr "テクスチャコンテナをレイヤーにすることはできません。"
+
+msgid "label.texture_container.texture_options"
+msgstr "テクスチャ設定"
+
+msgid "label.texture_container.srgb"
+msgstr "sRGB（カラーテクスチャ）"
+
+msgid "label.texture_container.alpha_is_transparency"
+msgstr "アルファは透過"
+
+msgid "label.texture_container.mipmaps"
+msgstr "ミップマップを生成"
+
+msgid "label.texture_container.wrap_mode"
+msgstr "ラップモード"
+
+msgid "label.texture_container.filter_mode"
+msgstr "フィルターモード"
+
+msgid "label.texture_container.aniso_level"
+msgstr "異方性レベル"
+
+msgid "label.texture_container.compression"
+msgstr "圧縮"
+
+msgid "label.texture_container.compression_quality"
+msgstr "圧縮品質"
+
+msgid "label.texture_container.options_hint"
+msgstr "これらの設定はコンテナのテクスチャ生成時に適用されます。sRGB はカラーテクスチャではオン、マスクなどのデータではオフにしてください。DXT1 は滑らかなアルファを持たず、DXT5 と BC7 はアルファを保持します（BC7 が最高品質）。"
 
