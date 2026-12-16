@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using io.github.ykysnk.Localization.Editor;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,16 +13,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         private const int MaxSuggestions = 7;
         private const float SuggestionWidth = 252f;
+
         private const string StyleSheetPath =
             "Packages/io.github.ykysnk.yky-toolkit/Editor/EnhancedTransformInspector.uss";
 
         private readonly List<TransformExpressionHelp.Entry> _suggestionEntries = new();
-        private VisualElement? _suggestionPopup;
-        private VisualElement? _suggestionList;
         private FloatField? _suggestionField;
         private int _suggestionIndex = -1;
-        private bool _suggestionVisible;
+        private VisualElement? _suggestionList;
+        private VisualElement? _suggestionPopup;
         private string _suggestionTyped = "";
+        private bool _suggestionVisible;
 
         /// <summary>
         ///     Offers the expression list under the axis field while the user types a prefix that is not a complete
@@ -142,8 +145,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var open = sample.IndexOf('(');
             var name = open > 0 ? sample[..open] : sample[..1];
 
-            if (string.Equals(name, typed, System.StringComparison.OrdinalIgnoreCase)) return 0;
-            if (name.StartsWith(typed, System.StringComparison.OrdinalIgnoreCase)) return 1;
+            if (string.Equals(name, typed, StringComparison.OrdinalIgnoreCase)) return 0;
+            if (name.StartsWith(typed, StringComparison.OrdinalIgnoreCase)) return 1;
             return 2;
         }
 
@@ -153,11 +156,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var open = sample.IndexOf('(');
             var name = open > 0 ? sample[..open] : sample[..1];
 
-            return sample.StartsWith(typed, System.StringComparison.OrdinalIgnoreCase) ||
-                   name.StartsWith(typed, System.StringComparison.OrdinalIgnoreCase) ||
+            return sample.StartsWith(typed, StringComparison.OrdinalIgnoreCase) ||
+                   name.StartsWith(typed, StringComparison.OrdinalIgnoreCase) ||
                    (!string.IsNullOrEmpty(entry.Alt) &&
-                    entry.Alt.StartsWith(typed, System.StringComparison.OrdinalIgnoreCase)) ||
-                   entry.Signature.StartsWith(typed, System.StringComparison.OrdinalIgnoreCase);
+                    entry.Alt.StartsWith(typed, StringComparison.OrdinalIgnoreCase)) ||
+                   entry.Signature.StartsWith(typed, StringComparison.OrdinalIgnoreCase);
         }
 
         private void ShowSuggestions(FloatField field, string typed, List<TransformExpressionHelp.Entry> matches)
@@ -176,7 +179,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 // The popup lives on the window root rather than inside the cloned inspector tree, so it does not
                 // inherit the UXML's style sheet; attach the same sheet explicitly.
-                var sheet = UnityEditor.AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
+                var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
                 if (sheet != null)
                     _suggestionPopup.styleSheets.Add(sheet);
 
@@ -238,7 +241,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var panel = field.panel;
             if (panel == null) return null;
 
-            VisualElement current = field;
+            var current = field;
             while (current.parent != null && current.parent != panel.visualTree)
                 current = current.parent;
 

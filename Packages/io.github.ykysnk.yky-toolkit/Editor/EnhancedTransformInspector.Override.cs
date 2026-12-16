@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -73,9 +72,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             // FindCustomEditorTypeByType fills the table and sets s_Initialized on its first call, so removing the
             // entry after this call is not undone by a later lazy initialization.
             attributes.GetMethod("FindCustomEditorTypeByType", StaticNonPublic)
-                ?.Invoke(null, new object[] { typeof(Transform), false });
+                ?.Invoke(null, new object[]
+                {
+                    typeof(Transform), false
+                });
 
-            foreach (var fieldName in new[] { "kSCustomEditors", "kSCustomMultiEditors" })
+            foreach (var fieldName in new[]
+                     {
+                         "kSCustomEditors", "kSCustomMultiEditors"
+                     })
             {
                 if (attributes.GetField(fieldName, StaticNonPublic)?.GetValue(null) is not IDictionary editors) continue;
 
@@ -98,7 +103,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static void RefreshInspectors()
         {
-            var refresh = ReflectionUtils.FindType(InspectorWindowTypeName)?.GetMethod("RefreshInspectors", StaticNonPublic);
+            var refresh = ReflectionUtils.FindType(InspectorWindowTypeName)
+                ?.GetMethod("RefreshInspectors", StaticNonPublic);
             if (refresh != null)
                 refresh.Invoke(null, null);
             else

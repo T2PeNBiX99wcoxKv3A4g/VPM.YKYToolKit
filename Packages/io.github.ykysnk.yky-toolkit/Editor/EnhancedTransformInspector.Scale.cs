@@ -1,6 +1,5 @@
 using io.github.ykysnk.utils.Extensions;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -101,7 +100,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                       TryParseUnityVector3(EditorGUIUtility.systemCopyBuffer, out _),
                 () => PasteLocalScale(parts),
                 (L10n.Tr("Copy"),
-                    () => EditorGUIUtility.systemCopyBuffer = FormatVector3LikeUnity(scaleField.value)));
+                () => EditorGUIUtility.systemCopyBuffer = FormatVector3LikeUnity(scaleField.value)));
 
             lossyScaleField.RegisterCallback<FocusInEvent>(_ => parts.LossyScaleEditing = true);
             lossyScaleField.RegisterCallback<FocusOutEvent>(_ => parts.LossyScaleEditing = false);
@@ -161,9 +160,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 parts.LossyScaleEditing = false;
             };
             lossyScaleField.schedule.Execute(() =>
-                    lossyScaleField.PasteButton.SetEnabled(!exData.lockTransform && TryParseUnityVector3(
-                        EditorGUIUtility.systemCopyBuffer,
-                        out _))).Every(100);
+                lossyScaleField.PasteButton.SetEnabled(!exData.lockTransform && TryParseUnityVector3(
+                    EditorGUIUtility.systemCopyBuffer,
+                    out _))).Every(100);
 
             scaleField.ResetButton.clicked += () => ResetLocalScale(parts);
             scaleField.RandomButton.clicked += () => RandomLocalScale();

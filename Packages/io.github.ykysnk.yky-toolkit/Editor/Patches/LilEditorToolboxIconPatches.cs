@@ -1,5 +1,4 @@
 #if YKYTOOLKIT_LILEDITORTOOLBOX
-using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -62,24 +61,49 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
                 /// <summary>VRChat component types mapped to the icons lilEditorToolbox keeps for them.</summary>
                 private static readonly Dictionary<string, string> Files = new()
                 {
-                    { "VRC.SDKBase.VRC_AvatarDescriptor", "VRCAvatarDescriptor.png" },
-                    { "VRC.Dynamics.VRCConstraintBase", "VRCConstraint.png" },
-                    { "VRC.SDK3.Dynamics.Contact.Components.VRCContactReceiver", "VRCContactReceiver.png" },
-                    { "VRC.SDK3.Dynamics.Contact.Components.VRCContactSender", "VRCContactSender.png" },
-                    { "VRC.Dynamics.VRCPhysBoneBase", "VRCPhysBone.png" },
-                    { "VRC.Dynamics.VRCPhysBoneColliderBase", "VRCPhysBoneCollider.png" },
-                    { "VRC.Core.PipelineManager", "VRCPipelineManager.png" },
-                    { "VRC.SDKBase.VRCStation", "VRCStation.png" },
-                    { "VRC.SDK3.Avatars.Components.VRCHeadChop", "VRCHeadChop.png" },
-                    { "VRC.SDK3.Avatars.Components.VRCRaycast", "VRCRaycast.png" },
-                    { "VRC.SDK3.Avatars.Components.VRCSpatialAudioSource", "VRCSpatialAudioSource.png" },
+                    {
+                        "VRC.SDKBase.VRC_AvatarDescriptor", "VRCAvatarDescriptor.png"
+                    },
+                    {
+                        "VRC.Dynamics.VRCConstraintBase", "VRCConstraint.png"
+                    },
+                    {
+                        "VRC.SDK3.Dynamics.Contact.Components.VRCContactReceiver", "VRCContactReceiver.png"
+                    },
+                    {
+                        "VRC.SDK3.Dynamics.Contact.Components.VRCContactSender", "VRCContactSender.png"
+                    },
+                    {
+                        "VRC.Dynamics.VRCPhysBoneBase", "VRCPhysBone.png"
+                    },
+                    {
+                        "VRC.Dynamics.VRCPhysBoneColliderBase", "VRCPhysBoneCollider.png"
+                    },
+                    {
+                        "VRC.Core.PipelineManager", "VRCPipelineManager.png"
+                    },
+                    {
+                        "VRC.SDKBase.VRCStation", "VRCStation.png"
+                    },
+                    {
+                        "VRC.SDK3.Avatars.Components.VRCHeadChop", "VRCHeadChop.png"
+                    },
+                    {
+                        "VRC.SDK3.Avatars.Components.VRCRaycast", "VRCRaycast.png"
+                    },
+                    {
+                        "VRC.SDK3.Avatars.Components.VRCSpatialAudioSource", "VRCSpatialAudioSource.png"
+                    }
                 };
 
                 private static readonly Dictionary<string, Texture2D> Cache = new();
 
                 public override MethodInfo? TargetMethod { get; } = typeof(AssetPreview).GetMethod(
                     nameof(AssetPreview.GetMiniThumbnail), BindingFlags.Public | BindingFlags.Static, null,
-                    new[] { typeof(Object) }, null);
+                    new[]
+                    {
+                        typeof(Object)
+                    }, null);
 
                 [UsedImplicitly]
                 private static void Postfix(Object? obj, ref Texture2D __result)
@@ -88,7 +112,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
 
                     // Components from the VRChat SDK derive from one of the mapped types, e.g. VRCPhysBone from
                     // VRCPhysBoneBase, so the whole base chain is checked.
-                    for (Type? type = obj.GetType(); type != null; type = type.BaseType)
+                    for (var type = obj.GetType(); type != null; type = type.BaseType)
                     {
                         if (!Files.TryGetValue(type.FullName ?? "", out var file)) continue;
                         var icon = Load(file);

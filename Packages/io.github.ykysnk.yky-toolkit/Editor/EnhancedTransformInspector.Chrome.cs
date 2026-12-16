@@ -2,7 +2,6 @@ using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor.UIElements;
 using io.github.ykysnk.utils.Extensions;
 using UnityEditor;
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -12,10 +11,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         /// <summary>Elements the lock button disables. The row buttons are looked up by name, so the builders stay apart.</summary>
         private static readonly string[] LockedElementNames =
         {
-            "position", "rotation", "scale", "globalPosition", "globalRotation", "lossyScale",
-            "alignToGround", "alignToParent", "clearParent", "resetLocalAll", "resetGlobalAll",
-            "copyLocalAll", "pasteLocalAll", "copyGlobalAll", "pasteGlobalAll",
-            "randomLocalAll", "randomGlobalAll"
+            "position", "rotation", "scale", "globalPosition", "globalRotation", "lossyScale", "alignToGround",
+            "alignToParent", "clearParent", "resetLocalAll", "resetGlobalAll", "copyLocalAll", "pasteLocalAll",
+            "copyGlobalAll", "pasteGlobalAll", "randomLocalAll", "randomGlobalAll"
         };
 
         private void BuildHierarchyPath(Parts parts)
