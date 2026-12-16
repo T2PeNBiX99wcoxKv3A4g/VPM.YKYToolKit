@@ -30,6 +30,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _containerPathLabel;
         private Image? _preview;
         private Button? _pingTexture;
+        private IntegerField? _widthField;
+        private IntegerField? _heightField;
         private Toggle? _sRGBColorToggle;
         private Toggle? _alphaIsTransparencyToggle;
         private Toggle? _mipmapsToggle;
@@ -42,6 +44,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private double _applyAt;
 
         private string ContainerPath => (target as TextureContainerImporter)?.assetPath ?? "";
+        protected override bool needsApplyRevert => false;
 
         public override void OnInspectorGUI()
         {
@@ -73,6 +76,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _containerPathLabel = tree.Q<Label>("containerPath");
             _preview = tree.Q<Image>("preview");
             _pingTexture = tree.Q<Button>("pingTexture");
+            _widthField = tree.Q<IntegerField>("width");
+            _heightField = tree.Q<IntegerField>("height");
             _sRGBColorToggle = tree.Q<Toggle>("sRGBColor");
             _alphaIsTransparencyToggle = tree.Q<Toggle>("alphaIsTransparency");
             _mipmapsToggle = tree.Q<Toggle>("mipmaps");
@@ -90,6 +95,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             tree.Q<Button>("clearLayers").clicked += ClearLayers;
             _pingTexture!.clicked += PingTexture;
 
+            _widthField!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null) return;
+                _data.width = Mathf.Max(0, evt.newValue);
+                SaveContainer();
+            });
+            _heightField!.RegisterValueChangedCallback(evt =>
+            {
+                if (_data == null) return;
+                _data.height = Mathf.Max(0, evt.newValue);
+                SaveContainer();
+            });
             _sRGBColorToggle!.RegisterValueChangedCallback(evt =>
             {
                 if (_data == null) return;
@@ -190,6 +207,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (_data == null) return;
 
+            _widthField?.SetValueWithoutNotify(_data.width);
+            _heightField?.SetValueWithoutNotify(_data.height);
             _sRGBColorToggle?.SetValueWithoutNotify(_data.sRGBColor);
             _alphaIsTransparencyToggle?.SetValueWithoutNotify(_data.alphaIsTransparency);
             _mipmapsToggle?.SetValueWithoutNotify(_data.mipmaps);

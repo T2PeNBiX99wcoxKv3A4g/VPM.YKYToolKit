@@ -27,6 +27,11 @@
                 <ui:VisualElement class="yky-icon yky-icon--section"/>
                 <ui:Label text="label.texture_container.texture_options" class="yky-section"/>
             </ui:VisualElement>
+            <ui:VisualElement class="yky-row">
+                <ui:IntegerField name="width" label="label.texture_container.width" class="cell"/>
+                <ui:IntegerField name="height" label="label.texture_container.height" class="cell"/>
+            </ui:VisualElement>
+            <ui:Label text="label.texture_container.size_hint" class="yky-hint"/>
             <ui:Toggle label="label.texture_container.srgb" name="sRGBColor"/>
             <ui:Toggle label="label.texture_container.alpha_is_transparency" name="alphaIsTransparency"/>
             <ui:Toggle label="label.texture_container.mipmaps" name="mipmaps"/>

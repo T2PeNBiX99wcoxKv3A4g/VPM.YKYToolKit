@@ -31,7 +31,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             int height;
             try
             {
-                pixels = TextureContainerBaker.Render(data.layers, out width, out height);
+                pixels = TextureContainerBaker.Render(data, out width, out height);
             }
             catch (InvalidOperationException)
             {
@@ -41,28 +41,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 pixels = new[] { new Color32(0, 0, 0, 0) };
             }
 
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, data.mipmaps, !data.sRGBColor)
-            {
-                name = Path.GetFileNameWithoutExtension(ctx.assetPath),
-                wrapMode = data.wrapMode,
-                filterMode = data.filterMode,
-                anisoLevel = Mathf.Clamp(data.anisoLevel, 0, 16),
-                alphaIsTransparency = data.alphaIsTransparency
-            };
-            texture.SetPixels32(pixels);
-            texture.Apply(data.mipmaps, false);
-
-            if (data.compression != TextureContainerCompression.None && width >= 4 && height >= 4)
-            {
-                var format = data.compression switch
-                {
-                    TextureContainerCompression.DXT1 => TextureFormat.DXT1,
-                    TextureContainerCompression.DXT5 => TextureFormat.DXT5,
-                    TextureContainerCompression.BC7 => TextureFormat.BC7,
-                    _ => TextureFormat.RGBA32
-                };
-                EditorUtility.CompressTexture(texture, format, data.compressionQuality);
-            }
+            var texture = TextureContainerTextureFactory.Create(Path.GetFileNameWithoutExtension(ctx.assetPath),
+                pixels, width, height, data.sRGBColor, data.alphaIsTransparency, data.mipmaps, data.wrapMode,
+                data.filterMode, data.anisoLevel, data.compression, data.compressionQuality);
 
             ctx.AddObjectToAsset("main", texture);
             ctx.SetMainObject(texture);

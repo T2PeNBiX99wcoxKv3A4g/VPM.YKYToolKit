@@ -1087,5 +1087,46 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.width
+    translate: "\u5BEC\u5EA6\uFF080 = \u81EA\u52D5\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.height
+    translate: "\u9AD8\u5EA6\uFF080 = \u81EA\u52D5\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.size_hint
+    translate: "\u5BEC\u5EA6\u8207\u9AD8\u5EA6\u70BA 0 \u6642\u4F7F\u7528\u7B2C\u4E00\u500B\u555F\u7528\u7684\u5716\u5C64\uFF0F\u7B2C\u4E00\u500B\u906E\u7F69\u7684\u539F\u59CB\u5C3A\u5BF8\uFF1B\u5176\u4ED6\u503C\u6703\u91CD\u65B0\u53D6\u6A23\u81F3\u8A72\u5C3A\u5BF8\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.channels
+    translate: "\u906E\u7F69\u901A\u9053"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.hint
+    translate: "\u70BA\u6BCF\u500B\u901A\u9053\u6307\u5B9A\u4E00\u5F35\u9ED1\u767D\u906E\u7F69\u8CBC\u5716\u3002\u906E\u7F69\u7684\u4EAE\u5EA6\u6703\u6210\u70BA\u8A72
+      RGBA \u901A\u9053\u7684\u503C\uFF0C\u7A7A\u901A\u9053\u8F38\u51FA 0\u3002\u53CD\u8F49\u6703\u7FFB\u8F49\u906E\u7F69\uFF0C\u906E\u7F69\u6703\u91CD\u65B0\u53D6\u6A23\u81F3\u8F38\u51FA\u5C3A\u5BF8\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.invert
+    translate: "\u53CD\u8F49\u906E\u7F69"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.channel_tooltip
+    translate: "\u6B64\u901A\u9053\u7684\u906E\u7F69\u8CBC\u5716\uFF08\u4F7F\u7528\u4EAE\u5EA6\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.error_container_source
+    translate: "\u8CBC\u5716\u5BB9\u5668\u4E0D\u80FD\u7528\u4F5C\u906E\u7F69\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

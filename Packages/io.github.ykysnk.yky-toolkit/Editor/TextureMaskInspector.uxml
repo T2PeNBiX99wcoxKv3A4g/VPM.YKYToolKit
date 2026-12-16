@@ -1,0 +1,77 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerInspector.uss?fileID=7433441132597879392&amp;guid=f01c9c49212bb294cb2ccd590af316a1&amp;type=3#TextureContainerInspector"/>
+    <ui:VisualElement class="root yky-texture-container">
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:VisualElement class="yky-icon yky-icon--section"/>
+                <ui:Label text="label.texture_mask.channels" class="yky-section"/>
+                <ui:VisualElement class="yky-spacer"/>
+                <ui:Button name="clearMasks" text="label.texture_container.clear" class="yky-button--small"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="texture-layer__row mask-channel">
+                <ui:Label text="R" class="mask-channel__label mask-channel__label--r"/>
+                <uie:ObjectField name="rMask" class="texture-layer__texture"/>
+                <ui:Toggle name="rInvert" class="mask-channel__invert"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="texture-layer__row mask-channel">
+                <ui:Label text="G" class="mask-channel__label mask-channel__label--g"/>
+                <uie:ObjectField name="gMask" class="texture-layer__texture"/>
+                <ui:Toggle name="gInvert" class="mask-channel__invert"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="texture-layer__row mask-channel">
+                <ui:Label text="B" class="mask-channel__label mask-channel__label--b"/>
+                <uie:ObjectField name="bMask" class="texture-layer__texture"/>
+                <ui:Toggle name="bInvert" class="mask-channel__invert"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="texture-layer__row mask-channel">
+                <ui:Label text="A" class="mask-channel__label mask-channel__label--a"/>
+                <uie:ObjectField name="aMask" class="texture-layer__texture"/>
+                <ui:Toggle name="aInvert" class="mask-channel__invert"/>
+            </ui:VisualElement>
+            <ui:Label text="label.texture_mask.hint" class="yky-hint"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:VisualElement class="yky-icon yky-icon--section"/>
+                <ui:Label text="label.texture_container.texture_options" class="yky-section"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="yky-row">
+                <ui:IntegerField name="width" label="label.texture_container.width" class="cell"/>
+                <ui:IntegerField name="height" label="label.texture_container.height" class="cell"/>
+            </ui:VisualElement>
+            <ui:Label text="label.texture_container.size_hint" class="yky-hint"/>
+            <ui:Toggle label="label.texture_container.srgb" name="sRGBColor"/>
+            <ui:Toggle label="label.texture_container.alpha_is_transparency" name="alphaIsTransparency"/>
+            <ui:Toggle label="label.texture_container.mipmaps" name="mipmaps"/>
+            <ui:EnumField type="UnityEngine.TextureWrapMode, UnityEngine.CoreModule" name="wrapMode"
+                          label="label.texture_container.wrap_mode"/>
+            <ui:EnumField type="UnityEngine.FilterMode, UnityEngine.CoreModule" name="filterMode"
+                          label="label.texture_container.filter_mode"/>
+            <ui:SliderInt label="label.texture_container.aniso_level" name="anisoLevel" low-value="0"
+                          high-value="16" show-input-field="true"/>
+            <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerCompression, io.github.ykysnk.yky-toolkit.Editor"
+                          name="compression" label="label.texture_container.compression"/>
+            <ui:EnumField type="UnityEditor.TextureCompressionQuality, UnityEditor.CoreModule"
+                          name="compressionQuality" label="label.texture_container.compression_quality"/>
+            <ui:Label text="label.texture_container.options_hint" class="yky-hint"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:VisualElement class="yky-icon yky-icon--section"/>
+                <ui:Label text="label.texture_container.output" class="yky-section"/>
+                <ui:VisualElement class="yky-spacer"/>
+                <ui:Button name="pingTexture" text="label.texture_container.ping_asset"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="yky-row">
+                <ui:Image name="preview" class="texture-container__preview"/>
+                <ui:VisualElement class="yky-column">
+                    <ui:Label name="containerPath" class="yky-hint"/>
+                    <ui:Label name="status" class="yky-hint"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

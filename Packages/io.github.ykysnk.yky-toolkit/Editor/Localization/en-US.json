@@ -209,5 +209,13 @@
   "label.texture_container.aniso_level": "Aniso Level",
   "label.texture_container.compression": "Compression",
   "label.texture_container.compression_quality": "Compression Quality",
-  "label.texture_container.options_hint": "These settings are applied when the container texture is generated. sRGB should be on for color textures and off for data such as masks. DXT1 has no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality."
+  "label.texture_container.options_hint": "These settings are applied when the container texture is generated. sRGB should be on for color textures and off for data such as masks. DXT1 has no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality.",
+  "label.texture_container.width": "Width (0 = auto)",
+  "label.texture_container.height": "Height (0 = auto)",
+  "label.texture_container.size_hint": "Width and height 0 use the first enabled layer / first mask's source size; other values resample to that size.",
+  "label.texture_mask.channels": "Mask Channels",
+  "label.texture_mask.hint": "Assign a black-and-white mask texture to each channel. The mask luminance becomes that RGBA channel; empty channels output 0. Invert flips a mask, and masks are resampled to the output size.",
+  "label.texture_mask.invert": "Invert mask",
+  "label.texture_mask.channel_tooltip": "Mask texture for this channel (uses luminance)",
+  "label.texture_mask.error_container_source": "A texture container cannot be used as a mask."
 }

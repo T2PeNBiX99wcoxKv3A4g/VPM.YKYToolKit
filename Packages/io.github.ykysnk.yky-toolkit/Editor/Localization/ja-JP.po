@@ -639,3 +639,27 @@ msgstr "圧縮品質"
 msgid "label.texture_container.options_hint"
 msgstr "これらの設定はコンテナのテクスチャ生成時に適用されます。sRGB はカラーテクスチャではオン、マスクなどのデータではオフにしてください。DXT1 は滑らかなアルファを持たず、DXT5 と BC7 はアルファを保持します（BC7 が最高品質）。"
 
+msgid "label.texture_container.width"
+msgstr "幅 (0 = 自動)"
+
+msgid "label.texture_container.height"
+msgstr "高さ (0 = 自動)"
+
+msgid "label.texture_container.size_hint"
+msgstr "幅と高さを 0 にすると、最初の有効なレイヤー／最初のマスクの元サイズを使用します。それ以外の値にするとそのサイズへリサンプルします。"
+
+msgid "label.texture_mask.channels"
+msgstr "マスクチャンネル"
+
+msgid "label.texture_mask.hint"
+msgstr "各チャンネルに白黒のマスクテクスチャを割り当てます。マスクの輝度がその RGBA チャンネルの値になり、未設定のチャンネルは 0 になります。反転でマスクを反転でき、マスクは出力サイズへリサンプルされます。"
+
+msgid "label.texture_mask.invert"
+msgstr "マスクを反転"
+
+msgid "label.texture_mask.channel_tooltip"
+msgstr "このチャンネルのマスクテクスチャ（輝度を使用）"
+
+msgid "label.texture_mask.error_container_source"
+msgstr "テクスチャコンテナはマスクとして使用できません。"
+

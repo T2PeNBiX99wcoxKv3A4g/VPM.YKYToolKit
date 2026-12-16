@@ -639,3 +639,27 @@ msgstr "压缩质量"
 msgid "label.texture_container.options_hint"
 msgstr "这些设置会在生成容器贴图时应用。颜色贴图应开启 sRGB，遮罩等数据贴图应关闭。DXT1 不支持平滑 Alpha；DXT5 与 BC7 会保留 Alpha，其中 BC7 质量最好。"
 
+msgid "label.texture_container.width"
+msgstr "宽度（0 = 自动）"
+
+msgid "label.texture_container.height"
+msgstr "高度（0 = 自动）"
+
+msgid "label.texture_container.size_hint"
+msgstr "宽度和高度为 0 时使用第一个启用的图层／第一个遮罩的原始尺寸；其他值会重采样到该尺寸。"
+
+msgid "label.texture_mask.channels"
+msgstr "遮罩通道"
+
+msgid "label.texture_mask.hint"
+msgstr "为每个通道指定一张黑白遮罩贴图。遮罩的亮度会成为该 RGBA 通道的值，空通道输出 0。反转会翻转遮罩，遮罩会重采样到输出尺寸。"
+
+msgid "label.texture_mask.invert"
+msgstr "反转遮罩"
+
+msgid "label.texture_mask.channel_tooltip"
+msgstr "此通道的遮罩贴图（使用亮度）"
+
+msgid "label.texture_mask.error_container_source"
+msgstr "贴图容器不能用作遮罩。"
+

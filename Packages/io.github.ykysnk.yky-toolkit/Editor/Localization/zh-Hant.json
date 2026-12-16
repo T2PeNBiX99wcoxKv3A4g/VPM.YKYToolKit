@@ -209,5 +209,13 @@
   "label.texture_container.aniso_level": "各向異性等級",
   "label.texture_container.compression": "壓縮",
   "label.texture_container.compression_quality": "壓縮品質",
-  "label.texture_container.options_hint": "這些設定會在產生容器貼圖時套用。色彩貼圖應開啟 sRGB，遮罩等資料貼圖應關閉。DXT1 不支援平滑 Alpha；DXT5 與 BC7 會保留 Alpha，其中 BC7 品質最好。"
+  "label.texture_container.options_hint": "這些設定會在產生容器貼圖時套用。色彩貼圖應開啟 sRGB，遮罩等資料貼圖應關閉。DXT1 不支援平滑 Alpha；DXT5 與 BC7 會保留 Alpha，其中 BC7 品質最好。",
+  "label.texture_container.width": "寬度（0 = 自動）",
+  "label.texture_container.height": "高度（0 = 自動）",
+  "label.texture_container.size_hint": "寬度與高度為 0 時使用第一個啟用的圖層／第一個遮罩的原始尺寸；其他值會重新取樣至該尺寸。",
+  "label.texture_mask.channels": "遮罩通道",
+  "label.texture_mask.hint": "為每個通道指定一張黑白遮罩貼圖。遮罩的亮度會成為該 RGBA 通道的值，空通道輸出 0。反轉會翻轉遮罩，遮罩會重新取樣至輸出尺寸。",
+  "label.texture_mask.invert": "反轉遮罩",
+  "label.texture_mask.channel_tooltip": "此通道的遮罩貼圖（使用亮度）",
+  "label.texture_mask.error_container_source": "貼圖容器不能用作遮罩。"
 }

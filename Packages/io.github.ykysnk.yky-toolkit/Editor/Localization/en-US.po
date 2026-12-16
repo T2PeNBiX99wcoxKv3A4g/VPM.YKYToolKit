@@ -639,3 +639,27 @@ msgstr "Compression Quality"
 msgid "label.texture_container.options_hint"
 msgstr "These settings are applied when the container texture is generated. sRGB should be on for color textures and off for data such as masks. DXT1 has no smooth alpha; DXT5 and BC7 preserve alpha, with BC7 giving the best quality."
 
+msgid "label.texture_container.width"
+msgstr "Width (0 = auto)"
+
+msgid "label.texture_container.height"
+msgstr "Height (0 = auto)"
+
+msgid "label.texture_container.size_hint"
+msgstr "Width and height 0 use the first enabled layer / first mask's source size; other values resample to that size."
+
+msgid "label.texture_mask.channels"
+msgstr "Mask Channels"
+
+msgid "label.texture_mask.hint"
+msgstr "Assign a black-and-white mask texture to each channel. The mask luminance becomes that RGBA channel; empty channels output 0. Invert flips a mask, and masks are resampled to the output size."
+
+msgid "label.texture_mask.invert"
+msgstr "Invert mask"
+
+msgid "label.texture_mask.channel_tooltip"
+msgstr "Mask texture for this channel (uses luminance)"
+
+msgid "label.texture_mask.error_container_source"
+msgstr "A texture container cannot be used as a mask."
+

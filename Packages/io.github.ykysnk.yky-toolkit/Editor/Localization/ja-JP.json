@@ -209,5 +209,13 @@
   "label.texture_container.aniso_level": "異方性レベル",
   "label.texture_container.compression": "圧縮",
   "label.texture_container.compression_quality": "圧縮品質",
-  "label.texture_container.options_hint": "これらの設定はコンテナのテクスチャ生成時に適用されます。sRGB はカラーテクスチャではオン、マスクなどのデータではオフにしてください。DXT1 は滑らかなアルファを持たず、DXT5 と BC7 はアルファを保持します（BC7 が最高品質）。"
+  "label.texture_container.options_hint": "これらの設定はコンテナのテクスチャ生成時に適用されます。sRGB はカラーテクスチャではオン、マスクなどのデータではオフにしてください。DXT1 は滑らかなアルファを持たず、DXT5 と BC7 はアルファを保持します（BC7 が最高品質）。",
+  "label.texture_container.width": "幅 (0 = 自動)",
+  "label.texture_container.height": "高さ (0 = 自動)",
+  "label.texture_container.size_hint": "幅と高さを 0 にすると、最初の有効なレイヤー／最初のマスクの元サイズを使用します。それ以外の値にするとそのサイズへリサンプルします。",
+  "label.texture_mask.channels": "マスクチャンネル",
+  "label.texture_mask.hint": "各チャンネルに白黒のマスクテクスチャを割り当てます。マスクの輝度がその RGBA チャンネルの値になり、未設定のチャンネルは 0 になります。反転でマスクを反転でき、マスクは出力サイズへリサンプルされます。",
+  "label.texture_mask.invert": "マスクを反転",
+  "label.texture_mask.channel_tooltip": "このチャンネルのマスクテクスチャ（輝度を使用）",
+  "label.texture_mask.error_container_source": "テクスチャコンテナはマスクとして使用できません。"
 }

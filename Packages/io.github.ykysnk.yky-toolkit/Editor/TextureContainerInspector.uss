@@ -76,6 +76,35 @@
     flex-grow: 1;
 }
 
+.mask-channel__label {
+    width: 16px;
+    min-width: 16px;
+    margin-right: 6px;
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.mask-channel__label--r {
+    color: rgba(255, 96, 96, 0.95);
+}
+
+.mask-channel__label--g {
+    color: rgba(96, 224, 112, 0.95);
+}
+
+.mask-channel__label--b {
+    color: rgba(96, 160, 255, 0.95);
+}
+
+.mask-channel__label--a {
+    color: rgba(220, 220, 220, 0.95);
+}
+
+.mask-channel__invert {
+    margin-left: 4px;
+}
+
 .texture-container__preview {
     width: 120px;
     height: 120px;

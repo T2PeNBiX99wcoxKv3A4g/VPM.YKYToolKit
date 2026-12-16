@@ -16,10 +16,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static List<TextureContainerLayer> EnabledLayers(IEnumerable<TextureContainerLayer> layers) =>
             layers.Where(layer => layer != null && layer.enabled && layer.ResolveTexture() != null).ToList();
 
-        /// <summary>Merges the enabled layers in list order. The first enabled layer sets the canvas size.</summary>
-        internal static Color32[] Render(IReadOnlyList<TextureContainerLayer> layers, out int width, out int height)
+        /// <summary>Merges the enabled layers in list order.</summary>
+        internal static Color32[] Render(TextureContainerData data, out int width, out int height)
         {
-            var enabled = EnabledLayers(layers);
+            var enabled = EnabledLayers(data.layers);
             if (enabled.Count == 0) throw new InvalidOperationException("The container has no enabled layers.");
 
             Color32[]? output = null;
@@ -34,8 +34,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var source = ReadPixels(texture, out var sourceWidth, out var sourceHeight);
                 if (output == null)
                 {
-                    width = Mathf.Max(1, sourceWidth);
-                    height = Mathf.Max(1, sourceHeight);
+                    width = data.width > 0 ? data.width : Mathf.Max(1, sourceWidth);
+                    height = data.height > 0 ? data.height : Mathf.Max(1, sourceHeight);
                     output = new Color32[width * height];
                 }
 
@@ -133,7 +133,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static byte ToByte(float value) =>
             (byte)Mathf.RoundToInt(Mathf.Clamp01(value) * 255f);
 
-        private static Color32 SampleBilinear(Color32[] source, int sourceWidth, int sourceHeight, int targetWidth,
+        internal static Color32 SampleBilinear(Color32[] source, int sourceWidth, int sourceHeight, int targetWidth,
             int targetHeight, int x, int y)
         {
             var fx = (x + 0.5f) * sourceWidth / targetWidth - 0.5f;

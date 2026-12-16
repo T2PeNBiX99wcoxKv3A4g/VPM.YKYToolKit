@@ -63,6 +63,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         public List<TextureContainerLayer> layers = new();
 
+        /// <summary>Output size; 0 uses the first enabled layer's source size.</summary>
+        public int width = 0;
+        public int height = 0;
+
         // Texture options applied when the importer builds the Texture2D. The defaults match Unity's defaults.
         public bool sRGBColor = true;
         public bool alphaIsTransparency = true;

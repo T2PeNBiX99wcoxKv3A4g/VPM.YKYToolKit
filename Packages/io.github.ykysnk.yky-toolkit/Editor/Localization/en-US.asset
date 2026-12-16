@@ -1095,5 +1095,48 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.width
+    translate: Width (0 = auto)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.height
+    translate: Height (0 = auto)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.size_hint
+    translate: Width and height 0 use the first enabled layer / first mask's source
+      size; other values resample to that size.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.channels
+    translate: Mask Channels
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.hint
+    translate: Assign a black-and-white mask texture to each channel. The mask luminance
+      becomes that RGBA channel; empty channels output 0. Invert flips a mask, and
+      masks are resampled to the output size.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.invert
+    translate: Invert mask
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.channel_tooltip
+    translate: Mask texture for this channel (uses luminance)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_mask.error_container_source
+    translate: A texture container cannot be used as a mask.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 6e72198484143e7449ee76937982b4cc, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 220dc13c173d4294c93efe037715c538, type: 3}
