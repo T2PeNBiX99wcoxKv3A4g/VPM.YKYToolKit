@@ -801,9 +801,6 @@ msgstr "元に戻す"
 msgid "label.texture_container.save"
 msgstr "保存"
 
-msgid "label.texture_container.dont_save"
-msgstr "保存しない"
-
 msgid "label.texture_container.cancel"
 msgstr "キャンセル"
 

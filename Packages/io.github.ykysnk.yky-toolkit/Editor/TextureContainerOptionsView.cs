@@ -81,6 +81,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private DropdownField? _defaultFormatField;
         private EnumField? _defaultCompressionField;
         private Toggle? _defaultCrunchToggle;
+        private SliderInt? _defaultCompressorQualitySlider;
         private Toggle? _standaloneOverrideToggle;
         private DropdownField? _standaloneMaxSizeField;
         private EnumField? _standaloneResizeField;
@@ -147,6 +148,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _defaultFormatField = _root.Q<DropdownField>("defaultFormat");
             _defaultCompressionField = _root.Q<EnumField>("defaultCompression");
             _defaultCrunchToggle = _root.Q<Toggle>("defaultCrunchCompression");
+            _defaultCompressorQualitySlider = _root.Q<SliderInt>("defaultCompressorQuality");
             _standaloneOverrideToggle = _root.Q<Toggle>("standaloneOverride");
             _standaloneMaxSizeField = _root.Q<DropdownField>("standaloneMaxSize");
             _standaloneResizeField = _root.Q<EnumField>("standaloneResizeAlgorithm");
@@ -284,6 +286,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             BindFormat(_defaultFormatField, o => o.defaultPlatform);
             BindEnum<TextureContainerCompressionMode>(_defaultCompressionField, (o, v) => o.defaultPlatform.compression = v);
             BindToggle(_defaultCrunchToggle, (o, v) => o.defaultPlatform.crunchCompression = v);
+            if (_defaultCompressorQualitySlider != null)
+            {
+                _defaultCompressorQualitySlider.RegisterValueChangedCallback(evt =>
+                {
+                    if (_options == null) return;
+                    _options.defaultPlatform.compressorQualityPercent = Mathf.Clamp(evt.newValue, 0, 100);
+                    OnChanged();
+                });
+            }
 
             BindPlatformOverride(_standaloneOverrideToggle, o => o.standalone);
             BindMaxSize(_standaloneMaxSizeField, o => o.standalone);
@@ -469,6 +480,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RefreshPlatform(o.defaultPlatform, _defaultMaxSizeField, _defaultResizeField, _defaultFormatField);
             SetEnum(_defaultCompressionField, o.defaultPlatform.compression);
             _defaultCrunchToggle?.SetValueWithoutNotify(o.defaultPlatform.crunchCompression);
+            _defaultCompressorQualitySlider?.SetValueWithoutNotify(
+                Mathf.Clamp(o.defaultPlatform.compressorQualityPercent, 0, 100));
 
             _standaloneOverrideToggle?.SetValueWithoutNotify(o.standalone.overridden);
             RefreshPlatform(o.standalone, _standaloneMaxSizeField, _standaloneResizeField, _standaloneFormatField);
@@ -579,24 +592,45 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _alphaCutoffSlider?.SetEnabled(o.mipmaps && o.preserveCoverage);
             _replicateBorderToggle?.SetEnabled(o.mipmaps);
             _fadeoutToGrayToggle?.SetEnabled(o.mipmaps);
-            _defaultCrunchToggle?.SetEnabled(o.defaultPlatform.format == TextureContainerFormat.Automatic &&
-                                            o.defaultPlatform.compression !=
-                                            TextureContainerCompressionMode.Uncompressed);
+            var defaultFormat = o.defaultPlatform.format;
+            var defaultAutomatic = defaultFormat == TextureContainerFormat.Automatic;
+            var defaultUncompressed = defaultFormat is TextureContainerFormat.RGBA32 or TextureContainerFormat.RGB24;
+            var defaultExplicitCompressed = !defaultAutomatic && !defaultUncompressed;
+            var defaultCompressionUsable =
+                o.defaultPlatform.compression != TextureContainerCompressionMode.Uncompressed;
+
+            SetVisible(_defaultCompressionField, defaultAutomatic);
+            SetVisible(_defaultCrunchToggle, defaultAutomatic);
+            _defaultCrunchToggle?.SetEnabled(defaultAutomatic && defaultCompressionUsable);
+            SetVisible(_defaultCompressorQualitySlider,
+                defaultExplicitCompressed ||
+                (defaultAutomatic && defaultCompressionUsable && o.defaultPlatform.crunchCompression));
+            _defaultCompressorQualitySlider?.SetEnabled(defaultExplicitCompressed ||
+                                                       (defaultAutomatic && defaultCompressionUsable &&
+                                                        o.defaultPlatform.crunchCompression));
 
             SetPlatformEnabled(o.standalone.overridden, _standaloneMaxSizeField, _standaloneResizeField,
-                _standaloneFormatField, _standaloneCompressorQualityField, null);
+                _standaloneFormatField, _standaloneCompressorQualityField, null, o.standalone.format);
             SetPlatformEnabled(o.android.overridden, _androidMaxSizeField, _androidResizeField, _androidFormatField,
-                _androidCompressorQualityField, _androidEtc2FallbackField);
+                _androidCompressorQualityField, _androidEtc2FallbackField, o.android.format);
             SetPlatformEnabled(o.ios.overridden, _iosMaxSizeField, _iosResizeField, _iosFormatField,
-                _iosCompressorQualityField, null);
+                _iosCompressorQualityField, null, o.ios.format);
+        }
+
+        private static void SetVisible(VisualElement? element, bool visible)
+        {
+            if (element != null)
+                element.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private static void SetPlatformEnabled(bool enabled, DropdownField? maxSize, EnumField? resize,
-            DropdownField? format, EnumField? quality, DropdownField? extra)
+            DropdownField? format, EnumField? quality, DropdownField? extra, TextureContainerFormat selectedFormat)
         {
             maxSize?.SetEnabled(enabled);
             resize?.SetEnabled(enabled);
             format?.SetEnabled(enabled);
+            var uncompressed = selectedFormat is TextureContainerFormat.RGBA32 or TextureContainerFormat.RGB24;
+            SetVisible(quality, !uncompressed);
             quality?.SetEnabled(enabled);
             extra?.SetEnabled(enabled);
         }

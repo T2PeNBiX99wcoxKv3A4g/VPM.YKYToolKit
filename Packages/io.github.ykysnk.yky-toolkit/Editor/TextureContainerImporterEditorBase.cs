@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.Editor;
 using UnityEditor;
 using UnityEditor.AssetImporters;
 using UnityEngine;
@@ -125,16 +126,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (!_dirty || _prompting || Root == null || _promptScheduled) return;
             if (evt.relatedTarget is VisualElement related && (related == Root || Root.Contains(related))) return;
-            var root = Root;
             _promptScheduled = true;
             EditorApplication.delayCall += () =>
             {
                 _promptScheduled = false;
-                PromptIfFocusLost(root);
+                PromptIfFocusLost();
             };
         }
 
-        private void PromptIfFocusLost(VisualElement root)
+        private void PromptIfFocusLost()
         {
             if (!_dirty || _prompting) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating ||
@@ -148,23 +148,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
 
             _prompting = true;
-            var result = 2;
-            try
-            {
-                result = EditorUtility.DisplayDialogComplex(
-                    "label.texture_container.unsaved_title".S(),
-                    "label.texture_container.unsaved_prompt".Sf(Path.GetFileName(CachedPath)),
-                    "label.texture_container.save".S(),
-                    "label.texture_container.dont_save".S(),
-                    "label.texture_container.cancel".S());
-            }
-            finally
-            {
-                _prompting = false;
-            }
-
-            if (result == 0) ApplyChanges();
-            else if (result == 1) RevertChanges();
+            EditorUtils.DisplayDialog(
+                "label.texture_container.unsaved_title".S(),
+                "label.texture_container.unsaved_prompt".Sf(Path.GetFileName(CachedPath)),
+                "label.texture_container.save".S(),
+                "label.texture_container.cancel".S(),
+                onOk: () =>
+                {
+                    _prompting = false;
+                    ApplyChanges();
+                },
+                onCancel: () => _prompting = false);
         }
 
         protected abstract void SaveData();

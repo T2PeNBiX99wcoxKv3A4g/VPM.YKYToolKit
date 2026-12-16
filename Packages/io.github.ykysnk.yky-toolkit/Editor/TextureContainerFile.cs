@@ -173,12 +173,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public TextureContainerFormat format = TextureContainerFormat.Automatic;
         public TextureContainerCompressionMode compression = TextureContainerCompressionMode.NormalQuality;
         public TextureCompressionQuality compressorQuality = TextureCompressionQuality.Normal;
+        public int compressorQualityPercent = 50;
         public bool crunchCompression;
         public TextureContainerEtc2Fallback etc2FallbackOverride = TextureContainerEtc2Fallback.UseBuildSettings;
 
         public void Normalize()
         {
             maxSize = TextureContainerTextureFactory.NormalizeMaxSize(maxSize);
+            compressorQualityPercent = Mathf.Clamp(compressorQualityPercent, 0, 100);
         }
     }
 
@@ -342,6 +344,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ? TextureContainerResizeAlgorithm.Mitchell
                 : TextureContainerResizeAlgorithm.Bilinear;
             platform.compressorQuality = legacy.compressionQuality;
+            platform.compressorQualityPercent = legacy.compressionQuality switch
+            {
+                TextureCompressionQuality.Fast => 25,
+                TextureCompressionQuality.Best => 75,
+                _ => 50
+            };
             switch (legacy.compression)
             {
                 case TextureContainerCompression.DXT1:

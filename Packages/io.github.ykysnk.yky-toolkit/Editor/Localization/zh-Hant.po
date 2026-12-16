@@ -801,9 +801,6 @@ msgstr "還原"
 msgid "label.texture_container.save"
 msgstr "儲存"
 
-msgid "label.texture_container.dont_save"
-msgstr "不儲存"
-
 msgid "label.texture_container.cancel"
 msgstr "取消"
 

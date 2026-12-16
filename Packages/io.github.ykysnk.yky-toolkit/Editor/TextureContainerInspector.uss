@@ -134,11 +134,48 @@
     flex-direction: column;
 }
 
-.texture-options .unity-foldout__content {
-    margin-left: 4px;
-    padding-left: 6px;
-    border-left-width: 1px;
-    border-left-color: rgba(128, 128, 128, 0.25);
+.texture-options .texture-options__advanced {
+    margin: 8px 0 4px 0;
+    padding: 6px 8px 8px 8px;
+    background-color: rgba(128, 128, 128, 0.05);
+    border-width: 1px;
+    border-left-width: 2px;
+    border-color: rgba(128, 128, 128, 0.20);
+    border-left-color: rgba(128, 128, 128, 0.38);
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    overflow: hidden;
+}
+
+.texture-options .texture-options__advanced .unity-foldout__toggle {
+    margin: 0;
+}
+
+.texture-options .texture-options__advanced .unity-foldout__text {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgba(150, 165, 185, 0.95);
+}
+
+.texture-options .texture-options__advanced .unity-foldout__checkmark {
+    -unity-background-image-tint-color: rgba(150, 165, 185, 0.95);
+}
+
+.texture-options .texture-options__advanced .unity-foldout__toggle:hover .unity-foldout__text {
+    color: rgb(190, 205, 225);
+}
+
+.texture-options .texture-options__advanced .unity-foldout__content {
+    margin-top: 6px;
+    margin-left: 0;
+    margin-right: 0;
+    padding-top: 6px;
+    padding-left: 0;
+    padding-right: 0;
+    border-top-width: 1px;
+    border-top-color: rgba(128, 128, 128, 0.18);
 }
 
 .texture-container__tabs {

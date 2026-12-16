@@ -1355,11 +1355,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.dont_save
-    translate: "\u4E0D\u4FDD\u5B58"
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.cancel
     translate: "\u53D6\u6D88"
     tooltip: 

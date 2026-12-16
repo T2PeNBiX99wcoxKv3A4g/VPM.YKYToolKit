@@ -151,13 +151,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (isDefaultPlatform)
             {
-                compressionQuality = platform.compression switch
+                if (platform.format != TextureContainerFormat.Automatic &&
+                    platform.format != TextureContainerFormat.RGBA32 &&
+                    platform.format != TextureContainerFormat.RGB24)
                 {
-                    TextureContainerCompressionMode.HighQuality => TextureCompressionQuality.Best,
-                    TextureContainerCompressionMode.LowQuality => TextureCompressionQuality.Fast,
-                    TextureContainerCompressionMode.Uncompressed => TextureCompressionQuality.Normal,
-                    _ => platform.compressorQuality
-                };
+                    compressionQuality = MapCompressorQuality(platform.compressorQualityPercent);
+                }
+                else
+                {
+                    compressionQuality = platform.compression switch
+                    {
+                        TextureContainerCompressionMode.HighQuality => TextureCompressionQuality.Best,
+                        TextureContainerCompressionMode.LowQuality => TextureCompressionQuality.Fast,
+                        TextureContainerCompressionMode.Uncompressed => TextureCompressionQuality.Normal,
+                        _ => MapCompressorQuality(platform.compressorQualityPercent)
+                    };
+                }
             }
             else
             {
@@ -183,6 +192,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _ => hasAlpha ? TextureContainerFormat.DXT5 : TextureContainerFormat.DXT1
             };
         }
+
+        private static TextureCompressionQuality MapCompressorQuality(int percent) => percent switch
+        {
+            <= 33 => TextureCompressionQuality.Fast,
+            <= 66 => TextureCompressionQuality.Normal,
+            _ => TextureCompressionQuality.Best
+        };
 
         private static void ApplySerializedProperties(Texture2D texture, TextureContainerTextureOptions options)
         {

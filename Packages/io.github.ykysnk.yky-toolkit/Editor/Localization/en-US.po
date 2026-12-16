@@ -801,9 +801,6 @@ msgstr "Revert"
 msgid "label.texture_container.save"
 msgstr "Save"
 
-msgid "label.texture_container.dont_save"
-msgstr "Don't Save"
-
 msgid "label.texture_container.cancel"
 msgstr "Cancel"
 

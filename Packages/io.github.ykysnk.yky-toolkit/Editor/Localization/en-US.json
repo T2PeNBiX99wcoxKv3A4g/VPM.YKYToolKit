@@ -264,7 +264,6 @@
   "label.texture_container.apply": "Apply",
   "label.texture_container.revert": "Revert",
   "label.texture_container.save": "Save",
-  "label.texture_container.dont_save": "Don't Save",
   "label.texture_container.cancel": "Cancel",
   "label.texture_container.unsaved": "Unsaved changes",
   "label.texture_container.unsaved_title": "Unsaved Changes",

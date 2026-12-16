@@ -264,7 +264,6 @@
   "label.texture_container.apply": "適用",
   "label.texture_container.revert": "元に戻す",
   "label.texture_container.save": "保存",
-  "label.texture_container.dont_save": "保存しない",
   "label.texture_container.cancel": "キャンセル",
   "label.texture_container.unsaved": "未保存の変更",
   "label.texture_container.unsaved_title": "未保存の変更",

@@ -1367,11 +1367,6 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
-  - key: label.texture_container.dont_save
-    translate: Don't Save
-    tooltip: 
-    useTooltip: 0
-    tooltipSuffix: :tooltip
   - key: label.texture_container.cancel
     translate: Cancel
     tooltip: 

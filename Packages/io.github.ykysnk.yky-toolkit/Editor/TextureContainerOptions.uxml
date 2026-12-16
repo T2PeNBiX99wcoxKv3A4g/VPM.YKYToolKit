@@ -13,7 +13,8 @@
                           name="alphaSource" label="label.texture_container.alpha_source"/>
             <ui:Toggle label="label.texture_container.alpha_is_transparency" name="alphaIsTransparency"/>
 
-            <ui:Foldout name="advancedFoldout" text="label.texture_container.advanced" value="true">
+            <ui:Foldout name="advancedFoldout" text="label.texture_container.advanced" value="true"
+                        class="texture-options__advanced">
                 <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerNpotScale, io.github.ykysnk.yky-toolkit.Editor"
                               name="npotScale" label="label.texture_container.npot_scale"/>
                 <ui:Toggle label="label.texture_container.readable" name="readable"/>
@@ -76,6 +77,8 @@
                 <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerCompressionMode, io.github.ykysnk.yky-toolkit.Editor"
                               name="defaultCompression" label="label.texture_container.compression"/>
                 <ui:Toggle label="label.texture_container.crunch_compression" name="defaultCrunchCompression"/>
+                <ui:SliderInt name="defaultCompressorQuality" label="label.texture_container.compressor_quality"
+                              low-value="0" high-value="100" show-input-field="true"/>
             </ui:VisualElement>
 
             <ui:VisualElement name="platformStandalone" class="texture-container__platform-panel">
