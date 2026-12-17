@@ -43,6 +43,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void CreateGUI()
         {
             rootVisualElement.Clear();
+            titleContent = ToolkitIcons.Content(EventLeakText.L(TitleKey, TitleFallback), "event-leak");
             // Make sure the localization assets are loaded before the C#-built labels ask for their strings.
             rootVisualElement.UILocalize(false);
 
@@ -591,7 +592,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static void ShowWindow()
         {
             var window = GetWindow<EventLeakDetectorWindow>();
-            window.titleContent = new GUIContent(EventLeakText.L(TitleKey, TitleFallback));
+            window.titleContent = ToolkitIcons.Content(EventLeakText.L(TitleKey, TitleFallback), "event-leak");
             window.minSize = new Vector2(760f, 540f);
         }
     }
