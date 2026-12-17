@@ -1077,3 +1077,702 @@ msgstr "何も選択されていません"
 msgid "label.event_leak.help.body"
 msgstr "シーンコンポーネント、選択中のアセット、プレハブアセットのシリアライズされた UnityEvent パーシスタント呼び出しリスト（m_PersistentCalls.m_Calls）をスキャンします。チェック内容: 欠落または未割り当てのターゲット、存在するターゲット上に存在しなくなったメソッド（継承されたメソッドや非パブリックメソッドを含み、引数モードも確認）、解決できない記録済みターゲット型、同じイベント上の同一で有効な重複リスナー。制限事項: 実行時に追加された C# デリゲート（コード内の button.onClick.AddListener など）、UnityEvent のパーシスタント呼び出しを使用しない UdonSharp やその他のカスタムイベントシステム、異なるイベントフィールド間またはプレハブバリアント/インスタンス間の重複は、このスキャンでは検出できません。無効なパーシスタント呼び出し（Call State = Off）は無視されます。クリーンなスキャン結果は、実行時にイベントリークが存在しないことを保証するものではありません。"
 
+msgid "label.performance.action.clear"
+msgstr "クリア"
+
+msgid "label.performance.action.copy_report"
+msgstr "レポートをコピー"
+
+msgid "label.performance.advice.animators.critical"
+msgstr "シーンには {0} 個の Animator があります。Animator はそれぞれエディター内でコントローラーを評価するため、未使用のものは無効にし、アクセサリーごとに 1 つのコントローラーを割り当てるのは避けてください。"
+
+msgid "label.performance.advice.animators.warning"
+msgstr "シーンには {0} 個の Animator があります。無効にできる未使用または重複した Animator がないか確認してください。"
+
+msgid "label.performance.advice.behaviours"
+msgstr "シーンには {0} 個の Behaviour（MonoBehaviour と VRChat コンポーネントを含む）があります。有効なコンポーネントが多いと、エディターのオーバーヘッドとシリアライズ時間が増加します。"
+
+msgid "label.performance.advice.depth"
+msgstr "ヒエラルキーの深さが {0} に達しています。階層が深いと Transform の更新や編集が遅くなるため、深いボーンやアクセサリーのチェーンは平坦化してください。"
+
+msgid "label.performance.advice.materials"
+msgstr "レンダラーは {0} 個の固有のマテリアルを使用しています。マテリアルが多いとドローコールとエディターメモリが増えるため、アトラスを統合してマテリアルを再利用してください。"
+
+msgid "label.performance.advice.missing"
+msgstr "{0} 個のコンポーネントスロットに欠落したスクリプトがあります。削除または修復してください。欠落したスクリプトは警告を大量に出力し、シーン操作を遅くします。"
+
+msgid "label.performance.advice.objects.critical"
+msgstr "シーンには {0} 個の GameObject があります。非常に大きなヒエラルキーはシーンの読み込み、ヒエラルキーの再描画、シリアライズを遅くします。未使用の衣装やアクセサリーは無効化または分割してください。"
+
+msgid "label.performance.advice.objects.warning"
+msgstr "シーンには {0} 個の GameObject があります。大きなヒエラルキーはヒエラルキーウィンドウとシーンビューを遅くします。未使用のグループを分割または削除することを検討してください。"
+
+msgid "label.performance.advice.ok"
+msgstr "しきい値のヒントはありませんでした。それでもエディターが遅く感じる場合は、概要のストールとプロジェクトアセットのスキャンを確認してください。"
+
+msgid "label.performance.advice.renderers.critical"
+msgstr "シーンには {0} 個のレンダラーがあります。レンダラーが多いとドローコールとエディターのシーンオーバーヘッドが増えるため、可能な限りメッシュを結合してマテリアルを共有してください。"
+
+msgid "label.performance.advice.renderers.warning"
+msgstr "シーンには {0} 個のレンダラーがあります。未使用の衣装やアクセサリーを無効化または削除できるか確認してください。"
+
+msgid "label.performance.advice.skinned.critical"
+msgstr "シーンには {0} 個の SkinnedMeshRenderer があります。スキンメッシュはフレームごとに CPU と GPU の時間を消費するため、メッシュを結合し、ブレンドシェイプを削減し、未使用の衣装を非表示にしてください。"
+
+msgid "label.performance.advice.skinned.warning"
+msgstr "シーンには {0} 個の SkinnedMeshRenderer があります。メッシュを結合し、未使用の衣装を無効化することを検討してください。"
+
+msgid "label.performance.advice.textures"
+msgstr "マテリアルは {0} 個の固有のテクスチャを参照しています。大きすぎるテクスチャはメモリとインポート時間を増大させるため、圧縮と解像度を確認してください。"
+
+msgid "label.performance.advice.triangles.critical"
+msgstr "参照されているメッシュには約 {0} 個の三角形が含まれています。VRChat アバターとしては非常に重く、シーンビューとアバターの読み込みを遅くします。"
+
+msgid "label.performance.advice.triangles.warning"
+msgstr "参照されているメッシュには約 {0} 個の三角形が含まれています。非表示または未使用の衣装がまだメッシュを寄与していないか確認してください。"
+
+msgid "label.performance.help.intro"
+msgstr "エディターが遅く感じるときにこのウィンドウを使用してください。まずライブ概要とストールを確認し、次に開いているシーンとプロジェクトアセットをスキャンします。重いスキャンはボタンを押したときだけ実行され、キャンセル可能なプログレスバーが表示され、テキストレポートとしてコピーできます。"
+
+msgid "label.performance.help.limits"
+msgstr "制限事項: メッシュ数は MeshFilter と SkinnedMeshRenderer が参照する共有メッシュの固有数です。三角形はトポロジが三角形であることを前提としています。マテリアルのテクスチャは固有マテリアルのテクスチャプロパティから集計しています。ファイルとフォルダーはディスク上のサイズで、.meta ファイルは除外されます。ストールモニターはストールを特定のプラグインやアセットに帰属させることはできず、履歴はドメインリロードでリセットされます。"
+
+msgid "label.performance.help.overview"
+msgstr "概要: CPU、ワーキングセット、マネージドヒープ、GC 回数、エディターの状態は 250 ms ごとに更新されます。Mono ヒープまたは予約済みメモリが増加し、GC アクティビティが遅い場合は、マネージド割り当てやドメインリロードの頻発が疑われます。"
+
+msgid "label.performance.help.project"
+msgstr "プロジェクトアセット: Assets/ と Packages/ を分けて、スクリプト、プレハブ、マテリアル、テクスチャ、モデル、アニメーション、シェーダー、オーディオを集計し、各ソースで最大のファイルとフォルダーをランキングします。大きすぎるテクスチャやモデル、重複したパッケージはインポート時間、メモリ、アップロードサイズを肥大化させます。"
+
+msgid "label.performance.help.scenes"
+msgstr "シーン複雑度: 読み込まれているシーンを変更せずにスキャンします。巨大なヒエラルキー（数千の GameObject）、多数の SkinnedMeshRenderer や Animator、深い Transform ツリー、重いマテリアル/テクスチャ数は、シーン編集、アバタービルド、VRChat へのアップロードを遅くします。「最も重いルート」をクリックすると大きすぎる衣装や服飾のルートを見つけられ、「最も重い GameObject」や「最も重いサブツリー」で無効化、分割、削除できるグループを見つけられます。"
+
+msgid "label.performance.help.stalls"
+msgstr "ストール: エディターの更新ティック間の間隔は、メインスレッドが停止したタイミングを示します。「コンパイル中」または「インポート中」タグの付いた間隔は、スクリプトのコンパイル、ドメインリロード、アセットのインポートを示します。「アイドル」タグで時間が長い間隔は、ウィンドウのフォーカス喪失、ダイアログ、長時間のエディター操作が原因であることがよくあります。どの呼び出しがストールを引き起こしたかを確認するには、Unity Profiler を有効にしてください（必要に応じて Deep Profile も）。"
+
+msgid "label.performance.help.title"
+msgstr "使い方 / 確認ポイント"
+
+msgid "label.performance.help.vrchat"
+msgstr "VRChat アバター向け: 衣装を結合して SkinnedMeshRenderer を減らし、未使用のブレンドシェイプとマテリアルを削り、アクセサリーごとに 1 つの Animator を置くのは避け、未使用の衣装グループを非表示にし、大きすぎるテクスチャを圧縮し、未使用のアセットをプロジェクトから削除してください。シーンの三角形数とメモリ値は読み込み時の推定値であり、実行時の VRChat パフォーマンスを保証するものではありません。"
+
+msgid "label.performance.live.hint"
+msgstr "250 ms ごとに更新されます。メモリ値は Unity Profiler とエディタープロセスから取得します。"
+
+msgid "label.performance.live.metric.allocated"
+msgstr "割り当て済みメモリ"
+
+msgid "label.performance.live.metric.allocated.tip"
+msgstr "Unity が使用中のネイティブメモリを予約済みメモリで割った値。"
+
+msgid "label.performance.live.metric.cpu"
+msgstr "CPU 使用率"
+
+msgid "label.performance.live.metric.cpu.tip"
+msgstr "前回の更新間隔におけるエディタープロセスの CPU 時間を全論理コア数で割った値。"
+
+msgid "label.performance.live.metric.gc"
+msgstr "GC コレクション"
+
+msgid "label.performance.live.metric.gc.tip"
+msgstr "世代 0、1、2 の累積 GC.CollectionCount。Gen0 のレートは前回の更新以降の 1 秒あたりの値です。"
+
+msgid "label.performance.live.metric.mono"
+msgstr "Mono 使用量 / ヒープ"
+
+msgid "label.performance.live.metric.mono.tip"
+msgstr "使用中のマネージドヒープをマネージドヒープサイズで割った値。"
+
+msgid "label.performance.live.metric.private_memory"
+msgstr "プライベートメモリ"
+
+msgid "label.performance.live.metric.private_memory.tip"
+msgstr "Unity Editor プロセスがコミットしたプライベートバイト数。"
+
+msgid "label.performance.live.metric.reserved"
+msgstr "予約済みメモリ"
+
+msgid "label.performance.live.metric.reserved.tip"
+msgstr "Unity が予約したネイティブメモリをシステムの総メモリと比較した値。"
+
+msgid "label.performance.live.metric.scene"
+msgstr "アクティブシーン"
+
+msgid "label.performance.live.metric.scene.tip"
+msgstr "アクティブシーンの名前、ルート数、読み込み済みシーン数。オブジェクトの合計はシーンスキャンでのみ収集されます。"
+
+msgid "label.performance.live.metric.state"
+msgstr "エディターの状態"
+
+msgid "label.performance.live.metric.state.tip"
+msgstr "現在のエディターのアクティビティ: コンパイル、インポート、ビルド、再生モード、アイドル。"
+
+msgid "label.performance.live.metric.working_set"
+msgstr "ワーキングセット"
+
+msgid "label.performance.live.metric.working_set.tip"
+msgstr "Unity Editor プロセスのオペレーティングシステムのワーキングセット。カウンターが利用できない場合は n/a と表示されます。"
+
+msgid "label.performance.live.scene.value"
+msgstr "{0}  |  ルート {1} 個  |  読み込み済みシーン {2} 個"
+
+msgid "label.performance.live.state.building"
+msgstr "プレイヤーをビルド中"
+
+msgid "label.performance.live.state.compiling"
+msgstr "スクリプトをコンパイル / リロード中"
+
+msgid "label.performance.live.state.idle"
+msgstr "アイドル"
+
+msgid "label.performance.live.state.paused"
+msgstr "再生モード（一時停止）"
+
+msgid "label.performance.live.state.playing"
+msgstr "再生モード"
+
+msgid "label.performance.live.state.updating"
+msgstr "アセットをインポート / 更新中"
+
+msgid "label.performance.live.title"
+msgstr "エディターのライブ概要"
+
+msgid "label.performance.live.value.allocated"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.cpu"
+msgstr "{0}%"
+
+msgid "label.performance.live.value.gc"
+msgstr "Gen0: {0} (+{1}/秒)  |  Gen1: {2}  |  Gen2: {3}"
+
+msgid "label.performance.live.value.mono"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.na"
+msgstr "n/a"
+
+msgid "label.performance.live.value.private"
+msgstr "{0} MB"
+
+msgid "label.performance.live.value.reserved"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.working_set"
+msgstr "{0} MB{1}"
+
+msgid "label.performance.live.value.working_set_total"
+msgstr " / {0} MB"
+
+msgid "label.performance.progress.project"
+msgstr "スキャン中: {0}"
+
+msgid "label.performance.progress.project.preparing"
+msgstr "アセットリストを準備中..."
+
+msgid "label.performance.progress.project.title"
+msgstr "パフォーマンス診断 - プロジェクトアセットスキャン"
+
+msgid "label.performance.progress.scene"
+msgstr "シーン {0} をスキャン中: {1}"
+
+msgid "label.performance.progress.scene.title"
+msgstr "パフォーマンス診断 - シーンスキャン"
+
+msgid "label.performance.project.action.scan"
+msgstr "プロジェクトアセットをスキャン"
+
+msgid "label.performance.project.cat.animations"
+msgstr "アニメーション / コントローラー"
+
+msgid "label.performance.project.cat.audio"
+msgstr "オーディオ"
+
+msgid "label.performance.project.cat.fonts"
+msgstr "フォント"
+
+msgid "label.performance.project.cat.materials"
+msgstr "マテリアル"
+
+msgid "label.performance.project.cat.models"
+msgstr "モデル / メッシュ"
+
+msgid "label.performance.project.cat.other"
+msgstr "その他のアセット"
+
+msgid "label.performance.project.cat.prefabs"
+msgstr "プレハブ"
+
+msgid "label.performance.project.cat.scenes"
+msgstr "シーン"
+
+msgid "label.performance.project.cat.scripts"
+msgstr "スクリプト (.cs)"
+
+msgid "label.performance.project.cat.shaders"
+msgstr "シェーダー"
+
+msgid "label.performance.project.cat.textures"
+msgstr "テクスチャ"
+
+msgid "label.performance.project.category_line"
+msgstr "{0}: {1} ファイル | {2}"
+
+msgid "label.performance.project.empty.folders_none"
+msgstr "このソースにはフォルダーが見つかりませんでした。"
+
+msgid "label.performance.project.empty.initial"
+msgstr "プロジェクトアセットのスキャンを実行すると、最大のファイルとフォルダーが一覧表示されます。"
+
+msgid "label.performance.project.empty.none"
+msgstr "エントリは収集されませんでした。"
+
+msgid "label.performance.project.list.hint"
+msgstr "行をクリックすると、アセットまたはフォルダーを選択して Project ウィンドウで強調表示します。"
+
+msgid "label.performance.project.package_category_line"
+msgstr "Packages - {0}: {1} ファイル | {2}"
+
+msgid "label.performance.project.status.cancelled"
+msgstr "プロジェクトアセットのスキャンがキャンセルされました。部分的な合計を表示しています。"
+
+msgid "label.performance.project.status.cleared"
+msgstr "プロジェクトアセットのスキャン結果をクリアしました。"
+
+msgid "label.performance.project.status.copied"
+msgstr "レポートをクリップボードにコピーしました。"
+
+msgid "label.performance.project.status.done"
+msgstr "プロジェクトアセットのスキャンが {0:0.00} 秒で完了しました。"
+
+msgid "label.performance.project.status.error"
+msgstr "プロジェクトアセットのスキャンに失敗しました。詳細はコンソールを確認してください。"
+
+msgid "label.performance.project.status.missing"
+msgstr "アセットを読み込めませんでした。スキャン後に移動または削除された可能性があります。"
+
+msgid "label.performance.project.status.report_missing"
+msgstr "レポートをコピーする前にプロジェクトアセットのスキャンを実行してください。"
+
+msgid "label.performance.project.summary.cancelled"
+msgstr "スキャンがキャンセルされました。合計は一部のみです。"
+
+msgid "label.performance.project.summary.initial"
+msgstr "プロジェクトアセットはまだスキャンされていません。「プロジェクトアセットをスキャン」を押してください。"
+
+msgid "label.performance.project.summary.note"
+msgstr "サイズはディスクから読み取られ、.meta ファイルは除外されます。Assets/ と Packages/ は別々に測定され、フォルダーサイズにはすべてのサブフォルダーが含まれます。"
+
+msgid "label.performance.project.summary.packages"
+msgstr "Packages: {0} ファイル | {1}"
+
+msgid "label.performance.project.summary.title"
+msgstr "プロジェクトアセット概要"
+
+msgid "label.performance.project.summary.total"
+msgstr "Assets フォルダー: {0} ファイル | {1}  (スキャン {2:0.00} 秒)"
+
+msgid "label.performance.project.tab.asset_files"
+msgstr "Assets のファイル (20)"
+
+msgid "label.performance.project.tab.asset_folders"
+msgstr "Assets のフォルダー (15)"
+
+msgid "label.performance.project.tab.package_files"
+msgstr "Packages のファイル (20)"
+
+msgid "label.performance.project.tab.package_folders"
+msgstr "Packages のフォルダー (15)"
+
+msgid "label.performance.report.generated"
+msgstr "生成日時: {0}"
+
+msgid "label.performance.report.none"
+msgstr "(なし)"
+
+msgid "label.performance.report.scene.advice"
+msgstr "ヒント:"
+
+msgid "label.performance.report.scene.scope"
+msgstr "シーン範囲: {0} | 経過時間: {1:0.00} 秒"
+
+msgid "label.performance.report.title"
+msgstr "パフォーマンス診断レポート"
+
+msgid "label.performance.scene.action.scan"
+msgstr "開いているシーンをスキャン"
+
+msgid "label.performance.scene.advice.cancelled"
+msgstr "しきい値のヒントを表示するには、完全なスキャンを実行してください。"
+
+msgid "label.performance.scene.advice.initial"
+msgstr "しきい値のヒントはスキャン後に表示されます。"
+
+msgid "label.performance.scene.advice.score_hint"
+msgstr "スコア = オブジェクト + コンポーネント + レンダラー x5 + スキンメッシュ x10 + 三角形/1000（ルートにはマテリアル x2 を加算）。数値が大きいほど重くなります。"
+
+msgid "label.performance.scene.advice.title"
+msgstr "ヒントとしきい値"
+
+msgid "label.performance.scene.detail.object"
+msgstr "{0} コンポーネント | {1} レンダラー ({2} スキンメッシュ) | {3} 三角形 | {4} 子 | サブツリー {5} オブジェクト | スコア {6}"
+
+msgid "label.performance.scene.detail.root"
+msgstr "{0} オブジェクト | {1} コンポーネント | {2} レンダラー ({3} スキンメッシュ) | {4} 三角形 | {5} マテリアル | 深さ {6} | スコア {7}"
+
+msgid "label.performance.scene.detail.subtree"
+msgstr "{0} オブジェクト | {1} コンポーネント | {2} レンダラー ({3} スキンメッシュ) | {4} 三角形 | 深さ {5} | スコア {6}"
+
+msgid "label.performance.scene.empty.cancelled"
+msgstr "エントリがランク付けされる前にスキャンがキャンセルされました。"
+
+msgid "label.performance.scene.empty.empty_scan"
+msgstr "スキャン対象の読み込み済みシーンが見つかりませんでした。"
+
+msgid "label.performance.scene.empty.initial"
+msgstr "シーンスキャンを実行すると、最も重いルート、GameObject、サブツリーがランキングされます。"
+
+msgid "label.performance.scene.empty.none"
+msgstr "このカテゴリにはエントリがありません。"
+
+msgid "label.performance.scene.list.hint"
+msgstr "行をクリックすると、シーン内のオブジェクトを選択してピングします。"
+
+msgid "label.performance.scene.none"
+msgstr "(なし)"
+
+msgid "label.performance.scene.row.title"
+msgstr "{0}  |  シーン: {1}"
+
+msgid "label.performance.scene.scope.active"
+msgstr "アクティブシーン"
+
+msgid "label.performance.scene.scope.all"
+msgstr "開いているすべてのシーン"
+
+msgid "label.performance.scene.status.cancelled"
+msgstr "シーンスキャンがキャンセルされました。部分的な合計を表示しています。"
+
+msgid "label.performance.scene.status.cleared"
+msgstr "シーンスキャン結果をクリアしました。"
+
+msgid "label.performance.scene.status.copied"
+msgstr "レポートをクリップボードにコピーしました。"
+
+msgid "label.performance.scene.status.done"
+msgstr "シーンスキャンが {0:0.00} 秒で完了しました。"
+
+msgid "label.performance.scene.status.empty"
+msgstr "スキャン対象の読み込み済みシーンが見つかりませんでした。"
+
+msgid "label.performance.scene.status.error"
+msgstr "シーンスキャンに失敗しました。詳細はコンソールを確認してください。"
+
+msgid "label.performance.scene.status.report_missing"
+msgstr "レポートをコピーする前にシーンスキャンを実行してください。"
+
+msgid "label.performance.scene.status.stale"
+msgstr "スキャンされたオブジェクトはすでに存在しません。もう一度スキャンを実行してください。"
+
+msgid "label.performance.scene.summary.cancelled"
+msgstr "スキャンがキャンセルされました（一部）。完了したシーンのルートのみが含まれます。"
+
+msgid "label.performance.scene.summary.components"
+msgstr "コンポーネント: {0}  (欠落スクリプト: {1})  |  Behaviour: {2}  |  MonoBehaviour: {3}"
+
+msgid "label.performance.scene.summary.empty"
+msgstr "スキャン対象の読み込み済みシーンが見つかりませんでした。"
+
+msgid "label.performance.scene.summary.initial"
+msgstr "シーンはまだスキャンされていません。スコープを選択し、「開いているシーンをスキャン」を押してください。"
+
+msgid "label.performance.scene.summary.materials"
+msgstr "固有のマテリアル: {0}  |  固有のテクスチャ: {1}"
+
+msgid "label.performance.scene.summary.meshes"
+msgstr "固有のメッシュ: {0}  |  頂点: {1}  |  三角形: {2}"
+
+msgid "label.performance.scene.summary.objects"
+msgstr "GameObject: {0}  ({1} アクティブ / {2} 非アクティブ)  |  ルート: {3}  |  最大深さ: {4}"
+
+msgid "label.performance.scene.summary.others"
+msgstr "Animator: {0}  |  ParticleSystem: {1}  |  AudioSource: {2}  |  ライト: {3}  |  カメラ: {4}  |  Canvas: {5}"
+
+msgid "label.performance.scene.summary.renderers"
+msgstr "レンダラー: {0}  |  SkinnedMeshRenderer: {1}  |  MeshRenderer: {2}  |  MeshFilter: {3}"
+
+msgid "label.performance.scene.summary.scenes"
+msgstr "シーン ({0}): {1}"
+
+msgid "label.performance.scene.summary.title"
+msgstr "シーン概要"
+
+msgid "label.performance.scene.tab.objects"
+msgstr "最も重い GameObject"
+
+msgid "label.performance.scene.tab.roots"
+msgstr "最も重いルート"
+
+msgid "label.performance.scene.tab.subtrees"
+msgstr "最も重いサブツリー"
+
+msgid "label.performance.scene.untitled"
+msgstr "(無題)"
+
+msgid "label.performance.severity.critical"
+msgstr "HIGH"
+
+msgid "label.performance.severity.info"
+msgstr "INFO"
+
+msgid "label.performance.severity.warning"
+msgstr "WARN"
+
+msgid "label.performance.stall.clear"
+msgstr "スパイクをクリア"
+
+msgid "label.performance.stall.empty"
+msgstr "しきい値以上の間隔はまだ記録されていません。"
+
+msgid "label.performance.stall.hint"
+msgstr "ストップウォッチで EditorApplication.update のティック間の間隔を測定します。エディターがいつ、どれだけの時間ストールしたかを示しますが、どのプラグインやアセットが原因かは示しません。原因を特定するには Unity Profiler を使用してください。エディターのスリープ、ウィンドウのフォーカス喪失、スクリプト/ドメインリロードも間隔に影響し、履歴はドメインリロードでリセットされます。"
+
+msgid "label.performance.stall.recent"
+msgstr "最近のストール（新しい順）"
+
+msgid "label.performance.stall.row"
+msgstr "{0}  |  {1} ms  |  {2}"
+
+msgid "label.performance.stall.stats"
+msgstr "記録数: {0}  |  >100 ms: {1}  |  >250 ms: {2}  |  >500 ms: {3}  |  最大: {4} ms  |  平均: {5} ms"
+
+msgid "label.performance.stall.status.paused"
+msgstr "監視: 一時停止中  |  {0} ms 以上の間隔を表示"
+
+msgid "label.performance.stall.status.running"
+msgstr "監視: オン  |  {0} ms 以上の間隔を表示"
+
+msgid "label.performance.stall.tag.building"
+msgstr "ビルド中"
+
+msgid "label.performance.stall.tag.compiling"
+msgstr "コンパイル中"
+
+msgid "label.performance.stall.tag.idle"
+msgstr "アイドル"
+
+msgid "label.performance.stall.tag.playing"
+msgstr "再生モード"
+
+msgid "label.performance.stall.tag.updating"
+msgstr "インポート中"
+
+msgid "label.performance.stall.threshold"
+msgstr "間隔のしきい値"
+
+msgid "label.performance.stall.threshold_option"
+msgstr "{0} ms"
+
+msgid "label.performance.stall.title"
+msgstr "メインスレッドストールモニター"
+
+msgid "label.performance.stall.toggle"
+msgstr "監視を有効にする"
+
+msgid "label.performance.tab.overview"
+msgstr "概要"
+
+msgid "label.performance.tab.projects"
+msgstr "プロジェクトアセット"
+
+msgid "label.performance.tab.scenes"
+msgstr "シーン複雑度"
+
+msgid "label.performance.window.title"
+msgstr "パフォーマンス診断"
+
+msgid "label.script_browser.action.clear_search"
+msgstr "クリア"
+
+msgid "label.script_browser.action.clear_search_tooltip"
+msgstr "検索クエリをクリア"
+
+msgid "label.script_browser.action.copy_path"
+msgstr "パスをコピー"
+
+msgid "label.script_browser.action.copy_path_tooltip"
+msgstr "アセットのパスをクリップボードにコピー"
+
+msgid "label.script_browser.action.copy_summary"
+msgstr "サマリーをコピー"
+
+msgid "label.script_browser.action.copy_summary_tooltip"
+msgstr "生成されたサマリーをクリップボードにコピー"
+
+msgid "label.script_browser.action.open"
+msgstr "開く"
+
+msgid "label.script_browser.action.open_tooltip"
+msgstr "このスクリプトをスクリプトエディターで開く"
+
+msgid "label.script_browser.action.ping"
+msgstr "ピング"
+
+msgid "label.script_browser.action.ping_tooltip"
+msgstr "このスクリプトを選択して Project ウィンドウに表示"
+
+msgid "label.script_browser.action.refresh"
+msgstr "再スキャン"
+
+msgid "label.script_browser.action.refresh_tooltip"
+msgstr "Assets/ と Packages/ のすべての .cs スクリプトを再スキャン"
+
+msgid "label.script_browser.detail.assembly"
+msgstr "アセンブリ"
+
+msgid "label.script_browser.detail.attributes"
+msgstr "属性"
+
+msgid "label.script_browser.detail.defines"
+msgstr "プリプロセッサ"
+
+msgid "label.script_browser.detail.kind"
+msgstr "種類"
+
+msgid "label.script_browser.detail.lines"
+msgstr "行数"
+
+msgid "label.script_browser.detail.match"
+msgstr "ソースの一致"
+
+msgid "label.script_browser.detail.match_format"
+msgstr "{0} 行目: {1}"
+
+msgid "label.script_browser.detail.menu_items"
+msgstr "メニュー項目"
+
+msgid "label.script_browser.detail.methods_count"
+msgstr "パブリックメソッド ({0})"
+
+msgid "label.script_browser.detail.more_format"
+msgstr "+{0} 件"
+
+msgid "label.script_browser.detail.namespace"
+msgstr "名前空間"
+
+msgid "label.script_browser.detail.namespace_global"
+msgstr "(グローバル)"
+
+msgid "label.script_browser.detail.no_types"
+msgstr "型の宣言は解析されませんでした。"
+
+msgid "label.script_browser.detail.none"
+msgstr "(なし)"
+
+msgid "label.script_browser.detail.path"
+msgstr "パス"
+
+msgid "label.script_browser.detail.placeholder"
+msgstr "スクリプトを選択すると詳細が表示されます。"
+
+msgid "label.script_browser.detail.source"
+msgstr "ソース"
+
+msgid "label.script_browser.detail.summary"
+msgstr "処理内容"
+
+msgid "label.script_browser.detail.types"
+msgstr "型"
+
+msgid "label.script_browser.detail.usings"
+msgstr "using ディレクティブ"
+
+msgid "label.script_browser.details.section"
+msgstr "詳細"
+
+msgid "label.script_browser.empty.initial"
+msgstr "スクリプトはまだスキャンされていません。「再スキャン」をクリックして Assets/ と Packages/ をスキャンしてください。"
+
+msgid "label.script_browser.empty.no_results"
+msgstr "現在のフォルダーと検索フィルターに一致するスクリプトはありません。"
+
+msgid "label.script_browser.empty.no_scripts"
+msgstr "Assets/ または Packages/ の下に .cs スクリプトが見つかりませんでした。"
+
+msgid "label.script_browser.folder.all_assets"
+msgstr "すべての Assets"
+
+msgid "label.script_browser.folder.all_packages"
+msgstr "すべての Packages"
+
+msgid "label.script_browser.folder.all_sources"
+msgstr "すべてのソース"
+
+msgid "label.script_browser.folder.section"
+msgstr "フォルダー"
+
+msgid "label.script_browser.folder.tooltip"
+msgstr "{0}\nスクリプト: {1} | 行数: {2}"
+
+msgid "label.script_browser.row.match_prefix"
+msgstr "一致: {0}"
+
+msgid "label.script_browser.scope.both"
+msgstr "両方"
+
+msgid "label.script_browser.scope.hint"
+msgstr "Assets と Packages は別々に一覧表示されます。スコープを選択して、フォルダーツリーとスクリプト一覧を絞り込んでください。"
+
+msgid "label.script_browser.scope.label"
+msgstr "スコープ"
+
+msgid "label.script_browser.scripts.section"
+msgstr "スクリプト"
+
+msgid "label.script_browser.search.clear_tooltip"
+msgstr "検索テキストをクリア"
+
+msgid "label.script_browser.search.tooltip"
+msgstr "Assets と Packages 内のファイル名、パス、名前空間、型、基底型、属性、メニュー項目、サマリー、メソッド、ソースコードを検索"
+
+msgid "label.script_browser.source.assets"
+msgstr "Assets"
+
+msgid "label.script_browser.source.packages"
+msgstr "Packages"
+
+msgid "label.script_browser.status.asset_missing"
+msgstr "AssetDatabase からスクリプトアセットを読み込めませんでした。"
+
+msgid "label.script_browser.status.cancelled"
+msgstr "スキャンがキャンセルされました。部分的な結果を表示しています。"
+
+msgid "label.script_browser.status.collecting"
+msgstr "Assets/ と Packages/ からスクリプトファイルを収集中..."
+
+msgid "label.script_browser.status.copied_path"
+msgstr "アセットのパスをクリップボードにコピーしました。"
+
+msgid "label.script_browser.status.copied_summary"
+msgstr "サマリーをクリップボードにコピーしました。"
+
+msgid "label.script_browser.status.done_format"
+msgstr "{0} 個のスクリプトを {1:0.00} 秒でスキャンしました。"
+
+msgid "label.script_browser.status.done_with_skips_format"
+msgstr "{0} 個のスクリプトを {1:0.00} 秒でスキャンしました（{2} 個スキップ）。"
+
+msgid "label.script_browser.status.failed"
+msgstr "スキャンに失敗しました。詳細はコンソールを確認してください。"
+
+msgid "label.script_browser.status.scanning_file"
+msgstr "{0} を解析中 ({1}/{2})"
+
+msgid "label.script_browser.summary.results_format"
+msgstr "{0} 件表示 / {1} スクリプト (Assets: {2} | Packages: {3})"
+
+msgid "label.script_browser.summary.scan_format"
+msgstr "Assets: {0} スクリプト、{1} フォルダー、{2} 行 | Packages: {3} スクリプト、{4} フォルダー、{5} 行 | 合計: {6} スクリプト、{7} フォルダー、{8} 行"
+
+msgid "label.script_browser.window.title"
+msgstr "スクリプトブラウザー"
+

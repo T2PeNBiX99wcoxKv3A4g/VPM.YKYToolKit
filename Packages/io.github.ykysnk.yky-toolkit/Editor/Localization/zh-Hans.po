@@ -1077,3 +1077,702 @@ msgstr "未选择任何内容"
 msgid "label.event_leak.help.body"
 msgstr "扫描场景组件、选中的资源和预制体资源上序列化的 UnityEvent 持久调用列表（m_PersistentCalls.m_Calls）。检查项：缺失或未分配的目标；仍然存在的目标上已不存在的方法（包括继承和非公开方法，并检查参数模式）；无法解析的已记录目标类型；以及同一事件上重复的相同已启用监听器。限制：运行时添加的 C# 委托（例如代码中的 button.onClick.AddListener）、不使用 UnityEvent 持久调用的 UdonSharp 或其他自定义事件系统，以及不同事件字段之间或预制体变体/实例之间的重复项，均无法被此扫描发现。已禁用的持久调用（Call State = Off）会被忽略。扫描结果干净并不能保证不存在运行时事件泄漏。"
 
+msgid "label.performance.action.clear"
+msgstr "清除"
+
+msgid "label.performance.action.copy_report"
+msgstr "复制报告"
+
+msgid "label.performance.advice.animators.critical"
+msgstr "场景中有 {0} 个 Animator。每个 Animator 都会在编辑器中求值其控制器；请禁用未使用的 Animator，并避免为每个配件单独使用一个控制器。"
+
+msgid "label.performance.advice.animators.warning"
+msgstr "场景中有 {0} 个 Animator。检查是否存在可以禁用的未使用或重复的 Animator。"
+
+msgid "label.performance.advice.behaviours"
+msgstr "场景中有 {0} 个 Behaviour（包括 MonoBehaviour 和 VRChat 组件）。启用的组件过多会增加编辑器开销和序列化时间。"
+
+msgid "label.performance.advice.depth"
+msgstr "层级深度达到 {0}。层级过深会拖慢 Transform 更新和编辑；请扁平化过深的骨骼或配件链。"
+
+msgid "label.performance.advice.materials"
+msgstr "渲染器使用了 {0} 个独立材质。材质过多会增加绘制调用和编辑器内存占用；请合并图集并复用材质。"
+
+msgid "label.performance.advice.missing"
+msgstr "{0} 个组件槽包含缺失脚本。请移除或修复它们；缺失脚本会频繁输出警告并拖慢场景操作。"
+
+msgid "label.performance.advice.objects.critical"
+msgstr "场景中有 {0} 个 GameObject。过大的层级会拖慢场景加载、层级重绘和序列化。请禁用或拆分未使用的服装和配件。"
+
+msgid "label.performance.advice.objects.warning"
+msgstr "场景中有 {0} 个 GameObject。庞大的层级会拖慢 Hierarchy 窗口和场景视图；请考虑拆分或移除未使用的分组。"
+
+msgid "label.performance.advice.ok"
+msgstr "没有触发任何阈值提示。如果编辑器仍然感觉缓慢，请检查概览中的卡顿和项目资产扫描结果。"
+
+msgid "label.performance.advice.renderers.critical"
+msgstr "场景中有 {0} 个渲染器。渲染器过多会增加绘制调用和编辑器场景开销；请尽可能合并网格并共享材质。"
+
+msgid "label.performance.advice.renderers.warning"
+msgstr "场景中有 {0} 个渲染器。检查是否可以禁用或移除未使用的服装或配件。"
+
+msgid "label.performance.advice.skinned.critical"
+msgstr "场景中有 {0} 个 SkinnedMeshRenderer。每个蒙皮网格每帧都会消耗 CPU 和 GPU 时间；请合并网格、减少 BlendShape 并隐藏未使用的服装。"
+
+msgid "label.performance.advice.skinned.warning"
+msgstr "场景中有 {0} 个 SkinnedMeshRenderer。请考虑合并网格并禁用未使用的服装。"
+
+msgid "label.performance.advice.textures"
+msgstr "材质引用了 {0} 个独立贴图。过大的贴图会增加内存占用和导入时间；请检查压缩设置和分辨率。"
+
+msgid "label.performance.advice.triangles.critical"
+msgstr "引用的网格包含约 {0} 个三角形。对于 VRChat 虚拟形象来说负担非常重，会拖慢场景视图和虚拟形象加载。"
+
+msgid "label.performance.advice.triangles.warning"
+msgstr "引用的网格包含约 {0} 个三角形。检查隐藏或未使用的服装是否仍在贡献网格。"
+
+msgid "label.performance.help.intro"
+msgstr "当编辑器感觉缓慢时使用此窗口：先查看实时概览和卡顿，然后扫描已打开的场景和项目资产。所有较重的扫描仅在你按下对应按钮时运行，会显示可取消的进度条，并可复制为文本报告。"
+
+msgid "label.performance.help.limits"
+msgstr "限制：网格数量是 MeshFilter 和 SkinnedMeshRenderer 引用的共享网格去重后的数量；三角形按三角形拓扑估算。材质贴图从独立材质的贴图属性中统计。文件和文件夹按磁盘大小计算，不含 .meta 文件。卡顿监视器无法将卡顿归因到特定插件或资源，其历史记录会在域重载时重置。"
+
+msgid "label.performance.help.overview"
+msgstr "概览：CPU、工作集、托管堆、GC 次数和编辑器状态每 250 ms 刷新一次。Mono 堆或保留内存上升且 GC 活动缓慢，通常意味着存在大量托管分配或域重载频繁发生。"
+
+msgid "label.performance.help.project"
+msgstr "项目资产：分别统计 Assets/ 和 Packages/ 中的脚本、预制体、材质、贴图、模型、动画、着色器和音频，并对每个来源中最大的文件和文件夹进行排名。过大的贴图或模型以及重复的包会增大导入时间、内存占用和上传大小。"
+
+msgid "label.performance.help.scenes"
+msgstr "场景复杂度：在不修改场景的情况下扫描已加载的场景。庞大的层级（数千个 GameObject）、大量 SkinnedMeshRenderer 或 Animator、过深的 Transform 树以及过多的材质/贴图数量，都会拖慢场景编辑、虚拟形象构建和 VRChat 上传。点击“最重的根”可查找过大的服装或衣物根节点，点击“最重的 GameObject”或“最重的子树”可查找可以禁用、拆分或移除的分组。"
+
+msgid "label.performance.help.stalls"
+msgstr "卡顿：编辑器更新 tick 之间的间隔可以显示主线程何时冻结。标记为“编译中”或“导入中”的间隔指向脚本编译、域重载或资源导入；标记为“空闲”且持续时间较长的间隔通常源于窗口失去焦点、对话框或耗时较长的编辑器操作。启用 Unity Profiler（仅在需要时启用 Deep Profile）可查看是哪些调用导致了卡顿。"
+
+msgid "label.performance.help.title"
+msgstr "使用方法 / 查看要点"
+
+msgid "label.performance.help.vrchat"
+msgstr "针对 VRChat 虚拟形象：通过合并服装减少 SkinnedMeshRenderer，削减未使用的 BlendShape 和材质，避免为每个配件单独使用一个 Animator，隐藏未使用的衣物分组，压缩过大的贴图，并从项目中移除未使用的资源。场景三角形数和内存值只是加载估算值，并不保证运行时 VRChat 性能。"
+
+msgid "label.performance.live.hint"
+msgstr "每 250 ms 刷新一次。内存值来自 Unity Profiler 和编辑器进程。"
+
+msgid "label.performance.live.metric.allocated"
+msgstr "已分配内存"
+
+msgid "label.performance.live.metric.allocated.tip"
+msgstr "Unity 正在使用的本机内存除以其已保留的内存。"
+
+msgid "label.performance.live.metric.cpu"
+msgstr "CPU 使用率"
+
+msgid "label.performance.live.metric.cpu.tip"
+msgstr "上一个刷新间隔内编辑器进程的 CPU 时间除以所有逻辑核心数。"
+
+msgid "label.performance.live.metric.gc"
+msgstr "GC 回收次数"
+
+msgid "label.performance.live.metric.gc.tip"
+msgstr "第 0、1、2 代的累计 GC.CollectionCount；Gen0 速率是自上次刷新以来每秒的值。"
+
+msgid "label.performance.live.metric.mono"
+msgstr "Mono 已用 / 堆"
+
+msgid "label.performance.live.metric.mono.tip"
+msgstr "正在使用的托管堆除以托管堆大小。"
+
+msgid "label.performance.live.metric.private_memory"
+msgstr "专用内存"
+
+msgid "label.performance.live.metric.private_memory.tip"
+msgstr "Unity Editor 进程已提交的专用字节数。"
+
+msgid "label.performance.live.metric.reserved"
+msgstr "保留内存"
+
+msgid "label.performance.live.metric.reserved.tip"
+msgstr "Unity 已保留的本机内存与系统总内存的对比值。"
+
+msgid "label.performance.live.metric.scene"
+msgstr "活动场景"
+
+msgid "label.performance.live.metric.scene.tip"
+msgstr "活动场景的名称、根对象数量和已加载场景数量。对象总数仅由场景扫描收集。"
+
+msgid "label.performance.live.metric.state"
+msgstr "编辑器状态"
+
+msgid "label.performance.live.metric.state.tip"
+msgstr "当前编辑器活动：编译、导入、构建、播放模式或空闲。"
+
+msgid "label.performance.live.metric.working_set"
+msgstr "工作集"
+
+msgid "label.performance.live.metric.working_set.tip"
+msgstr "Unity Editor 进程的操作系统工作集。计数器不可用时显示 n/a。"
+
+msgid "label.performance.live.scene.value"
+msgstr "{0}  |  根对象 {1} 个  |  已加载场景 {2} 个"
+
+msgid "label.performance.live.state.building"
+msgstr "正在构建播放器"
+
+msgid "label.performance.live.state.compiling"
+msgstr "正在编译/重新加载脚本"
+
+msgid "label.performance.live.state.idle"
+msgstr "空闲"
+
+msgid "label.performance.live.state.paused"
+msgstr "播放模式（已暂停）"
+
+msgid "label.performance.live.state.playing"
+msgstr "播放模式"
+
+msgid "label.performance.live.state.updating"
+msgstr "正在导入/更新资源"
+
+msgid "label.performance.live.title"
+msgstr "实时编辑器概览"
+
+msgid "label.performance.live.value.allocated"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.cpu"
+msgstr "{0}%"
+
+msgid "label.performance.live.value.gc"
+msgstr "Gen0: {0}（+{1}/秒）  |  Gen1: {2}  |  Gen2: {3}"
+
+msgid "label.performance.live.value.mono"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.na"
+msgstr "n/a"
+
+msgid "label.performance.live.value.private"
+msgstr "{0} MB"
+
+msgid "label.performance.live.value.reserved"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.working_set"
+msgstr "{0} MB{1}"
+
+msgid "label.performance.live.value.working_set_total"
+msgstr " / {0} MB"
+
+msgid "label.performance.progress.project"
+msgstr "正在扫描：{0}"
+
+msgid "label.performance.progress.project.preparing"
+msgstr "正在准备资源列表..."
+
+msgid "label.performance.progress.project.title"
+msgstr "性能诊断 - 项目资产扫描"
+
+msgid "label.performance.progress.scene"
+msgstr "正在扫描场景 {0}：{1}"
+
+msgid "label.performance.progress.scene.title"
+msgstr "性能诊断 - 场景扫描"
+
+msgid "label.performance.project.action.scan"
+msgstr "扫描项目资产"
+
+msgid "label.performance.project.cat.animations"
+msgstr "动画 / 控制器"
+
+msgid "label.performance.project.cat.audio"
+msgstr "音频"
+
+msgid "label.performance.project.cat.fonts"
+msgstr "字体"
+
+msgid "label.performance.project.cat.materials"
+msgstr "材质"
+
+msgid "label.performance.project.cat.models"
+msgstr "模型 / 网格"
+
+msgid "label.performance.project.cat.other"
+msgstr "其他资源"
+
+msgid "label.performance.project.cat.prefabs"
+msgstr "预制体"
+
+msgid "label.performance.project.cat.scenes"
+msgstr "场景"
+
+msgid "label.performance.project.cat.scripts"
+msgstr "脚本 (.cs)"
+
+msgid "label.performance.project.cat.shaders"
+msgstr "着色器"
+
+msgid "label.performance.project.cat.textures"
+msgstr "贴图"
+
+msgid "label.performance.project.category_line"
+msgstr "{0}：{1} 个文件 | {2}"
+
+msgid "label.performance.project.empty.folders_none"
+msgstr "未找到此来源的文件夹。"
+
+msgid "label.performance.project.empty.initial"
+msgstr "运行项目资产扫描以列出最大的文件和文件夹。"
+
+msgid "label.performance.project.empty.none"
+msgstr "未收集到任何条目。"
+
+msgid "label.performance.project.list.hint"
+msgstr "点击某一行可选择并在 Project 窗口中定位该资源或文件夹。"
+
+msgid "label.performance.project.package_category_line"
+msgstr "Packages - {0}：{1} 个文件 | {2}"
+
+msgid "label.performance.project.status.cancelled"
+msgstr "项目资产扫描已取消；显示的是部分统计结果。"
+
+msgid "label.performance.project.status.cleared"
+msgstr "项目资产扫描结果已清除。"
+
+msgid "label.performance.project.status.copied"
+msgstr "报告已复制到剪贴板。"
+
+msgid "label.performance.project.status.done"
+msgstr "项目资产扫描完成，用时 {0:0.00} 秒。"
+
+msgid "label.performance.project.status.error"
+msgstr "项目资产扫描失败；详情请查看控制台。"
+
+msgid "label.performance.project.status.missing"
+msgstr "无法加载该资源；它可能在扫描后被移动或删除了。"
+
+msgid "label.performance.project.status.report_missing"
+msgstr "复制报告前请先运行项目资产扫描。"
+
+msgid "label.performance.project.summary.cancelled"
+msgstr "扫描已取消；总计为部分结果。"
+
+msgid "label.performance.project.summary.initial"
+msgstr "尚未扫描项目资产。请按“扫描项目资产”。"
+
+msgid "label.performance.project.summary.note"
+msgstr "大小从磁盘读取，不包含 .meta 文件。Assets/ 和 Packages/ 分别统计；文件夹大小包含所有子文件夹。"
+
+msgid "label.performance.project.summary.packages"
+msgstr "Packages：{0} 个文件 | {1}"
+
+msgid "label.performance.project.summary.title"
+msgstr "项目资产摘要"
+
+msgid "label.performance.project.summary.total"
+msgstr "Assets 文件夹：{0} 个文件 | {1}  （扫描 {2:0.00} 秒）"
+
+msgid "label.performance.project.tab.asset_files"
+msgstr "Assets 文件 (20)"
+
+msgid "label.performance.project.tab.asset_folders"
+msgstr "Assets 文件夹 (15)"
+
+msgid "label.performance.project.tab.package_files"
+msgstr "Packages 文件 (20)"
+
+msgid "label.performance.project.tab.package_folders"
+msgstr "Packages 文件夹 (15)"
+
+msgid "label.performance.report.generated"
+msgstr "生成时间：{0}"
+
+msgid "label.performance.report.none"
+msgstr "（无）"
+
+msgid "label.performance.report.scene.advice"
+msgstr "提示："
+
+msgid "label.performance.report.scene.scope"
+msgstr "场景范围：{0} | 耗时：{1:0.00} 秒"
+
+msgid "label.performance.report.title"
+msgstr "性能诊断报告"
+
+msgid "label.performance.scene.action.scan"
+msgstr "扫描已打开的场景"
+
+msgid "label.performance.scene.advice.cancelled"
+msgstr "运行完整扫描以查看阈值提示。"
+
+msgid "label.performance.scene.advice.initial"
+msgstr "阈值提示会在扫描后显示。"
+
+msgid "label.performance.scene.advice.score_hint"
+msgstr "分数 = 对象数 + 组件数 + 渲染器 x5 + 蒙皮网格 x10 + 三角形/1000（根节点额外加材质 x2）。分数越高越重。"
+
+msgid "label.performance.scene.advice.title"
+msgstr "提示与阈值"
+
+msgid "label.performance.scene.detail.object"
+msgstr "{0} 个组件 | {1} 个渲染器（{2} 个蒙皮网格） | {3} 个三角形 | {4} 个子对象 | 子树 {5} 个对象 | 分数 {6}"
+
+msgid "label.performance.scene.detail.root"
+msgstr "{0} 个对象 | {1} 个组件 | {2} 个渲染器（{3} 个蒙皮网格） | {4} 个三角形 | {5} 个材质 | 深度 {6} | 分数 {7}"
+
+msgid "label.performance.scene.detail.subtree"
+msgstr "{0} 个对象 | {1} 个组件 | {2} 个渲染器（{3} 个蒙皮网格） | {4} 个三角形 | 深度 {5} | 分数 {6}"
+
+msgid "label.performance.scene.empty.cancelled"
+msgstr "在排列任何条目之前扫描已取消。"
+
+msgid "label.performance.scene.empty.empty_scan"
+msgstr "未找到可扫描的已加载场景。"
+
+msgid "label.performance.scene.empty.initial"
+msgstr "运行场景扫描以排列最重的根对象、GameObject 和子树。"
+
+msgid "label.performance.scene.empty.none"
+msgstr "此类别中没有条目。"
+
+msgid "label.performance.scene.list.hint"
+msgstr "点击某一行可选择并在场景中定位该对象。"
+
+msgid "label.performance.scene.none"
+msgstr "（无）"
+
+msgid "label.performance.scene.row.title"
+msgstr "{0}  |  场景：{1}"
+
+msgid "label.performance.scene.scope.active"
+msgstr "活动场景"
+
+msgid "label.performance.scene.scope.all"
+msgstr "所有已打开的场景"
+
+msgid "label.performance.scene.status.cancelled"
+msgstr "场景扫描已取消；显示的是部分统计结果。"
+
+msgid "label.performance.scene.status.cleared"
+msgstr "场景扫描结果已清除。"
+
+msgid "label.performance.scene.status.copied"
+msgstr "报告已复制到剪贴板。"
+
+msgid "label.performance.scene.status.done"
+msgstr "场景扫描完成，用时 {0:0.00} 秒。"
+
+msgid "label.performance.scene.status.empty"
+msgstr "未找到可扫描的已加载场景。"
+
+msgid "label.performance.scene.status.error"
+msgstr "场景扫描失败；详情请查看控制台。"
+
+msgid "label.performance.scene.status.report_missing"
+msgstr "复制报告前请先运行场景扫描。"
+
+msgid "label.performance.scene.status.stale"
+msgstr "扫描的对象已不存在；请重新运行扫描。"
+
+msgid "label.performance.scene.summary.cancelled"
+msgstr "扫描已取消（部分）；仅包含已完成场景的根对象。"
+
+msgid "label.performance.scene.summary.components"
+msgstr "组件：{0}（缺失脚本：{1}）  |  Behaviour：{2}  |  MonoBehaviour：{3}"
+
+msgid "label.performance.scene.summary.empty"
+msgstr "未找到可扫描的已加载场景。"
+
+msgid "label.performance.scene.summary.initial"
+msgstr "尚未扫描场景。请选择范围并按“扫描已打开的场景”。"
+
+msgid "label.performance.scene.summary.materials"
+msgstr "独立材质：{0}  |  独立贴图：{1}"
+
+msgid "label.performance.scene.summary.meshes"
+msgstr "独立网格：{0}  |  顶点：{1}  |  三角形：{2}"
+
+msgid "label.performance.scene.summary.objects"
+msgstr "GameObject：{0}（{1} 个在层级中激活 / {2} 个未激活）  |  根对象：{3}  |  最大深度：{4}"
+
+msgid "label.performance.scene.summary.others"
+msgstr "Animator：{0}  |  ParticleSystem：{1}  |  AudioSource：{2}  |  灯光：{3}  |  摄像机：{4}  |  Canvas：{5}"
+
+msgid "label.performance.scene.summary.renderers"
+msgstr "渲染器：{0}  |  SkinnedMeshRenderer：{1}  |  MeshRenderer：{2}  |  MeshFilter：{3}"
+
+msgid "label.performance.scene.summary.scenes"
+msgstr "场景（{0}）：{1}"
+
+msgid "label.performance.scene.summary.title"
+msgstr "场景摘要"
+
+msgid "label.performance.scene.tab.objects"
+msgstr "最重的 GameObject"
+
+msgid "label.performance.scene.tab.roots"
+msgstr "最重的根"
+
+msgid "label.performance.scene.tab.subtrees"
+msgstr "最重的子树"
+
+msgid "label.performance.scene.untitled"
+msgstr "（未命名）"
+
+msgid "label.performance.severity.critical"
+msgstr "HIGH"
+
+msgid "label.performance.severity.info"
+msgstr "INFO"
+
+msgid "label.performance.severity.warning"
+msgstr "WARN"
+
+msgid "label.performance.stall.clear"
+msgstr "清除尖峰"
+
+msgid "label.performance.stall.empty"
+msgstr "尚未记录达到或超过阈值的间隔。"
+
+msgid "label.performance.stall.hint"
+msgstr "使用秒表测量 EditorApplication.update tick 之间的间隔。它可以显示编辑器何时卡顿以及卡顿时长，但不会指出是哪个插件或资源导致的；请使用 Unity Profiler 归因卡顿。编辑器休眠、窗口失去焦点以及脚本/域重载也会影响间隔，历史记录会在域重载时重置。"
+
+msgid "label.performance.stall.recent"
+msgstr "最近的卡顿（最新在前）"
+
+msgid "label.performance.stall.row"
+msgstr "{0}  |  {1} ms  |  {2}"
+
+msgid "label.performance.stall.stats"
+msgstr "已记录：{0}  |  >100 ms：{1}  |  >250 ms：{2}  |  >500 ms：{3}  |  最大：{4} ms  |  平均：{5} ms"
+
+msgid "label.performance.stall.status.paused"
+msgstr "监视：已暂停  |  显示 >= {0} ms 的间隔"
+
+msgid "label.performance.stall.status.running"
+msgstr "监视：开启  |  显示 >= {0} ms 的间隔"
+
+msgid "label.performance.stall.tag.building"
+msgstr "构建中"
+
+msgid "label.performance.stall.tag.compiling"
+msgstr "编译中"
+
+msgid "label.performance.stall.tag.idle"
+msgstr "空闲"
+
+msgid "label.performance.stall.tag.playing"
+msgstr "播放模式"
+
+msgid "label.performance.stall.tag.updating"
+msgstr "导入中"
+
+msgid "label.performance.stall.threshold"
+msgstr "间隔阈值"
+
+msgid "label.performance.stall.threshold_option"
+msgstr "{0} ms"
+
+msgid "label.performance.stall.title"
+msgstr "主线程卡顿监视器"
+
+msgid "label.performance.stall.toggle"
+msgstr "启用监视"
+
+msgid "label.performance.tab.overview"
+msgstr "概览"
+
+msgid "label.performance.tab.projects"
+msgstr "项目资产"
+
+msgid "label.performance.tab.scenes"
+msgstr "场景复杂度"
+
+msgid "label.performance.window.title"
+msgstr "性能诊断"
+
+msgid "label.script_browser.action.clear_search"
+msgstr "清除"
+
+msgid "label.script_browser.action.clear_search_tooltip"
+msgstr "清除搜索查询"
+
+msgid "label.script_browser.action.copy_path"
+msgstr "复制路径"
+
+msgid "label.script_browser.action.copy_path_tooltip"
+msgstr "将资源路径复制到剪贴板"
+
+msgid "label.script_browser.action.copy_summary"
+msgstr "复制摘要"
+
+msgid "label.script_browser.action.copy_summary_tooltip"
+msgstr "将生成的摘要复制到剪贴板"
+
+msgid "label.script_browser.action.open"
+msgstr "打开"
+
+msgid "label.script_browser.action.open_tooltip"
+msgstr "在脚本编辑器中打开此脚本"
+
+msgid "label.script_browser.action.ping"
+msgstr "定位"
+
+msgid "label.script_browser.action.ping_tooltip"
+msgstr "在 Project 窗口中选中并显示此脚本"
+
+msgid "label.script_browser.action.refresh"
+msgstr "重新扫描"
+
+msgid "label.script_browser.action.refresh_tooltip"
+msgstr "重新扫描 Assets/ 和 Packages/ 下的所有 .cs 脚本"
+
+msgid "label.script_browser.detail.assembly"
+msgstr "程序集"
+
+msgid "label.script_browser.detail.attributes"
+msgstr "特性"
+
+msgid "label.script_browser.detail.defines"
+msgstr "预处理器"
+
+msgid "label.script_browser.detail.kind"
+msgstr "种类"
+
+msgid "label.script_browser.detail.lines"
+msgstr "行数"
+
+msgid "label.script_browser.detail.match"
+msgstr "源码匹配"
+
+msgid "label.script_browser.detail.match_format"
+msgstr "第 {0} 行：{1}"
+
+msgid "label.script_browser.detail.menu_items"
+msgstr "菜单项"
+
+msgid "label.script_browser.detail.methods_count"
+msgstr "公共方法（{0}）"
+
+msgid "label.script_browser.detail.more_format"
+msgstr "+{0} 项"
+
+msgid "label.script_browser.detail.namespace"
+msgstr "命名空间"
+
+msgid "label.script_browser.detail.namespace_global"
+msgstr "（全局）"
+
+msgid "label.script_browser.detail.no_types"
+msgstr "未解析到任何类型声明。"
+
+msgid "label.script_browser.detail.none"
+msgstr "（无）"
+
+msgid "label.script_browser.detail.path"
+msgstr "路径"
+
+msgid "label.script_browser.detail.placeholder"
+msgstr "选择一个脚本以查看其详细信息。"
+
+msgid "label.script_browser.detail.source"
+msgstr "来源"
+
+msgid "label.script_browser.detail.summary"
+msgstr "功能说明"
+
+msgid "label.script_browser.detail.types"
+msgstr "类型"
+
+msgid "label.script_browser.detail.usings"
+msgstr "using 指令"
+
+msgid "label.script_browser.details.section"
+msgstr "详情"
+
+msgid "label.script_browser.empty.initial"
+msgstr "尚未扫描脚本。点击“重新扫描”以扫描 Assets/ 和 Packages/。"
+
+msgid "label.script_browser.empty.no_results"
+msgstr "没有符合当前文件夹和搜索筛选条件的脚本。"
+
+msgid "label.script_browser.empty.no_scripts"
+msgstr "在 Assets/ 或 Packages/ 下未找到任何 .cs 脚本。"
+
+msgid "label.script_browser.folder.all_assets"
+msgstr "所有 Assets"
+
+msgid "label.script_browser.folder.all_packages"
+msgstr "所有 Packages"
+
+msgid "label.script_browser.folder.all_sources"
+msgstr "所有来源"
+
+msgid "label.script_browser.folder.section"
+msgstr "文件夹"
+
+msgid "label.script_browser.folder.tooltip"
+msgstr "{0}\n脚本：{1} | 行数：{2}"
+
+msgid "label.script_browser.row.match_prefix"
+msgstr "匹配：{0}"
+
+msgid "label.script_browser.scope.both"
+msgstr "两者"
+
+msgid "label.script_browser.scope.hint"
+msgstr "Assets 和 Packages 分别列出。选择范围以筛选文件夹树和脚本列表。"
+
+msgid "label.script_browser.scope.label"
+msgstr "范围"
+
+msgid "label.script_browser.scripts.section"
+msgstr "脚本"
+
+msgid "label.script_browser.search.clear_tooltip"
+msgstr "清除搜索文本"
+
+msgid "label.script_browser.search.tooltip"
+msgstr "在 Assets 和 Packages 中搜索文件名、路径、命名空间、类型、基类型、特性、菜单项、摘要、方法和源代码"
+
+msgid "label.script_browser.source.assets"
+msgstr "Assets"
+
+msgid "label.script_browser.source.packages"
+msgstr "Packages"
+
+msgid "label.script_browser.status.asset_missing"
+msgstr "无法从 AssetDatabase 加载脚本资源。"
+
+msgid "label.script_browser.status.cancelled"
+msgstr "扫描已取消；显示部分结果。"
+
+msgid "label.script_browser.status.collecting"
+msgstr "正在从 Assets/ 和 Packages/ 收集脚本文件..."
+
+msgid "label.script_browser.status.copied_path"
+msgstr "资源路径已复制到剪贴板。"
+
+msgid "label.script_browser.status.copied_summary"
+msgstr "摘要已复制到剪贴板。"
+
+msgid "label.script_browser.status.done_format"
+msgstr "已扫描 {0} 个脚本，用时 {1:0.00} 秒。"
+
+msgid "label.script_browser.status.done_with_skips_format"
+msgstr "已扫描 {0} 个脚本，用时 {1:0.00} 秒（跳过 {2} 个）。"
+
+msgid "label.script_browser.status.failed"
+msgstr "扫描失败。详情请查看控制台。"
+
+msgid "label.script_browser.status.scanning_file"
+msgstr "正在分析 {0}（{1}/{2}）"
+
+msgid "label.script_browser.summary.results_format"
+msgstr "显示 {0} 个 / 共 {1} 个脚本（Assets：{2} | Packages：{3}）"
+
+msgid "label.script_browser.summary.scan_format"
+msgstr "Assets：{0} 个脚本，{1} 个文件夹，{2} 行 | Packages：{3} 个脚本，{4} 个文件夹，{5} 行 | 总计：{6} 个脚本，{7} 个文件夹，{8} 行"
+
+msgid "label.script_browser.window.title"
+msgstr "脚本浏览器"
+

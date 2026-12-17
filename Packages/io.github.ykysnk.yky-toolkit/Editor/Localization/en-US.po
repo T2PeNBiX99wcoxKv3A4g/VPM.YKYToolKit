@@ -1077,3 +1077,702 @@ msgstr "Nothing selected"
 msgid "label.event_leak.help.body"
 msgstr "Scans serialized UnityEvent persistent call lists (m_PersistentCalls.m_Calls) on scene components, selected assets and prefab assets. Checks: missing or unassigned targets; methods that no longer exist on a live target (including inherited and non-public methods, with argument-mode checks); recorded target types that cannot be resolved; and duplicate identical enabled listeners on the same event. Limitations: runtime-added C# delegates (for example button.onClick.AddListener in code), UdonSharp or other custom event systems that do not use UnityEvent persistent calls, and duplicates across different event fields or between prefab variants/instances are not visible to this scan. Disabled persistent calls (Call State = Off) are ignored. A clean scan is not a guarantee that no runtime event leak exists."
 
+msgid "label.performance.action.clear"
+msgstr "Clear"
+
+msgid "label.performance.action.copy_report"
+msgstr "Copy Report"
+
+msgid "label.performance.advice.animators.critical"
+msgstr "Scene has {0} Animators. Every Animator evaluates its controller in the editor; disable unused ones and avoid one controller per accessory."
+
+msgid "label.performance.advice.animators.warning"
+msgstr "Scene has {0} Animators. Check for unused or duplicate animators that can be disabled."
+
+msgid "label.performance.advice.behaviours"
+msgstr "Scene has {0} Behaviours (including MonoBehaviours and VRChat components). Many enabled components increase editor overhead and serialization time."
+
+msgid "label.performance.advice.depth"
+msgstr "Hierarchy depth reaches {0}. Deep hierarchies make transform updates and editing slower; flatten deep bone or accessory chains."
+
+msgid "label.performance.advice.materials"
+msgstr "Renderers use {0} unique materials. Many materials increase draw calls and editor memory; merge atlases and reuse materials."
+
+msgid "label.performance.advice.missing"
+msgstr "{0} component slot(s) contain missing scripts. Remove or repair them; missing scripts spam warnings and slow scene operations."
+
+msgid "label.performance.advice.objects.critical"
+msgstr "Scene has {0} GameObjects. Very large hierarchies slow scene loading, hierarchy repaint and serialization. Disable or split unused outfits and accessories."
+
+msgid "label.performance.advice.objects.warning"
+msgstr "Scene has {0} GameObjects. Large hierarchies slow the Hierarchy window and scene view; consider splitting or removing unused groups."
+
+msgid "label.performance.advice.ok"
+msgstr "No threshold hints were triggered. If the editor still feels slow, check the Overview stalls and the Project Assets scan."
+
+msgid "label.performance.advice.renderers.critical"
+msgstr "Scene has {0} Renderers. Many renderers increase draw calls and editor scene overhead; combine meshes and share materials where possible."
+
+msgid "label.performance.advice.renderers.warning"
+msgstr "Scene has {0} Renderers. Check whether unused outfits or accessories can be disabled or removed."
+
+msgid "label.performance.advice.skinned.critical"
+msgstr "Scene has {0} SkinnedMeshRenderers. Each skinned mesh costs CPU and GPU time every frame; merge meshes, reduce blendshapes and hide unused outfits."
+
+msgid "label.performance.advice.skinned.warning"
+msgstr "Scene has {0} SkinnedMeshRenderers. Consider merging meshes and disabling unused outfits."
+
+msgid "label.performance.advice.textures"
+msgstr "Materials reference {0} unique textures. Oversized textures inflate memory and import time; check compression and resolution."
+
+msgid "label.performance.advice.triangles.critical"
+msgstr "Referenced meshes contain about {0} triangles. This is very heavy for a VRChat avatar and slows scene view and avatar loading."
+
+msgid "label.performance.advice.triangles.warning"
+msgstr "Referenced meshes contain about {0} triangles. Check whether hidden or unused outfits still contribute meshes."
+
+msgid "label.performance.help.intro"
+msgstr "Use this window when the editor feels slow: check the live overview and stalls first, then scan the open scenes and the project assets. Every heavy scan runs only when you press its button, shows a cancelable progress bar and can be copied as a text report."
+
+msgid "label.performance.help.limits"
+msgstr "Limits: mesh counts are unique shared meshes referenced by MeshFilters and SkinnedMeshRenderers; triangles assume triangle topology. Material textures are counted from texture properties of unique materials. Files and folders are measured on disk and exclude .meta files. The stall monitor cannot attribute a stall to a specific plugin or asset and its history resets on a domain reload."
+
+msgid "label.performance.help.overview"
+msgstr "Overview: CPU, working set, managed heap, GC counts and editor state refresh every 250 ms. A rising Mono heap or reserved memory with slow GC activity suggests managed allocations or domain reload churn."
+
+msgid "label.performance.help.project"
+msgstr "Project Assets: counts scripts, prefabs, materials, textures, models, animations, shaders and audio separately for Assets/ and Packages/, and ranks the largest files and folders for each source. Oversized textures or models and duplicate packages bloat import time, memory and upload size."
+
+msgid "label.performance.help.scenes"
+msgstr "Scene Complexity: scans loaded scenes without changing them. Huge hierarchies (thousands of GameObjects), many SkinnedMeshRenderers or Animators, deep transform trees and heavy material/texture counts make scene editing, avatar building and VRChat uploads slow. Click Heavy Roots to find oversized outfit or clothing roots, and Heaviest GameObjects or Subtrees to find groups that can be disabled, split or removed."
+
+msgid "label.performance.help.stalls"
+msgstr "Stalls: gaps between editor update ticks show when the main thread froze. Gaps tagged Compiling or Importing point at script compilation, domain reloads or asset imports; gaps tagged Idle with a large duration often come from window focus loss, a dialog or a long editor operation. Enable the Unity Profiler (and Deep Profile only if needed) to see which calls caused a stall."
+
+msgid "label.performance.help.title"
+msgstr "How to use / What to look for"
+
+msgid "label.performance.help.vrchat"
+msgstr "For VRChat avatars: reduce SkinnedMeshRenderers by merging outfits, cut unused blendshapes and materials, avoid one Animator per accessory, hide unused clothing groups, compress oversized textures and remove unused assets from the project. The scene triangles and memory values are load estimates, not runtime VRChat performance guarantees."
+
+msgid "label.performance.live.hint"
+msgstr "Refreshes every 250 ms. Memory values come from the Unity Profiler and the editor process."
+
+msgid "label.performance.live.metric.allocated"
+msgstr "Allocated memory"
+
+msgid "label.performance.live.metric.allocated.tip"
+msgstr "Native memory Unity is using divided by the memory it has reserved."
+
+msgid "label.performance.live.metric.cpu"
+msgstr "CPU usage"
+
+msgid "label.performance.live.metric.cpu.tip"
+msgstr "Editor process CPU time over the last refresh interval, divided by all logical cores."
+
+msgid "label.performance.live.metric.gc"
+msgstr "GC collections"
+
+msgid "label.performance.live.metric.gc.tip"
+msgstr "Cumulative GC.CollectionCount for generations 0, 1 and 2; the Gen0 rate is per second since the last refresh."
+
+msgid "label.performance.live.metric.mono"
+msgstr "Mono used / heap"
+
+msgid "label.performance.live.metric.mono.tip"
+msgstr "Managed heap in use divided by the managed heap size."
+
+msgid "label.performance.live.metric.private_memory"
+msgstr "Private memory"
+
+msgid "label.performance.live.metric.private_memory.tip"
+msgstr "Private bytes committed by the Unity Editor process."
+
+msgid "label.performance.live.metric.reserved"
+msgstr "Reserved memory"
+
+msgid "label.performance.live.metric.reserved.tip"
+msgstr "Native memory Unity has reserved, compared with total system memory."
+
+msgid "label.performance.live.metric.scene"
+msgstr "Active scene"
+
+msgid "label.performance.live.metric.scene.tip"
+msgstr "Name, root count and loaded scene count of the active scene. Object totals are collected only by the scene scan."
+
+msgid "label.performance.live.metric.state"
+msgstr "Editor state"
+
+msgid "label.performance.live.metric.state.tip"
+msgstr "Current editor activity: compiling, importing, building, play mode or idle."
+
+msgid "label.performance.live.metric.working_set"
+msgstr "Working set"
+
+msgid "label.performance.live.metric.working_set.tip"
+msgstr "Operating system working set of the Unity Editor process. Shows n/a when the counter is unavailable."
+
+msgid "label.performance.live.scene.value"
+msgstr "{0}  |  {1} roots  |  {2} loaded scene(s)"
+
+msgid "label.performance.live.state.building"
+msgstr "Building player"
+
+msgid "label.performance.live.state.compiling"
+msgstr "Compiling / reloading scripts"
+
+msgid "label.performance.live.state.idle"
+msgstr "Idle"
+
+msgid "label.performance.live.state.paused"
+msgstr "Play mode (paused)"
+
+msgid "label.performance.live.state.playing"
+msgstr "Play mode"
+
+msgid "label.performance.live.state.updating"
+msgstr "Importing / updating assets"
+
+msgid "label.performance.live.title"
+msgstr "Live Editor Overview"
+
+msgid "label.performance.live.value.allocated"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.cpu"
+msgstr "{0}%"
+
+msgid "label.performance.live.value.gc"
+msgstr "Gen0: {0} (+{1}/s)  |  Gen1: {2}  |  Gen2: {3}"
+
+msgid "label.performance.live.value.mono"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.na"
+msgstr "n/a"
+
+msgid "label.performance.live.value.private"
+msgstr "{0} MB"
+
+msgid "label.performance.live.value.reserved"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.working_set"
+msgstr "{0} MB{1}"
+
+msgid "label.performance.live.value.working_set_total"
+msgstr " / {0} MB"
+
+msgid "label.performance.progress.project"
+msgstr "Scanning: {0}"
+
+msgid "label.performance.progress.project.preparing"
+msgstr "Preparing asset list..."
+
+msgid "label.performance.progress.project.title"
+msgstr "Performance Diagnostics - Project Asset Scan"
+
+msgid "label.performance.progress.scene"
+msgstr "Scanning scene {0}: {1}"
+
+msgid "label.performance.progress.scene.title"
+msgstr "Performance Diagnostics - Scene Scan"
+
+msgid "label.performance.project.action.scan"
+msgstr "Scan Project Assets"
+
+msgid "label.performance.project.cat.animations"
+msgstr "Animations / controllers"
+
+msgid "label.performance.project.cat.audio"
+msgstr "Audio"
+
+msgid "label.performance.project.cat.fonts"
+msgstr "Fonts"
+
+msgid "label.performance.project.cat.materials"
+msgstr "Materials"
+
+msgid "label.performance.project.cat.models"
+msgstr "Models / meshes"
+
+msgid "label.performance.project.cat.other"
+msgstr "Other assets"
+
+msgid "label.performance.project.cat.prefabs"
+msgstr "Prefabs"
+
+msgid "label.performance.project.cat.scenes"
+msgstr "Scenes"
+
+msgid "label.performance.project.cat.scripts"
+msgstr "Scripts (.cs)"
+
+msgid "label.performance.project.cat.shaders"
+msgstr "Shaders"
+
+msgid "label.performance.project.cat.textures"
+msgstr "Textures"
+
+msgid "label.performance.project.category_line"
+msgstr "{0}: {1} files | {2}"
+
+msgid "label.performance.project.empty.folders_none"
+msgstr "No folders were found for this source."
+
+msgid "label.performance.project.empty.initial"
+msgstr "Run a project asset scan to list the largest files and folders."
+
+msgid "label.performance.project.empty.none"
+msgstr "No entries were collected."
+
+msgid "label.performance.project.list.hint"
+msgstr "Click a row to select and ping the asset or folder."
+
+msgid "label.performance.project.package_category_line"
+msgstr "Packages - {0}: {1} files | {2}"
+
+msgid "label.performance.project.status.cancelled"
+msgstr "Project asset scan cancelled; partial totals are shown."
+
+msgid "label.performance.project.status.cleared"
+msgstr "Project asset scan results cleared."
+
+msgid "label.performance.project.status.copied"
+msgstr "Report copied to clipboard."
+
+msgid "label.performance.project.status.done"
+msgstr "Project asset scan complete in {0:0.00} s."
+
+msgid "label.performance.project.status.error"
+msgstr "Project asset scan failed; see the Console for details."
+
+msgid "label.performance.project.status.missing"
+msgstr "The asset could not be loaded; it may have been moved or deleted since the scan."
+
+msgid "label.performance.project.status.report_missing"
+msgstr "Run a project asset scan before copying the report."
+
+msgid "label.performance.project.summary.cancelled"
+msgstr "Scan was cancelled; totals are partial."
+
+msgid "label.performance.project.summary.initial"
+msgstr "No project asset scan yet. Press Scan Project Assets."
+
+msgid "label.performance.project.summary.note"
+msgstr "Sizes are read from disk and exclude .meta files. Assets/ and Packages/ are measured separately; folder sizes include all subfolders."
+
+msgid "label.performance.project.summary.packages"
+msgstr "Packages: {0} files | {1}"
+
+msgid "label.performance.project.summary.title"
+msgstr "Project Assets Summary"
+
+msgid "label.performance.project.summary.total"
+msgstr "Assets folder: {0} files | {1}  (scan {2:0.00} s)"
+
+msgid "label.performance.project.tab.asset_files"
+msgstr "Assets Files (20)"
+
+msgid "label.performance.project.tab.asset_folders"
+msgstr "Assets Folders (15)"
+
+msgid "label.performance.project.tab.package_files"
+msgstr "Packages Files (20)"
+
+msgid "label.performance.project.tab.package_folders"
+msgstr "Packages Folders (15)"
+
+msgid "label.performance.report.generated"
+msgstr "Generated: {0}"
+
+msgid "label.performance.report.none"
+msgstr "(none)"
+
+msgid "label.performance.report.scene.advice"
+msgstr "Hints:"
+
+msgid "label.performance.report.scene.scope"
+msgstr "Scene scope: {0} | elapsed: {1:0.00} s"
+
+msgid "label.performance.report.title"
+msgstr "Performance Diagnostics Report"
+
+msgid "label.performance.scene.action.scan"
+msgstr "Scan Open Scenes"
+
+msgid "label.performance.scene.advice.cancelled"
+msgstr "Run a complete scan to see threshold hints."
+
+msgid "label.performance.scene.advice.initial"
+msgstr "Threshold hints appear after a scan."
+
+msgid "label.performance.scene.advice.score_hint"
+msgstr "Score = objects + components + renderers x5 + skinned x10 + triangles/1000 (roots add materials x2). Higher is heavier."
+
+msgid "label.performance.scene.advice.title"
+msgstr "Hints & Thresholds"
+
+msgid "label.performance.scene.detail.object"
+msgstr "{0} components | {1} renderers ({2} skinned) | {3} triangles | {4} children | subtree {5} objects | score {6}"
+
+msgid "label.performance.scene.detail.root"
+msgstr "{0} objects | {1} components | {2} renderers ({3} skinned) | {4} triangles | {5} materials | depth {6} | score {7}"
+
+msgid "label.performance.scene.detail.subtree"
+msgstr "{0} objects | {1} components | {2} renderers ({3} skinned) | {4} triangles | depth {5} | score {6}"
+
+msgid "label.performance.scene.empty.cancelled"
+msgstr "Scan was cancelled before any entries were ranked."
+
+msgid "label.performance.scene.empty.empty_scan"
+msgstr "No loaded scenes were found to scan."
+
+msgid "label.performance.scene.empty.initial"
+msgstr "Run a scene scan to rank the heaviest roots, GameObjects and subtrees."
+
+msgid "label.performance.scene.empty.none"
+msgstr "No entries in this category."
+
+msgid "label.performance.scene.list.hint"
+msgstr "Click a row to select and ping the object in the scene."
+
+msgid "label.performance.scene.none"
+msgstr "(none)"
+
+msgid "label.performance.scene.row.title"
+msgstr "{0}  |  scene: {1}"
+
+msgid "label.performance.scene.scope.active"
+msgstr "Active scene"
+
+msgid "label.performance.scene.scope.all"
+msgstr "All open scenes"
+
+msgid "label.performance.scene.status.cancelled"
+msgstr "Scene scan cancelled; partial totals are shown."
+
+msgid "label.performance.scene.status.cleared"
+msgstr "Scene scan results cleared."
+
+msgid "label.performance.scene.status.copied"
+msgstr "Report copied to clipboard."
+
+msgid "label.performance.scene.status.done"
+msgstr "Scene scan complete in {0:0.00} s."
+
+msgid "label.performance.scene.status.empty"
+msgstr "No loaded scenes were found to scan."
+
+msgid "label.performance.scene.status.error"
+msgstr "Scene scan failed; see the Console for details."
+
+msgid "label.performance.scene.status.report_missing"
+msgstr "Run a scene scan before copying the report."
+
+msgid "label.performance.scene.status.stale"
+msgstr "The scanned object no longer exists; run the scan again."
+
+msgid "label.performance.scene.summary.cancelled"
+msgstr "Scan was cancelled (partial); only completed scene roots are included."
+
+msgid "label.performance.scene.summary.components"
+msgstr "Components: {0}  (missing scripts: {1})  |  Behaviours: {2}  |  MonoBehaviours: {3}"
+
+msgid "label.performance.scene.summary.empty"
+msgstr "No loaded scenes were found to scan."
+
+msgid "label.performance.scene.summary.initial"
+msgstr "No scene scan yet. Choose a scope and press Scan Open Scenes."
+
+msgid "label.performance.scene.summary.materials"
+msgstr "Unique materials: {0}  |  Unique textures: {1}"
+
+msgid "label.performance.scene.summary.meshes"
+msgstr "Unique meshes: {0}  |  Vertices: {1}  |  Triangles: {2}"
+
+msgid "label.performance.scene.summary.objects"
+msgstr "GameObjects: {0}  ({1} active in hierarchy / {2} inactive)  |  Roots: {3}  |  Max depth: {4}"
+
+msgid "label.performance.scene.summary.others"
+msgstr "Animators: {0}  |  ParticleSystems: {1}  |  AudioSources: {2}  |  Lights: {3}  |  Cameras: {4}  |  Canvases: {5}"
+
+msgid "label.performance.scene.summary.renderers"
+msgstr "Renderers: {0}  |  SkinnedMeshRenderers: {1}  |  MeshRenderers: {2}  |  MeshFilters: {3}"
+
+msgid "label.performance.scene.summary.scenes"
+msgstr "Scenes ({0}): {1}"
+
+msgid "label.performance.scene.summary.title"
+msgstr "Scene Summary"
+
+msgid "label.performance.scene.tab.objects"
+msgstr "Heaviest GameObjects"
+
+msgid "label.performance.scene.tab.roots"
+msgstr "Heaviest Roots"
+
+msgid "label.performance.scene.tab.subtrees"
+msgstr "Heaviest Subtrees"
+
+msgid "label.performance.scene.untitled"
+msgstr "(untitled)"
+
+msgid "label.performance.severity.critical"
+msgstr "HIGH"
+
+msgid "label.performance.severity.info"
+msgstr "INFO"
+
+msgid "label.performance.severity.warning"
+msgstr "WARN"
+
+msgid "label.performance.stall.clear"
+msgstr "Clear Spikes"
+
+msgid "label.performance.stall.empty"
+msgstr "No gaps at or above the threshold have been recorded yet."
+
+msgid "label.performance.stall.hint"
+msgstr "Measures gaps between EditorApplication.update ticks with a stopwatch. It shows when and how long the editor stalled, not which plugin or asset caused it; use the Unity Profiler to attribute a stall. Editor sleep, window focus loss and script/domain reloads also affect gaps, and history resets on a domain reload."
+
+msgid "label.performance.stall.recent"
+msgstr "Recent Stalls (newest first)"
+
+msgid "label.performance.stall.row"
+msgstr "{0}  |  {1} ms  |  {2}"
+
+msgid "label.performance.stall.stats"
+msgstr "Recorded: {0}  |  >100 ms: {1}  |  >250 ms: {2}  |  >500 ms: {3}  |  max: {4} ms  |  avg: {5} ms"
+
+msgid "label.performance.stall.status.paused"
+msgstr "Monitoring: PAUSED  |  showing gaps >= {0} ms"
+
+msgid "label.performance.stall.status.running"
+msgstr "Monitoring: ON  |  showing gaps >= {0} ms"
+
+msgid "label.performance.stall.tag.building"
+msgstr "Building"
+
+msgid "label.performance.stall.tag.compiling"
+msgstr "Compiling"
+
+msgid "label.performance.stall.tag.idle"
+msgstr "Idle"
+
+msgid "label.performance.stall.tag.playing"
+msgstr "Play mode"
+
+msgid "label.performance.stall.tag.updating"
+msgstr "Importing"
+
+msgid "label.performance.stall.threshold"
+msgstr "Gap threshold"
+
+msgid "label.performance.stall.threshold_option"
+msgstr "{0} ms"
+
+msgid "label.performance.stall.title"
+msgstr "Main-Thread Stall Monitor"
+
+msgid "label.performance.stall.toggle"
+msgstr "Monitor enabled"
+
+msgid "label.performance.tab.overview"
+msgstr "Overview"
+
+msgid "label.performance.tab.projects"
+msgstr "Project Assets"
+
+msgid "label.performance.tab.scenes"
+msgstr "Scene Complexity"
+
+msgid "label.performance.window.title"
+msgstr "Performance Diagnostics"
+
+msgid "label.script_browser.action.clear_search"
+msgstr "Clear"
+
+msgid "label.script_browser.action.clear_search_tooltip"
+msgstr "Clear the search query"
+
+msgid "label.script_browser.action.copy_path"
+msgstr "Copy Path"
+
+msgid "label.script_browser.action.copy_path_tooltip"
+msgstr "Copy the asset path to the clipboard"
+
+msgid "label.script_browser.action.copy_summary"
+msgstr "Copy Summary"
+
+msgid "label.script_browser.action.copy_summary_tooltip"
+msgstr "Copy the generated summary to the clipboard"
+
+msgid "label.script_browser.action.open"
+msgstr "Open"
+
+msgid "label.script_browser.action.open_tooltip"
+msgstr "Open this script in the script editor"
+
+msgid "label.script_browser.action.ping"
+msgstr "Ping"
+
+msgid "label.script_browser.action.ping_tooltip"
+msgstr "Select and reveal this script in the Project window"
+
+msgid "label.script_browser.action.refresh"
+msgstr "Rescan"
+
+msgid "label.script_browser.action.refresh_tooltip"
+msgstr "Rescan all .cs scripts under Assets/ and Packages/"
+
+msgid "label.script_browser.detail.assembly"
+msgstr "Assembly"
+
+msgid "label.script_browser.detail.attributes"
+msgstr "Attributes"
+
+msgid "label.script_browser.detail.defines"
+msgstr "Preprocessor"
+
+msgid "label.script_browser.detail.kind"
+msgstr "Kind"
+
+msgid "label.script_browser.detail.lines"
+msgstr "Lines"
+
+msgid "label.script_browser.detail.match"
+msgstr "Source match"
+
+msgid "label.script_browser.detail.match_format"
+msgstr "Line {0}: {1}"
+
+msgid "label.script_browser.detail.menu_items"
+msgstr "Menu Items"
+
+msgid "label.script_browser.detail.methods_count"
+msgstr "Public methods ({0})"
+
+msgid "label.script_browser.detail.more_format"
+msgstr "+{0} more"
+
+msgid "label.script_browser.detail.namespace"
+msgstr "Namespace"
+
+msgid "label.script_browser.detail.namespace_global"
+msgstr "(global)"
+
+msgid "label.script_browser.detail.no_types"
+msgstr "No type declarations were parsed."
+
+msgid "label.script_browser.detail.none"
+msgstr "(none)"
+
+msgid "label.script_browser.detail.path"
+msgstr "Path"
+
+msgid "label.script_browser.detail.placeholder"
+msgstr "Select a script to view its details."
+
+msgid "label.script_browser.detail.source"
+msgstr "Source"
+
+msgid "label.script_browser.detail.summary"
+msgstr "What it does"
+
+msgid "label.script_browser.detail.types"
+msgstr "Types"
+
+msgid "label.script_browser.detail.usings"
+msgstr "Usings"
+
+msgid "label.script_browser.details.section"
+msgstr "Details"
+
+msgid "label.script_browser.empty.initial"
+msgstr "No scripts scanned yet. Click Rescan to scan Assets/ and Packages/."
+
+msgid "label.script_browser.empty.no_results"
+msgstr "No scripts match the current folder and search filters."
+
+msgid "label.script_browser.empty.no_scripts"
+msgstr "No .cs scripts were found under Assets/ or Packages/."
+
+msgid "label.script_browser.folder.all_assets"
+msgstr "All Assets"
+
+msgid "label.script_browser.folder.all_packages"
+msgstr "All Packages"
+
+msgid "label.script_browser.folder.all_sources"
+msgstr "All Sources"
+
+msgid "label.script_browser.folder.section"
+msgstr "Folders"
+
+msgid "label.script_browser.folder.tooltip"
+msgstr "{0}\nScripts: {1} | Lines: {2}"
+
+msgid "label.script_browser.row.match_prefix"
+msgstr "Match: {0}"
+
+msgid "label.script_browser.scope.both"
+msgstr "Both"
+
+msgid "label.script_browser.scope.hint"
+msgstr "Assets and Packages are listed separately. Choose a scope to filter the folder tree and script list."
+
+msgid "label.script_browser.scope.label"
+msgstr "Scope"
+
+msgid "label.script_browser.scripts.section"
+msgstr "Scripts"
+
+msgid "label.script_browser.search.clear_tooltip"
+msgstr "Clear search text"
+
+msgid "label.script_browser.search.tooltip"
+msgstr "Search file name, path, namespace, type, base type, attribute, menu item, summary, method and source code in Assets and Packages"
+
+msgid "label.script_browser.source.assets"
+msgstr "Assets"
+
+msgid "label.script_browser.source.packages"
+msgstr "Packages"
+
+msgid "label.script_browser.status.asset_missing"
+msgstr "The script asset could not be loaded from the AssetDatabase."
+
+msgid "label.script_browser.status.cancelled"
+msgstr "Scan cancelled; showing partial results."
+
+msgid "label.script_browser.status.collecting"
+msgstr "Collecting script files from Assets/ and Packages/..."
+
+msgid "label.script_browser.status.copied_path"
+msgstr "Asset path copied to clipboard."
+
+msgid "label.script_browser.status.copied_summary"
+msgstr "Summary copied to clipboard."
+
+msgid "label.script_browser.status.done_format"
+msgstr "Scanned {0} scripts in {1:0.00} s."
+
+msgid "label.script_browser.status.done_with_skips_format"
+msgstr "Scanned {0} scripts in {1:0.00} s ({2} skipped)."
+
+msgid "label.script_browser.status.failed"
+msgstr "Scan failed. See the Console for details."
+
+msgid "label.script_browser.status.scanning_file"
+msgstr "Analyzing {0} ({1}/{2})"
+
+msgid "label.script_browser.summary.results_format"
+msgstr "{0} shown / {1} scripts (Assets: {2} | Packages: {3})"
+
+msgid "label.script_browser.summary.scan_format"
+msgstr "Assets: {0} scripts, {1} folders, {2} lines | Packages: {3} scripts, {4} folders, {5} lines | Total: {6} scripts, {7} folders, {8} lines"
+
+msgid "label.script_browser.window.title"
+msgstr "Script Browser"
+

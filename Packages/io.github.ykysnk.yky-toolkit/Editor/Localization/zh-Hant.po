@@ -1077,3 +1077,702 @@ msgstr "未選取任何內容"
 msgid "label.event_leak.help.body"
 msgstr "掃描場景元件、選取的資產和預製體資產上序列化的 UnityEvent 持久呼叫清單（m_PersistentCalls.m_Calls）。檢查項目：遺失或未指派的目標；仍然存在的目標上已不存在的方法（包括繼承和非公開方法，並檢查參數模式）；無法解析的已記錄目標類型；以及同一事件上重複的相同已啟用監聽器。限制：執行時新增的 C# 委派（例如程式碼中的 button.onClick.AddListener）、不使用 UnityEvent 持久呼叫的 UdonSharp 或其他自訂事件系統，以及不同事件欄位之間或預製體變體/執行個體之間的重複項目，均無法被此掃描發現。已停用的持久呼叫（Call State = Off）會被忽略。掃描結果乾淨並不能保證不存在執行時事件洩漏。"
 
+msgid "label.performance.action.clear"
+msgstr "清除"
+
+msgid "label.performance.action.copy_report"
+msgstr "複製報告"
+
+msgid "label.performance.advice.animators.critical"
+msgstr "場景中有 {0} 個 Animator。每個 Animator 都會在編輯器中評估其控制器；請停用未使用的 Animator，並避免為每個配件單獨使用一個控制器。"
+
+msgid "label.performance.advice.animators.warning"
+msgstr "場景中有 {0} 個 Animator。檢查是否有可以停用的未使用或重複的 Animator。"
+
+msgid "label.performance.advice.behaviours"
+msgstr "場景中有 {0} 個 Behaviour（包括 MonoBehaviour 與 VRChat 元件）。啟用的元件過多會增加編輯器額外負荷與序列化時間。"
+
+msgid "label.performance.advice.depth"
+msgstr "階層深度達到 {0}。階層過深會拖慢 Transform 更新與編輯；請扁平化過深的骨骼或配件鏈。"
+
+msgid "label.performance.advice.materials"
+msgstr "渲染器使用了 {0} 個獨立材質。材質過多會增加繪製呼叫與編輯器記憶體用量；請合併圖集並重複使用材質。"
+
+msgid "label.performance.advice.missing"
+msgstr "{0} 個元件槽包含遺失指令碼。請移除或修復它們；遺失指令碼會不斷輸出警告並拖慢場景操作。"
+
+msgid "label.performance.advice.objects.critical"
+msgstr "場景中有 {0} 個 GameObject。過大的階層會拖慢場景載入、階層重繪與序列化。請停用或拆分未使用的服裝與配件。"
+
+msgid "label.performance.advice.objects.warning"
+msgstr "場景中有 {0} 個 GameObject。龐大的階層會拖慢階層視窗與場景檢視；請考慮拆分或移除未使用的群組。"
+
+msgid "label.performance.advice.ok"
+msgstr "沒有觸發任何閾值提示。如果編輯器仍然感覺緩慢，請檢查概覽中的停頓與專案資產掃描結果。"
+
+msgid "label.performance.advice.renderers.critical"
+msgstr "場景中有 {0} 個渲染器。渲染器過多會增加繪製呼叫與編輯器場景額外負荷；請盡可能合併網格並共用材質。"
+
+msgid "label.performance.advice.renderers.warning"
+msgstr "場景中有 {0} 個渲染器。檢查是否可以停用或移除未使用的服裝或配件。"
+
+msgid "label.performance.advice.skinned.critical"
+msgstr "場景中有 {0} 個 SkinnedMeshRenderer。每個蒙皮網格每幀都會消耗 CPU 與 GPU 時間；請合併網格、減少 BlendShape 並隱藏未使用的服裝。"
+
+msgid "label.performance.advice.skinned.warning"
+msgstr "場景中有 {0} 個 SkinnedMeshRenderer。請考慮合併網格並停用未使用的服裝。"
+
+msgid "label.performance.advice.textures"
+msgstr "材質參照了 {0} 個獨立貼圖。過大的貼圖會增加記憶體用量與匯入時間；請檢查壓縮設定與解析度。"
+
+msgid "label.performance.advice.triangles.critical"
+msgstr "參照的網格包含約 {0} 個三角形。對 VRChat 虛擬形象來說負擔非常重，會拖慢場景檢視與虛擬形象載入。"
+
+msgid "label.performance.advice.triangles.warning"
+msgstr "參照的網格包含約 {0} 個三角形。檢查隱藏或未使用的服裝是否仍在貢獻網格。"
+
+msgid "label.performance.help.intro"
+msgstr "當編輯器感覺緩慢時使用此視窗：先查看即時概覽與停頓，然後掃描已開啟的場景和專案資產。所有較重的掃描僅在你按下對應按鈕時執行，會顯示可取消的進度列，並可複製為文字報告。"
+
+msgid "label.performance.help.limits"
+msgstr "限制：網格數量是 MeshFilter 與 SkinnedMeshRenderer 參照的共享網格去重後的數量；三角形按三角形拓撲估算。材質貼圖從獨立材質的貼圖屬性中統計。檔案與資料夾依磁碟大小計算，不含 .meta 檔案。停頓監視器無法將停頓歸因到特定外掛或資產，其歷程記錄會在網域重新載入時重設。"
+
+msgid "label.performance.help.overview"
+msgstr "概覽：CPU、工作集、受控堆積、GC 次數與編輯器狀態每 250 ms 重新整理一次。Mono 堆積或保留記憶體上升且 GC 活動緩慢，通常表示存在大量受控配置或網域重新載入頻繁發生。"
+
+msgid "label.performance.help.project"
+msgstr "專案資產：分別統計 Assets/ 與 Packages/ 中的指令碼、預製體、材質、貼圖、模型、動畫、著色器與音訊，並對每個來源中最大的檔案與資料夾進行排名。過大的貼圖或模型以及重複的套件會增大匯入時間、記憶體用量與上傳大小。"
+
+msgid "label.performance.help.scenes"
+msgstr "場景複雜度：在不修改場景的情況下掃描已載入的場景。龐大的階層（數千個 GameObject）、大量 SkinnedMeshRenderer 或 Animator、過深的 Transform 樹以及過多的材質/貼圖數量，都會拖慢場景編輯、虛擬形象建置與 VRChat 上傳。點擊「最重的根」可尋找過大的服裝或衣物根節點，點擊「最重的 GameObject」或「最重的子樹」可尋找可以停用、拆分或移除的群組。"
+
+msgid "label.performance.help.stalls"
+msgstr "停頓：編輯器更新 tick 之間的間隔可顯示主執行緒何時凍結。標記為「編譯中」或「匯入中」的間隔指向指令碼編譯、網域重新載入或資產匯入；標記為「閒置」且持續時間較長的間隔通常源於視窗失去焦點、對話方塊或耗時較長的編輯器操作。啟用 Unity Profiler（僅在需要時啟用 Deep Profile）可查看是哪些呼叫導致了停頓。"
+
+msgid "label.performance.help.title"
+msgstr "使用方式 / 檢視重點"
+
+msgid "label.performance.help.vrchat"
+msgstr "針對 VRChat 虛擬形象：透過合併服裝減少 SkinnedMeshRenderer，削減未使用的 BlendShape 與材質，避免為每個配件單獨使用一個 Animator，隱藏未使用的衣物群組，壓縮過大的貼圖，並從專案中移除未使用的資產。場景三角形數與記憶體值只是載入估算值，並不保證執行時 VRChat 效能。"
+
+msgid "label.performance.live.hint"
+msgstr "每 250 ms 重新整理一次。記憶體值來自 Unity Profiler 與編輯器處理程序。"
+
+msgid "label.performance.live.metric.allocated"
+msgstr "已配置記憶體"
+
+msgid "label.performance.live.metric.allocated.tip"
+msgstr "Unity 正在使用的原生記憶體除以其已保留的記憶體。"
+
+msgid "label.performance.live.metric.cpu"
+msgstr "CPU 使用率"
+
+msgid "label.performance.live.metric.cpu.tip"
+msgstr "上一次重新整理間隔內編輯器處理程序的 CPU 時間除以所有邏輯核心數。"
+
+msgid "label.performance.live.metric.gc"
+msgstr "GC 收集次數"
+
+msgid "label.performance.live.metric.gc.tip"
+msgstr "第 0、1、2 代的累計 GC.CollectionCount；Gen0 速率是自上次重新整理以來每秒的值。"
+
+msgid "label.performance.live.metric.mono"
+msgstr "Mono 已用 / 堆積"
+
+msgid "label.performance.live.metric.mono.tip"
+msgstr "正在使用的受控堆積除以受控堆積大小。"
+
+msgid "label.performance.live.metric.private_memory"
+msgstr "私人記憶體"
+
+msgid "label.performance.live.metric.private_memory.tip"
+msgstr "Unity Editor 處理程序已認可的私人位元組數。"
+
+msgid "label.performance.live.metric.reserved"
+msgstr "保留記憶體"
+
+msgid "label.performance.live.metric.reserved.tip"
+msgstr "Unity 已保留的原生記憶體與系統總記憶體的對比值。"
+
+msgid "label.performance.live.metric.scene"
+msgstr "使用中的場景"
+
+msgid "label.performance.live.metric.scene.tip"
+msgstr "使用中場景的名稱、根物件數量與已載入場景數量。物件總數僅由場景掃描收集。"
+
+msgid "label.performance.live.metric.state"
+msgstr "編輯器狀態"
+
+msgid "label.performance.live.metric.state.tip"
+msgstr "目前編輯器活動：編譯、匯入、建置、播放模式或閒置。"
+
+msgid "label.performance.live.metric.working_set"
+msgstr "工作集"
+
+msgid "label.performance.live.metric.working_set.tip"
+msgstr "Unity Editor 處理程序的作業系統工作集。計數器無法使用時顯示 n/a。"
+
+msgid "label.performance.live.scene.value"
+msgstr "{0}  |  根物件 {1} 個  |  已載入場景 {2} 個"
+
+msgid "label.performance.live.state.building"
+msgstr "正在建置播放器"
+
+msgid "label.performance.live.state.compiling"
+msgstr "正在編譯／重新載入指令碼"
+
+msgid "label.performance.live.state.idle"
+msgstr "閒置"
+
+msgid "label.performance.live.state.paused"
+msgstr "播放模式（已暫停）"
+
+msgid "label.performance.live.state.playing"
+msgstr "播放模式"
+
+msgid "label.performance.live.state.updating"
+msgstr "正在匯入／更新資產"
+
+msgid "label.performance.live.title"
+msgstr "即時編輯器概覽"
+
+msgid "label.performance.live.value.allocated"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.cpu"
+msgstr "{0}%"
+
+msgid "label.performance.live.value.gc"
+msgstr "Gen0: {0}（+{1}/秒）  |  Gen1: {2}  |  Gen2: {3}"
+
+msgid "label.performance.live.value.mono"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.na"
+msgstr "n/a"
+
+msgid "label.performance.live.value.private"
+msgstr "{0} MB"
+
+msgid "label.performance.live.value.reserved"
+msgstr "{0} MB / {1} MB"
+
+msgid "label.performance.live.value.working_set"
+msgstr "{0} MB{1}"
+
+msgid "label.performance.live.value.working_set_total"
+msgstr " / {0} MB"
+
+msgid "label.performance.progress.project"
+msgstr "正在掃描：{0}"
+
+msgid "label.performance.progress.project.preparing"
+msgstr "正在準備資產清單..."
+
+msgid "label.performance.progress.project.title"
+msgstr "效能診斷 - 專案資產掃描"
+
+msgid "label.performance.progress.scene"
+msgstr "正在掃描場景 {0}：{1}"
+
+msgid "label.performance.progress.scene.title"
+msgstr "效能診斷 - 場景掃描"
+
+msgid "label.performance.project.action.scan"
+msgstr "掃描專案資產"
+
+msgid "label.performance.project.cat.animations"
+msgstr "動畫 / 控制器"
+
+msgid "label.performance.project.cat.audio"
+msgstr "音訊"
+
+msgid "label.performance.project.cat.fonts"
+msgstr "字型"
+
+msgid "label.performance.project.cat.materials"
+msgstr "材質"
+
+msgid "label.performance.project.cat.models"
+msgstr "模型 / 網格"
+
+msgid "label.performance.project.cat.other"
+msgstr "其他資產"
+
+msgid "label.performance.project.cat.prefabs"
+msgstr "預製體"
+
+msgid "label.performance.project.cat.scenes"
+msgstr "場景"
+
+msgid "label.performance.project.cat.scripts"
+msgstr "指令碼 (.cs)"
+
+msgid "label.performance.project.cat.shaders"
+msgstr "著色器"
+
+msgid "label.performance.project.cat.textures"
+msgstr "貼圖"
+
+msgid "label.performance.project.category_line"
+msgstr "{0}：{1} 個檔案 | {2}"
+
+msgid "label.performance.project.empty.folders_none"
+msgstr "找不到此來源的資料夾。"
+
+msgid "label.performance.project.empty.initial"
+msgstr "執行專案資產掃描以列出最大的檔案與資料夾。"
+
+msgid "label.performance.project.empty.none"
+msgstr "未收集到任何項目。"
+
+msgid "label.performance.project.list.hint"
+msgstr "點擊某一列可選取並在 Project 視窗中定位該資產或資料夾。"
+
+msgid "label.performance.project.package_category_line"
+msgstr "Packages - {0}：{1} 個檔案 | {2}"
+
+msgid "label.performance.project.status.cancelled"
+msgstr "專案資產掃描已取消；顯示的是部分統計結果。"
+
+msgid "label.performance.project.status.cleared"
+msgstr "專案資產掃描結果已清除。"
+
+msgid "label.performance.project.status.copied"
+msgstr "報告已複製到剪貼簿。"
+
+msgid "label.performance.project.status.done"
+msgstr "專案資產掃描完成，耗時 {0:0.00} 秒。"
+
+msgid "label.performance.project.status.error"
+msgstr "專案資產掃描失敗；詳情請查看主控台。"
+
+msgid "label.performance.project.status.missing"
+msgstr "無法載入該資產；它可能在掃描後被移動或刪除了。"
+
+msgid "label.performance.project.status.report_missing"
+msgstr "複製報告前請先執行專案資產掃描。"
+
+msgid "label.performance.project.summary.cancelled"
+msgstr "掃描已取消；總計為部分結果。"
+
+msgid "label.performance.project.summary.initial"
+msgstr "尚未掃描專案資產。請按「掃描專案資產」。"
+
+msgid "label.performance.project.summary.note"
+msgstr "大小從磁碟讀取，不包含 .meta 檔案。Assets/ 與 Packages/ 分別統計；資料夾大小包含所有子資料夾。"
+
+msgid "label.performance.project.summary.packages"
+msgstr "Packages：{0} 個檔案 | {1}"
+
+msgid "label.performance.project.summary.title"
+msgstr "專案資產摘要"
+
+msgid "label.performance.project.summary.total"
+msgstr "Assets 資料夾：{0} 個檔案 | {1}  （掃描 {2:0.00} 秒）"
+
+msgid "label.performance.project.tab.asset_files"
+msgstr "Assets 檔案 (20)"
+
+msgid "label.performance.project.tab.asset_folders"
+msgstr "Assets 資料夾 (15)"
+
+msgid "label.performance.project.tab.package_files"
+msgstr "Packages 檔案 (20)"
+
+msgid "label.performance.project.tab.package_folders"
+msgstr "Packages 資料夾 (15)"
+
+msgid "label.performance.report.generated"
+msgstr "產生時間：{0}"
+
+msgid "label.performance.report.none"
+msgstr "（無）"
+
+msgid "label.performance.report.scene.advice"
+msgstr "提示："
+
+msgid "label.performance.report.scene.scope"
+msgstr "場景範圍：{0} | 耗時：{1:0.00} 秒"
+
+msgid "label.performance.report.title"
+msgstr "效能診斷報告"
+
+msgid "label.performance.scene.action.scan"
+msgstr "掃描已開啟的場景"
+
+msgid "label.performance.scene.advice.cancelled"
+msgstr "執行完整掃描以查看閾值提示。"
+
+msgid "label.performance.scene.advice.initial"
+msgstr "閾值提示會在掃描後顯示。"
+
+msgid "label.performance.scene.advice.score_hint"
+msgstr "分數 = 物件數 + 元件數 + 渲染器 x5 + 蒙皮網格 x10 + 三角形/1000（根節點額外加材質 x2）。分數越高越重。"
+
+msgid "label.performance.scene.advice.title"
+msgstr "提示與閾值"
+
+msgid "label.performance.scene.detail.object"
+msgstr "{0} 個元件 | {1} 個渲染器（{2} 個蒙皮網格） | {3} 個三角形 | {4} 個子物件 | 子樹 {5} 個物件 | 分數 {6}"
+
+msgid "label.performance.scene.detail.root"
+msgstr "{0} 個物件 | {1} 個元件 | {2} 個渲染器（{3} 個蒙皮網格） | {4} 個三角形 | {5} 個材質 | 深度 {6} | 分數 {7}"
+
+msgid "label.performance.scene.detail.subtree"
+msgstr "{0} 個物件 | {1} 個元件 | {2} 個渲染器（{3} 個蒙皮網格） | {4} 個三角形 | 深度 {5} | 分數 {6}"
+
+msgid "label.performance.scene.empty.cancelled"
+msgstr "在排列任何項目之前掃描已取消。"
+
+msgid "label.performance.scene.empty.empty_scan"
+msgstr "找不到可掃描的已載入場景。"
+
+msgid "label.performance.scene.empty.initial"
+msgstr "執行場景掃描以排列最重的根物件、GameObject 與子樹。"
+
+msgid "label.performance.scene.empty.none"
+msgstr "此類別中沒有項目。"
+
+msgid "label.performance.scene.list.hint"
+msgstr "點擊某一列可選取並在場景中定位該物件。"
+
+msgid "label.performance.scene.none"
+msgstr "（無）"
+
+msgid "label.performance.scene.row.title"
+msgstr "{0}  |  場景：{1}"
+
+msgid "label.performance.scene.scope.active"
+msgstr "使用中的場景"
+
+msgid "label.performance.scene.scope.all"
+msgstr "所有已開啟的場景"
+
+msgid "label.performance.scene.status.cancelled"
+msgstr "場景掃描已取消；顯示的是部分統計結果。"
+
+msgid "label.performance.scene.status.cleared"
+msgstr "場景掃描結果已清除。"
+
+msgid "label.performance.scene.status.copied"
+msgstr "報告已複製到剪貼簿。"
+
+msgid "label.performance.scene.status.done"
+msgstr "場景掃描完成，耗時 {0:0.00} 秒。"
+
+msgid "label.performance.scene.status.empty"
+msgstr "找不到可掃描的已載入場景。"
+
+msgid "label.performance.scene.status.error"
+msgstr "場景掃描失敗；詳情請查看主控台。"
+
+msgid "label.performance.scene.status.report_missing"
+msgstr "複製報告前請先執行場景掃描。"
+
+msgid "label.performance.scene.status.stale"
+msgstr "掃描的物件已不存在；請重新執行掃描。"
+
+msgid "label.performance.scene.summary.cancelled"
+msgstr "掃描已取消（部分）；僅包含已完成場景的根物件。"
+
+msgid "label.performance.scene.summary.components"
+msgstr "元件：{0}（遺失指令碼：{1}）  |  Behaviour：{2}  |  MonoBehaviour：{3}"
+
+msgid "label.performance.scene.summary.empty"
+msgstr "找不到可掃描的已載入場景。"
+
+msgid "label.performance.scene.summary.initial"
+msgstr "尚未掃描場景。請選擇範圍並按「掃描已開啟的場景」。"
+
+msgid "label.performance.scene.summary.materials"
+msgstr "獨立材質：{0}  |  獨立貼圖：{1}"
+
+msgid "label.performance.scene.summary.meshes"
+msgstr "獨立網格：{0}  |  頂點：{1}  |  三角形：{2}"
+
+msgid "label.performance.scene.summary.objects"
+msgstr "GameObject：{0}（{1} 個在階層中啟用 / {2} 個未啟用）  |  根物件：{3}  |  最大深度：{4}"
+
+msgid "label.performance.scene.summary.others"
+msgstr "Animator：{0}  |  ParticleSystem：{1}  |  AudioSource：{2}  |  光源：{3}  |  攝影機：{4}  |  Canvas：{5}"
+
+msgid "label.performance.scene.summary.renderers"
+msgstr "渲染器：{0}  |  SkinnedMeshRenderer：{1}  |  MeshRenderer：{2}  |  MeshFilter：{3}"
+
+msgid "label.performance.scene.summary.scenes"
+msgstr "場景（{0}）：{1}"
+
+msgid "label.performance.scene.summary.title"
+msgstr "場景摘要"
+
+msgid "label.performance.scene.tab.objects"
+msgstr "最重的 GameObject"
+
+msgid "label.performance.scene.tab.roots"
+msgstr "最重的根"
+
+msgid "label.performance.scene.tab.subtrees"
+msgstr "最重的子樹"
+
+msgid "label.performance.scene.untitled"
+msgstr "（未命名）"
+
+msgid "label.performance.severity.critical"
+msgstr "HIGH"
+
+msgid "label.performance.severity.info"
+msgstr "INFO"
+
+msgid "label.performance.severity.warning"
+msgstr "WARN"
+
+msgid "label.performance.stall.clear"
+msgstr "清除尖峰"
+
+msgid "label.performance.stall.empty"
+msgstr "尚未記錄達到或超過閾值的間隔。"
+
+msgid "label.performance.stall.hint"
+msgstr "使用碼錶測量 EditorApplication.update tick 之間的間隔。它可以顯示編輯器何時停頓以及停頓時長，但不會指出是哪個外掛或資產導致的；請使用 Unity Profiler 歸因停頓。編輯器休眠、視窗失去焦點以及指令碼／網域重新載入也會影響間隔，歷程記錄會在網域重新載入時重設。"
+
+msgid "label.performance.stall.recent"
+msgstr "最近的停頓（最新在前）"
+
+msgid "label.performance.stall.row"
+msgstr "{0}  |  {1} ms  |  {2}"
+
+msgid "label.performance.stall.stats"
+msgstr "已記錄：{0}  |  >100 ms：{1}  |  >250 ms：{2}  |  >500 ms：{3}  |  最大：{4} ms  |  平均：{5} ms"
+
+msgid "label.performance.stall.status.paused"
+msgstr "監視：已暫停  |  顯示 >= {0} ms 的間隔"
+
+msgid "label.performance.stall.status.running"
+msgstr "監視：開啟  |  顯示 >= {0} ms 的間隔"
+
+msgid "label.performance.stall.tag.building"
+msgstr "建置中"
+
+msgid "label.performance.stall.tag.compiling"
+msgstr "編譯中"
+
+msgid "label.performance.stall.tag.idle"
+msgstr "閒置"
+
+msgid "label.performance.stall.tag.playing"
+msgstr "播放模式"
+
+msgid "label.performance.stall.tag.updating"
+msgstr "匯入中"
+
+msgid "label.performance.stall.threshold"
+msgstr "間隔閾值"
+
+msgid "label.performance.stall.threshold_option"
+msgstr "{0} ms"
+
+msgid "label.performance.stall.title"
+msgstr "主執行緒停頓監視器"
+
+msgid "label.performance.stall.toggle"
+msgstr "啟用監視"
+
+msgid "label.performance.tab.overview"
+msgstr "概覽"
+
+msgid "label.performance.tab.projects"
+msgstr "專案資產"
+
+msgid "label.performance.tab.scenes"
+msgstr "場景複雜度"
+
+msgid "label.performance.window.title"
+msgstr "效能診斷"
+
+msgid "label.script_browser.action.clear_search"
+msgstr "清除"
+
+msgid "label.script_browser.action.clear_search_tooltip"
+msgstr "清除搜尋查詢"
+
+msgid "label.script_browser.action.copy_path"
+msgstr "複製路徑"
+
+msgid "label.script_browser.action.copy_path_tooltip"
+msgstr "將資產路徑複製到剪貼簿"
+
+msgid "label.script_browser.action.copy_summary"
+msgstr "複製摘要"
+
+msgid "label.script_browser.action.copy_summary_tooltip"
+msgstr "將產生的摘要複製到剪貼簿"
+
+msgid "label.script_browser.action.open"
+msgstr "開啟"
+
+msgid "label.script_browser.action.open_tooltip"
+msgstr "在指令碼編輯器中開啟此指令碼"
+
+msgid "label.script_browser.action.ping"
+msgstr "定位"
+
+msgid "label.script_browser.action.ping_tooltip"
+msgstr "在 Project 視窗中選取並顯示此指令碼"
+
+msgid "label.script_browser.action.refresh"
+msgstr "重新掃描"
+
+msgid "label.script_browser.action.refresh_tooltip"
+msgstr "重新掃描 Assets/ 與 Packages/ 下的所有 .cs 指令碼"
+
+msgid "label.script_browser.detail.assembly"
+msgstr "組件"
+
+msgid "label.script_browser.detail.attributes"
+msgstr "屬性"
+
+msgid "label.script_browser.detail.defines"
+msgstr "前置處理器"
+
+msgid "label.script_browser.detail.kind"
+msgstr "種類"
+
+msgid "label.script_browser.detail.lines"
+msgstr "行數"
+
+msgid "label.script_browser.detail.match"
+msgstr "原始碼相符"
+
+msgid "label.script_browser.detail.match_format"
+msgstr "第 {0} 行：{1}"
+
+msgid "label.script_browser.detail.menu_items"
+msgstr "選單項目"
+
+msgid "label.script_browser.detail.methods_count"
+msgstr "公用方法（{0}）"
+
+msgid "label.script_browser.detail.more_format"
+msgstr "+{0} 項"
+
+msgid "label.script_browser.detail.namespace"
+msgstr "命名空間"
+
+msgid "label.script_browser.detail.namespace_global"
+msgstr "（全域）"
+
+msgid "label.script_browser.detail.no_types"
+msgstr "未解析到任何類型宣告。"
+
+msgid "label.script_browser.detail.none"
+msgstr "（無）"
+
+msgid "label.script_browser.detail.path"
+msgstr "路徑"
+
+msgid "label.script_browser.detail.placeholder"
+msgstr "選取一個指令碼以檢視其詳細資料。"
+
+msgid "label.script_browser.detail.source"
+msgstr "來源"
+
+msgid "label.script_browser.detail.summary"
+msgstr "功能說明"
+
+msgid "label.script_browser.detail.types"
+msgstr "類型"
+
+msgid "label.script_browser.detail.usings"
+msgstr "using 指示詞"
+
+msgid "label.script_browser.details.section"
+msgstr "詳細資料"
+
+msgid "label.script_browser.empty.initial"
+msgstr "尚未掃描指令碼。點擊「重新掃描」以掃描 Assets/ 與 Packages/。"
+
+msgid "label.script_browser.empty.no_results"
+msgstr "沒有符合目前資料夾與搜尋篩選條件的指令碼。"
+
+msgid "label.script_browser.empty.no_scripts"
+msgstr "在 Assets/ 或 Packages/ 下找不到任何 .cs 指令碼。"
+
+msgid "label.script_browser.folder.all_assets"
+msgstr "所有 Assets"
+
+msgid "label.script_browser.folder.all_packages"
+msgstr "所有 Packages"
+
+msgid "label.script_browser.folder.all_sources"
+msgstr "所有來源"
+
+msgid "label.script_browser.folder.section"
+msgstr "資料夾"
+
+msgid "label.script_browser.folder.tooltip"
+msgstr "{0}\n指令碼：{1} | 行數：{2}"
+
+msgid "label.script_browser.row.match_prefix"
+msgstr "相符：{0}"
+
+msgid "label.script_browser.scope.both"
+msgstr "兩者"
+
+msgid "label.script_browser.scope.hint"
+msgstr "Assets 與 Packages 分別列出。選擇範圍以篩選資料夾樹與指令碼清單。"
+
+msgid "label.script_browser.scope.label"
+msgstr "範圍"
+
+msgid "label.script_browser.scripts.section"
+msgstr "指令碼"
+
+msgid "label.script_browser.search.clear_tooltip"
+msgstr "清除搜尋文字"
+
+msgid "label.script_browser.search.tooltip"
+msgstr "在 Assets 與 Packages 中搜尋檔案名稱、路徑、命名空間、類型、基底類型、屬性、選單項目、摘要、方法與原始碼"
+
+msgid "label.script_browser.source.assets"
+msgstr "Assets"
+
+msgid "label.script_browser.source.packages"
+msgstr "Packages"
+
+msgid "label.script_browser.status.asset_missing"
+msgstr "無法從 AssetDatabase 載入指令碼資產。"
+
+msgid "label.script_browser.status.cancelled"
+msgstr "掃描已取消；顯示部分結果。"
+
+msgid "label.script_browser.status.collecting"
+msgstr "正在從 Assets/ 與 Packages/ 收集指令碼檔案..."
+
+msgid "label.script_browser.status.copied_path"
+msgstr "資產路徑已複製到剪貼簿。"
+
+msgid "label.script_browser.status.copied_summary"
+msgstr "摘要已複製到剪貼簿。"
+
+msgid "label.script_browser.status.done_format"
+msgstr "已掃描 {0} 個指令碼，耗時 {1:0.00} 秒。"
+
+msgid "label.script_browser.status.done_with_skips_format"
+msgstr "已掃描 {0} 個指令碼，耗時 {1:0.00} 秒（略過 {2} 個）。"
+
+msgid "label.script_browser.status.failed"
+msgstr "掃描失敗。詳情請查看主控台。"
+
+msgid "label.script_browser.status.scanning_file"
+msgstr "正在分析 {0}（{1}/{2}）"
+
+msgid "label.script_browser.summary.results_format"
+msgstr "顯示 {0} 個 / 共 {1} 個指令碼（Assets：{2} | Packages：{3}）"
+
+msgid "label.script_browser.summary.scan_format"
+msgstr "Assets：{0} 個指令碼，{1} 個資料夾，{2} 行 | Packages：{3} 個指令碼，{4} 個資料夾，{5} 行 | 總計：{6} 個指令碼，{7} 個資料夾，{8} 行"
+
+msgid "label.script_browser.window.title"
+msgstr "指令碼瀏覽器"
+

@@ -1834,5 +1834,1170 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.performance.action.clear
+    translate: Clear
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.action.copy_report
+    translate: Copy Report
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.animators.critical
+    translate: 'Scene has {0} Animators. Every Animator evaluates its controller in the editor; disable unused ones and avoid one controller per accessory.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.animators.warning
+    translate: 'Scene has {0} Animators. Check for unused or duplicate animators that can be disabled.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.behaviours
+    translate: 'Scene has {0} Behaviours (including MonoBehaviours and VRChat components). Many enabled components increase editor overhead and serialization time.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.depth
+    translate: 'Hierarchy depth reaches {0}. Deep hierarchies make transform updates and editing slower; flatten deep bone or accessory chains.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.materials
+    translate: 'Renderers use {0} unique materials. Many materials increase draw calls and editor memory; merge atlases and reuse materials.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.missing
+    translate: '{0} component slot(s) contain missing scripts. Remove or repair them; missing scripts spam warnings and slow scene operations.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.objects.critical
+    translate: 'Scene has {0} GameObjects. Very large hierarchies slow scene loading, hierarchy repaint and serialization. Disable or split unused outfits and accessories.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.objects.warning
+    translate: 'Scene has {0} GameObjects. Large hierarchies slow the Hierarchy window and scene view; consider splitting or removing unused groups.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.ok
+    translate: 'No threshold hints were triggered. If the editor still feels slow, check the Overview stalls and the Project Assets scan.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.renderers.critical
+    translate: 'Scene has {0} Renderers. Many renderers increase draw calls and editor scene overhead; combine meshes and share materials where possible.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.renderers.warning
+    translate: 'Scene has {0} Renderers. Check whether unused outfits or accessories can be disabled or removed.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.skinned.critical
+    translate: 'Scene has {0} SkinnedMeshRenderers. Each skinned mesh costs CPU and GPU time every frame; merge meshes, reduce blendshapes and hide unused outfits.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.skinned.warning
+    translate: 'Scene has {0} SkinnedMeshRenderers. Consider merging meshes and disabling unused outfits.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.textures
+    translate: 'Materials reference {0} unique textures. Oversized textures inflate memory and import time; check compression and resolution.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.triangles.critical
+    translate: 'Referenced meshes contain about {0} triangles. This is very heavy for a VRChat avatar and slows scene view and avatar loading.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.advice.triangles.warning
+    translate: 'Referenced meshes contain about {0} triangles. Check whether hidden or unused outfits still contribute meshes.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.help.intro
+    translate: 'Use this window when the editor feels slow: check the live overview and stalls first, then scan the open scenes and the project assets. Every heavy scan runs only when you press its button, shows a cancelable progress bar and can be copied as a text report.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.help.limits
+    translate: 'Limits: mesh counts are unique shared meshes referenced by MeshFilters and SkinnedMeshRenderers; triangles assume triangle topology. Material textures are counted from texture properties of unique materials. Files and folders are measured on disk and exclude .meta files. The stall monitor cannot attribute a stall to a specific plugin or asset and its history resets on a domain reload.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.help.overview
+    translate: 'Overview: CPU, working set, managed heap, GC counts and editor state refresh every 250 ms. A rising Mono heap or reserved memory with slow GC activity suggests managed allocations or domain reload churn.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.help.project
+    translate: 'Project Assets: counts scripts, prefabs, materials, textures, models, animations, shaders and audio separately for Assets/ and Packages/, and ranks the largest files and folders for each source. Oversized textures or models and duplicate packages bloat import time, memory and upload size.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.help.scenes
+    translate: 'Scene Complexity: scans loaded scenes without changing them. Huge hierarchies (thousands of GameObjects), many SkinnedMeshRenderers or Animators, deep transform trees and heavy material/texture counts make scene editing, avatar building and VRChat uploads slow. Click Heavy Roots to find oversized outfit or clothing roots, and Heaviest GameObjects or Subtrees to find groups that can be disabled, split or removed.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.help.stalls
+    translate: 'Stalls: gaps between editor update ticks show when the main thread froze. Gaps tagged Compiling or Importing point at script compilation, domain reloads or asset imports; gaps tagged Idle with a large duration often come from window focus loss, a dialog or a long editor operation. Enable the Unity Profiler (and Deep Profile only if needed) to see which calls caused a stall.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.help.title
+    translate: How to use / What to look for
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.help.vrchat
+    translate: 'For VRChat avatars: reduce SkinnedMeshRenderers by merging outfits, cut unused blendshapes and materials, avoid one Animator per accessory, hide unused clothing groups, compress oversized textures and remove unused assets from the project. The scene triangles and memory values are load estimates, not runtime VRChat performance guarantees.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.hint
+    translate: Refreshes every 250 ms. Memory values come from the Unity Profiler and the editor process.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.allocated
+    translate: Allocated memory
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.allocated.tip
+    translate: Native memory Unity is using divided by the memory it has reserved.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.cpu
+    translate: CPU usage
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.cpu.tip
+    translate: 'Editor process CPU time over the last refresh interval, divided by all logical cores.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.gc
+    translate: GC collections
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.gc.tip
+    translate: 'Cumulative GC.CollectionCount for generations 0, 1 and 2; the Gen0 rate is per second since the last refresh.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.mono
+    translate: Mono used / heap
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.mono.tip
+    translate: Managed heap in use divided by the managed heap size.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.private_memory
+    translate: Private memory
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.private_memory.tip
+    translate: Private bytes committed by the Unity Editor process.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.reserved
+    translate: Reserved memory
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.reserved.tip
+    translate: 'Native memory Unity has reserved, compared with total system memory.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.scene
+    translate: Active scene
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.scene.tip
+    translate: 'Name, root count and loaded scene count of the active scene. Object totals are collected only by the scene scan.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.state
+    translate: Editor state
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.state.tip
+    translate: 'Current editor activity: compiling, importing, building, play mode or idle.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.working_set
+    translate: Working set
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.metric.working_set.tip
+    translate: Operating system working set of the Unity Editor process. Shows n/a when the counter is unavailable.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.scene.value
+    translate: '{0}  |  {1} roots  |  {2} loaded scene(s)'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.state.building
+    translate: Building player
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.state.compiling
+    translate: Compiling / reloading scripts
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.state.idle
+    translate: Idle
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.state.paused
+    translate: Play mode (paused)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.state.playing
+    translate: Play mode
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.state.updating
+    translate: Importing / updating assets
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.title
+    translate: Live Editor Overview
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.value.allocated
+    translate: '{0} MB / {1} MB'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.value.cpu
+    translate: '{0}%'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.value.gc
+    translate: 'Gen0: {0} (+{1}/s)  |  Gen1: {2}  |  Gen2: {3}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.value.mono
+    translate: '{0} MB / {1} MB'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.value.na
+    translate: n/a
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.value.private
+    translate: '{0} MB'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.value.reserved
+    translate: '{0} MB / {1} MB'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.value.working_set
+    translate: '{0} MB{1}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.live.value.working_set_total
+    translate: ' / {0} MB'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.progress.project
+    translate: 'Scanning: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.progress.project.preparing
+    translate: Preparing asset list...
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.progress.project.title
+    translate: Performance Diagnostics - Project Asset Scan
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.progress.scene
+    translate: 'Scanning scene {0}: {1}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.progress.scene.title
+    translate: Performance Diagnostics - Scene Scan
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.action.scan
+    translate: Scan Project Assets
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.animations
+    translate: Animations / controllers
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.audio
+    translate: Audio
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.fonts
+    translate: Fonts
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.materials
+    translate: Materials
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.models
+    translate: Models / meshes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.other
+    translate: Other assets
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.prefabs
+    translate: Prefabs
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.scenes
+    translate: Scenes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.scripts
+    translate: Scripts (.cs)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.shaders
+    translate: Shaders
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.cat.textures
+    translate: Textures
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.category_line
+    translate: '{0}: {1} files | {2}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.empty.folders_none
+    translate: No folders were found for this source.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.empty.initial
+    translate: Run a project asset scan to list the largest files and folders.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.empty.none
+    translate: No entries were collected.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.list.hint
+    translate: Click a row to select and ping the asset or folder.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.package_category_line
+    translate: 'Packages - {0}: {1} files | {2}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.status.cancelled
+    translate: Project asset scan cancelled; partial totals are shown.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.status.cleared
+    translate: Project asset scan results cleared.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.status.copied
+    translate: Report copied to clipboard.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.status.done
+    translate: 'Project asset scan complete in {0:0.00} s.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.status.error
+    translate: Project asset scan failed; see the Console for details.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.status.missing
+    translate: The asset could not be loaded; it may have been moved or deleted since the scan.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.status.report_missing
+    translate: Run a project asset scan before copying the report.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.summary.cancelled
+    translate: Scan was cancelled; totals are partial.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.summary.initial
+    translate: No project asset scan yet. Press Scan Project Assets.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.summary.note
+    translate: Sizes are read from disk and exclude .meta files. Assets/ and Packages/ are measured separately; folder sizes include all subfolders.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.summary.packages
+    translate: 'Packages: {0} files | {1}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.summary.title
+    translate: Project Assets Summary
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.summary.total
+    translate: 'Assets folder: {0} files | {1}  (scan {2:0.00} s)'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.tab.asset_files
+    translate: Assets Files (20)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.tab.asset_folders
+    translate: Assets Folders (15)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.tab.package_files
+    translate: Packages Files (20)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.project.tab.package_folders
+    translate: Packages Folders (15)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.report.generated
+    translate: 'Generated: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.report.none
+    translate: (none)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.report.scene.advice
+    translate: 'Hints:'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.report.scene.scope
+    translate: 'Scene scope: {0} | elapsed: {1:0.00} s'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.report.title
+    translate: Performance Diagnostics Report
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.action.scan
+    translate: Scan Open Scenes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.advice.cancelled
+    translate: Run a complete scan to see threshold hints.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.advice.initial
+    translate: Threshold hints appear after a scan.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.advice.score_hint
+    translate: Score = objects + components + renderers x5 + skinned x10 + triangles/1000 (roots add materials x2). Higher is heavier.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.advice.title
+    translate: 'Hints & Thresholds'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.detail.object
+    translate: '{0} components | {1} renderers ({2} skinned) | {3} triangles | {4} children | subtree {5} objects | score {6}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.detail.root
+    translate: '{0} objects | {1} components | {2} renderers ({3} skinned) | {4} triangles | {5} materials | depth {6} | score {7}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.detail.subtree
+    translate: '{0} objects | {1} components | {2} renderers ({3} skinned) | {4} triangles | depth {5} | score {6}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.empty.cancelled
+    translate: Scan was cancelled before any entries were ranked.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.empty.empty_scan
+    translate: No loaded scenes were found to scan.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.empty.initial
+    translate: 'Run a scene scan to rank the heaviest roots, GameObjects and subtrees.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.empty.none
+    translate: No entries in this category.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.list.hint
+    translate: Click a row to select and ping the object in the scene.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.none
+    translate: (none)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.row.title
+    translate: '{0}  |  scene: {1}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.scope.active
+    translate: Active scene
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.scope.all
+    translate: All open scenes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.status.cancelled
+    translate: Scene scan cancelled; partial totals are shown.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.status.cleared
+    translate: Scene scan results cleared.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.status.copied
+    translate: Report copied to clipboard.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.status.done
+    translate: 'Scene scan complete in {0:0.00} s.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.status.empty
+    translate: No loaded scenes were found to scan.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.status.error
+    translate: Scene scan failed; see the Console for details.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.status.report_missing
+    translate: Run a scene scan before copying the report.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.status.stale
+    translate: The scanned object no longer exists; run the scan again.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.cancelled
+    translate: Scan was cancelled (partial); only completed scene roots are included.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.components
+    translate: 'Components: {0}  (missing scripts: {1})  |  Behaviours: {2}  |  MonoBehaviours: {3}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.empty
+    translate: No loaded scenes were found to scan.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.initial
+    translate: No scene scan yet. Choose a scope and press Scan Open Scenes.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.materials
+    translate: 'Unique materials: {0}  |  Unique textures: {1}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.meshes
+    translate: 'Unique meshes: {0}  |  Vertices: {1}  |  Triangles: {2}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.objects
+    translate: 'GameObjects: {0}  ({1} active in hierarchy / {2} inactive)  |  Roots: {3}  |  Max depth: {4}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.others
+    translate: 'Animators: {0}  |  ParticleSystems: {1}  |  AudioSources: {2}  |  Lights: {3}  |  Cameras: {4}  |  Canvases: {5}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.renderers
+    translate: 'Renderers: {0}  |  SkinnedMeshRenderers: {1}  |  MeshRenderers: {2}  |  MeshFilters: {3}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.scenes
+    translate: 'Scenes ({0}): {1}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.summary.title
+    translate: Scene Summary
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.tab.objects
+    translate: Heaviest GameObjects
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.tab.roots
+    translate: Heaviest Roots
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.tab.subtrees
+    translate: Heaviest Subtrees
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.scene.untitled
+    translate: (untitled)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.severity.critical
+    translate: HIGH
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.severity.info
+    translate: INFO
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.severity.warning
+    translate: WARN
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.clear
+    translate: Clear Spikes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.empty
+    translate: No gaps at or above the threshold have been recorded yet.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.hint
+    translate: 'Measures gaps between EditorApplication.update ticks with a stopwatch. It shows when and how long the editor stalled, not which plugin or asset caused it; use the Unity Profiler to attribute a stall. Editor sleep, window focus loss and script/domain reloads also affect gaps, and history resets on a domain reload.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.recent
+    translate: Recent Stalls (newest first)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.row
+    translate: '{0}  |  {1} ms  |  {2}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.stats
+    translate: 'Recorded: {0}  |  >100 ms: {1}  |  >250 ms: {2}  |  >500 ms: {3}  |  max: {4} ms  |  avg: {5} ms'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.status.paused
+    translate: 'Monitoring: PAUSED  |  showing gaps >= {0} ms'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.status.running
+    translate: 'Monitoring: ON  |  showing gaps >= {0} ms'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.tag.building
+    translate: Building
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.tag.compiling
+    translate: Compiling
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.tag.idle
+    translate: Idle
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.tag.playing
+    translate: Play mode
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.tag.updating
+    translate: Importing
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.threshold
+    translate: Gap threshold
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.threshold_option
+    translate: '{0} ms'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.title
+    translate: Main-Thread Stall Monitor
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.stall.toggle
+    translate: Monitor enabled
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.tab.overview
+    translate: Overview
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.tab.projects
+    translate: Project Assets
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.tab.scenes
+    translate: Scene Complexity
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.performance.window.title
+    translate: Performance Diagnostics
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.clear_search
+    translate: Clear
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.clear_search_tooltip
+    translate: Clear the search query
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.copy_path
+    translate: Copy Path
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.copy_path_tooltip
+    translate: Copy the asset path to the clipboard
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.copy_summary
+    translate: Copy Summary
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.copy_summary_tooltip
+    translate: Copy the generated summary to the clipboard
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.open
+    translate: Open
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.open_tooltip
+    translate: Open this script in the script editor
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.ping
+    translate: Ping
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.ping_tooltip
+    translate: Select and reveal this script in the Project window
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.refresh
+    translate: Rescan
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.action.refresh_tooltip
+    translate: Rescan all .cs scripts under Assets/ and Packages/
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.assembly
+    translate: Assembly
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.attributes
+    translate: Attributes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.defines
+    translate: Preprocessor
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.kind
+    translate: Kind
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.lines
+    translate: Lines
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.match
+    translate: Source match
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.match_format
+    translate: 'Line {0}: {1}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.menu_items
+    translate: Menu Items
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.methods_count
+    translate: 'Public methods ({0})'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.more_format
+    translate: '+{0} more'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.namespace
+    translate: Namespace
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.namespace_global
+    translate: (global)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.no_types
+    translate: No type declarations were parsed.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.none
+    translate: (none)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.path
+    translate: Path
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.placeholder
+    translate: Select a script to view its details.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.source
+    translate: Source
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.summary
+    translate: What it does
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.types
+    translate: Types
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.detail.usings
+    translate: Usings
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.details.section
+    translate: Details
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.empty.initial
+    translate: No scripts scanned yet. Click Rescan to scan Assets/ and Packages/.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.empty.no_results
+    translate: No scripts match the current folder and search filters.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.empty.no_scripts
+    translate: No .cs scripts were found under Assets/ or Packages/.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.folder.all_assets
+    translate: All Assets
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.folder.all_packages
+    translate: All Packages
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.folder.all_sources
+    translate: All Sources
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.folder.section
+    translate: Folders
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.folder.tooltip
+    translate: "{0}\nScripts: {1} | Lines: {2}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.row.match_prefix
+    translate: 'Match: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.scope.both
+    translate: Both
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.scope.hint
+    translate: Assets and Packages are listed separately. Choose a scope to filter the folder tree and script list.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.scope.label
+    translate: Scope
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.scripts.section
+    translate: Scripts
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.search.clear_tooltip
+    translate: Clear search text
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.search.tooltip
+    translate: 'Search file name, path, namespace, type, base type, attribute, menu item, summary, method and source code in Assets and Packages'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.source.assets
+    translate: Assets
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.source.packages
+    translate: Packages
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.status.asset_missing
+    translate: The script asset could not be loaded from the AssetDatabase.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.status.cancelled
+    translate: Scan cancelled; showing partial results.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.status.collecting
+    translate: Collecting script files from Assets/ and Packages/...
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.status.copied_path
+    translate: Asset path copied to clipboard.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.status.copied_summary
+    translate: Summary copied to clipboard.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.status.done_format
+    translate: 'Scanned {0} scripts in {1:0.00} s.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.status.done_with_skips_format
+    translate: 'Scanned {0} scripts in {1:0.00} s ({2} skipped).'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.status.failed
+    translate: Scan failed. See the Console for details.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.status.scanning_file
+    translate: 'Analyzing {0} ({1}/{2})'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.summary.results_format
+    translate: '{0} shown / {1} scripts (Assets: {2} | Packages: {3})'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.summary.scan_format
+    translate: 'Assets: {0} scripts, {1} folders, {2} lines | Packages: {3} scripts, {4} folders, {5} lines | Total: {6} scripts, {7} folders, {8} lines'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.script_browser.window.title
+    translate: Script Browser
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 6e72198484143e7449ee76937982b4cc, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 220dc13c173d4294c93efe037715c538, type: 3}
