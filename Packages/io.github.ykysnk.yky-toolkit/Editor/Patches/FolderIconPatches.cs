@@ -12,9 +12,10 @@ using Object = UnityEngine.Object;
 namespace io.github.ykysnk.ykyToolkit.Editor.Patches
 {
     /// <summary>
-    ///     Makes the Project window draw the folder icons assigned through <see cref="FolderIconStore" />. Unity has no
-    ///     API for folder icons, so the icon getters of the asset grid/list (<c>FilterResult.icon</c>) and the two asset
-    ///     tree views are patched; non-folder entries keep their original icon.
+    ///     Makes the Project window draw the folder icons assigned through <see cref="FolderIconStore" /> and the real
+    ///     generated image of the toolkit's texture containers instead of Unity's generic ScriptedImporter icon. Unity has
+    ///     no API for either, so the icon getters of the asset grid/list (<c>FilterResult.icon</c>) and the two asset tree
+    ///     views are patched; other entries keep their original icon.
     /// </summary>
     internal sealed class FolderIconPatches : PatchLoader<FolderIconPatches>
     {
@@ -54,18 +55,30 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
                     if (__instance == null) return;
 
                     Texture2D? icon = null;
+                    string? guid = null;
                     try
                     {
-                        if (GuidProperty?.GetValue(__instance) is string guid && !string.IsNullOrEmpty(guid))
-                            icon = FolderIconStore.GetIcon(guid);
+                        guid = GuidProperty?.GetValue(__instance) as string;
+                        if (!string.IsNullOrEmpty(guid)) icon = FolderIconStore.GetIcon(guid!);
                     }
                     catch
                     {
                         // Fall back to the instance id below.
                     }
 
-                    if (icon == null && InstanceIdField?.GetValue(__instance) is int instanceId)
-                        icon = FolderIconStore.GetIconForInstance(instanceId);
+                    int instanceId = 0;
+                    try
+                    {
+                        if (InstanceIdField?.GetValue(__instance) is int id) instanceId = id;
+                    }
+                    catch
+                    {
+                        // No instance id available.
+                    }
+
+                    if (icon == null && instanceId != 0) icon = FolderIconStore.GetIconForInstance(instanceId);
+                    if (icon == null && !string.IsNullOrEmpty(guid)) icon = ProjectAssetPreviews.GetPreview(guid);
+                    if (icon == null && instanceId != 0) icon = ProjectAssetPreviews.GetPreviewForInstance(instanceId);
 
                     if (icon != null) __result = icon;
                 }
@@ -99,6 +112,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
             {
                 if (item == null) return;
                 if (FolderIconStore.GetIconForInstance(item.id) is { } icon) __result = icon;
+                else if (ProjectAssetPreviews.GetPreviewForInstance(item.id) is { } preview) __result = preview;
             }
         }
     }
