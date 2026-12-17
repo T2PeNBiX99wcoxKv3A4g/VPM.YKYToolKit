@@ -210,7 +210,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static bool ValidateOpenFromContext() =>
             Selection.objects.Any(o => o is DefaultAsset && AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(o)));
 
-        [MenuItem("Tools/YKYToolkit/Folder Icon", false, Util.Three3)]
+        [MenuItem("Tools/YKYToolkit/Folder Icon", false, Util.Three)]
         private static void OpenFromTools()
         {
             var selected = Selection.activeObject as DefaultAsset;
