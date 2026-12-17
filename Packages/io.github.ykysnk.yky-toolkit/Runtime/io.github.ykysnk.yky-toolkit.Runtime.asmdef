@@ -1,7 +1,9 @@
 {
   "name": "io.github.ykysnk.yky-toolkit.Runtime",
   "rootNamespace": "io.github.ykysnk.ykyToolkit",
-  "references": [],
+  "references": [
+    "io.github.ykysnk.utils"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

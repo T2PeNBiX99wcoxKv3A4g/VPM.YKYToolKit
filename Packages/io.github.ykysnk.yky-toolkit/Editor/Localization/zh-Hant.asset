@@ -2976,5 +2976,765 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.hint.avatar_name_empty
+    translate: "\u865B\u64EC\u5F62\u8C61\u540D\u7A31\u70BA\u7A7A\u3002\u5C07\u4F7F\u7528 GameObject \u540D\u7A31 '{0}'\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.style.unknown
+    translate: "\uFF08\u672A\u77E5\uFF09{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.content_warnings.count
+    translate: "\u5DF2\u9078\u64C7 {0}/5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.vrchat_tags.count
+    translate: "{0} \u500B\u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.asset_path
+    translate: "\u8CC7\u7522\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.warning.avatar_root
+    translate: "\u8ACB\u5C07\u6B64\u5143\u4EF6\u9644\u52A0\u5230\u5E36\u6709 VRCAvatarDescriptor \u7684\u865B\u64EC\u5F62\u8C61\u6839\u7269\u4EF6\u4E0A\u3002\u90E8\u5206\u4E0A\u50B3\u529F\u80FD\u8981\u6C42\u8A72\u63CF\u8FF0\u5143\u4F4D\u65BC\u540C\u4E00 GameObject \u4E0A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.avatar_name
+    translate: "\u865B\u64EC\u5F62\u8C61\u540D\u7A31"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.visibility.private
+    translate: "\u79C1\u4EBA"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.visibility.public
+    translate: "\u516C\u958B"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.visibility
+    translate: "\u53EF\u898B\u6027"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.style.secondary_hint
+    translate: "\u8ACB\u5148\u9078\u64C7\u4E3B\u6A23\u5F0F\uFF0C\u624D\u80FD\u9078\u64C7\u6B21\u6A23\u5F0F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.style.refresh
+    translate: "\u91CD\u65B0\u6574\u7406\u6A23\u5F0F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.style.loading
+    translate: "\u6B63\u5728\u8F09\u5165 VRChat \u865B\u64EC\u5F62\u8C61\u6A23\u5F0F..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.style.not_specified
+    translate: "\u672A\u6307\u5B9A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.content_warnings
+    translate: "\u5167\u5BB9\u8B66\u544A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.content_warnings.help
+    translate: "\u5167\u5BB9\u8B66\u544A\u6A19\u7C64\u6703\u96A8\u865B\u64EC\u5F62\u8C61\u4E2D\u7E7C\u8CC7\u6599\u4E00\u4F75\u4E0A\u50B3\u5230 VRChat\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.vrchat_tags
+    translate: "VRChat \u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.vrchat_tags.help
+    translate: "\u4F5C\u8005\u6A19\u7C64\u6703\u4EE5 author_tag_<name> \u7684\u5F62\u5F0F\u4E0A\u50B3\u5230 VRChat\u3002\u7A7A\u683C\u6703\u8F49\u63DB\u70BA\u5E95\u7DDA\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.remove
+    translate: "\u79FB\u9664"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.add
+    translate: "\u65B0\u589E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.project_tags
+    translate: "\u5C08\u6848\u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.project_tags.help
+    translate: "\u5C08\u6848\u6A19\u7C64\u662F\u5132\u5B58\u5728\u6B64\u5C08\u6848\u4E2D\u7684\u672C\u6A5F\u5206\u985E\u3002\u5B83\u5011\u7528\u65BC\u7BE9\u9078\u6279\u6B21\u4E0A\u50B3\u5668\uFF0C\u4E0D\u6703\u4E0A\u50B3\u5230 VRChat\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.project_tags.assigned
+    translate: "\u6B64\u865B\u64EC\u5F62\u8C61\u4E0A\u7684\u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.project_tags.available
+    translate: "\u5C08\u6848\u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.project_tags.none_available
+    translate: "\u6240\u6709\u5C08\u6848\u6A19\u7C64\u5747\u5DF2\u5206\u914D\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.project_tags.none
+    translate: "\u5C1A\u7121\u5C08\u6848\u6A19\u7C64\u3002\u8ACB\u5728\u4E0B\u65B9\u65B0\u589E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.project_tags.add
+    translate: "\u65B0\u589E\u5C08\u6848\u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.description
+    translate: "\u63CF\u8FF0"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail
+    translate: "\u7E2E\u5716"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.none
+    translate: "\u7121\u7E2E\u5716"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.no_asset
+    translate: "\u672A\u4F5C\u70BA\u5C08\u6848\u8CC7\u7522\u5132\u5B58"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.select_image
+    translate: "\u9078\u64C7\u5716\u7247..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.capture
+    translate: "\u5728\u5834\u666F\u4E2D\u64F7\u53D6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.capture_failed
+    translate: "\u64F7\u53D6\u7E2E\u5716\u5931\u6557\u3002\u8ACB\u6AA2\u67E5\u64F7\u53D6\u76F8\u6A5F\uFF0C\u4E26\u67E5\u770B Console \u77AD\u89E3\u8A73\u60C5\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.clear
+    translate: "\u6E05\u9664"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.camera_required
+    translate: "\u64F7\u53D6\u524D\u8ACB\u6307\u6D3E\u64F7\u53D6\u76F8\u6A5F\uFF0C\u6216\u5728\u865B\u64EC\u5F62\u8C61\u4E0B\u5EFA\u7ACB\u4E00\u500B\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.camera
+    translate: "\u64F7\u53D6\u76F8\u6A5F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.create_camera
+    translate: "\u5728\u865B\u64EC\u5F62\u8C61\u4E0B\u5EFA\u7ACB\u76F8\u6A5F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.camera_note
+    translate: "\u64F7\u53D6\u76F8\u6A5F\u7684 Transform \u8207\u80CC\u666F/\u5F8C\u88FD\u9078\u9805\u6703\u96A8\u6B64\u5143\u4EF6\u5132\u5B58\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.select_dialog_title
+    translate: "\u9078\u64C7\u7E2E\u5716\u5716\u7247"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.import_failed
+    translate: "\u532F\u5165\u6240\u9078\u5716\u7247\u5931\u6557\u3002\u8ACB\u67E5\u770B Console \u77AD\u89E3\u8A73\u60C5\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode
+    translate: "\u8ACB\u5728\u9810\u88FD\u9AD4\u6A21\u5F0F\u4E2D\u958B\u555F\u9810\u88FD\u9AD4\u4EE5\u65B0\u589E\u64F7\u53D6\u76F8\u6A5F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.fill_background
+    translate: "\u586B\u6EFF\u80CC\u666F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.background_color
+    translate: "\u80CC\u666F\u8272\u5F69"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.use_post_processing
+    translate: "\u4F7F\u7528\u5F8C\u88FD"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.primary_style
+    translate: "\u4E3B\u6A23\u5F0F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.secondary_style
+    translate: "\u6B21\u6A23\u5F0F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.all_count
+    translate: "\u6240\u6709\u865B\u64EC\u5F62\u8C61 ({0})"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tag_added
+    translate: "\u5DF2\u65B0\u589E\u5C08\u6848\u6A19\u7C64 '{0}'\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tag_add_failed
+    translate: "\u7121\u6CD5\u65B0\u589E\u5C08\u6848\u6A19\u7C64 '{0}'\uFF1A{1}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tag_removed
+    translate: "\u5DF2\u79FB\u9664\u5C08\u6848\u6A19\u7C64 '{0}'\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tag_remove_failed
+    translate: "\u7121\u6CD5\u79FB\u9664\u5C08\u6848\u6A19\u7C64 '{0}'\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.refreshed
+    translate: "\u5DF2\u6383\u63CF\u5C08\u6848\uFF1A\u8A3B\u518A\u4E86 {0} \u500B\u865B\u64EC\u5F62\u8C61\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.refresh_failed
+    translate: "\u5C08\u6848\u6383\u63CF\u5931\u6557\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.registry_failed
+    translate: "\u7121\u6CD5\u8F09\u5165\u865B\u64EC\u5F62\u8C61\u767B\u9304\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.tag_count
+    translate: '{0} ({1})'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.summary
+    translate: "{0} \u500B\u865B\u64EC\u5F62\u8C61\uFF08\u5F9E {1} \u500B\u4E2D\u7BE9\u9078\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.summary_tag
+    translate: " \xB7 \u6A19\u7C64\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.summary_search
+    translate: " \xB7 \u641C\u5C0B\uFF1A\"{0}\""
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.detail.tags
+    translate: "\u5C08\u6848\u6A19\u7C64\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.asset_not_found
+    translate: "\u627E\u4E0D\u5230\u8CC7\u7522\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.entry_removed
+    translate: "\u5DF2\u5F9E\u865B\u64EC\u5F62\u8C61\u6E05\u55AE\u4E2D\u79FB\u9664 '{0}'\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.entry_remove_failed
+    translate: "\u7121\u6CD5\u79FB\u9664 '{0}'\uFF1A{1}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.row.scene_path
+    translate: "{0} \xB7 {1}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.start
+    translate: "\u4E0A\u50B3 {0} \u500B\u865B\u64EC\u5F62\u8C61"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.targets.unsupported_tooltip
+    translate: "\u672A\u5B89\u88DD {0} \u7684\u5EFA\u7F6E\u652F\u63F4\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.start_failed
+    translate: "\u7121\u6CD5\u958B\u59CB\u4E0A\u50B3\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.cancel_failed
+    translate: "\u7121\u6CD5\u53D6\u6D88\u4E0A\u50B3\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.result.item_title
+    translate: "{0} \xB7 {1}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.result.blueprint
+    translate: 'Blueprint: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.results.summary
+    translate: "\u7D50\u679C\uFF1A{0} \u500B\u6210\u529F\uFF0C{1} \u500B\u5931\u6557\uFF0C{2} \u500B\u7565\u904E\uFF0C{3} \u500B\u5DF2\u53D6\u6D88"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.log.generated
+    translate: "\u7522\u751F\u6642\u9593\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.log.blueprint_suffix
+    translate: ' - Blueprint: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.log.line_success
+    translate: "[\u6210\u529F] {0} ({1}){2}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.log.line_cancelled
+    translate: "[\u5DF2\u53D6\u6D88] {0} ({1}){2}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.log.line_skipped
+    translate: "[\u5DF2\u7565\u904E] {0} ({1}){2}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.log.line_failed
+    translate: "[\u5931\u6557] {0} ({1})\uFF1A{2}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.build_target
+    translate: "\u76EE\u524D\u5EFA\u7F6E\u76EE\u6A19\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.warning.active_platform_unsupported
+    translate: "\u76EE\u524D\u5EFA\u7F6E\u76EE\u6A19 {0} \u4E0D\u53D7\u652F\u63F4\u3002\u8ACB\u5B89\u88DD\u5176\u5EFA\u7F6E\u652F\u63F4\u6A21\u7D44\u6216\u5207\u63DB\u5E73\u53F0\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.progress.count
+    translate: '{0} / {1}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.progress.current
+    translate: "{0} \xB7 {1}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.start_with_platforms
+    translate: "\u4E0A\u50B3 {0} \u500B\u865B\u64EC\u5F62\u8C61 \xB7 {1}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.window.title
+    translate: "\u865B\u64EC\u5F62\u8C61\u6279\u6B21\u4E0A\u50B3\u5668"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.refresh
+    translate: "\u91CD\u65B0\u6574\u7406"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.refresh_tooltip
+    translate: "\u6383\u63CF\u5C08\u6848\u4E2D\u7684 Avatar Upload Settings \u5143\u4EF6\u4E26\u91CD\u65B0\u8F09\u5165\u5DF2\u8A3B\u518A\u7684\u865B\u64EC\u5F62\u8C61"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.tag_label
+    translate: "\u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.search_tooltip
+    translate: "\u4F9D\u540D\u7A31\u3001\u8DEF\u5F91\u6216\u5C08\u6848\u6A19\u7C64\u641C\u5C0B\u865B\u64EC\u5F62\u8C61"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.search_clear_tooltip
+    translate: "\u6E05\u9664\u641C\u5C0B\u6587\u5B57"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.new_tooltip
+    translate: "\u65B0\u5C08\u6848\u6A19\u7C64\uFF08\u7531\u6B64\u5C08\u6848\u4E2D\u7684\u6240\u6709\u865B\u64EC\u5F62\u8C61\u5171\u7528\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.add
+    translate: "\u65B0\u589E\u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.add_tooltip
+    translate: "\u5C07\u6B64\u5C08\u6848\u6A19\u7C64\u65B0\u589E\u5230\u767B\u9304"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.remove
+    translate: "\u79FB\u9664\u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.remove_tooltip
+    translate: "\u5F9E\u767B\u9304\u548C\u6240\u6709\u865B\u64EC\u5F62\u8C61\u4E2D\u79FB\u9664\u6240\u9078\u5C08\u6848\u6A19\u7C64"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tag_empty
+    translate: "\u8ACB\u5148\u8F38\u5165\u6A19\u7C64\u540D\u7A31\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.empty.none
+    translate: "\u5C1A\u7121\u5DF2\u8A3B\u518A\u7684\u865B\u64EC\u5F62\u8C61\u3002\u8ACB\u5C07 Avatar Upload Settings \u9644\u52A0\u5230\u865B\u64EC\u5F62\u8C61\u6839\u7269\u4EF6\uFF0C\u7136\u5F8C\u9EDE\u64CA\u300C\u91CD\u65B0\u6574\u7406\u300D\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.empty.filtered
+    translate: "\u6C92\u6709\u7B26\u5408\u76EE\u524D\u6A19\u7C64\u7BE9\u9078\u6216\u641C\u5C0B\u7684\u865B\u64EC\u5F62\u8C61\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.detail.ping
+    translate: "\u5B9A\u4F4D"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.detail.ping_tooltip
+    translate: "\u5728 Project \u8996\u7A97\u4E2D\u9078\u53D6\u4E26\u986F\u793A\u865B\u64EC\u5F62\u8C61\u8CC7\u7522"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.detail.remove
+    translate: "\u5F9E\u6E05\u55AE\u4E2D\u79FB\u9664"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.detail.remove_tooltip
+    translate: "\u5C07\u6B64\u865B\u64EC\u5F62\u8C61\u5F9E\u767B\u9304\u6E05\u55AE\u4E2D\u79FB\u9664\uFF1B\u8CC7\u7522\u4E0D\u6703\u88AB\u522A\u9664\uFF0C\u53EA\u8981\u5143\u4EF6\u4ECD\u5B58\u5728\uFF0C\u91CD\u65B0\u6574\u7406\u6642\u6703\u518D\u6B21\u627E\u5230\u5B83"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.detail.none.title
+    translate: "\u672A\u9078\u64C7\u865B\u64EC\u5F62\u8C61"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.detail.none.hint
+    translate: "\u8ACB\u5728\u6E05\u55AE\u4E2D\u9078\u64C7\u4E00\u500B\u865B\u64EC\u5F62\u8C61\u4EE5\u6AA2\u8996\u5176\u8A73\u7D30\u8CC7\u8A0A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.detail.tags_none
+    translate: "\u5C08\u6848\u6A19\u7C64\uFF1A\uFF08\u7121\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.row.unnamed
+    translate: "\u672A\u547D\u540D\u865B\u64EC\u5F62\u8C61"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.detail.no_path
+    translate: "\uFF08\u7121\u8CC7\u7522\u8DEF\u5F91\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.badge.scene
+    translate: "\u5834\u666F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.badge.prefab
+    translate: "\u9810\u88FD\u9AD4"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.targets.hint
+    translate: "\u5DF2\u505C\u7528\u7684\u5E73\u53F0\u672A\u5B89\u88DD Unity \u5EFA\u7F6E\u652F\u63F4\u6A21\u7D44\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.continue_on_error
+    translate: "\u767C\u751F\u932F\u8AA4\u6642\u7E7C\u7E8C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.continue_on_error_tooltip
+    translate: "\u7576\u4E00\u500B\u865B\u64EC\u5F62\u8C61\u4E0A\u50B3\u5931\u6557\u6642\uFF0C\u7E7C\u7E8C\u4E0A\u50B3\u5176\u9918\u865B\u64EC\u5F62\u8C61"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.rollback_platform
+    translate: "\u9084\u539F\u5EFA\u7F6E\u5E73\u53F0"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.rollback_platform_tooltip
+    translate: "\u6279\u6B21\u5B8C\u6210\u5F8C\u9084\u539F\u539F\u672C\u7684\u76EE\u524D\u5EFA\u7F6E\u76EE\u6A19\u5E73\u53F0"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.retry_tooltip
+    translate: "\u4E0A\u50B3\u5931\u6557\u7684\u865B\u64EC\u5F62\u8C61\u7684\u91CD\u8A66\u6B21\u6578\uFF080-10\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.delay_tooltip
+    translate: "\u4E0A\u50B3\u8207\u91CD\u8A66\u4E4B\u9593\u7684\u5EF6\u9072\u79D2\u6578"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.cancel
+    translate: "\u53D6\u6D88"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.cancel_tooltip
+    translate: "\u8981\u6C42\u53D6\u6D88\u6B63\u5728\u57F7\u884C\u7684\u6279\u6B21\u4E0A\u50B3"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.targets.windows
+    translate: Windows
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.targets.android
+    translate: Android
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.targets.ios
+    translate: iOS
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.results.copy
+    translate: "\u8907\u88FD\u8A18\u9304"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.results.copy_tooltip
+    translate: "\u5C07\u4E0A\u50B3\u7D50\u679C\u8907\u88FD\u5230\u526A\u8CBC\u7C3F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.results.empty
+    translate: "\u4E0A\u50B3\u7D50\u679C\u5C07\u986F\u793A\u5728\u9019\u88E1\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.result.unknown_error
+    translate: "\u672A\u77E5\u932F\u8AA4"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.results.title
+    translate: "\u7D50\u679C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.result.success
+    translate: "\u6210\u529F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.result.cancelled
+    translate: "\u5DF2\u53D6\u6D88"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.result.skipped
+    translate: "\u5DF2\u7565\u904E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.result.failed
+    translate: "\u5931\u6557"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.no_log
+    translate: "\u5C1A\u7121\u53EF\u8907\u88FD\u7684\u4E0A\u50B3\u8A18\u9304\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.log.title
+    translate: "\u865B\u64EC\u5F62\u8C61\u6279\u6B21\u4E0A\u50B3\u8A18\u9304"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.copied
+    translate: "\u4E0A\u50B3\u8A18\u9304\u5DF2\u8907\u88FD\u5230\u526A\u8CBC\u7C3F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.login.signed_in
+    translate: "VRChat\uFF1A\u5DF2\u767B\u5165"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.login.signed_out
+    translate: "VRChat\uFF1A\u672A\u767B\u5165"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.build_target_unknown
+    translate: "\u672A\u77E5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.control_panel.open
+    translate: "\u63A7\u5236\u9762\u677F\uFF1A\u5DF2\u958B\u555F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.control_panel.closed
+    translate: "\u63A7\u5236\u9762\u677F\uFF1A\u5DF2\u95DC\u9589"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.warning.not_logged_in
+    translate: "\u4F60\u5C1A\u672A\u767B\u5165 VRChat\u3002\u4F60\u4ECD\u7136\u53EF\u4EE5\u958B\u59CB\u4E0A\u50B3\uFF1B\u5982\u679C\u4E0A\u50B3\u5931\u6557\uFF0C\u8ACB\u900F\u904E VRChat SDK \u63A7\u5236\u9762\u677F\u767B\u5165\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.warning.no_platforms
+    translate: "\u627E\u4E0D\u5230\u53D7\u652F\u63F4\u7684\u4E0A\u50B3\u5E73\u53F0\u3002\u8ACB\u70BA\u6B64 Unity \u7248\u672C\u5B89\u88DD Windows\u3001Android \u6216 iOS \u5EFA\u7F6E\u652F\u63F4\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.progress.cancelling
+    translate: "\u6B63\u5728\u53D6\u6D88..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.progress.running
+    translate: "\u6B63\u5728\u4E0A\u50B3..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.progress.completed
+    translate: "\u4E0A\u50B3\u5B8C\u6210\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.progress.failed
+    translate: "\u4E0A\u50B3\u5B8C\u6210\uFF0C\u4F46\u767C\u751F\u932F\u8AA4\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.progress.idle
+    translate: "\u6E96\u5099\u4E0A\u50B3\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.uploading
+    translate: "\u6B63\u5728\u4E0A\u50B3..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.start_blocked_busy
+    translate: "\u5DF2\u6709\u4E0A\u50B3\u6B63\u5728\u57F7\u884C\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.start_blocked_no_entries
+    translate: "\u6C92\u6709\u7B26\u5408\u76EE\u524D\u7BE9\u9078\u689D\u4EF6\u7684\u865B\u64EC\u5F62\u8C61\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.start_blocked_no_platforms
+    translate: "\u8ACB\u81F3\u5C11\u9078\u64C7\u4E00\u500B\u53D7\u652F\u63F4\u7684\u5E73\u53F0\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.start_tooltip
+    translate: "\u5C07\u7B26\u5408\u76EE\u524D\u7BE9\u9078\u689D\u4EF6\u7684\u6240\u6709\u865B\u64EC\u5F62\u8C61\u4E0A\u50B3\u5230\u6240\u9078\u5E73\u53F0"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.targets.title
+    translate: "\u4E0A\u50B3\u76EE\u6A19"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.title
+    translate: "\u9078\u9805"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.retry
+    translate: "\u91CD\u8A66\u6B21\u6578"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.delay
+    translate: "\u5EF6\u9072\uFF08\u79D2\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

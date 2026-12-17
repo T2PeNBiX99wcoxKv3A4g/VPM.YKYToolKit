@@ -1776,3 +1776,459 @@ msgstr "Assets: {0} scripts, {1} folders, {2} lines | Packages: {3} scripts, {4}
 msgid "label.script_browser.window.title"
 msgstr "Script Browser"
 
+msgid "label.avatar_upload_settings.hint.avatar_name_empty"
+msgstr "Avatar name is empty. The GameObject name '{0}' will be used."
+
+msgid "label.avatar_upload_settings.label.style.unknown"
+msgstr "(Unknown) {0}"
+
+msgid "label.avatar_upload_settings.label.content_warnings.count"
+msgstr "{0}/5 Selected"
+
+msgid "label.avatar_upload_settings.label.vrchat_tags.count"
+msgstr "{0} Tag(s)"
+
+msgid "label.avatar_upload_settings.label.thumbnail.asset_path"
+msgstr "Asset: {0}"
+
+msgid "label.avatar_upload_settings.warning.avatar_root"
+msgstr "Attach this component to the avatar root with a VRCAvatarDescriptor. Some upload features require the descriptor on the same GameObject."
+
+msgid "label.avatar_upload_settings.label.avatar_name"
+msgstr "Avatar Name"
+
+msgid "label.avatar_upload_settings.label.visibility.private"
+msgstr "Private"
+
+msgid "label.avatar_upload_settings.label.visibility.public"
+msgstr "Public"
+
+msgid "label.avatar_upload_settings.label.visibility"
+msgstr "Visibility"
+
+msgid "label.avatar_upload_settings.label.style.secondary_hint"
+msgstr "Select a Primary Style first to choose a Secondary Style."
+
+msgid "label.avatar_upload_settings.label.style.refresh"
+msgstr "Refresh Styles"
+
+msgid "label.avatar_upload_settings.label.style.loading"
+msgstr "Loading VRChat avatar styles..."
+
+msgid "label.avatar_upload_settings.label.style.not_specified"
+msgstr "Not Specified"
+
+msgid "label.avatar_upload_settings.label.content_warnings"
+msgstr "Content Warnings"
+
+msgid "label.avatar_upload_settings.label.content_warnings.help"
+msgstr "Content warning tags are uploaded to VRChat with the avatar metadata."
+
+msgid "label.avatar_upload_settings.label.vrchat_tags"
+msgstr "VRChat Tags"
+
+msgid "label.avatar_upload_settings.label.vrchat_tags.help"
+msgstr "Author tags are uploaded to VRChat as author_tag_<name>. Spaces become underscores."
+
+msgid "label.avatar_upload_settings.label.remove"
+msgstr "Remove"
+
+msgid "label.avatar_upload_settings.label.add"
+msgstr "Add"
+
+msgid "label.avatar_upload_settings.label.project_tags"
+msgstr "Project Tags"
+
+msgid "label.avatar_upload_settings.label.project_tags.help"
+msgstr "Project tags are local categories saved in this project. They filter the batch uploader and are not uploaded to VRChat."
+
+msgid "label.avatar_upload_settings.label.project_tags.assigned"
+msgstr "Tags on this avatar"
+
+msgid "label.avatar_upload_settings.label.project_tags.available"
+msgstr "Project tags"
+
+msgid "label.avatar_upload_settings.label.project_tags.none_available"
+msgstr "All project tags are already assigned."
+
+msgid "label.avatar_upload_settings.label.project_tags.none"
+msgstr "No project tags yet. Add one below."
+
+msgid "label.avatar_upload_settings.label.project_tags.add"
+msgstr "Add Project Tag"
+
+msgid "label.avatar_upload_settings.label.description"
+msgstr "Description"
+
+msgid "label.avatar_upload_settings.label.thumbnail"
+msgstr "Thumbnail"
+
+msgid "label.avatar_upload_settings.label.thumbnail.none"
+msgstr "No thumbnail"
+
+msgid "label.avatar_upload_settings.label.thumbnail.no_asset"
+msgstr "Not stored as a project asset"
+
+msgid "label.avatar_upload_settings.label.thumbnail.select_image"
+msgstr "Select Image..."
+
+msgid "label.avatar_upload_settings.label.thumbnail.capture"
+msgstr "Capture In Scene"
+
+msgid "label.avatar_upload_settings.label.thumbnail.capture_failed"
+msgstr "Failed to capture the thumbnail. Check the Capture Camera and the Console for details."
+
+msgid "label.avatar_upload_settings.label.thumbnail.clear"
+msgstr "Clear"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera_required"
+msgstr "Assign a Capture Camera or create one under the avatar before capturing."
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera"
+msgstr "Capture Camera"
+
+msgid "label.avatar_upload_settings.label.thumbnail.create_camera"
+msgstr "Create Camera Under Avatar"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera_note"
+msgstr "The Capture Camera transform and the background/post-processing options are saved with this component."
+
+msgid "label.avatar_upload_settings.label.thumbnail.select_dialog_title"
+msgstr "Select Thumbnail Image"
+
+msgid "label.avatar_upload_settings.label.thumbnail.import_failed"
+msgstr "Failed to import the selected image. Check the Console for details."
+
+msgid "label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode"
+msgstr "Open the prefab in Prefab Mode to add a capture camera."
+
+msgid "label.avatar_upload_settings.label.fill_background"
+msgstr "Fill Background"
+
+msgid "label.avatar_upload_settings.label.background_color"
+msgstr "Background Color"
+
+msgid "label.avatar_upload_settings.label.use_post_processing"
+msgstr "Use Post Processing"
+
+msgid "label.avatar_upload_settings.label.primary_style"
+msgstr "Primary Style"
+
+msgid "label.avatar_upload_settings.label.secondary_style"
+msgstr "Secondary Style"
+
+msgid "label.avatar_uploader.filter.all_count"
+msgstr "All Avatars ({0})"
+
+msgid "label.avatar_uploader.status.tag_added"
+msgstr "Added project tag '{0}'."
+
+msgid "label.avatar_uploader.status.tag_add_failed"
+msgstr "Could not add project tag '{0}': {1}"
+
+msgid "label.avatar_uploader.status.tag_removed"
+msgstr "Removed project tag '{0}'."
+
+msgid "label.avatar_uploader.status.tag_remove_failed"
+msgstr "Could not remove project tag '{0}'."
+
+msgid "label.avatar_uploader.status.refreshed"
+msgstr "Project scanned: {0} avatars registered."
+
+msgid "label.avatar_uploader.status.refresh_failed"
+msgstr "Project scan failed: {0}"
+
+msgid "label.avatar_uploader.status.registry_failed"
+msgstr "Could not load the avatar registry: {0}"
+
+msgid "label.avatar_uploader.filter.tag_count"
+msgstr "{0} ({1})"
+
+msgid "label.avatar_uploader.list.summary"
+msgstr "{0} avatars (filtered from {1})"
+
+msgid "label.avatar_uploader.list.summary_tag"
+msgstr " · Tag: {0}"
+
+msgid "label.avatar_uploader.list.summary_search"
+msgstr " · Search: \"{0}\""
+
+msgid "label.avatar_uploader.detail.tags"
+msgstr "Project tags: {0}"
+
+msgid "label.avatar_uploader.status.asset_not_found"
+msgstr "Asset not found: {0}"
+
+msgid "label.avatar_uploader.status.entry_removed"
+msgstr "Removed '{0}' from the avatar list."
+
+msgid "label.avatar_uploader.status.entry_remove_failed"
+msgstr "Could not remove '{0}': {1}"
+
+msgid "label.avatar_uploader.row.scene_path"
+msgstr "{0} · {1}"
+
+msgid "label.avatar_uploader.action.start"
+msgstr "Upload {0} Avatars"
+
+msgid "label.avatar_uploader.targets.unsupported_tooltip"
+msgstr "Build support for {0} is not installed."
+
+msgid "label.avatar_uploader.status.start_failed"
+msgstr "Could not start upload: {0}"
+
+msgid "label.avatar_uploader.status.cancel_failed"
+msgstr "Could not cancel upload: {0}"
+
+msgid "label.avatar_uploader.result.item_title"
+msgstr "{0} · {1}"
+
+msgid "label.avatar_uploader.result.blueprint"
+msgstr "Blueprint: {0}"
+
+msgid "label.avatar_uploader.results.summary"
+msgstr "Results: {0} succeeded, {1} failed, {2} skipped, {3} cancelled"
+
+msgid "label.avatar_uploader.log.generated"
+msgstr "Generated: {0}"
+
+msgid "label.avatar_uploader.log.blueprint_suffix"
+msgstr " - Blueprint: {0}"
+
+msgid "label.avatar_uploader.log.line_success"
+msgstr "[Success] {0} ({1}){2}"
+
+msgid "label.avatar_uploader.log.line_cancelled"
+msgstr "[Cancelled] {0} ({1}){2}"
+
+msgid "label.avatar_uploader.log.line_skipped"
+msgstr "[Skipped] {0} ({1}){2}"
+
+msgid "label.avatar_uploader.log.line_failed"
+msgstr "[Failed] {0} ({1}): {2}"
+
+msgid "label.avatar_uploader.header.build_target"
+msgstr "Active build target: {0}"
+
+msgid "label.avatar_uploader.warning.active_platform_unsupported"
+msgstr "The active build target {0} is not supported. Install its build support module or switch platforms."
+
+msgid "label.avatar_uploader.progress.count"
+msgstr "{0} / {1}"
+
+msgid "label.avatar_uploader.progress.current"
+msgstr "{0} · {1}"
+
+msgid "label.avatar_uploader.action.start_with_platforms"
+msgstr "Upload {0} Avatars · {1}"
+
+msgid "label.avatar_uploader.window.title"
+msgstr "Avatar Batch Uploader"
+
+msgid "label.avatar_uploader.header.refresh"
+msgstr "Refresh"
+
+msgid "label.avatar_uploader.header.refresh_tooltip"
+msgstr "Scan the project for Avatar Upload Settings components and reload registered avatars"
+
+msgid "label.avatar_uploader.filter.tag_label"
+msgstr "Tag"
+
+msgid "label.avatar_uploader.filter.search_tooltip"
+msgstr "Search avatars by name, path or project tag"
+
+msgid "label.avatar_uploader.filter.search_clear_tooltip"
+msgstr "Clear search text"
+
+msgid "label.avatar_uploader.tag.new_tooltip"
+msgstr "New project tag (shared by all avatars in this project)"
+
+msgid "label.avatar_uploader.tag.add"
+msgstr "Add Tag"
+
+msgid "label.avatar_uploader.tag.add_tooltip"
+msgstr "Add this project tag to the registry"
+
+msgid "label.avatar_uploader.tag.remove"
+msgstr "Remove Tag"
+
+msgid "label.avatar_uploader.tag.remove_tooltip"
+msgstr "Remove the selected project tag from the registry and from all avatars"
+
+msgid "label.avatar_uploader.status.tag_empty"
+msgstr "Enter a tag name first."
+
+msgid "label.avatar_uploader.list.empty.none"
+msgstr "No registered avatars yet. Attach Avatar Upload Settings to an avatar root, then click Refresh."
+
+msgid "label.avatar_uploader.list.empty.filtered"
+msgstr "No avatars match the current tag filter or search."
+
+msgid "label.avatar_uploader.detail.ping"
+msgstr "Ping"
+
+msgid "label.avatar_uploader.detail.ping_tooltip"
+msgstr "Select and reveal the avatar asset in the Project window"
+
+msgid "label.avatar_uploader.detail.remove"
+msgstr "Remove from List"
+
+msgid "label.avatar_uploader.detail.remove_tooltip"
+msgstr "Remove this avatar from the registry list; the asset is not deleted and Refresh finds it again while the component exists"
+
+msgid "label.avatar_uploader.detail.none.title"
+msgstr "No avatar selected"
+
+msgid "label.avatar_uploader.detail.none.hint"
+msgstr "Select an avatar in the list to view its details."
+
+msgid "label.avatar_uploader.detail.tags_none"
+msgstr "Project tags: (none)"
+
+msgid "label.avatar_uploader.row.unnamed"
+msgstr "Unnamed Avatar"
+
+msgid "label.avatar_uploader.detail.no_path"
+msgstr "(no asset path)"
+
+msgid "label.avatar_uploader.badge.scene"
+msgstr "Scene"
+
+msgid "label.avatar_uploader.badge.prefab"
+msgstr "Prefab"
+
+msgid "label.avatar_uploader.targets.hint"
+msgstr "Disabled platforms have no Unity build support module installed."
+
+msgid "label.avatar_uploader.options.continue_on_error"
+msgstr "Continue on error"
+
+msgid "label.avatar_uploader.options.continue_on_error_tooltip"
+msgstr "Keep uploading the remaining avatars when one avatar fails"
+
+msgid "label.avatar_uploader.options.rollback_platform"
+msgstr "Rollback build platform"
+
+msgid "label.avatar_uploader.options.rollback_platform_tooltip"
+msgstr "Restore the active build target platform after the batch finishes"
+
+msgid "label.avatar_uploader.options.retry_tooltip"
+msgstr "Number of retries for a failed avatar upload (0-10)"
+
+msgid "label.avatar_uploader.options.delay_tooltip"
+msgstr "Delay in seconds between uploads and retries"
+
+msgid "label.avatar_uploader.action.cancel"
+msgstr "Cancel"
+
+msgid "label.avatar_uploader.action.cancel_tooltip"
+msgstr "Request cancellation of the running batch upload"
+
+msgid "label.avatar_uploader.targets.windows"
+msgstr "Windows"
+
+msgid "label.avatar_uploader.targets.android"
+msgstr "Android"
+
+msgid "label.avatar_uploader.targets.ios"
+msgstr "iOS"
+
+msgid "label.avatar_uploader.results.copy"
+msgstr "Copy Log"
+
+msgid "label.avatar_uploader.results.copy_tooltip"
+msgstr "Copy the upload results to the clipboard"
+
+msgid "label.avatar_uploader.results.empty"
+msgstr "Upload results will appear here."
+
+msgid "label.avatar_uploader.result.unknown_error"
+msgstr "Unknown error"
+
+msgid "label.avatar_uploader.results.title"
+msgstr "Results"
+
+msgid "label.avatar_uploader.result.success"
+msgstr "Success"
+
+msgid "label.avatar_uploader.result.cancelled"
+msgstr "Cancelled"
+
+msgid "label.avatar_uploader.result.skipped"
+msgstr "Skipped"
+
+msgid "label.avatar_uploader.result.failed"
+msgstr "Failed"
+
+msgid "label.avatar_uploader.status.no_log"
+msgstr "There is no upload log to copy yet."
+
+msgid "label.avatar_uploader.log.title"
+msgstr "Avatar Batch Upload Log"
+
+msgid "label.avatar_uploader.status.copied"
+msgstr "Upload log copied to clipboard."
+
+msgid "label.avatar_uploader.header.login.signed_in"
+msgstr "VRChat: Signed in"
+
+msgid "label.avatar_uploader.header.login.signed_out"
+msgstr "VRChat: Not signed in"
+
+msgid "label.avatar_uploader.header.build_target_unknown"
+msgstr "Unknown"
+
+msgid "label.avatar_uploader.header.control_panel.open"
+msgstr "Control panel: Open"
+
+msgid "label.avatar_uploader.header.control_panel.closed"
+msgstr "Control panel: Closed"
+
+msgid "label.avatar_uploader.warning.not_logged_in"
+msgstr "You are not signed in to VRChat. You can still start the upload; sign in through the VRChat SDK control panel if uploads fail."
+
+msgid "label.avatar_uploader.warning.no_platforms"
+msgstr "No supported upload platform was found. Install Windows, Android or iOS build support for this Unity version."
+
+msgid "label.avatar_uploader.progress.cancelling"
+msgstr "Cancelling..."
+
+msgid "label.avatar_uploader.progress.running"
+msgstr "Uploading..."
+
+msgid "label.avatar_uploader.progress.completed"
+msgstr "Upload finished."
+
+msgid "label.avatar_uploader.progress.failed"
+msgstr "Upload finished with errors."
+
+msgid "label.avatar_uploader.progress.idle"
+msgstr "Ready to upload."
+
+msgid "label.avatar_uploader.action.uploading"
+msgstr "Uploading..."
+
+msgid "label.avatar_uploader.action.start_blocked_busy"
+msgstr "An upload is already running."
+
+msgid "label.avatar_uploader.action.start_blocked_no_entries"
+msgstr "No avatars match the current filter."
+
+msgid "label.avatar_uploader.action.start_blocked_no_platforms"
+msgstr "Select at least one supported platform."
+
+msgid "label.avatar_uploader.action.start_tooltip"
+msgstr "Upload all avatars matching the current filter to the selected platforms"
+
+msgid "label.avatar_uploader.targets.title"
+msgstr "Upload Targets"
+
+msgid "label.avatar_uploader.options.title"
+msgstr "Options"
+
+msgid "label.avatar_uploader.options.retry"
+msgstr "Retry count"
+
+msgid "label.avatar_uploader.options.delay"
+msgstr "Delay (s)"
+

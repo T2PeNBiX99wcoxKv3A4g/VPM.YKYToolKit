@@ -8,7 +8,10 @@
     "io.github.ykysnk.utils.non-udon",
     "io.github.ykysnk.localization.Editor",
     "io.github.ykysnk.yky-toolkit.Runtime",
-    "VRC.SDKBase"
+    "VRC.SDKBase",
+    "VRC.SDKBase.Editor",
+    "VRC.SDK3A",
+    "VRC.SDK3A.Editor"
   ],
   "includePlatforms": [
     "Editor"
@@ -24,6 +27,11 @@
       "name": "com.vrchat.base",
       "expression": "",
       "define": "YKYTOOLKIT_VRCBASE"
+    },
+    {
+      "name": "com.vrchat.avatars",
+      "expression": "",
+      "define": "YKYTOOLKIT_VRC_AVATARS"
     }
   ],
   "noEngineReferences": false

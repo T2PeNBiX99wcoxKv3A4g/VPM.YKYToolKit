@@ -1776,3 +1776,459 @@ msgstr "Assets: {0} スクリプト、{1} フォルダー、{2} 行 | Packages: 
 msgid "label.script_browser.window.title"
 msgstr "スクリプトブラウザー"
 
+msgid "label.avatar_upload_settings.hint.avatar_name_empty"
+msgstr "アバター名が空です。GameObject 名 '{0}' が使用されます。"
+
+msgid "label.avatar_upload_settings.label.style.unknown"
+msgstr "(不明) {0}"
+
+msgid "label.avatar_upload_settings.label.content_warnings.count"
+msgstr "{0}/5 件選択中"
+
+msgid "label.avatar_upload_settings.label.vrchat_tags.count"
+msgstr "{0} 件のタグ"
+
+msgid "label.avatar_upload_settings.label.thumbnail.asset_path"
+msgstr "アセット: {0}"
+
+msgid "label.avatar_upload_settings.warning.avatar_root"
+msgstr "このコンポーネントは VRCAvatarDescriptor を持つアバタールートにアタッチしてください。一部のアップロード機能は同じ GameObject にデスクリプタが必要です。"
+
+msgid "label.avatar_upload_settings.label.avatar_name"
+msgstr "アバター名"
+
+msgid "label.avatar_upload_settings.label.visibility.private"
+msgstr "プライベート"
+
+msgid "label.avatar_upload_settings.label.visibility.public"
+msgstr "パブリック"
+
+msgid "label.avatar_upload_settings.label.visibility"
+msgstr "公開設定"
+
+msgid "label.avatar_upload_settings.label.style.secondary_hint"
+msgstr "セカンダリスタイルを選択するには、先にプライマリスタイルを選択してください。"
+
+msgid "label.avatar_upload_settings.label.style.refresh"
+msgstr "スタイルを再読み込み"
+
+msgid "label.avatar_upload_settings.label.style.loading"
+msgstr "VRChat アバタースタイルを読み込み中..."
+
+msgid "label.avatar_upload_settings.label.style.not_specified"
+msgstr "未指定"
+
+msgid "label.avatar_upload_settings.label.content_warnings"
+msgstr "コンテンツ警告"
+
+msgid "label.avatar_upload_settings.label.content_warnings.help"
+msgstr "コンテンツ警告タグはアバターメタデータとともに VRChat へアップロードされます。"
+
+msgid "label.avatar_upload_settings.label.vrchat_tags"
+msgstr "VRChat タグ"
+
+msgid "label.avatar_upload_settings.label.vrchat_tags.help"
+msgstr "作者タグは author_tag_<name> として VRChat へアップロードされます。スペースはアンダースコアに変換されます。"
+
+msgid "label.avatar_upload_settings.label.remove"
+msgstr "削除"
+
+msgid "label.avatar_upload_settings.label.add"
+msgstr "追加"
+
+msgid "label.avatar_upload_settings.label.project_tags"
+msgstr "プロジェクトタグ"
+
+msgid "label.avatar_upload_settings.label.project_tags.help"
+msgstr "プロジェクトタグはこのプロジェクト内に保存されるローカル分類です。一括アップローダーの絞り込みに使用され、VRChat にはアップロードされません。"
+
+msgid "label.avatar_upload_settings.label.project_tags.assigned"
+msgstr "このアバターに付与されたタグ"
+
+msgid "label.avatar_upload_settings.label.project_tags.available"
+msgstr "プロジェクトタグ"
+
+msgid "label.avatar_upload_settings.label.project_tags.none_available"
+msgstr "すべてのプロジェクトタグはすでに付与されています。"
+
+msgid "label.avatar_upload_settings.label.project_tags.none"
+msgstr "プロジェクトタグはまだありません。下から追加してください。"
+
+msgid "label.avatar_upload_settings.label.project_tags.add"
+msgstr "プロジェクトタグを追加"
+
+msgid "label.avatar_upload_settings.label.description"
+msgstr "説明"
+
+msgid "label.avatar_upload_settings.label.thumbnail"
+msgstr "サムネイル"
+
+msgid "label.avatar_upload_settings.label.thumbnail.none"
+msgstr "サムネイルなし"
+
+msgid "label.avatar_upload_settings.label.thumbnail.no_asset"
+msgstr "プロジェクトアセットとして保存されていません"
+
+msgid "label.avatar_upload_settings.label.thumbnail.select_image"
+msgstr "画像を選択..."
+
+msgid "label.avatar_upload_settings.label.thumbnail.capture"
+msgstr "シーン内で撮影"
+
+msgid "label.avatar_upload_settings.label.thumbnail.capture_failed"
+msgstr "サムネイルの撮影に失敗しました。撮影カメラとコンソールの詳細を確認してください。"
+
+msgid "label.avatar_upload_settings.label.thumbnail.clear"
+msgstr "クリア"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera_required"
+msgstr "撮影する前に撮影カメラを割り当てるか、アバターの下に作成してください。"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera"
+msgstr "撮影カメラ"
+
+msgid "label.avatar_upload_settings.label.thumbnail.create_camera"
+msgstr "アバターの下にカメラを作成"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera_note"
+msgstr "撮影カメラの Transform と背景/ポストプロセッシング設定は、このコンポーネントに保存されます。"
+
+msgid "label.avatar_upload_settings.label.thumbnail.select_dialog_title"
+msgstr "サムネイル画像を選択"
+
+msgid "label.avatar_upload_settings.label.thumbnail.import_failed"
+msgstr "選択した画像のインポートに失敗しました。詳細はコンソールを確認してください。"
+
+msgid "label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode"
+msgstr "撮影カメラを追加するには、プレハブをプレハブモードで開いてください。"
+
+msgid "label.avatar_upload_settings.label.fill_background"
+msgstr "背景を塗りつぶす"
+
+msgid "label.avatar_upload_settings.label.background_color"
+msgstr "背景色"
+
+msgid "label.avatar_upload_settings.label.use_post_processing"
+msgstr "ポストプロセッシングを使用"
+
+msgid "label.avatar_upload_settings.label.primary_style"
+msgstr "プライマリスタイル"
+
+msgid "label.avatar_upload_settings.label.secondary_style"
+msgstr "セカンダリスタイル"
+
+msgid "label.avatar_uploader.filter.all_count"
+msgstr "すべてのアバター ({0})"
+
+msgid "label.avatar_uploader.status.tag_added"
+msgstr "プロジェクトタグ '{0}' を追加しました。"
+
+msgid "label.avatar_uploader.status.tag_add_failed"
+msgstr "プロジェクトタグ '{0}' を追加できませんでした: {1}"
+
+msgid "label.avatar_uploader.status.tag_removed"
+msgstr "プロジェクトタグ '{0}' を削除しました。"
+
+msgid "label.avatar_uploader.status.tag_remove_failed"
+msgstr "プロジェクトタグ '{0}' を削除できませんでした。"
+
+msgid "label.avatar_uploader.status.refreshed"
+msgstr "プロジェクトをスキャンしました: {0} 件のアバターを登録しました。"
+
+msgid "label.avatar_uploader.status.refresh_failed"
+msgstr "プロジェクトのスキャンに失敗しました: {0}"
+
+msgid "label.avatar_uploader.status.registry_failed"
+msgstr "アバターレジストリを読み込めませんでした: {0}"
+
+msgid "label.avatar_uploader.filter.tag_count"
+msgstr "{0} ({1})"
+
+msgid "label.avatar_uploader.list.summary"
+msgstr "{0} 件のアバター（全 {1} 件から絞り込み）"
+
+msgid "label.avatar_uploader.list.summary_tag"
+msgstr " · タグ: {0}"
+
+msgid "label.avatar_uploader.list.summary_search"
+msgstr " · 検索: \"{0}\""
+
+msgid "label.avatar_uploader.detail.tags"
+msgstr "プロジェクトタグ: {0}"
+
+msgid "label.avatar_uploader.status.asset_not_found"
+msgstr "アセットが見つかりません: {0}"
+
+msgid "label.avatar_uploader.status.entry_removed"
+msgstr "アバター一覧から '{0}' を削除しました。"
+
+msgid "label.avatar_uploader.status.entry_remove_failed"
+msgstr "'{0}' を削除できませんでした: {1}"
+
+msgid "label.avatar_uploader.row.scene_path"
+msgstr "{0} · {1}"
+
+msgid "label.avatar_uploader.action.start"
+msgstr "{0} 件のアバターをアップロード"
+
+msgid "label.avatar_uploader.targets.unsupported_tooltip"
+msgstr "{0} のビルドサポートがインストールされていません。"
+
+msgid "label.avatar_uploader.status.start_failed"
+msgstr "アップロードを開始できませんでした: {0}"
+
+msgid "label.avatar_uploader.status.cancel_failed"
+msgstr "アップロードをキャンセルできませんでした: {0}"
+
+msgid "label.avatar_uploader.result.item_title"
+msgstr "{0} · {1}"
+
+msgid "label.avatar_uploader.result.blueprint"
+msgstr "Blueprint: {0}"
+
+msgid "label.avatar_uploader.results.summary"
+msgstr "結果: 成功 {0}、失敗 {1}、スキップ {2}、キャンセル {3}"
+
+msgid "label.avatar_uploader.log.generated"
+msgstr "生成日時: {0}"
+
+msgid "label.avatar_uploader.log.blueprint_suffix"
+msgstr " - Blueprint: {0}"
+
+msgid "label.avatar_uploader.log.line_success"
+msgstr "[成功] {0} ({1}){2}"
+
+msgid "label.avatar_uploader.log.line_cancelled"
+msgstr "[キャンセル] {0} ({1}){2}"
+
+msgid "label.avatar_uploader.log.line_skipped"
+msgstr "[スキップ] {0} ({1}){2}"
+
+msgid "label.avatar_uploader.log.line_failed"
+msgstr "[失敗] {0} ({1}): {2}"
+
+msgid "label.avatar_uploader.header.build_target"
+msgstr "現在のビルドターゲット: {0}"
+
+msgid "label.avatar_uploader.warning.active_platform_unsupported"
+msgstr "現在のビルドターゲット {0} はサポートされていません。そのビルドサポートモジュールをインストールするか、プラットフォームを切り替えてください。"
+
+msgid "label.avatar_uploader.progress.count"
+msgstr "{0} / {1}"
+
+msgid "label.avatar_uploader.progress.current"
+msgstr "{0} · {1}"
+
+msgid "label.avatar_uploader.action.start_with_platforms"
+msgstr "{0} 件のアバターをアップロード · {1}"
+
+msgid "label.avatar_uploader.window.title"
+msgstr "アバター一括アップローダー"
+
+msgid "label.avatar_uploader.header.refresh"
+msgstr "再読み込み"
+
+msgid "label.avatar_uploader.header.refresh_tooltip"
+msgstr "プロジェクト内の Avatar Upload Settings コンポーネントをスキャンし、登録済みアバターを再読み込みします"
+
+msgid "label.avatar_uploader.filter.tag_label"
+msgstr "タグ"
+
+msgid "label.avatar_uploader.filter.search_tooltip"
+msgstr "名前、パス、プロジェクトタグでアバターを検索"
+
+msgid "label.avatar_uploader.filter.search_clear_tooltip"
+msgstr "検索テキストをクリア"
+
+msgid "label.avatar_uploader.tag.new_tooltip"
+msgstr "新しいプロジェクトタグ（このプロジェクト内のすべてのアバターで共有）"
+
+msgid "label.avatar_uploader.tag.add"
+msgstr "タグを追加"
+
+msgid "label.avatar_uploader.tag.add_tooltip"
+msgstr "このプロジェクトタグをレジストリに追加"
+
+msgid "label.avatar_uploader.tag.remove"
+msgstr "タグを削除"
+
+msgid "label.avatar_uploader.tag.remove_tooltip"
+msgstr "選択したプロジェクトタグをレジストリとすべてのアバターから削除"
+
+msgid "label.avatar_uploader.status.tag_empty"
+msgstr "先にタグ名を入力してください。"
+
+msgid "label.avatar_uploader.list.empty.none"
+msgstr "登録されたアバターはまだありません。アバターのルートに Avatar Upload Settings を追加してから「再読み込み」をクリックしてください。"
+
+msgid "label.avatar_uploader.list.empty.filtered"
+msgstr "現在のタグフィルターまたは検索に一致するアバターはありません。"
+
+msgid "label.avatar_uploader.detail.ping"
+msgstr "ピング"
+
+msgid "label.avatar_uploader.detail.ping_tooltip"
+msgstr "アバターのアセットを選択して Project ウィンドウで表示"
+
+msgid "label.avatar_uploader.detail.remove"
+msgstr "リストから削除"
+
+msgid "label.avatar_uploader.detail.remove_tooltip"
+msgstr "このアバターをレジストリ一覧から削除します。アセット自体は削除されず、コンポーネントが存在する間は再読み込みで再び検出されます"
+
+msgid "label.avatar_uploader.detail.none.title"
+msgstr "アバターが選択されていません"
+
+msgid "label.avatar_uploader.detail.none.hint"
+msgstr "詳細を表示するには、一覧からアバターを選択してください。"
+
+msgid "label.avatar_uploader.detail.tags_none"
+msgstr "プロジェクトタグ: (なし)"
+
+msgid "label.avatar_uploader.row.unnamed"
+msgstr "名前のないアバター"
+
+msgid "label.avatar_uploader.detail.no_path"
+msgstr "(アセットパスなし)"
+
+msgid "label.avatar_uploader.badge.scene"
+msgstr "シーン"
+
+msgid "label.avatar_uploader.badge.prefab"
+msgstr "プレハブ"
+
+msgid "label.avatar_uploader.targets.hint"
+msgstr "無効なプラットフォームには Unity のビルドサポートモジュールがインストールされていません。"
+
+msgid "label.avatar_uploader.options.continue_on_error"
+msgstr "エラー時も続行"
+
+msgid "label.avatar_uploader.options.continue_on_error_tooltip"
+msgstr "1 つのアバターのアップロードに失敗しても、残りのアバターのアップロードを続行します"
+
+msgid "label.avatar_uploader.options.rollback_platform"
+msgstr "ビルドプラットフォームを元に戻す"
+
+msgid "label.avatar_uploader.options.rollback_platform_tooltip"
+msgstr "バッチ完了後に現在のビルドターゲットプラットフォームを復元します"
+
+msgid "label.avatar_uploader.options.retry_tooltip"
+msgstr "失敗したアバターアップロードの再試行回数 (0～10)"
+
+msgid "label.avatar_uploader.options.delay_tooltip"
+msgstr "アップロードと再試行の間隔（秒）"
+
+msgid "label.avatar_uploader.action.cancel"
+msgstr "キャンセル"
+
+msgid "label.avatar_uploader.action.cancel_tooltip"
+msgstr "実行中の一括アップロードにキャンセルを要求します"
+
+msgid "label.avatar_uploader.targets.windows"
+msgstr "Windows"
+
+msgid "label.avatar_uploader.targets.android"
+msgstr "Android"
+
+msgid "label.avatar_uploader.targets.ios"
+msgstr "iOS"
+
+msgid "label.avatar_uploader.results.copy"
+msgstr "ログをコピー"
+
+msgid "label.avatar_uploader.results.copy_tooltip"
+msgstr "アップロード結果をクリップボードにコピー"
+
+msgid "label.avatar_uploader.results.empty"
+msgstr "アップロード結果がここに表示されます。"
+
+msgid "label.avatar_uploader.result.unknown_error"
+msgstr "不明なエラー"
+
+msgid "label.avatar_uploader.results.title"
+msgstr "結果"
+
+msgid "label.avatar_uploader.result.success"
+msgstr "成功"
+
+msgid "label.avatar_uploader.result.cancelled"
+msgstr "キャンセル済み"
+
+msgid "label.avatar_uploader.result.skipped"
+msgstr "スキップ"
+
+msgid "label.avatar_uploader.result.failed"
+msgstr "失敗"
+
+msgid "label.avatar_uploader.status.no_log"
+msgstr "コピーできるアップロードログがまだありません。"
+
+msgid "label.avatar_uploader.log.title"
+msgstr "アバター一括アップロードログ"
+
+msgid "label.avatar_uploader.status.copied"
+msgstr "アップロードログをクリップボードにコピーしました。"
+
+msgid "label.avatar_uploader.header.login.signed_in"
+msgstr "VRChat: サインイン済み"
+
+msgid "label.avatar_uploader.header.login.signed_out"
+msgstr "VRChat: 未サインイン"
+
+msgid "label.avatar_uploader.header.build_target_unknown"
+msgstr "不明"
+
+msgid "label.avatar_uploader.header.control_panel.open"
+msgstr "コントロールパネル: 開いています"
+
+msgid "label.avatar_uploader.header.control_panel.closed"
+msgstr "コントロールパネル: 閉じています"
+
+msgid "label.avatar_uploader.warning.not_logged_in"
+msgstr "VRChat にサインインしていません。アップロードは開始できますが、失敗する場合は VRChat SDK のコントロールパネルからサインインしてください。"
+
+msgid "label.avatar_uploader.warning.no_platforms"
+msgstr "サポートされているアップロードプラットフォームが見つかりません。この Unity バージョン用の Windows、Android、または iOS のビルドサポートをインストールしてください。"
+
+msgid "label.avatar_uploader.progress.cancelling"
+msgstr "キャンセル中..."
+
+msgid "label.avatar_uploader.progress.running"
+msgstr "アップロード中..."
+
+msgid "label.avatar_uploader.progress.completed"
+msgstr "アップロードが完了しました。"
+
+msgid "label.avatar_uploader.progress.failed"
+msgstr "アップロードがエラーで終了しました。"
+
+msgid "label.avatar_uploader.progress.idle"
+msgstr "アップロードの準備ができています。"
+
+msgid "label.avatar_uploader.action.uploading"
+msgstr "アップロード中..."
+
+msgid "label.avatar_uploader.action.start_blocked_busy"
+msgstr "アップロードがすでに実行中です。"
+
+msgid "label.avatar_uploader.action.start_blocked_no_entries"
+msgstr "現在のフィルターに一致するアバターはありません。"
+
+msgid "label.avatar_uploader.action.start_blocked_no_platforms"
+msgstr "サポートされているプラットフォームを 1 つ以上選択してください。"
+
+msgid "label.avatar_uploader.action.start_tooltip"
+msgstr "現在のフィルターに一致するすべてのアバターを選択したプラットフォームへアップロードします"
+
+msgid "label.avatar_uploader.targets.title"
+msgstr "アップロード先"
+
+msgid "label.avatar_uploader.options.title"
+msgstr "オプション"
+
+msgid "label.avatar_uploader.options.retry"
+msgstr "再試行回数"
+
+msgid "label.avatar_uploader.options.delay"
+msgstr "遅延 (秒)"
+

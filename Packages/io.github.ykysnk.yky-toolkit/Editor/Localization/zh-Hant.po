@@ -1776,3 +1776,459 @@ msgstr "Assets：{0} 個指令碼，{1} 個資料夾，{2} 行 | Packages：{3} 
 msgid "label.script_browser.window.title"
 msgstr "指令碼瀏覽器"
 
+msgid "label.avatar_upload_settings.hint.avatar_name_empty"
+msgstr "虛擬形象名稱為空。將使用 GameObject 名稱 '{0}'。"
+
+msgid "label.avatar_upload_settings.label.style.unknown"
+msgstr "（未知）{0}"
+
+msgid "label.avatar_upload_settings.label.content_warnings.count"
+msgstr "已選擇 {0}/5"
+
+msgid "label.avatar_upload_settings.label.vrchat_tags.count"
+msgstr "{0} 個標籤"
+
+msgid "label.avatar_upload_settings.label.thumbnail.asset_path"
+msgstr "資產：{0}"
+
+msgid "label.avatar_upload_settings.warning.avatar_root"
+msgstr "請將此元件附加到帶有 VRCAvatarDescriptor 的虛擬形象根物件上。部分上傳功能要求該描述元位於同一 GameObject 上。"
+
+msgid "label.avatar_upload_settings.label.avatar_name"
+msgstr "虛擬形象名稱"
+
+msgid "label.avatar_upload_settings.label.visibility.private"
+msgstr "私人"
+
+msgid "label.avatar_upload_settings.label.visibility.public"
+msgstr "公開"
+
+msgid "label.avatar_upload_settings.label.visibility"
+msgstr "可見性"
+
+msgid "label.avatar_upload_settings.label.style.secondary_hint"
+msgstr "請先選擇主樣式，才能選擇次樣式。"
+
+msgid "label.avatar_upload_settings.label.style.refresh"
+msgstr "重新整理樣式"
+
+msgid "label.avatar_upload_settings.label.style.loading"
+msgstr "正在載入 VRChat 虛擬形象樣式..."
+
+msgid "label.avatar_upload_settings.label.style.not_specified"
+msgstr "未指定"
+
+msgid "label.avatar_upload_settings.label.content_warnings"
+msgstr "內容警告"
+
+msgid "label.avatar_upload_settings.label.content_warnings.help"
+msgstr "內容警告標籤會隨虛擬形象中繼資料一併上傳到 VRChat。"
+
+msgid "label.avatar_upload_settings.label.vrchat_tags"
+msgstr "VRChat 標籤"
+
+msgid "label.avatar_upload_settings.label.vrchat_tags.help"
+msgstr "作者標籤會以 author_tag_<name> 的形式上傳到 VRChat。空格會轉換為底線。"
+
+msgid "label.avatar_upload_settings.label.remove"
+msgstr "移除"
+
+msgid "label.avatar_upload_settings.label.add"
+msgstr "新增"
+
+msgid "label.avatar_upload_settings.label.project_tags"
+msgstr "專案標籤"
+
+msgid "label.avatar_upload_settings.label.project_tags.help"
+msgstr "專案標籤是儲存在此專案中的本機分類。它們用於篩選批次上傳器，不會上傳到 VRChat。"
+
+msgid "label.avatar_upload_settings.label.project_tags.assigned"
+msgstr "此虛擬形象上的標籤"
+
+msgid "label.avatar_upload_settings.label.project_tags.available"
+msgstr "專案標籤"
+
+msgid "label.avatar_upload_settings.label.project_tags.none_available"
+msgstr "所有專案標籤均已分配。"
+
+msgid "label.avatar_upload_settings.label.project_tags.none"
+msgstr "尚無專案標籤。請在下方新增。"
+
+msgid "label.avatar_upload_settings.label.project_tags.add"
+msgstr "新增專案標籤"
+
+msgid "label.avatar_upload_settings.label.description"
+msgstr "描述"
+
+msgid "label.avatar_upload_settings.label.thumbnail"
+msgstr "縮圖"
+
+msgid "label.avatar_upload_settings.label.thumbnail.none"
+msgstr "無縮圖"
+
+msgid "label.avatar_upload_settings.label.thumbnail.no_asset"
+msgstr "未作為專案資產儲存"
+
+msgid "label.avatar_upload_settings.label.thumbnail.select_image"
+msgstr "選擇圖片..."
+
+msgid "label.avatar_upload_settings.label.thumbnail.capture"
+msgstr "在場景中擷取"
+
+msgid "label.avatar_upload_settings.label.thumbnail.capture_failed"
+msgstr "擷取縮圖失敗。請檢查擷取相機，並查看 Console 瞭解詳情。"
+
+msgid "label.avatar_upload_settings.label.thumbnail.clear"
+msgstr "清除"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera_required"
+msgstr "擷取前請指派擷取相機，或在虛擬形象下建立一個。"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera"
+msgstr "擷取相機"
+
+msgid "label.avatar_upload_settings.label.thumbnail.create_camera"
+msgstr "在虛擬形象下建立相機"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera_note"
+msgstr "擷取相機的 Transform 與背景/後製選項會隨此元件儲存。"
+
+msgid "label.avatar_upload_settings.label.thumbnail.select_dialog_title"
+msgstr "選擇縮圖圖片"
+
+msgid "label.avatar_upload_settings.label.thumbnail.import_failed"
+msgstr "匯入所選圖片失敗。請查看 Console 瞭解詳情。"
+
+msgid "label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode"
+msgstr "請在預製體模式中開啟預製體以新增擷取相機。"
+
+msgid "label.avatar_upload_settings.label.fill_background"
+msgstr "填滿背景"
+
+msgid "label.avatar_upload_settings.label.background_color"
+msgstr "背景色彩"
+
+msgid "label.avatar_upload_settings.label.use_post_processing"
+msgstr "使用後製"
+
+msgid "label.avatar_upload_settings.label.primary_style"
+msgstr "主樣式"
+
+msgid "label.avatar_upload_settings.label.secondary_style"
+msgstr "次樣式"
+
+msgid "label.avatar_uploader.filter.all_count"
+msgstr "所有虛擬形象 ({0})"
+
+msgid "label.avatar_uploader.status.tag_added"
+msgstr "已新增專案標籤 '{0}'。"
+
+msgid "label.avatar_uploader.status.tag_add_failed"
+msgstr "無法新增專案標籤 '{0}'：{1}"
+
+msgid "label.avatar_uploader.status.tag_removed"
+msgstr "已移除專案標籤 '{0}'。"
+
+msgid "label.avatar_uploader.status.tag_remove_failed"
+msgstr "無法移除專案標籤 '{0}'。"
+
+msgid "label.avatar_uploader.status.refreshed"
+msgstr "已掃描專案：註冊了 {0} 個虛擬形象。"
+
+msgid "label.avatar_uploader.status.refresh_failed"
+msgstr "專案掃描失敗：{0}"
+
+msgid "label.avatar_uploader.status.registry_failed"
+msgstr "無法載入虛擬形象登錄：{0}"
+
+msgid "label.avatar_uploader.filter.tag_count"
+msgstr "{0} ({1})"
+
+msgid "label.avatar_uploader.list.summary"
+msgstr "{0} 個虛擬形象（從 {1} 個中篩選）"
+
+msgid "label.avatar_uploader.list.summary_tag"
+msgstr " · 標籤：{0}"
+
+msgid "label.avatar_uploader.list.summary_search"
+msgstr " · 搜尋：\"{0}\""
+
+msgid "label.avatar_uploader.detail.tags"
+msgstr "專案標籤：{0}"
+
+msgid "label.avatar_uploader.status.asset_not_found"
+msgstr "找不到資產：{0}"
+
+msgid "label.avatar_uploader.status.entry_removed"
+msgstr "已從虛擬形象清單中移除 '{0}'。"
+
+msgid "label.avatar_uploader.status.entry_remove_failed"
+msgstr "無法移除 '{0}'：{1}"
+
+msgid "label.avatar_uploader.row.scene_path"
+msgstr "{0} · {1}"
+
+msgid "label.avatar_uploader.action.start"
+msgstr "上傳 {0} 個虛擬形象"
+
+msgid "label.avatar_uploader.targets.unsupported_tooltip"
+msgstr "未安裝 {0} 的建置支援。"
+
+msgid "label.avatar_uploader.status.start_failed"
+msgstr "無法開始上傳：{0}"
+
+msgid "label.avatar_uploader.status.cancel_failed"
+msgstr "無法取消上傳：{0}"
+
+msgid "label.avatar_uploader.result.item_title"
+msgstr "{0} · {1}"
+
+msgid "label.avatar_uploader.result.blueprint"
+msgstr "Blueprint: {0}"
+
+msgid "label.avatar_uploader.results.summary"
+msgstr "結果：{0} 個成功，{1} 個失敗，{2} 個略過，{3} 個已取消"
+
+msgid "label.avatar_uploader.log.generated"
+msgstr "產生時間：{0}"
+
+msgid "label.avatar_uploader.log.blueprint_suffix"
+msgstr " - Blueprint: {0}"
+
+msgid "label.avatar_uploader.log.line_success"
+msgstr "[成功] {0} ({1}){2}"
+
+msgid "label.avatar_uploader.log.line_cancelled"
+msgstr "[已取消] {0} ({1}){2}"
+
+msgid "label.avatar_uploader.log.line_skipped"
+msgstr "[已略過] {0} ({1}){2}"
+
+msgid "label.avatar_uploader.log.line_failed"
+msgstr "[失敗] {0} ({1})：{2}"
+
+msgid "label.avatar_uploader.header.build_target"
+msgstr "目前建置目標：{0}"
+
+msgid "label.avatar_uploader.warning.active_platform_unsupported"
+msgstr "目前建置目標 {0} 不受支援。請安裝其建置支援模組或切換平台。"
+
+msgid "label.avatar_uploader.progress.count"
+msgstr "{0} / {1}"
+
+msgid "label.avatar_uploader.progress.current"
+msgstr "{0} · {1}"
+
+msgid "label.avatar_uploader.action.start_with_platforms"
+msgstr "上傳 {0} 個虛擬形象 · {1}"
+
+msgid "label.avatar_uploader.window.title"
+msgstr "虛擬形象批次上傳器"
+
+msgid "label.avatar_uploader.header.refresh"
+msgstr "重新整理"
+
+msgid "label.avatar_uploader.header.refresh_tooltip"
+msgstr "掃描專案中的 Avatar Upload Settings 元件並重新載入已註冊的虛擬形象"
+
+msgid "label.avatar_uploader.filter.tag_label"
+msgstr "標籤"
+
+msgid "label.avatar_uploader.filter.search_tooltip"
+msgstr "依名稱、路徑或專案標籤搜尋虛擬形象"
+
+msgid "label.avatar_uploader.filter.search_clear_tooltip"
+msgstr "清除搜尋文字"
+
+msgid "label.avatar_uploader.tag.new_tooltip"
+msgstr "新專案標籤（由此專案中的所有虛擬形象共用）"
+
+msgid "label.avatar_uploader.tag.add"
+msgstr "新增標籤"
+
+msgid "label.avatar_uploader.tag.add_tooltip"
+msgstr "將此專案標籤新增到登錄"
+
+msgid "label.avatar_uploader.tag.remove"
+msgstr "移除標籤"
+
+msgid "label.avatar_uploader.tag.remove_tooltip"
+msgstr "從登錄和所有虛擬形象中移除所選專案標籤"
+
+msgid "label.avatar_uploader.status.tag_empty"
+msgstr "請先輸入標籤名稱。"
+
+msgid "label.avatar_uploader.list.empty.none"
+msgstr "尚無已註冊的虛擬形象。請將 Avatar Upload Settings 附加到虛擬形象根物件，然後點擊「重新整理」。"
+
+msgid "label.avatar_uploader.list.empty.filtered"
+msgstr "沒有符合目前標籤篩選或搜尋的虛擬形象。"
+
+msgid "label.avatar_uploader.detail.ping"
+msgstr "定位"
+
+msgid "label.avatar_uploader.detail.ping_tooltip"
+msgstr "在 Project 視窗中選取並顯示虛擬形象資產"
+
+msgid "label.avatar_uploader.detail.remove"
+msgstr "從清單中移除"
+
+msgid "label.avatar_uploader.detail.remove_tooltip"
+msgstr "將此虛擬形象從登錄清單中移除；資產不會被刪除，只要元件仍存在，重新整理時會再次找到它"
+
+msgid "label.avatar_uploader.detail.none.title"
+msgstr "未選擇虛擬形象"
+
+msgid "label.avatar_uploader.detail.none.hint"
+msgstr "請在清單中選擇一個虛擬形象以檢視其詳細資訊。"
+
+msgid "label.avatar_uploader.detail.tags_none"
+msgstr "專案標籤：（無）"
+
+msgid "label.avatar_uploader.row.unnamed"
+msgstr "未命名虛擬形象"
+
+msgid "label.avatar_uploader.detail.no_path"
+msgstr "（無資產路徑）"
+
+msgid "label.avatar_uploader.badge.scene"
+msgstr "場景"
+
+msgid "label.avatar_uploader.badge.prefab"
+msgstr "預製體"
+
+msgid "label.avatar_uploader.targets.hint"
+msgstr "已停用的平台未安裝 Unity 建置支援模組。"
+
+msgid "label.avatar_uploader.options.continue_on_error"
+msgstr "發生錯誤時繼續"
+
+msgid "label.avatar_uploader.options.continue_on_error_tooltip"
+msgstr "當一個虛擬形象上傳失敗時，繼續上傳其餘虛擬形象"
+
+msgid "label.avatar_uploader.options.rollback_platform"
+msgstr "還原建置平台"
+
+msgid "label.avatar_uploader.options.rollback_platform_tooltip"
+msgstr "批次完成後還原原本的目前建置目標平台"
+
+msgid "label.avatar_uploader.options.retry_tooltip"
+msgstr "上傳失敗的虛擬形象的重試次數（0-10）"
+
+msgid "label.avatar_uploader.options.delay_tooltip"
+msgstr "上傳與重試之間的延遲秒數"
+
+msgid "label.avatar_uploader.action.cancel"
+msgstr "取消"
+
+msgid "label.avatar_uploader.action.cancel_tooltip"
+msgstr "要求取消正在執行的批次上傳"
+
+msgid "label.avatar_uploader.targets.windows"
+msgstr "Windows"
+
+msgid "label.avatar_uploader.targets.android"
+msgstr "Android"
+
+msgid "label.avatar_uploader.targets.ios"
+msgstr "iOS"
+
+msgid "label.avatar_uploader.results.copy"
+msgstr "複製記錄"
+
+msgid "label.avatar_uploader.results.copy_tooltip"
+msgstr "將上傳結果複製到剪貼簿"
+
+msgid "label.avatar_uploader.results.empty"
+msgstr "上傳結果將顯示在這裡。"
+
+msgid "label.avatar_uploader.result.unknown_error"
+msgstr "未知錯誤"
+
+msgid "label.avatar_uploader.results.title"
+msgstr "結果"
+
+msgid "label.avatar_uploader.result.success"
+msgstr "成功"
+
+msgid "label.avatar_uploader.result.cancelled"
+msgstr "已取消"
+
+msgid "label.avatar_uploader.result.skipped"
+msgstr "已略過"
+
+msgid "label.avatar_uploader.result.failed"
+msgstr "失敗"
+
+msgid "label.avatar_uploader.status.no_log"
+msgstr "尚無可複製的上傳記錄。"
+
+msgid "label.avatar_uploader.log.title"
+msgstr "虛擬形象批次上傳記錄"
+
+msgid "label.avatar_uploader.status.copied"
+msgstr "上傳記錄已複製到剪貼簿。"
+
+msgid "label.avatar_uploader.header.login.signed_in"
+msgstr "VRChat：已登入"
+
+msgid "label.avatar_uploader.header.login.signed_out"
+msgstr "VRChat：未登入"
+
+msgid "label.avatar_uploader.header.build_target_unknown"
+msgstr "未知"
+
+msgid "label.avatar_uploader.header.control_panel.open"
+msgstr "控制面板：已開啟"
+
+msgid "label.avatar_uploader.header.control_panel.closed"
+msgstr "控制面板：已關閉"
+
+msgid "label.avatar_uploader.warning.not_logged_in"
+msgstr "你尚未登入 VRChat。你仍然可以開始上傳；如果上傳失敗，請透過 VRChat SDK 控制面板登入。"
+
+msgid "label.avatar_uploader.warning.no_platforms"
+msgstr "找不到受支援的上傳平台。請為此 Unity 版本安裝 Windows、Android 或 iOS 建置支援。"
+
+msgid "label.avatar_uploader.progress.cancelling"
+msgstr "正在取消..."
+
+msgid "label.avatar_uploader.progress.running"
+msgstr "正在上傳..."
+
+msgid "label.avatar_uploader.progress.completed"
+msgstr "上傳完成。"
+
+msgid "label.avatar_uploader.progress.failed"
+msgstr "上傳完成，但發生錯誤。"
+
+msgid "label.avatar_uploader.progress.idle"
+msgstr "準備上傳。"
+
+msgid "label.avatar_uploader.action.uploading"
+msgstr "正在上傳..."
+
+msgid "label.avatar_uploader.action.start_blocked_busy"
+msgstr "已有上傳正在執行。"
+
+msgid "label.avatar_uploader.action.start_blocked_no_entries"
+msgstr "沒有符合目前篩選條件的虛擬形象。"
+
+msgid "label.avatar_uploader.action.start_blocked_no_platforms"
+msgstr "請至少選擇一個受支援的平台。"
+
+msgid "label.avatar_uploader.action.start_tooltip"
+msgstr "將符合目前篩選條件的所有虛擬形象上傳到所選平台"
+
+msgid "label.avatar_uploader.targets.title"
+msgstr "上傳目標"
+
+msgid "label.avatar_uploader.options.title"
+msgstr "選項"
+
+msgid "label.avatar_uploader.options.retry"
+msgstr "重試次數"
+
+msgid "label.avatar_uploader.options.delay"
+msgstr "延遲（秒）"
+

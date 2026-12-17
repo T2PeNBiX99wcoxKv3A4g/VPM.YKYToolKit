@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Collections.Generic;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
@@ -82,3 +83,4 @@ namespace Test
         }
     }
 }
+#endif
