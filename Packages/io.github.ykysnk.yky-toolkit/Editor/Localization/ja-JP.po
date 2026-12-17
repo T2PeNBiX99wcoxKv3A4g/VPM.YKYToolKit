@@ -238,7 +238,7 @@ msgid "label.preferences_page.enhanced_transform_inspector"
 msgstr "拡張 Transform インスペクター"
 
 msgid "label.preferences_page.inspector_component_icons"
-msgstr "VRChat コンポーネントのアイコンを lilEditorToolbox のアイコンに置き換える"
+msgstr "VRChat コンポーネントのアイコンを置き換える"
 
 msgid "label.preferences_page.import_watcher"
 msgstr "インポートウォッチャー"
@@ -850,13 +850,13 @@ msgid "label.folder_icon.open_window"
 msgstr "フォルダーアイコンウィンドウを開く"
 
 msgid "label.preferences_page.inspector_component_icons_hint"
-msgstr "lilEditorToolbox に同梱されている CC0 アイコンを使用して Inspector のコンポーネントアイコンを置き換えます。lilEditorToolbox が必要です。"
+msgstr "lilxyzw が提供する CC0 の VRChat コンポーネントアイコン（同梱）で Inspector のコンポーネントアイコンを置き換えます。有効にすると lilEditorToolbox 側のアイコンパッチは無効になります。"
 
 msgid "label.preferences_page.component_icons"
 msgstr "コンポーネントアイコン"
 
 msgid "label.preferences_page.component_icons_hint"
-msgstr "コンポーネントの種類ごとに Unity が表示するアイコンを置き換えます。完全修飾型名（例: UnityEngine.Camera）を入力し、プロジェクト内の Texture2D を選択してください。派生コンポーネントにも適用され、ここでの設定は lilEditorToolbox のアイコンより優先されます。"
+msgstr "コンポーネントの種類ごとに Unity が表示するアイコンを置き換えます。完全修飾型名（例: UnityEngine.Camera）を入力し、プロジェクト内の Texture2D を選択してください。派生コンポーネントにも適用され、ここでの設定は同梱の VRChat コンポーネントアイコンより優先されます。"
 
 msgid "label.preferences_page.component_icon_overrides"
 msgstr "アイコンの置き換え"

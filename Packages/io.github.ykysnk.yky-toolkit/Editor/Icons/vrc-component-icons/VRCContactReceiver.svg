@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>VRCContactReceiver</title>
+
+  <!-- コンタクト判定の中心 -->
+  <circle cx="32" cy="32" r="10" fill="#27B6A6"/>
+
+  <!-- 内向きの矢印（受信） -->
+  <g fill="#4A9BE8">
+    <polygon points="25,6 39,6 32,17"/>
+    <polygon points="25,6 39,6 32,17" transform="rotate(90 32 32)"/>
+    <polygon points="25,6 39,6 32,17" transform="rotate(180 32 32)"/>
+    <polygon points="25,6 39,6 32,17" transform="rotate(270 32 32)"/>
+  </g>
+</svg>

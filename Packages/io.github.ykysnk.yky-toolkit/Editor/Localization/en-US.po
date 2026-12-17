@@ -238,7 +238,7 @@ msgid "label.preferences_page.enhanced_transform_inspector"
 msgstr "Enhanced Transform Inspector"
 
 msgid "label.preferences_page.inspector_component_icons"
-msgstr "Replace VRChat component icons with lilEditorToolbox icons"
+msgstr "Replace VRChat component icons"
 
 msgid "label.preferences_page.import_watcher"
 msgstr "Import Watcher"
@@ -850,13 +850,13 @@ msgid "label.folder_icon.open_window"
 msgstr "Open Folder Icon Window"
 
 msgid "label.preferences_page.inspector_component_icons_hint"
-msgstr "Replaces Inspector component icons using the CC0 icons shipped with lilEditorToolbox. Requires lilEditorToolbox."
+msgstr "Replaces Inspector component icons with the bundled CC0 VRChat component icons provided by lilxyzw. When enabled, the lilEditorToolbox icon patch is disabled."
 
 msgid "label.preferences_page.component_icons"
 msgstr "Component Icons"
 
 msgid "label.preferences_page.component_icons_hint"
-msgstr "Replace the icon Unity shows for a component type. Enter its full type name (for example UnityEngine.Camera) and choose a Texture2D from the project. Derived components inherit the mapping, and entries here override the lilEditorToolbox icons."
+msgstr "Replace the icon Unity shows for a component type. Enter its full type name (for example UnityEngine.Camera) and choose a Texture2D from the project. Derived components inherit the mapping, and entries here override the bundled VRChat component icons."
 
 msgid "label.preferences_page.component_icon_overrides"
 msgstr "Icon replacements"

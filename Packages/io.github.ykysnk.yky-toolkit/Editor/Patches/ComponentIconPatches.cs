@@ -9,16 +9,20 @@ using Object = UnityEngine.Object;
 namespace io.github.ykysnk.ykyToolkit.Editor.Patches
 {
     /// <summary>
-    ///     Replaces Inspector component icons in <see cref="AssetPreview.GetMiniThumbnail(Object)" />. User-configured
-    ///     replacements are always available; the built-in VRChat icons from lilEditorToolbox are applied on top when
-    ///     that package is installed, and custom entries override them.
+    ///     Replaces component icons in <see cref="AssetPreview.GetMiniThumbnail(Object)" />. User-configured replacements
+    ///     are always available; the bundled VRChat icons are applied when the replacement option is enabled, and custom
+    ///     entries override them.
     /// </summary>
     internal sealed class ComponentIconPatches : PatchLoader<ComponentIconPatches>
     {
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.component-icons";
         public override string DisplayName => "YKY Toolkit / Component icons";
 
-        public override void Load(Harmony harmony) => Run(ComponentIcons.Instance);
+        public override void Load(Harmony harmony)
+        {
+            Run(ComponentIcons.Instance);
+            VrcComponentIcons.InitializePatchGuard(harmony);
+        }
 
         internal sealed class ComponentIcons : Patch<ComponentIcons>
         {
@@ -49,11 +53,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
                         return;
                     }
 
-#if YKYTOOLKIT_LILEDITORTOOLBOX
-                    if (!LilEditorToolboxIconPatches.InspectorIconsEnabled) return;
-                    var builtIn = LilEditorToolboxIconPatches.FindIcon(obj.GetType());
+                    if (!VrcComponentIcons.InspectorIconsEnabled) return;
+                    var builtIn = VrcComponentIcons.FindIcon(obj.GetType());
                     if (builtIn != null) __result = builtIn;
-#endif
                 }
             }
         }

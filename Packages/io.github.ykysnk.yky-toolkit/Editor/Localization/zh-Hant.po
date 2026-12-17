@@ -238,7 +238,7 @@ msgid "label.preferences_page.enhanced_transform_inspector"
 msgstr "增強 Transform 檢視器"
 
 msgid "label.preferences_page.inspector_component_icons"
-msgstr "使用 lilEditorToolbox 圖示取代 VRChat 元件圖示"
+msgstr "取代 VRChat 元件圖示"
 
 msgid "label.preferences_page.import_watcher"
 msgstr "匯入監視器"
@@ -850,13 +850,13 @@ msgid "label.folder_icon.open_window"
 msgstr "開啟資料夾圖示視窗"
 
 msgid "label.preferences_page.inspector_component_icons_hint"
-msgstr "使用 lilEditorToolbox 隨附的 CC0 圖示取代檢視器中的元件圖示。需要安裝 lilEditorToolbox。"
+msgstr "使用 lilxyzw 提供的 CC0 VRChat 元件圖示（已內建）取代檢視器中的元件圖示。啟用後會停用 lilEditorToolbox 的圖示 patch。"
 
 msgid "label.preferences_page.component_icons"
 msgstr "元件圖示"
 
 msgid "label.preferences_page.component_icons_hint"
-msgstr "取代 Unity 為某類元件顯示的圖示。請輸入其完整類型名稱（例如 UnityEngine.Camera）並從專案中選擇 Texture2D。衍生元件會繼承此對應，此處的項目會覆寫 lilEditorToolbox 圖示。"
+msgstr "取代 Unity 為某類元件顯示的圖示。請輸入其完整類型名稱（例如 UnityEngine.Camera）並從專案中選擇 Texture2D。衍生元件會繼承此對應，此處的項目會覆寫內建的 VRChat 元件圖示。"
 
 msgid "label.preferences_page.component_icon_overrides"
 msgstr "圖示取代"

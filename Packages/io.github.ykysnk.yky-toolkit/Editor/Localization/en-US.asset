@@ -410,7 +410,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences_page.inspector_component_icons
-    translate: Replace VRChat component icons with lilEditorToolbox icons
+    translate: Replace VRChat component icons
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1446,8 +1446,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences_page.inspector_component_icons_hint
-    translate: Replaces Inspector component icons using the CC0 icons shipped with
-      lilEditorToolbox. Requires lilEditorToolbox.
+    translate: Replaces Inspector component icons with the bundled CC0 VRChat component icons provided by lilxyzw. When enabled, the lilEditorToolbox icon patch is disabled.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1457,10 +1456,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences_page.component_icons_hint
-    translate: Replace the icon Unity shows for a component type. Enter its full type
-      name (for example UnityEngine.Camera) and choose a Texture2D from the project.
-      Derived components inherit the mapping, and entries here override the
-      lilEditorToolbox icons.
+    translate: Replace the icon Unity shows for a component type. Enter its full type name (for example UnityEngine.Camera) and choose a Texture2D from the project. Derived components inherit the mapping, and entries here override the bundled VRChat component icons.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

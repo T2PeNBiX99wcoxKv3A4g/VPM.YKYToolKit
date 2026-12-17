@@ -402,7 +402,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences_page.inspector_component_icons
-    translate: "\u4F7F\u7528 lilEditorToolbox \u5716\u793A\u53D6\u4EE3 VRChat \u5143\u4EF6\u5716\u793A"
+    translate: "\u53D6\u4EE3 VRChat \u5143\u4EF6\u5716\u793A"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1432,7 +1432,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences_page.inspector_component_icons_hint
-    translate: "\u4F7F\u7528 lilEditorToolbox \u96A8\u9644\u7684 CC0 \u5716\u793A\u53D6\u4EE3\u6AA2\u8996\u5668\u4E2D\u7684\u5143\u4EF6\u5716\u793A\u3002\u9700\u8981\u5B89\u88DD lilEditorToolbox\u3002"
+    translate: "\u4F7F\u7528 lilxyzw \u63D0\u4F9B\u7684 CC0 VRChat \u5143\u4EF6\u5716\u793A\uFF08\u5DF2\u5167\u5EFA\uFF09\u53D6\u4EE3\u6AA2\u8996\u5668\u4E2D\u7684\u5143\u4EF6\u5716\u793A\u3002\u555F\u7528\u5F8C\u6703\u505C\u7528 lilEditorToolbox \u7684\u5716\u793A patch\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1442,7 +1442,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences_page.component_icons_hint
-    translate: "\u53D6\u4EE3 Unity \u70BA\u67D0\u985E\u5143\u4EF6\u986F\u793A\u7684\u5716\u793A\u3002\u8ACB\u8F38\u5165\u5176\u5B8C\u6574\u985E\u578B\u540D\u7A31\uFF08\u4F8B\u5982 UnityEngine.Camera\uFF09\u4E26\u5F9E\u5C08\u6848\u4E2D\u9078\u64C7 Texture2D\u3002\u884D\u751F\u5143\u4EF6\u6703\u7E7C\u627F\u6B64\u5C0D\u61C9\uFF0C\u6B64\u8655\u7684\u9805\u76EE\u6703\u8986\u5BEB lilEditorToolbox \u5716\u793A\u3002"
+    translate: "\u53D6\u4EE3 Unity \u70BA\u67D0\u985E\u5143\u4EF6\u986F\u793A\u7684\u5716\u793A\u3002\u8ACB\u8F38\u5165\u5176\u5B8C\u6574\u985E\u578B\u540D\u7A31\uFF08\u4F8B\u5982 UnityEngine.Camera\uFF09\u4E26\u5F9E\u5C08\u6848\u4E2D\u9078\u64C7 Texture2D\u3002\u884D\u751F\u5143\u4EF6\u6703\u7E7C\u627F\u6B64\u5C0D\u61C9\uFF0C\u6B64\u8655\u7684\u9805\u76EE\u6703\u8986\u5BEB\u5167\u5EFA\u7684 VRChat \u5143\u4EF6\u5716\u793A\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

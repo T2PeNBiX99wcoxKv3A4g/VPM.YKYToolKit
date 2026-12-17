@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>VRCPipelineManager</title>
+
+  <!-- クラウド -->
+  <g fill="#27B6A6">
+    <rect x="8" y="34" width="48" height="16" rx="8"/>
+    <circle cx="22" cy="34" r="10"/>
+    <circle cx="35" cy="27" r="13"/>
+    <circle cx="46" cy="37" r="9"/>
+  </g>
+
+  <!-- アップロード矢印 -->
+  <polygon points="32,23 42,34 36,34 36,45 28,45 28,34 22,34" fill="#F4F7FA"/>
+</svg>

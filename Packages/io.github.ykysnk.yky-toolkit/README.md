@@ -48,6 +48,11 @@ The documentation site covers every window and tool:
 The site is available in English, Japanese, Simplified Chinese and Traditional Chinese; the links above open the
 English text and the language picker in the corner switches the rest.
 
+## Credits
+
+- The VRChat component icons in `Editor/Icons/vrc-component-icons` are CC0 1.0 assets provided by **lilxyzw**
+  (lilEditorToolbox). See [Editor/Icons/vrc-component-icons/license.md](Editor/Icons/vrc-component-icons/license.md).
+
 ## License
 
-MIT, see [LICENSE](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/blob/main/LICENSE).
+MIT, see [LICENSE](LICENSE).

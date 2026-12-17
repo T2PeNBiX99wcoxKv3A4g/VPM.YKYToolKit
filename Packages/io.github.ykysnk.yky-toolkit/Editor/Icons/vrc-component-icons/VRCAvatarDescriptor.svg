@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>VRCAvatarDescriptor</title>
+  <defs>
+    <!-- 歯車まわりに隙間を作るためのマスク -->
+    <mask id="gearGap">
+      <rect width="64" height="64" fill="#fff"/>
+      <circle cx="47" cy="46" r="13" fill="#000"/>
+    </mask>
+  </defs>
+
+  <!-- アバター（頭と肩） -->
+  <g fill="#27B6A6" mask="url(#gearGap)">
+    <circle cx="26" cy="21" r="11"/>
+    <path d="M6 56C6 43 14 36 26 36C38 36 46 43 46 56Z"/>
+  </g>
+
+  <!-- 設定の歯車 -->
+  <g transform="translate(47 46)" fill="#F5A623">
+    <rect x="-2.5" y="-11" width="5" height="6" rx="1"/>
+    <rect x="-2.5" y="-11" width="5" height="6" rx="1" transform="rotate(45)"/>
+    <rect x="-2.5" y="-11" width="5" height="6" rx="1" transform="rotate(90)"/>
+    <rect x="-2.5" y="-11" width="5" height="6" rx="1" transform="rotate(135)"/>
+    <rect x="-2.5" y="-11" width="5" height="6" rx="1" transform="rotate(180)"/>
+    <rect x="-2.5" y="-11" width="5" height="6" rx="1" transform="rotate(225)"/>
+    <rect x="-2.5" y="-11" width="5" height="6" rx="1" transform="rotate(270)"/>
+    <rect x="-2.5" y="-11" width="5" height="6" rx="1" transform="rotate(315)"/>
+    <path fill-rule="evenodd" d="M-8 0a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z M-3.5 0a3.5 3.5 0 1 1 7 0a3.5 3.5 0 1 1 -7 0Z"/>
+  </g>
+</svg>

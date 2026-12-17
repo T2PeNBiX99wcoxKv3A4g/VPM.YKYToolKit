@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>VRCRaycast</title>
+
+  <!-- 当たる面 -->
+  <rect x="46" y="8" width="9" height="48" rx="3" fill="#27B6A6"/>
+
+  <!-- レイ -->
+  <line x1="12" y1="50" x2="45" y2="26" stroke="#F5A623" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- 発射元 -->
+  <circle cx="12" cy="50" r="6" fill="#F5A623"/>
+
+  <!-- ヒット位置 -->
+  <path fill="#F5A623" fill-rule="evenodd" d="M43.5 22a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M47 22a3.5 3.5 0 1 1 7 0a3.5 3.5 0 1 1 -7 0Z"/>
+</svg>

@@ -238,7 +238,7 @@ msgid "label.preferences_page.enhanced_transform_inspector"
 msgstr "增强 Transform 检查器"
 
 msgid "label.preferences_page.inspector_component_icons"
-msgstr "使用 lilEditorToolbox 图标替换 VRChat 组件图标"
+msgstr "替换 VRChat 组件图标"
 
 msgid "label.preferences_page.import_watcher"
 msgstr "导入监视器"
@@ -850,13 +850,13 @@ msgid "label.folder_icon.open_window"
 msgstr "打开文件夹图标窗口"
 
 msgid "label.preferences_page.inspector_component_icons_hint"
-msgstr "使用 lilEditorToolbox 附带的 CC0 图标替换检查器中的组件图标。需要安装 lilEditorToolbox。"
+msgstr "使用 lilxyzw 提供的 CC0 VRChat 组件图标（已内置）替换检查器中的组件图标。启用后会停用 lilEditorToolbox 的图标补丁。"
 
 msgid "label.preferences_page.component_icons"
 msgstr "组件图标"
 
 msgid "label.preferences_page.component_icons_hint"
-msgstr "替换 Unity 为某类组件显示的图标。请输入其完整类型名（例如 UnityEngine.Camera）并从项目中选择 Texture2D。派生组件会继承此映射，此处的条目会覆盖 lilEditorToolbox 图标。"
+msgstr "替换 Unity 为某类组件显示的图标。请输入其完整类型名（例如 UnityEngine.Camera）并从项目中选择 Texture2D。派生组件会继承此映射，此处的条目会覆盖内置的 VRChat 组件图标。"
 
 msgid "label.preferences_page.component_icon_overrides"
 msgstr "图标替换"

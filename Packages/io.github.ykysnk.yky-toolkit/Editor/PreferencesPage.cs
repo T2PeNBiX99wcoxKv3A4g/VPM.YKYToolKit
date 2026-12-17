@@ -4,9 +4,7 @@ using System.Linq;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
 using io.github.ykysnk.utils.Extensions;
-#if YKYTOOLKIT_LILEDITORTOOLBOX
 using io.github.ykysnk.ykyToolkit.Editor.Patches;
-#endif
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -178,18 +176,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         EnhancedTransformInspector.IsEnabled = evt.newValue);
 
                     var inspectorComponentIconsToggle = tree.Q<Toggle>("inspectorComponentIcons");
-#if YKYTOOLKIT_LILEDITORTOOLBOX
-                    inspectorComponentIconsToggle.SetValueWithoutNotify(
-                        LilEditorToolboxIconPatches.InspectorIconsEnabled);
+                    inspectorComponentIconsToggle.SetValueWithoutNotify(VrcComponentIcons.InspectorIconsEnabled);
                     inspectorComponentIconsToggle.RegisterValueChangedCallback(evt =>
-                        LilEditorToolboxIconPatches.InspectorIconsEnabled = evt.newValue);
-#else
-                    // The icons live in lilEditorToolbox, so the switch has nothing to offer without it.
-                    inspectorComponentIconsToggle.style.display = DisplayStyle.None;
-                    var inspectorComponentIconsHint = tree.Q<Label>("inspectorComponentIconsHint");
-                    if (inspectorComponentIconsHint != null)
-                        inspectorComponentIconsHint.style.display = DisplayStyle.None;
-#endif
+                        VrcComponentIcons.InspectorIconsEnabled = evt.newValue);
 
                     var componentIconOverrides = new List<ComponentIconOverride>(ComponentIconOverrides.List);
                     var componentIconCount = tree.Q<Label>("componentIconCount");
@@ -318,9 +307,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         NewDelete.ResetSettings();
                         DiscordEditorRPC.ResetSettings();
                         EnhancedTransformInspector.ResetSettings();
-#if YKYTOOLKIT_LILEDITORTOOLBOX
-                        LilEditorToolboxIconPatches.ResetSettings();
-#endif
+                        VrcComponentIcons.ResetSettings();
                         ComponentIconOverrides.Reset();
                         componentIconOverrides.Clear();
                         componentIconList.Rebuild();
@@ -330,10 +317,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         enableDiscordRichPresenceToggle.SetValueWithoutNotify(
                             DiscordEditorRPC.EnableDiscordRichPresence);
                         enhancedTransformInspectorToggle.SetValueWithoutNotify(EnhancedTransformInspector.IsEnabled);
-#if YKYTOOLKIT_LILEDITORTOOLBOX
-                        inspectorComponentIconsToggle.SetValueWithoutNotify(
-                            LilEditorToolboxIconPatches.InspectorIconsEnabled);
-#endif
+                        inspectorComponentIconsToggle.SetValueWithoutNotify(VrcComponentIcons.InspectorIconsEnabled);
                     };
 
                     tree.Q<Button>("resetDeleteHistory").clicked += () =>
