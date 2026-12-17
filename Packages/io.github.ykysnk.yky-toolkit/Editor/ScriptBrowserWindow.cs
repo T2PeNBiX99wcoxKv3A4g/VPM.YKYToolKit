@@ -95,6 +95,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var root = new VisualElement();
             root.AddToClassList("root");
+            root.style.flexDirection = FlexDirection.Column;
+            root.style.minHeight = 0f;
             var theme = AssetDatabase.LoadAssetAtPath<StyleSheet>(ThemePath);
             if (theme != null) root.styleSheets.Add(theme);
             YkyTheme.Apply(root);
@@ -108,6 +110,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _statusLabel = new Label(string.Empty);
             _statusLabel.AddToClassList("yky-hint");
+            _statusLabel.style.flexShrink = 0f;
             _statusLabel.style.marginTop = 4f;
             root.Add(_statusLabel);
 
@@ -119,6 +122,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var row = new VisualElement();
             row.style.flexDirection = FlexDirection.Row;
             row.style.alignItems = Align.Center;
+            row.style.flexShrink = 0f;
             row.style.marginTop = 4f;
 
             _progressLabel = new Label(string.Empty);
@@ -158,11 +162,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             var header = new VisualElement();
             header.style.flexDirection = FlexDirection.Column;
+            header.style.flexShrink = 0f;
             header.style.marginBottom = 4f;
 
             var top = new VisualElement();
             top.style.flexDirection = FlexDirection.Row;
             top.style.alignItems = Align.Center;
+            top.style.flexShrink = 0f;
 
             var title = new Label(ScriptBrowserText.L(TitleKey, TitleFallback));
             title.style.fontSize = 14f;
@@ -190,6 +196,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _countsLabel.style.fontSize = 11f;
             _countsLabel.style.color = new Color(0.62f, 0.68f, 0.78f, 1f);
             _countsLabel.style.whiteSpace = WhiteSpace.Normal;
+            _countsLabel.style.flexShrink = 0f;
             _countsLabel.style.marginTop = 2f;
             _countsLabel.style.marginLeft = 2f;
             _countsLabel.style.marginBottom = 2f;
@@ -202,6 +209,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var row = new VisualElement();
             row.style.flexDirection = FlexDirection.Row;
             row.style.alignItems = Align.Center;
+            row.style.flexShrink = 0f;
             row.style.marginBottom = 4f;
 
             var scopeLabel = new Label(ScriptBrowserText.L("label.script_browser.scope.label", "Scope"));
@@ -248,6 +256,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var row = new VisualElement();
             row.style.flexDirection = FlexDirection.Row;
             row.style.alignItems = Align.Center;
+            row.style.flexShrink = 0f;
             row.style.marginBottom = 6f;
 
             _searchField = new ToolbarSearchField();
@@ -287,6 +296,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var columns = new VisualElement();
             columns.AddToClassList("yky-columns");
             columns.style.flexGrow = 1f;
+            columns.style.flexShrink = 1f;
+            columns.style.flexBasis = 0f;
             columns.style.minHeight = 0f;
 
             var left = new VisualElement();
@@ -335,6 +346,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             listWrap.style.flexDirection = FlexDirection.Column;
             listWrap.style.flexGrow = 1.25f;
             listWrap.style.flexShrink = 1f;
+            listWrap.style.flexBasis = 0f;
             listWrap.style.minHeight = 130f;
 
             _scriptList = new ListView
@@ -364,6 +376,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             detailCard.AddToClassList("yky-card");
             detailCard.style.flexGrow = 0.95f;
             detailCard.style.flexShrink = 1f;
+            detailCard.style.flexBasis = 0f;
             detailCard.style.minHeight = 160f;
             detailCard.style.marginTop = 6f;
             detailCard.style.marginBottom = 0f;
