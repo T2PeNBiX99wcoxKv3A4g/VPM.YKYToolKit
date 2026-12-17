@@ -238,7 +238,7 @@ msgid "label.preferences_page.enhanced_transform_inspector"
 msgstr "拡張 Transform インスペクター"
 
 msgid "label.preferences_page.inspector_component_icons"
-msgstr "Inspector に VRChat コンポーネントのアイコンを表示"
+msgstr "VRChat コンポーネントのアイコンを lilEditorToolbox のアイコンに置き換える"
 
 msgid "label.preferences_page.import_watcher"
 msgstr "インポートウォッチャー"
@@ -848,4 +848,232 @@ msgstr "このアセットはフォルダーのカスタムアイコンの参照
 
 msgid "label.folder_icon.open_window"
 msgstr "フォルダーアイコンウィンドウを開く"
+
+msgid "label.preferences_page.inspector_component_icons_hint"
+msgstr "lilEditorToolbox に同梱されている CC0 アイコンを使用して Inspector のコンポーネントアイコンを置き換えます。lilEditorToolbox が必要です。"
+
+msgid "label.preferences_page.component_icons"
+msgstr "コンポーネントアイコン"
+
+msgid "label.preferences_page.component_icons_hint"
+msgstr "コンポーネントの種類ごとに Unity が表示するアイコンを置き換えます。完全修飾型名（例: UnityEngine.Camera）を入力し、プロジェクト内の Texture2D を選択してください。派生コンポーネントにも適用され、ここでの設定は lilEditorToolbox のアイコンより優先されます。"
+
+msgid "label.preferences_page.component_icon_overrides"
+msgstr "アイコンの置き換え"
+
+msgid "label.preferences_page.component_icon_type_tooltip"
+msgstr "コンポーネント型の完全修飾名（例: UnityEngine.Camera）"
+
+msgid "label.preferences_page.component_icon_texture_tooltip"
+msgstr "このコンポーネント型に表示する Texture2D アイコン"
+
+msgid "label.event_leak.severity.error"
+msgstr "ERROR"
+
+msgid "label.event_leak.severity.warning"
+msgstr "WARN"
+
+msgid "label.event_leak.severity.info"
+msgstr "INFO"
+
+msgid "label.event_leak.kind.missing_target"
+msgstr "ターゲット欠落"
+
+msgid "label.event_leak.kind.missing_method"
+msgstr "メソッド欠落"
+
+msgid "label.event_leak.kind.signature_mismatch"
+msgstr "シグネチャ不一致"
+
+msgid "label.event_leak.kind.duplicate_listener"
+msgstr "重複リスナー"
+
+msgid "label.event_leak.kind.unresolved_type"
+msgstr "ターゲット型を解決できません"
+
+msgid "label.event_leak.window.title"
+msgstr "イベントリーク検出"
+
+msgid "label.event_leak.location.scene_unsaved"
+msgstr "シーン: {0}（未保存）"
+
+msgid "label.event_leak.location.asset_root"
+msgstr "（アセット）"
+
+msgid "label.event_leak.target.missing_fileid"
+msgstr "ターゲットが見つかりません (fileID {0})"
+
+msgid "label.event_leak.target.missing"
+msgstr "ターゲットが存在しないか未割り当てです"
+
+msgid "label.event_leak.finding.missing_target"
+msgstr "パーシスタントリスナーが存在しないか未割り当てのターゲットで '{0}' を呼び出しています。このリスナーは発火できず、自動的にクリーンアップされることもありません。"
+
+msgid "label.event_leak.finding.missing_target_null"
+msgstr "パーシスタントリスナーがターゲット未割り当てで '{0}' を呼び出しています。このリスナーは発火できません。"
+
+msgid "label.event_leak.target.alive"
+msgstr "{0} ({1})"
+
+msgid "label.event_leak.finding.missing_method"
+msgstr "メソッド '{0}' が '{1}' に見つかりません。ターゲットは存在するため、このリスナーは古くなっています（メソッド名が変更または削除されました）。"
+
+msgid "label.event_leak.finding.signature_mismatch"
+msgstr "メソッド '{0}' は '{1}' に存在しますが、パーシスタント呼び出しモード '{2}' に一致するオーバーロードがありません。"
+
+msgid "label.event_leak.finding.unresolved_type"
+msgstr "記録されたターゲット型 '{0}' を解決できませんでした。リスナーは実際のターゲット型 '{1}' に対して確認されました。"
+
+msgid "label.event_leak.finding.duplicate_listener"
+msgstr "同じイベントに重複したパーシスタントリスナー '{0}' があります（最初の登録は呼び出し #{1}）。コールバックが複数回発火します。"
+
+msgid "label.event_leak.mode.event_defined"
+msgstr "EventDefined"
+
+msgid "label.event_leak.mode.void"
+msgstr "Void"
+
+msgid "label.event_leak.mode.object"
+msgstr "Object"
+
+msgid "label.event_leak.mode.int"
+msgstr "Int"
+
+msgid "label.event_leak.mode.float"
+msgstr "Float"
+
+msgid "label.event_leak.mode.string"
+msgstr "String"
+
+msgid "label.event_leak.mode.bool"
+msgstr "Bool"
+
+msgid "label.event_leak.empty.initial"
+msgstr "スキャンを実行して、シーンとアセット内の UnityEvent パーシスタントリスナーを検査します。"
+
+msgid "label.event_leak.help.title"
+msgstr "仕組みと制限事項"
+
+msgid "label.event_leak.scope.title"
+msgstr "スキャン範囲"
+
+msgid "label.event_leak.scope.open_scenes"
+msgstr "開いているシーン"
+
+msgid "label.event_leak.scope.selected_assets"
+msgstr "選択中のアセットとフォルダー"
+
+msgid "label.event_leak.scope.all_prefabs"
+msgstr "Assets/ 内のすべてのプレハブ"
+
+msgid "label.event_leak.scope.hint"
+msgstr "シリアライズされたオブジェクト内の壊れた、重複した、または古い UnityEvent パーシスタントリスナーを検出します。実行時に追加された C# デリゲートはエディターから見えず、スキャン対象外です。"
+
+msgid "label.event_leak.action.scan"
+msgstr "スキャン"
+
+msgid "label.event_leak.action.copy_report"
+msgstr "レポートをコピー"
+
+msgid "label.event_leak.action.clear"
+msgstr "クリア"
+
+msgid "label.event_leak.summary.initial"
+msgstr "まだスキャンしていません。"
+
+msgid "label.event_leak.filter.all"
+msgstr "すべての重要度"
+
+msgid "label.event_leak.filter.error"
+msgstr "エラーのみ"
+
+msgid "label.event_leak.filter.warning"
+msgstr "警告のみ"
+
+msgid "label.event_leak.filter.info"
+msgstr "情報のみ"
+
+msgid "label.event_leak.filter.label"
+msgstr "重要度フィルター"
+
+msgid "label.event_leak.status.no_scope"
+msgstr "スキャンする範囲を少なくとも 1 つ選択してください。"
+
+msgid "label.event_leak.status.no_selection"
+msgstr "アセットが選択されていません。"
+
+msgid "label.event_leak.status.cancelled"
+msgstr "スキャンがキャンセルされました。部分的な結果を表示しています。"
+
+msgid "label.event_leak.status.done"
+msgstr "スキャン完了。"
+
+msgid "label.event_leak.status.no_report"
+msgstr "レポートをコピーする前にスキャンを実行してください。"
+
+msgid "label.event_leak.status.copied"
+msgstr "レポートをクリップボードにコピーしました。"
+
+msgid "label.event_leak.empty.no_findings"
+msgstr "スキャン範囲にイベントリークの検出結果はありません。"
+
+msgid "label.event_leak.empty.filtered"
+msgstr "現在の重要度フィルターに一致する検出結果はありません。"
+
+msgid "label.event_leak.summary.format"
+msgstr "スキャン: {0} オブジェクト | {1} イベント | {2} リスナー ({3} 有効) | {4} 検出 (E:{5} W:{6} I:{7})"
+
+msgid "label.event_leak.summary.cancelled_suffix"
+msgstr " | キャンセル済み（部分）"
+
+msgid "label.event_leak.report.location"
+msgstr "場所: {0}"
+
+msgid "label.event_leak.report.hierarchy"
+msgstr "階層: {0}"
+
+msgid "label.event_leak.report.component"
+msgstr "コンポーネント: {0}"
+
+msgid "label.event_leak.report.event"
+msgstr "イベント: {0}"
+
+msgid "label.event_leak.report.target"
+msgstr "ターゲット: {0}"
+
+msgid "label.event_leak.report.method"
+msgstr "メソッド: {0}"
+
+msgid "label.event_leak.report.title"
+msgstr "イベントリーク検出レポート"
+
+msgid "label.event_leak.report.generated"
+msgstr "生成日時: {0}"
+
+msgid "label.event_leak.report.scope"
+msgstr "範囲: {0}"
+
+msgid "label.event_leak.report.summary"
+msgstr "スキャン: {0} オブジェクト、{1} イベント、{2} リスナー ({3} 有効) | 検出: エラー {4}、警告 {5}、情報 {6}"
+
+msgid "label.event_leak.report.cancelled"
+msgstr "スキャンはキャンセルされました。結果は部分的です。"
+
+msgid "label.event_leak.report.no_findings"
+msgstr "検出結果はありません。"
+
+msgid "label.event_leak.scope_part.scenes"
+msgstr "開いているシーン"
+
+msgid "label.event_leak.scope_part.selected"
+msgstr "選択中のアセット"
+
+msgid "label.event_leak.scope_part.prefabs"
+msgstr "Assets/ 内のすべてのプレハブ"
+
+msgid "label.event_leak.scope_part.none"
+msgstr "何も選択されていません"
+
+msgid "label.event_leak.help.body"
+msgstr "シーンコンポーネント、選択中のアセット、プレハブアセットのシリアライズされた UnityEvent パーシスタント呼び出しリスト（m_PersistentCalls.m_Calls）をスキャンします。チェック内容: 欠落または未割り当てのターゲット、存在するターゲット上に存在しなくなったメソッド（継承されたメソッドや非パブリックメソッドを含み、引数モードも確認）、解決できない記録済みターゲット型、同じイベント上の同一で有効な重複リスナー。制限事項: 実行時に追加された C# デリゲート（コード内の button.onClick.AddListener など）、UnityEvent のパーシスタント呼び出しを使用しない UdonSharp やその他のカスタムイベントシステム、異なるイベントフィールド間またはプレハブバリアント/インスタンス間の重複は、このスキャンでは検出できません。無効なパーシスタント呼び出し（Call State = Off）は無視されます。クリーンなスキャン結果は、実行時にイベントリークが存在しないことを保証するものではありません。"
 

@@ -78,3 +78,30 @@
 .yky-preferences__protected-list .unity-text-field {
     margin: 1px 0;
 }
+
+.yky-preferences ListView.yky-preferences__component-icons-list {
+    height: 180px;
+    margin-top: 4px;
+}
+
+.yky-preferences__component-icon-row {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.yky-preferences__component-icon-type {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin: 2px 3px;
+}
+
+.yky-preferences__component-icon-texture {
+    width: 190px;
+    margin: 2px 3px;
+}
+
+.yky-preferences__component-icon-texture .unity-base-field__label {
+    display: none;
+}

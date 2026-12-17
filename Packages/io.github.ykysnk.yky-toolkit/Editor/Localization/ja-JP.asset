@@ -402,7 +402,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences_page.inspector_component_icons
-    translate: "Inspector \u306B VRChat \u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u306E\u30A2\u30A4\u30B3\u30F3\u3092\u8868\u793A"
+    translate: "VRChat \u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u306E\u30A2\u30A4\u30B3\u30F3\u3092 lilEditorToolbox \u306E\u30A2\u30A4\u30B3\u30F3\u306B\u7F6E\u304D\u63DB\u3048\u308B"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1434,6 +1434,386 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.folder_icon.open_window
     translate: "\u30D5\u30A9\u30EB\u30C0\u30FC\u30A2\u30A4\u30B3\u30F3\u30A6\u30A3\u30F3\u30C9\u30A6\u3092\u958B\u304F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.inspector_component_icons_hint
+    translate: "lilEditorToolbox \u306B\u540C\u68B1\u3055\u308C\u3066\u3044\u308B CC0 \u30A2\u30A4\u30B3\u30F3\u3092\u4F7F\u7528\u3057\u3066 Inspector \u306E\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u30A2\u30A4\u30B3\u30F3\u3092\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002lilEditorToolbox \u304C\u5FC5\u8981\u3067\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icons
+    translate: "\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u30A2\u30A4\u30B3\u30F3"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icons_hint
+    translate: "\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u306E\u7A2E\u985E\u3054\u3068\u306B Unity \u304C\u8868\u793A\u3059\u308B\u30A2\u30A4\u30B3\u30F3\u3092\u7F6E\u304D\u63DB\u3048\u307E\u3059\u3002\u5B8C\u5168\u4FEE\u98FE\u578B\u540D\uFF08\u4F8B: UnityEngine.Camera\uFF09\u3092\u5165\u529B\u3057\u3001\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u5185\u306E Texture2D \u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u6D3E\u751F\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u306B\u3082\u9069\u7528\u3055\u308C\u3001\u3053\u3053\u3067\u306E\u8A2D\u5B9A\u306F lilEditorToolbox \u306E\u30A2\u30A4\u30B3\u30F3\u3088\u308A\u512A\u5148\u3055\u308C\u307E\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icon_overrides
+    translate: "\u30A2\u30A4\u30B3\u30F3\u306E\u7F6E\u304D\u63DB\u3048"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icon_type_tooltip
+    translate: "\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u578B\u306E\u5B8C\u5168\u4FEE\u98FE\u540D\uFF08\u4F8B: UnityEngine.Camera\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icon_texture_tooltip
+    translate: "\u3053\u306E\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u578B\u306B\u8868\u793A\u3059\u308B Texture2D \u30A2\u30A4\u30B3\u30F3"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.severity.error
+    translate: ERROR
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.severity.warning
+    translate: WARN
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.severity.info
+    translate: INFO
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.missing_target
+    translate: "\u30BF\u30FC\u30B2\u30C3\u30C8\u6B20\u843D"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.missing_method
+    translate: "\u30E1\u30BD\u30C3\u30C9\u6B20\u843D"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.signature_mismatch
+    translate: "\u30B7\u30B0\u30CD\u30C1\u30E3\u4E0D\u4E00\u81F4"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.duplicate_listener
+    translate: "\u91CD\u8907\u30EA\u30B9\u30CA\u30FC"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.unresolved_type
+    translate: "\u30BF\u30FC\u30B2\u30C3\u30C8\u578B\u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.window.title
+    translate: "\u30A4\u30D9\u30F3\u30C8\u30EA\u30FC\u30AF\u691C\u51FA"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.location.scene_unsaved
+    translate: "\u30B7\u30FC\u30F3: {0}\uFF08\u672A\u4FDD\u5B58\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.location.asset_root
+    translate: "\uFF08\u30A2\u30BB\u30C3\u30C8\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.target.missing_fileid
+    translate: "\u30BF\u30FC\u30B2\u30C3\u30C8\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093 (fileID {0})"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.target.missing
+    translate: "\u30BF\u30FC\u30B2\u30C3\u30C8\u304C\u5B58\u5728\u3057\u306A\u3044\u304B\u672A\u5272\u308A\u5F53\u3066\u3067\u3059"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.missing_target
+    translate: "\u30D1\u30FC\u30B7\u30B9\u30BF\u30F3\u30C8\u30EA\u30B9\u30CA\u30FC\u304C\u5B58\u5728\u3057\u306A\u3044\u304B\u672A\u5272\u308A\u5F53\u3066\u306E\u30BF\u30FC\u30B2\u30C3\u30C8\u3067 '{0}' \u3092\u547C\u3073\u51FA\u3057\u3066\u3044\u307E\u3059\u3002\u3053\u306E\u30EA\u30B9\u30CA\u30FC\u306F\u767A\u706B\u3067\u304D\u305A\u3001\u81EA\u52D5\u7684\u306B\u30AF\u30EA\u30FC\u30F3\u30A2\u30C3\u30D7\u3055\u308C\u308B\u3053\u3068\u3082\u3042\u308A\u307E\u305B\u3093\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.missing_target_null
+    translate: "\u30D1\u30FC\u30B7\u30B9\u30BF\u30F3\u30C8\u30EA\u30B9\u30CA\u30FC\u304C\u30BF\u30FC\u30B2\u30C3\u30C8\u672A\u5272\u308A\u5F53\u3066\u3067 '{0}' \u3092\u547C\u3073\u51FA\u3057\u3066\u3044\u307E\u3059\u3002\u3053\u306E\u30EA\u30B9\u30CA\u30FC\u306F\u767A\u706B\u3067\u304D\u307E\u305B\u3093\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.target.alive
+    translate: '{0} ({1})'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.missing_method
+    translate: "\u30E1\u30BD\u30C3\u30C9 '{0}' \u304C '{1}' \u306B\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3002\u30BF\u30FC\u30B2\u30C3\u30C8\u306F\u5B58\u5728\u3059\u308B\u305F\u3081\u3001\u3053\u306E\u30EA\u30B9\u30CA\u30FC\u306F\u53E4\u304F\u306A\u3063\u3066\u3044\u307E\u3059\uFF08\u30E1\u30BD\u30C3\u30C9\u540D\u304C\u5909\u66F4\u307E\u305F\u306F\u524A\u9664\u3055\u308C\u307E\u3057\u305F\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.signature_mismatch
+    translate: "\u30E1\u30BD\u30C3\u30C9 '{0}' \u306F '{1}' \u306B\u5B58\u5728\u3057\u307E\u3059\u304C\u3001\u30D1\u30FC\u30B7\u30B9\u30BF\u30F3\u30C8\u547C\u3073\u51FA\u3057\u30E2\u30FC\u30C9 '{2}' \u306B\u4E00\u81F4\u3059\u308B\u30AA\u30FC\u30D0\u30FC\u30ED\u30FC\u30C9\u304C\u3042\u308A\u307E\u305B\u3093\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.unresolved_type
+    translate: "\u8A18\u9332\u3055\u308C\u305F\u30BF\u30FC\u30B2\u30C3\u30C8\u578B '{0}' \u3092\u89E3\u6C7A\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30EA\u30B9\u30CA\u30FC\u306F\u5B9F\u969B\u306E\u30BF\u30FC\u30B2\u30C3\u30C8\u578B '{1}' \u306B\u5BFE\u3057\u3066\u78BA\u8A8D\u3055\u308C\u307E\u3057\u305F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.duplicate_listener
+    translate: "\u540C\u3058\u30A4\u30D9\u30F3\u30C8\u306B\u91CD\u8907\u3057\u305F\u30D1\u30FC\u30B7\u30B9\u30BF\u30F3\u30C8\u30EA\u30B9\u30CA\u30FC '{0}' \u304C\u3042\u308A\u307E\u3059\uFF08\u6700\u521D\u306E\u767B\u9332\u306F\u547C\u3073\u51FA\u3057 #{1}\uFF09\u3002\u30B3\u30FC\u30EB\u30D0\u30C3\u30AF\u304C\u8907\u6570\u56DE\u767A\u706B\u3057\u307E\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.event_defined
+    translate: EventDefined
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.void
+    translate: Void
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.object
+    translate: Object
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.int
+    translate: Int
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.float
+    translate: Float
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.string
+    translate: String
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.bool
+    translate: Bool
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.empty.initial
+    translate: "\u30B9\u30AD\u30E3\u30F3\u3092\u5B9F\u884C\u3057\u3066\u3001\u30B7\u30FC\u30F3\u3068\u30A2\u30BB\u30C3\u30C8\u5185\u306E UnityEvent \u30D1\u30FC\u30B7\u30B9\u30BF\u30F3\u30C8\u30EA\u30B9\u30CA\u30FC\u3092\u691C\u67FB\u3057\u307E\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.help.title
+    translate: "\u4ED5\u7D44\u307F\u3068\u5236\u9650\u4E8B\u9805"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.title
+    translate: "\u30B9\u30AD\u30E3\u30F3\u7BC4\u56F2"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.open_scenes
+    translate: "\u958B\u3044\u3066\u3044\u308B\u30B7\u30FC\u30F3"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.selected_assets
+    translate: "\u9078\u629E\u4E2D\u306E\u30A2\u30BB\u30C3\u30C8\u3068\u30D5\u30A9\u30EB\u30C0\u30FC"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.all_prefabs
+    translate: "Assets/ \u5185\u306E\u3059\u3079\u3066\u306E\u30D7\u30EC\u30CF\u30D6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.hint
+    translate: "\u30B7\u30EA\u30A2\u30E9\u30A4\u30BA\u3055\u308C\u305F\u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u5185\u306E\u58CA\u308C\u305F\u3001\u91CD\u8907\u3057\u305F\u3001\u307E\u305F\u306F\u53E4\u3044 UnityEvent \u30D1\u30FC\u30B7\u30B9\u30BF\u30F3\u30C8\u30EA\u30B9\u30CA\u30FC\u3092\u691C\u51FA\u3057\u307E\u3059\u3002\u5B9F\u884C\u6642\u306B\u8FFD\u52A0\u3055\u308C\u305F C# \u30C7\u30EA\u30B2\u30FC\u30C8\u306F\u30A8\u30C7\u30A3\u30BF\u30FC\u304B\u3089\u898B\u3048\u305A\u3001\u30B9\u30AD\u30E3\u30F3\u5BFE\u8C61\u5916\u3067\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.action.scan
+    translate: "\u30B9\u30AD\u30E3\u30F3"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.action.copy_report
+    translate: "\u30EC\u30DD\u30FC\u30C8\u3092\u30B3\u30D4\u30FC"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.action.clear
+    translate: "\u30AF\u30EA\u30A2"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.summary.initial
+    translate: "\u307E\u3060\u30B9\u30AD\u30E3\u30F3\u3057\u3066\u3044\u307E\u305B\u3093\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.all
+    translate: "\u3059\u3079\u3066\u306E\u91CD\u8981\u5EA6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.error
+    translate: "\u30A8\u30E9\u30FC\u306E\u307F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.warning
+    translate: "\u8B66\u544A\u306E\u307F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.info
+    translate: "\u60C5\u5831\u306E\u307F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.label
+    translate: "\u91CD\u8981\u5EA6\u30D5\u30A3\u30EB\u30BF\u30FC"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.no_scope
+    translate: "\u30B9\u30AD\u30E3\u30F3\u3059\u308B\u7BC4\u56F2\u3092\u5C11\u306A\u304F\u3068\u3082 1 \u3064\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.no_selection
+    translate: "\u30A2\u30BB\u30C3\u30C8\u304C\u9078\u629E\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.cancelled
+    translate: "\u30B9\u30AD\u30E3\u30F3\u304C\u30AD\u30E3\u30F3\u30BB\u30EB\u3055\u308C\u307E\u3057\u305F\u3002\u90E8\u5206\u7684\u306A\u7D50\u679C\u3092\u8868\u793A\u3057\u3066\u3044\u307E\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.done
+    translate: "\u30B9\u30AD\u30E3\u30F3\u5B8C\u4E86\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.no_report
+    translate: "\u30EC\u30DD\u30FC\u30C8\u3092\u30B3\u30D4\u30FC\u3059\u308B\u524D\u306B\u30B9\u30AD\u30E3\u30F3\u3092\u5B9F\u884C\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.copied
+    translate: "\u30EC\u30DD\u30FC\u30C8\u3092\u30AF\u30EA\u30C3\u30D7\u30DC\u30FC\u30C9\u306B\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.empty.no_findings
+    translate: "\u30B9\u30AD\u30E3\u30F3\u7BC4\u56F2\u306B\u30A4\u30D9\u30F3\u30C8\u30EA\u30FC\u30AF\u306E\u691C\u51FA\u7D50\u679C\u306F\u3042\u308A\u307E\u305B\u3093\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.empty.filtered
+    translate: "\u73FE\u5728\u306E\u91CD\u8981\u5EA6\u30D5\u30A3\u30EB\u30BF\u30FC\u306B\u4E00\u81F4\u3059\u308B\u691C\u51FA\u7D50\u679C\u306F\u3042\u308A\u307E\u305B\u3093\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.summary.format
+    translate: "\u30B9\u30AD\u30E3\u30F3: {0} \u30AA\u30D6\u30B8\u30A7\u30AF\u30C8 | {1} \u30A4\u30D9\u30F3\u30C8 | {2} \u30EA\u30B9\u30CA\u30FC ({3} \u6709\u52B9) | {4} \u691C\u51FA (E:{5} W:{6} I:{7})"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.summary.cancelled_suffix
+    translate: " | \u30AD\u30E3\u30F3\u30BB\u30EB\u6E08\u307F\uFF08\u90E8\u5206\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.location
+    translate: "\u5834\u6240: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.hierarchy
+    translate: "\u968E\u5C64: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.component
+    translate: "\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.event
+    translate: "\u30A4\u30D9\u30F3\u30C8: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.target
+    translate: "\u30BF\u30FC\u30B2\u30C3\u30C8: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.method
+    translate: "\u30E1\u30BD\u30C3\u30C9: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.title
+    translate: "\u30A4\u30D9\u30F3\u30C8\u30EA\u30FC\u30AF\u691C\u51FA\u30EC\u30DD\u30FC\u30C8"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.generated
+    translate: "\u751F\u6210\u65E5\u6642: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.scope
+    translate: "\u7BC4\u56F2: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.summary
+    translate: "\u30B9\u30AD\u30E3\u30F3: {0} \u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u3001{1} \u30A4\u30D9\u30F3\u30C8\u3001{2} \u30EA\u30B9\u30CA\u30FC ({3} \u6709\u52B9) | \u691C\u51FA: \u30A8\u30E9\u30FC {4}\u3001\u8B66\u544A {5}\u3001\u60C5\u5831 {6}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.cancelled
+    translate: "\u30B9\u30AD\u30E3\u30F3\u306F\u30AD\u30E3\u30F3\u30BB\u30EB\u3055\u308C\u307E\u3057\u305F\u3002\u7D50\u679C\u306F\u90E8\u5206\u7684\u3067\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.no_findings
+    translate: "\u691C\u51FA\u7D50\u679C\u306F\u3042\u308A\u307E\u305B\u3093\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope_part.scenes
+    translate: "\u958B\u3044\u3066\u3044\u308B\u30B7\u30FC\u30F3"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope_part.selected
+    translate: "\u9078\u629E\u4E2D\u306E\u30A2\u30BB\u30C3\u30C8"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope_part.prefabs
+    translate: "Assets/ \u5185\u306E\u3059\u3079\u3066\u306E\u30D7\u30EC\u30CF\u30D6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope_part.none
+    translate: "\u4F55\u3082\u9078\u629E\u3055\u308C\u3066\u3044\u307E\u305B\u3093"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.help.body
+    translate: "\u30B7\u30FC\u30F3\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u3001\u9078\u629E\u4E2D\u306E\u30A2\u30BB\u30C3\u30C8\u3001\u30D7\u30EC\u30CF\u30D6\u30A2\u30BB\u30C3\u30C8\u306E\u30B7\u30EA\u30A2\u30E9\u30A4\u30BA\u3055\u308C\u305F UnityEvent \u30D1\u30FC\u30B7\u30B9\u30BF\u30F3\u30C8\u547C\u3073\u51FA\u3057\u30EA\u30B9\u30C8\uFF08m_PersistentCalls.m_Calls\uFF09\u3092\u30B9\u30AD\u30E3\u30F3\u3057\u307E\u3059\u3002\u30C1\u30A7\u30C3\u30AF\u5185\u5BB9: \u6B20\u843D\u307E\u305F\u306F\u672A\u5272\u308A\u5F53\u3066\u306E\u30BF\u30FC\u30B2\u30C3\u30C8\u3001\u5B58\u5728\u3059\u308B\u30BF\u30FC\u30B2\u30C3\u30C8\u4E0A\u306B\u5B58\u5728\u3057\u306A\u304F\u306A\u3063\u305F\u30E1\u30BD\u30C3\u30C9\uFF08\u7D99\u627F\u3055\u308C\u305F\u30E1\u30BD\u30C3\u30C9\u3084\u975E\u30D1\u30D6\u30EA\u30C3\u30AF\u30E1\u30BD\u30C3\u30C9\u3092\u542B\u307F\u3001\u5F15\u6570\u30E2\u30FC\u30C9\u3082\u78BA\u8A8D\uFF09\u3001\u89E3\u6C7A\u3067\u304D\u306A\u3044\u8A18\u9332\u6E08\u307F\u30BF\u30FC\u30B2\u30C3\u30C8\u578B\u3001\u540C\u3058\u30A4\u30D9\u30F3\u30C8\u4E0A\u306E\u540C\u4E00\u3067\u6709\u52B9\u306A\u91CD\u8907\u30EA\u30B9\u30CA\u30FC\u3002\u5236\u9650\u4E8B\u9805: \u5B9F\u884C\u6642\u306B\u8FFD\u52A0\u3055\u308C\u305F C# \u30C7\u30EA\u30B2\u30FC\u30C8\uFF08\u30B3\u30FC\u30C9\u5185\u306E button.onClick.AddListener \u306A\u3069\uFF09\u3001UnityEvent \u306E\u30D1\u30FC\u30B7\u30B9\u30BF\u30F3\u30C8\u547C\u3073\u51FA\u3057\u3092\u4F7F\u7528\u3057\u306A\u3044 UdonSharp \u3084\u305D\u306E\u4ED6\u306E\u30AB\u30B9\u30BF\u30E0\u30A4\u30D9\u30F3\u30C8\u30B7\u30B9\u30C6\u30E0\u3001\u7570\u306A\u308B\u30A4\u30D9\u30F3\u30C8\u30D5\u30A3\u30FC\u30EB\u30C9\u9593\u307E\u305F\u306F\u30D7\u30EC\u30CF\u30D6\u30D0\u30EA\u30A2\u30F3\u30C8/\u30A4\u30F3\u30B9\u30BF\u30F3\u30B9\u9593\u306E\u91CD\u8907\u306F\u3001\u3053\u306E\u30B9\u30AD\u30E3\u30F3\u3067\u306F\u691C\u51FA\u3067\u304D\u307E\u305B\u3093\u3002\u7121\u52B9\u306A\u30D1\u30FC\u30B7\u30B9\u30BF\u30F3\u30C8\u547C\u3073\u51FA\u3057\uFF08Call State = Off\uFF09\u306F\u7121\u8996\u3055\u308C\u307E\u3059\u3002\u30AF\u30EA\u30FC\u30F3\u306A\u30B9\u30AD\u30E3\u30F3\u7D50\u679C\u306F\u3001\u5B9F\u884C\u6642\u306B\u30A4\u30D9\u30F3\u30C8\u30EA\u30FC\u30AF\u304C\u5B58\u5728\u3057\u306A\u3044\u3053\u3068\u3092\u4FDD\u8A3C\u3059\u308B\u3082\u306E\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

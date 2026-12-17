@@ -238,7 +238,7 @@ msgid "label.preferences_page.enhanced_transform_inspector"
 msgstr "增强 Transform 检查器"
 
 msgid "label.preferences_page.inspector_component_icons"
-msgstr "在检查器中显示 VRChat 组件图标"
+msgstr "使用 lilEditorToolbox 图标替换 VRChat 组件图标"
 
 msgid "label.preferences_page.import_watcher"
 msgstr "导入监视器"
@@ -848,4 +848,232 @@ msgstr "此资产保存该文件夹的自定义图标引用。更改图标会将
 
 msgid "label.folder_icon.open_window"
 msgstr "打开文件夹图标窗口"
+
+msgid "label.preferences_page.inspector_component_icons_hint"
+msgstr "使用 lilEditorToolbox 附带的 CC0 图标替换检查器中的组件图标。需要安装 lilEditorToolbox。"
+
+msgid "label.preferences_page.component_icons"
+msgstr "组件图标"
+
+msgid "label.preferences_page.component_icons_hint"
+msgstr "替换 Unity 为某类组件显示的图标。请输入其完整类型名（例如 UnityEngine.Camera）并从项目中选择 Texture2D。派生组件会继承此映射，此处的条目会覆盖 lilEditorToolbox 图标。"
+
+msgid "label.preferences_page.component_icon_overrides"
+msgstr "图标替换"
+
+msgid "label.preferences_page.component_icon_type_tooltip"
+msgstr "组件类型的完整名称（例如 UnityEngine.Camera）"
+
+msgid "label.preferences_page.component_icon_texture_tooltip"
+msgstr "为该组件类型显示的 Texture2D 图标"
+
+msgid "label.event_leak.severity.error"
+msgstr "ERROR"
+
+msgid "label.event_leak.severity.warning"
+msgstr "WARN"
+
+msgid "label.event_leak.severity.info"
+msgstr "INFO"
+
+msgid "label.event_leak.kind.missing_target"
+msgstr "目标缺失"
+
+msgid "label.event_leak.kind.missing_method"
+msgstr "方法缺失"
+
+msgid "label.event_leak.kind.signature_mismatch"
+msgstr "签名不匹配"
+
+msgid "label.event_leak.kind.duplicate_listener"
+msgstr "重复的监听器"
+
+msgid "label.event_leak.kind.unresolved_type"
+msgstr "无法解析目标类型"
+
+msgid "label.event_leak.window.title"
+msgstr "事件泄漏检测器"
+
+msgid "label.event_leak.location.scene_unsaved"
+msgstr "场景: {0}（未保存）"
+
+msgid "label.event_leak.location.asset_root"
+msgstr "（资源）"
+
+msgid "label.event_leak.target.missing_fileid"
+msgstr "目标缺失 (fileID {0})"
+
+msgid "label.event_leak.target.missing"
+msgstr "目标缺失或未分配"
+
+msgid "label.event_leak.finding.missing_target"
+msgstr "持久监听器调用了缺失或未分配目标上的 '{0}'。该监听器永远不会触发，也无法自行清理。"
+
+msgid "label.event_leak.finding.missing_target_null"
+msgstr "持久监听器在未分配目标的情况下调用了 '{0}'。该监听器永远不会触发。"
+
+msgid "label.event_leak.target.alive"
+msgstr "{0} ({1})"
+
+msgid "label.event_leak.finding.missing_method"
+msgstr "找不到方法 '{0}'（位于 '{1}' 上）。目标仍然存在，因此该监听器已失效（方法被重命名或移除）。"
+
+msgid "label.event_leak.finding.signature_mismatch"
+msgstr "方法 '{0}' 在 '{1}' 上存在，但没有与持久调用模式 '{2}' 匹配的重载。"
+
+msgid "label.event_leak.finding.unresolved_type"
+msgstr "无法解析记录的目标类型 '{0}'；监听器已按实际目标类型 '{1}' 进行检查。"
+
+msgid "label.event_leak.finding.duplicate_listener"
+msgstr "同一事件上存在重复的持久监听器 '{0}'（首次注册于调用 #{1}）。回调会触发多次。"
+
+msgid "label.event_leak.mode.event_defined"
+msgstr "EventDefined"
+
+msgid "label.event_leak.mode.void"
+msgstr "Void"
+
+msgid "label.event_leak.mode.object"
+msgstr "Object"
+
+msgid "label.event_leak.mode.int"
+msgstr "Int"
+
+msgid "label.event_leak.mode.float"
+msgstr "Float"
+
+msgid "label.event_leak.mode.string"
+msgstr "String"
+
+msgid "label.event_leak.mode.bool"
+msgstr "Bool"
+
+msgid "label.event_leak.empty.initial"
+msgstr "运行扫描以检查场景和资源中的 UnityEvent 持久监听器。"
+
+msgid "label.event_leak.help.title"
+msgstr "工作原理与限制"
+
+msgid "label.event_leak.scope.title"
+msgstr "扫描范围"
+
+msgid "label.event_leak.scope.open_scenes"
+msgstr "已打开的场景"
+
+msgid "label.event_leak.scope.selected_assets"
+msgstr "选中的资源和文件夹"
+
+msgid "label.event_leak.scope.all_prefabs"
+msgstr "Assets/ 中的所有预制体"
+
+msgid "label.event_leak.scope.hint"
+msgstr "检测序列化对象中损坏、重复和过期的 UnityEvent 持久监听器。运行时添加的 C# 委托对编辑器不可见，因此不会被扫描。"
+
+msgid "label.event_leak.action.scan"
+msgstr "扫描"
+
+msgid "label.event_leak.action.copy_report"
+msgstr "复制报告"
+
+msgid "label.event_leak.action.clear"
+msgstr "清除"
+
+msgid "label.event_leak.summary.initial"
+msgstr "尚未扫描。"
+
+msgid "label.event_leak.filter.all"
+msgstr "所有严重性"
+
+msgid "label.event_leak.filter.error"
+msgstr "仅错误"
+
+msgid "label.event_leak.filter.warning"
+msgstr "仅警告"
+
+msgid "label.event_leak.filter.info"
+msgstr "仅信息"
+
+msgid "label.event_leak.filter.label"
+msgstr "严重性筛选"
+
+msgid "label.event_leak.status.no_scope"
+msgstr "请至少选择一个扫描范围。"
+
+msgid "label.event_leak.status.no_selection"
+msgstr "未选择任何资源。"
+
+msgid "label.event_leak.status.cancelled"
+msgstr "扫描已取消；当前显示的是部分结果。"
+
+msgid "label.event_leak.status.done"
+msgstr "扫描完成。"
+
+msgid "label.event_leak.status.no_report"
+msgstr "复制报告前请先运行扫描。"
+
+msgid "label.event_leak.status.copied"
+msgstr "报告已复制到剪贴板。"
+
+msgid "label.event_leak.empty.no_findings"
+msgstr "扫描范围内没有事件泄漏检测结果。"
+
+msgid "label.event_leak.empty.filtered"
+msgstr "没有符合当前严重性筛选的检测结果。"
+
+msgid "label.event_leak.summary.format"
+msgstr "已扫描 {0} 个对象 | {1} 个事件 | {2} 个监听器（{3} 个已启用） | {4} 个结果 (E:{5} W:{6} I:{7})"
+
+msgid "label.event_leak.summary.cancelled_suffix"
+msgstr " | 已取消（部分）"
+
+msgid "label.event_leak.report.location"
+msgstr "位置: {0}"
+
+msgid "label.event_leak.report.hierarchy"
+msgstr "层级: {0}"
+
+msgid "label.event_leak.report.component"
+msgstr "组件: {0}"
+
+msgid "label.event_leak.report.event"
+msgstr "事件: {0}"
+
+msgid "label.event_leak.report.target"
+msgstr "目标: {0}"
+
+msgid "label.event_leak.report.method"
+msgstr "方法: {0}"
+
+msgid "label.event_leak.report.title"
+msgstr "事件泄漏检测报告"
+
+msgid "label.event_leak.report.generated"
+msgstr "生成时间: {0}"
+
+msgid "label.event_leak.report.scope"
+msgstr "范围: {0}"
+
+msgid "label.event_leak.report.summary"
+msgstr "已扫描: {0} 个对象，{1} 个事件，{2} 个监听器（{3} 个已启用） | 结果: {4} 个错误，{5} 个警告，{6} 个信息"
+
+msgid "label.event_leak.report.cancelled"
+msgstr "扫描已取消；结果不完整。"
+
+msgid "label.event_leak.report.no_findings"
+msgstr "没有检测结果。"
+
+msgid "label.event_leak.scope_part.scenes"
+msgstr "已打开的场景"
+
+msgid "label.event_leak.scope_part.selected"
+msgstr "选中的资源"
+
+msgid "label.event_leak.scope_part.prefabs"
+msgstr "Assets/ 中的所有预制体"
+
+msgid "label.event_leak.scope_part.none"
+msgstr "未选择任何内容"
+
+msgid "label.event_leak.help.body"
+msgstr "扫描场景组件、选中的资源和预制体资源上序列化的 UnityEvent 持久调用列表（m_PersistentCalls.m_Calls）。检查项：缺失或未分配的目标；仍然存在的目标上已不存在的方法（包括继承和非公开方法，并检查参数模式）；无法解析的已记录目标类型；以及同一事件上重复的相同已启用监听器。限制：运行时添加的 C# 委托（例如代码中的 button.onClick.AddListener）、不使用 UnityEvent 持久调用的 UdonSharp 或其他自定义事件系统，以及不同事件字段之间或预制体变体/实例之间的重复项，均无法被此扫描发现。已禁用的持久调用（Call State = Off）会被忽略。扫描结果干净并不能保证不存在运行时事件泄漏。"
 

@@ -410,7 +410,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.preferences_page.inspector_component_icons
-    translate: Show VRChat Component Icons in the Inspector
+    translate: Replace VRChat component icons with lilEditorToolbox icons
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -1442,6 +1442,399 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.folder_icon.open_window
     translate: Open Folder Icon Window
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.inspector_component_icons_hint
+    translate: Replaces Inspector component icons using the CC0 icons shipped with
+      lilEditorToolbox. Requires lilEditorToolbox.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icons
+    translate: Component Icons
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icons_hint
+    translate: Replace the icon Unity shows for a component type. Enter its full type
+      name (for example UnityEngine.Camera) and choose a Texture2D from the project.
+      Derived components inherit the mapping, and entries here override the
+      lilEditorToolbox icons.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icon_overrides
+    translate: Icon replacements
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icon_type_tooltip
+    translate: Full type name of the component (for example UnityEngine.Camera)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.component_icon_texture_tooltip
+    translate: Texture2D icon to show for this component type
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.severity.error
+    translate: ERROR
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.severity.warning
+    translate: WARN
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.severity.info
+    translate: INFO
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.missing_target
+    translate: Missing target
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.missing_method
+    translate: Missing method
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.signature_mismatch
+    translate: Signature mismatch
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.duplicate_listener
+    translate: Duplicate listener
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.kind.unresolved_type
+    translate: Unresolved target type
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.window.title
+    translate: Event Leak Detector
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.location.scene_unsaved
+    translate: 'Scene: {0} (unsaved)'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.location.asset_root
+    translate: (asset)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.target.missing_fileid
+    translate: Missing target (fileID {0})
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.target.missing
+    translate: Missing or unassigned target
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.missing_target
+    translate: Persistent listener calls '{0}' on a missing or unassigned
+      target. The listener can never fire and cannot clean itself up.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.missing_target_null
+    translate: Persistent listener calls '{0}' with no target assigned. The
+      listener can never fire.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.target.alive
+    translate: '{0} ({1})'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.missing_method
+    translate: Method '{0}' was not found on '{1}'. The target exists, so this
+      listener is stale (method renamed or removed).
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.signature_mismatch
+    translate: Method '{0}' exists on '{1}', but no overload matches persistent
+      call mode '{2}'.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.unresolved_type
+    translate: Recorded target type '{0}' could not be resolved; the listener
+      was checked against the live target type '{1}'.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.finding.duplicate_listener
+    translate: 'Duplicate persistent listener ''{0}'' on the same event (first registered at call #{1}). The callback fires more than once.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.event_defined
+    translate: EventDefined
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.void
+    translate: Void
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.object
+    translate: Object
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.int
+    translate: Int
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.float
+    translate: Float
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.string
+    translate: String
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.mode.bool
+    translate: Bool
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.empty.initial
+    translate: Run a scan to inspect UnityEvent persistent listeners in scenes
+      and assets.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.help.title
+    translate: How it works & limitations
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.title
+    translate: Scan Scope
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.open_scenes
+    translate: Open scenes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.selected_assets
+    translate: Selected assets and folders
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.all_prefabs
+    translate: All prefabs in Assets/
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope.hint
+    translate: Detects broken, duplicate and stale UnityEvent persistent
+      listeners in serialized objects. Runtime-added C# delegates are not
+      visible to the editor and are not scanned.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.action.scan
+    translate: Scan
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.action.copy_report
+    translate: Copy Report
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.action.clear
+    translate: Clear
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.summary.initial
+    translate: No scan yet.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.all
+    translate: All severities
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.error
+    translate: Errors only
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.warning
+    translate: Warnings only
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.info
+    translate: Info only
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.filter.label
+    translate: Severity filter
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.no_scope
+    translate: Choose at least one scope to scan.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.no_selection
+    translate: No assets are selected.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.cancelled
+    translate: Scan cancelled; partial results are shown.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.done
+    translate: Scan complete.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.no_report
+    translate: Run a scan before copying the report.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.copied
+    translate: Report copied to clipboard.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.empty.no_findings
+    translate: No event leak findings in the scanned scope.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.empty.filtered
+    translate: No findings match the current severity filter.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.summary.format
+    translate: Scanned {0} objects | {1} events | {2} listeners ({3} enabled) |
+      {4} findings (E:{5} W:{6} I:{7})
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.summary.cancelled_suffix
+    translate: ' | cancelled (partial)'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.location
+    translate: 'Location: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.hierarchy
+    translate: 'Hierarchy: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.component
+    translate: 'Component: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.event
+    translate: 'Event: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.target
+    translate: 'Target: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.method
+    translate: 'Method: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.title
+    translate: Event Leak Detector Report
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.generated
+    translate: 'Generated: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.scope
+    translate: 'Scope: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.summary
+    translate: 'Scanned: {0} objects, {1} events, {2} listeners ({3} enabled) | Findings: {4} errors, {5} warnings, {6} info'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.cancelled
+    translate: Scan was cancelled; results are partial.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.report.no_findings
+    translate: No findings.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope_part.scenes
+    translate: Open scenes
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope_part.selected
+    translate: Selected assets
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope_part.prefabs
+    translate: All prefabs in Assets/
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.scope_part.none
+    translate: Nothing selected
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.help.body
+    translate: 'Scans serialized UnityEvent persistent call lists (m_PersistentCalls.m_Calls) on scene components, selected assets and prefab assets. Checks: missing or unassigned targets; methods that no longer exist on a live target (including inherited and non-public methods, with argument-mode checks); recorded target types that cannot be resolved; and duplicate identical enabled listeners on the same event. Limitations: runtime-added C# delegates (for example button.onClick.AddListener in code), UdonSharp or other custom event systems that do not use UnityEvent persistent calls, and duplicates across different event fields or between prefab variants/instances are not visible to this scan. Disabled persistent calls (Call State = Off) are ignored. A clean scan is not a guarantee that no runtime event leak exists.'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

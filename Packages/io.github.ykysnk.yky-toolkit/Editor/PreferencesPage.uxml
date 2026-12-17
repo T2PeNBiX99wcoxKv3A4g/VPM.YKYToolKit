@@ -45,6 +45,25 @@
                            name="enhancedTransformInspector"/>
                 <ui:Toggle label="label.preferences_page.inspector_component_icons"
                            name="inspectorComponentIcons"/>
+                <ui:Label name="inspectorComponentIconsHint"
+                           text="label.preferences_page.inspector_component_icons_hint" class="yky-hint"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="yky-card">
+                <ui:VisualElement class="yky-card__title">
+                    <ui:VisualElement class="yky-icon yky-icon--section yky-icon--settings"/>
+                    <ui:Label text="label.preferences_page.component_icons" class="yky-section"/>
+                </ui:VisualElement>
+                <ui:Label text="label.preferences_page.component_icons_hint" class="yky-hint"/>
+                <ui:VisualElement class="yky-list-header">
+                    <ui:Label text="label.preferences_page.component_icon_overrides" class="yky-list-title"/>
+                    <ui:Label name="componentIconCount" text="0" class="yky-count"/>
+                    <ui:VisualElement class="yky-spacer"/>
+                </ui:VisualElement>
+                <ui:ListView name="componentIconOverrides"
+                             show-alternating-row-backgrounds="ContentOnly" selection-type="Multiple"
+                             virtualization-method="DynamicHeight"
+                             class="yky-list yky-preferences__component-icons-list"/>
             </ui:VisualElement>
 
             <ui:VisualElement class="yky-card">

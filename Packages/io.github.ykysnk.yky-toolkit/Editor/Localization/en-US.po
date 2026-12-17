@@ -238,7 +238,7 @@ msgid "label.preferences_page.enhanced_transform_inspector"
 msgstr "Enhanced Transform Inspector"
 
 msgid "label.preferences_page.inspector_component_icons"
-msgstr "Show VRChat Component Icons in the Inspector"
+msgstr "Replace VRChat component icons with lilEditorToolbox icons"
 
 msgid "label.preferences_page.import_watcher"
 msgstr "Import Watcher"
@@ -848,4 +848,232 @@ msgstr "This asset stores the folder's custom icon reference. Changing the icon 
 
 msgid "label.folder_icon.open_window"
 msgstr "Open Folder Icon Window"
+
+msgid "label.preferences_page.inspector_component_icons_hint"
+msgstr "Replaces Inspector component icons using the CC0 icons shipped with lilEditorToolbox. Requires lilEditorToolbox."
+
+msgid "label.preferences_page.component_icons"
+msgstr "Component Icons"
+
+msgid "label.preferences_page.component_icons_hint"
+msgstr "Replace the icon Unity shows for a component type. Enter its full type name (for example UnityEngine.Camera) and choose a Texture2D from the project. Derived components inherit the mapping, and entries here override the lilEditorToolbox icons."
+
+msgid "label.preferences_page.component_icon_overrides"
+msgstr "Icon replacements"
+
+msgid "label.preferences_page.component_icon_type_tooltip"
+msgstr "Full type name of the component (for example UnityEngine.Camera)"
+
+msgid "label.preferences_page.component_icon_texture_tooltip"
+msgstr "Texture2D icon to show for this component type"
+
+msgid "label.event_leak.severity.error"
+msgstr "ERROR"
+
+msgid "label.event_leak.severity.warning"
+msgstr "WARN"
+
+msgid "label.event_leak.severity.info"
+msgstr "INFO"
+
+msgid "label.event_leak.kind.missing_target"
+msgstr "Missing target"
+
+msgid "label.event_leak.kind.missing_method"
+msgstr "Missing method"
+
+msgid "label.event_leak.kind.signature_mismatch"
+msgstr "Signature mismatch"
+
+msgid "label.event_leak.kind.duplicate_listener"
+msgstr "Duplicate listener"
+
+msgid "label.event_leak.kind.unresolved_type"
+msgstr "Unresolved target type"
+
+msgid "label.event_leak.window.title"
+msgstr "Event Leak Detector"
+
+msgid "label.event_leak.location.scene_unsaved"
+msgstr "Scene: {0} (unsaved)"
+
+msgid "label.event_leak.location.asset_root"
+msgstr "(asset)"
+
+msgid "label.event_leak.target.missing_fileid"
+msgstr "Missing target (fileID {0})"
+
+msgid "label.event_leak.target.missing"
+msgstr "Missing or unassigned target"
+
+msgid "label.event_leak.finding.missing_target"
+msgstr "Persistent listener calls '{0}' on a missing or unassigned target. The listener can never fire and cannot clean itself up."
+
+msgid "label.event_leak.finding.missing_target_null"
+msgstr "Persistent listener calls '{0}' with no target assigned. The listener can never fire."
+
+msgid "label.event_leak.target.alive"
+msgstr "{0} ({1})"
+
+msgid "label.event_leak.finding.missing_method"
+msgstr "Method '{0}' was not found on '{1}'. The target exists, so this listener is stale (method renamed or removed)."
+
+msgid "label.event_leak.finding.signature_mismatch"
+msgstr "Method '{0}' exists on '{1}', but no overload matches persistent call mode '{2}'."
+
+msgid "label.event_leak.finding.unresolved_type"
+msgstr "Recorded target type '{0}' could not be resolved; the listener was checked against the live target type '{1}'."
+
+msgid "label.event_leak.finding.duplicate_listener"
+msgstr "Duplicate persistent listener '{0}' on the same event (first registered at call #{1}). The callback fires more than once."
+
+msgid "label.event_leak.mode.event_defined"
+msgstr "EventDefined"
+
+msgid "label.event_leak.mode.void"
+msgstr "Void"
+
+msgid "label.event_leak.mode.object"
+msgstr "Object"
+
+msgid "label.event_leak.mode.int"
+msgstr "Int"
+
+msgid "label.event_leak.mode.float"
+msgstr "Float"
+
+msgid "label.event_leak.mode.string"
+msgstr "String"
+
+msgid "label.event_leak.mode.bool"
+msgstr "Bool"
+
+msgid "label.event_leak.empty.initial"
+msgstr "Run a scan to inspect UnityEvent persistent listeners in scenes and assets."
+
+msgid "label.event_leak.help.title"
+msgstr "How it works & limitations"
+
+msgid "label.event_leak.scope.title"
+msgstr "Scan Scope"
+
+msgid "label.event_leak.scope.open_scenes"
+msgstr "Open scenes"
+
+msgid "label.event_leak.scope.selected_assets"
+msgstr "Selected assets and folders"
+
+msgid "label.event_leak.scope.all_prefabs"
+msgstr "All prefabs in Assets/"
+
+msgid "label.event_leak.scope.hint"
+msgstr "Detects broken, duplicate and stale UnityEvent persistent listeners in serialized objects. Runtime-added C# delegates are not visible to the editor and are not scanned."
+
+msgid "label.event_leak.action.scan"
+msgstr "Scan"
+
+msgid "label.event_leak.action.copy_report"
+msgstr "Copy Report"
+
+msgid "label.event_leak.action.clear"
+msgstr "Clear"
+
+msgid "label.event_leak.summary.initial"
+msgstr "No scan yet."
+
+msgid "label.event_leak.filter.all"
+msgstr "All severities"
+
+msgid "label.event_leak.filter.error"
+msgstr "Errors only"
+
+msgid "label.event_leak.filter.warning"
+msgstr "Warnings only"
+
+msgid "label.event_leak.filter.info"
+msgstr "Info only"
+
+msgid "label.event_leak.filter.label"
+msgstr "Severity filter"
+
+msgid "label.event_leak.status.no_scope"
+msgstr "Choose at least one scope to scan."
+
+msgid "label.event_leak.status.no_selection"
+msgstr "No assets are selected."
+
+msgid "label.event_leak.status.cancelled"
+msgstr "Scan cancelled; partial results are shown."
+
+msgid "label.event_leak.status.done"
+msgstr "Scan complete."
+
+msgid "label.event_leak.status.no_report"
+msgstr "Run a scan before copying the report."
+
+msgid "label.event_leak.status.copied"
+msgstr "Report copied to clipboard."
+
+msgid "label.event_leak.empty.no_findings"
+msgstr "No event leak findings in the scanned scope."
+
+msgid "label.event_leak.empty.filtered"
+msgstr "No findings match the current severity filter."
+
+msgid "label.event_leak.summary.format"
+msgstr "Scanned {0} objects | {1} events | {2} listeners ({3} enabled) | {4} findings (E:{5} W:{6} I:{7})"
+
+msgid "label.event_leak.summary.cancelled_suffix"
+msgstr " | cancelled (partial)"
+
+msgid "label.event_leak.report.location"
+msgstr "Location: {0}"
+
+msgid "label.event_leak.report.hierarchy"
+msgstr "Hierarchy: {0}"
+
+msgid "label.event_leak.report.component"
+msgstr "Component: {0}"
+
+msgid "label.event_leak.report.event"
+msgstr "Event: {0}"
+
+msgid "label.event_leak.report.target"
+msgstr "Target: {0}"
+
+msgid "label.event_leak.report.method"
+msgstr "Method: {0}"
+
+msgid "label.event_leak.report.title"
+msgstr "Event Leak Detector Report"
+
+msgid "label.event_leak.report.generated"
+msgstr "Generated: {0}"
+
+msgid "label.event_leak.report.scope"
+msgstr "Scope: {0}"
+
+msgid "label.event_leak.report.summary"
+msgstr "Scanned: {0} objects, {1} events, {2} listeners ({3} enabled) | Findings: {4} errors, {5} warnings, {6} info"
+
+msgid "label.event_leak.report.cancelled"
+msgstr "Scan was cancelled; results are partial."
+
+msgid "label.event_leak.report.no_findings"
+msgstr "No findings."
+
+msgid "label.event_leak.scope_part.scenes"
+msgstr "Open scenes"
+
+msgid "label.event_leak.scope_part.selected"
+msgstr "Selected assets"
+
+msgid "label.event_leak.scope_part.prefabs"
+msgstr "All prefabs in Assets/"
+
+msgid "label.event_leak.scope_part.none"
+msgstr "Nothing selected"
+
+msgid "label.event_leak.help.body"
+msgstr "Scans serialized UnityEvent persistent call lists (m_PersistentCalls.m_Calls) on scene components, selected assets and prefab assets. Checks: missing or unassigned targets; methods that no longer exist on a live target (including inherited and non-public methods, with argument-mode checks); recorded target types that cannot be resolved; and duplicate identical enabled listeners on the same event. Limitations: runtime-added C# delegates (for example button.onClick.AddListener in code), UdonSharp or other custom event systems that do not use UnityEvent persistent calls, and duplicates across different event fields or between prefab variants/instances are not visible to this scan. Disabled persistent calls (Call State = Off) are ignored. A clean scan is not a guarantee that no runtime event leak exists."
 

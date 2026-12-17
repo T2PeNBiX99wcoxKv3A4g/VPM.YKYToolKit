@@ -186,7 +186,126 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 #else
                     // The icons live in lilEditorToolbox, so the switch has nothing to offer without it.
                     inspectorComponentIconsToggle.style.display = DisplayStyle.None;
+                    var inspectorComponentIconsHint = tree.Q<Label>("inspectorComponentIconsHint");
+                    if (inspectorComponentIconsHint != null)
+                        inspectorComponentIconsHint.style.display = DisplayStyle.None;
 #endif
+
+                    var componentIconOverrides = new List<ComponentIconOverride>(ComponentIconOverrides.List);
+                    var componentIconCount = tree.Q<Label>("componentIconCount");
+                    var componentIconList = tree.Q<ListView>("componentIconOverrides");
+
+                    void UpdateComponentIconCount()
+                    {
+                        if (componentIconCount != null)
+                            componentIconCount.text = componentIconOverrides.Count.ToString();
+                    }
+
+                    void SaveComponentIconOverrides()
+                    {
+                        ComponentIconOverrides.List = componentIconOverrides;
+                        UpdateComponentIconCount();
+                    }
+
+                    void SaveAndRebuildComponentIconOverrides()
+                    {
+                        SaveComponentIconOverrides();
+                        componentIconList.Rebuild();
+                    }
+
+                    componentIconList.makeItem = () =>
+                    {
+                        var row = new VisualElement();
+                        row.AddToClassList("yky-preferences__component-icon-row");
+
+                        var typeField = new TextField { name = "componentType" };
+                        typeField.AddToClassList("yky-preferences__component-icon-type");
+                        typeField.tooltip = "label.preferences_page.component_icon_type_tooltip".S();
+                        typeField.RegisterValueChangedCallback(evt =>
+                        {
+                            if (row.userData is not ComponentIconOverride entry) return;
+                            entry.componentType = evt.newValue;
+                            // Editing a row only writes the value back; rebuilding here would recycle the row and
+                            // drop focus while the user is still typing.
+                            SaveComponentIconOverrides();
+                        });
+
+                        var iconField = new ObjectField
+                        {
+                            name = "icon",
+                            objectType = typeof(Texture2D),
+                            allowSceneObjects = false
+                        };
+                        iconField.AddToClassList("yky-preferences__component-icon-texture");
+                        iconField.tooltip = "label.preferences_page.component_icon_texture_tooltip".S();
+                        iconField.RegisterValueChangedCallback(evt =>
+                        {
+                            if (row.userData is not ComponentIconOverride entry) return;
+                            var texture = evt.newValue as Texture2D;
+                            entry.iconGuid = texture != null
+                                ? AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(texture))
+                                : "";
+                            SaveComponentIconOverrides();
+                        });
+
+                        row.Add(typeField);
+                        row.Add(iconField);
+                        row.AddManipulator(new ContextualMenuManipulator(menu =>
+                        {
+                            if (row.userData is not ComponentIconOverride entry) return;
+                            menu.menu.AppendAction("label.copy".S(),
+                                _ => EditorGUIUtility.systemCopyBuffer = entry.componentType ?? "");
+                            menu.menu.AppendSeparator();
+                            menu.menu.AppendAction("label.upm_installer_window.remove".S(), _ =>
+                            {
+                                componentIconOverrides.Remove(entry);
+                                SaveAndRebuildComponentIconOverrides();
+                            });
+                        }));
+
+                        return row;
+                    };
+                    componentIconList.bindItem = (element, index) =>
+                    {
+                        var entry = index >= 0 && index < componentIconOverrides.Count
+                            ? componentIconOverrides[index]
+                            : null;
+                        element.userData = entry;
+                        if (entry == null) return;
+                        element.Q<TextField>("componentType").SetValueWithoutNotify(entry.componentType ?? "");
+                        element.Q<ObjectField>("icon")
+                            .SetValueWithoutNotify(ComponentIconOverrides.LoadIcon(entry.iconGuid));
+                    };
+                    componentIconList.itemsSource = componentIconOverrides;
+                    componentIconList.Rebuild();
+                    componentIconList.LocalizeEmptyLabel();
+                    UpdateComponentIconCount();
+
+                    void RemoveSelectedComponentIconOverrides()
+                    {
+                        var selected = componentIconList.selectedIndices.OrderByDescending(index => index).ToList();
+                        if (selected.Count == 0) return;
+
+                        foreach (var index in selected)
+                            if (index >= 0 && index < componentIconOverrides.Count)
+                                componentIconOverrides.RemoveAt(index);
+
+                        SaveAndRebuildComponentIconOverrides();
+                    }
+
+                    componentIconList.AddFooterButtons(
+                        add: () =>
+                        {
+                            componentIconOverrides.Add(new ComponentIconOverride("", ""));
+                            SaveAndRebuildComponentIconOverrides();
+                        },
+                        remove: RemoveSelectedComponentIconOverrides,
+                        reset: () =>
+                        {
+                            componentIconOverrides.Clear();
+                            SaveAndRebuildComponentIconOverrides();
+                        },
+                        resetTooltip: "label.import_watcher.reset_colors".S());
 
                     var deleteHistoryManagerMaxRecordsField = tree.Q<SliderInt>("deleteHistoryManagerMaxRecords");
                     deleteHistoryManagerMaxRecordsField.SetValueWithoutNotify(DeleteHistoryManager.MaxRecords);
@@ -202,6 +321,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 #if YKYTOOLKIT_LILEDITORTOOLBOX
                         LilEditorToolboxIconPatches.ResetSettings();
 #endif
+                        ComponentIconOverrides.Reset();
+                        componentIconOverrides.Clear();
+                        componentIconList.Rebuild();
+                        UpdateComponentIconCount();
                         allowAsyncCompilationToggle.SetValueWithoutNotify(ShaderAsync.AllowAsyncCompilation);
                         deleteSelectedWarnWindowToggle.SetValueWithoutNotify(NewDelete.ShowWarnWindow);
                         enableDiscordRichPresenceToggle.SetValueWithoutNotify(
