@@ -2,8 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
+using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -56,6 +60,31 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _openButton;
         private Button? _copyPathButton;
         private Button? _copySummaryButton;
+        private Button? _refreshButton;
+        private VisualElement? _progressRow;
+        private Label? _progressLabel;
+        private VisualElement? _progressFill;
+        private Button? _cancelScanButton;
+        private ScriptBrowserScanner? _scanner;
+        private CancellationTokenSource? _scanCancel;
+        private Task<ScriptBrowserScanResult>? _scanTask;
+        private readonly Stopwatch _scanStopwatch = new();
+        private bool _scanning;
+        private double _nextProgressUiTime;
+
+        private void OnDestroy()
+        {
+            EditorApplication.update -= PollScanTask;
+            if (_scanCancel != null)
+            {
+                _scanCancel.Cancel();
+                _scanCancel = null;
+            }
+
+            _scanTask = null;
+            _scanner = null;
+            _scanning = false;
+        }
 
         private void CreateGUI()
         {
@@ -75,6 +104,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             root.Add(CreateScopeRow());
             root.Add(CreateSearchRow());
             root.Add(CreateMainArea());
+            root.Add(CreateProgressRow());
 
             _statusLabel = new Label(string.Empty);
             _statusLabel.AddToClassList("yky-hint");
@@ -82,6 +112,46 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             root.Add(_statusLabel);
 
             Rescan();
+        }
+
+        private VisualElement CreateProgressRow()
+        {
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            row.style.marginTop = 4f;
+
+            _progressLabel = new Label(string.Empty);
+            _progressLabel.style.fontSize = 10f;
+            _progressLabel.style.color = new Color(0.62f, 0.68f, 0.78f, 1f);
+            _progressLabel.style.whiteSpace = WhiteSpace.Normal;
+            _progressLabel.style.flexGrow = 1f;
+            _progressLabel.style.flexShrink = 1f;
+            row.Add(_progressLabel);
+
+            var track = new VisualElement();
+            track.style.width = 160f;
+            track.style.height = 10f;
+            track.style.marginLeft = 8f;
+            track.style.marginRight = 8f;
+            track.style.backgroundColor = new Color(1f, 1f, 1f, 0.12f);
+            _progressFill = new VisualElement();
+            _progressFill.style.height = Length.Percent(100f);
+            _progressFill.style.width = Length.Percent(0f);
+            _progressFill.style.backgroundColor = new Color(0.35f, 0.62f, 1f, 0.9f);
+            track.Add(_progressFill);
+            row.Add(track);
+
+            _cancelScanButton = new Button(() => _scanCancel?.Cancel())
+            {
+                text = ScriptBrowserText.L("label.cancel", "Cancel")
+            };
+            _cancelScanButton.style.minWidth = 72f;
+            row.Add(_cancelScanButton);
+
+            _progressRow = row;
+            row.style.display = DisplayStyle.None;
+            return row;
         }
 
         private VisualElement CreateHeader()
@@ -108,6 +178,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 text = ScriptBrowserText.L("label.script_browser.action.refresh", "Rescan")
             };
+            _refreshButton = refreshButton;
             refreshButton.AddToClassList("yky-button--primary");
             refreshButton.tooltip = ScriptBrowserText.L("label.script_browser.action.refresh_tooltip",
                 "Rescan all .cs scripts under Assets/ and Packages/");
@@ -727,13 +798,109 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void Rescan()
         {
-            if (_scriptList == null) return;
+            if (_scriptList == null || _scanning) return;
 
-            var stopwatch = Stopwatch.StartNew();
-            var scanner = new ScriptBrowserScanner();
-            var result = scanner.Scan();
-            stopwatch.Stop();
+            var projectRoot = Directory.GetParent(Application.dataPath)?.FullName ?? string.Empty;
+            _scanner = new ScriptBrowserScanner();
+            _scanCancel = new CancellationTokenSource();
+            var token = _scanCancel.Token;
+            var scanner = _scanner;
 
+            _scanning = true;
+            _nextProgressUiTime = 0.0;
+            _scanStopwatch.Restart();
+            if (_refreshButton != null) _refreshButton.SetEnabled(false);
+            if (_progressRow != null) _progressRow.style.display = DisplayStyle.Flex;
+            if (_cancelScanButton != null) _cancelScanButton.SetEnabled(true);
+            if (_statusLabel != null)
+                _statusLabel.text = ScriptBrowserText.L("label.script_browser.status.collecting",
+                    "Collecting script files from Assets/ and Packages/...");
+
+            UpdateScanProgressUi(true);
+            _scanTask = Task.Run(() => scanner.Scan(projectRoot, token));
+            EditorApplication.update += PollScanTask;
+        }
+
+        private void UpdateScanProgressUi(bool force = false)
+        {
+            if (_scanner == null || _progressLabel == null) return;
+
+            var now = EditorApplication.timeSinceStartup;
+            if (!force && now < _nextProgressUiTime) return;
+            _nextProgressUiTime = now + 0.05;
+
+            if (_scanner.ProgressStage == 0)
+            {
+                _progressLabel.text = ScriptBrowserText.L("label.script_browser.status.collecting",
+                    "Collecting script files from Assets/ and Packages/...");
+                SetProgress(0.03f);
+                return;
+            }
+
+            var current = _scanner.ProgressCurrent;
+            var total = _scanner.ProgressTotal;
+            var path = _scanner.ProgressPath;
+            _progressLabel.text = ScriptBrowserText.Lf("label.script_browser.status.scanning_file",
+                "Analyzing {0} ({1}/{2})", path, current, total);
+            SetProgress(total > 0 ? (float)current / total : 0f);
+        }
+
+        private void SetProgress(float value)
+        {
+            if (_progressFill == null) return;
+            _progressFill.style.width = Length.Percent(Mathf.Clamp01(value) * 100f);
+        }
+
+        private void PollScanTask()
+        {
+            if (_scanTask == null) return;
+
+            UpdateScanProgressUi();
+            if (!_scanTask.IsCompleted) return;
+
+            EditorApplication.update -= PollScanTask;
+            var task = _scanTask;
+            _scanTask = null;
+            var scanner = _scanner;
+            _scanner = null;
+            _scanning = false;
+            _scanStopwatch.Stop();
+            var elapsed = _scanStopwatch.Elapsed.TotalSeconds;
+
+            if (_scanCancel != null)
+            {
+                _scanCancel.Dispose();
+                _scanCancel = null;
+            }
+
+            if (_progressRow != null) _progressRow.style.display = DisplayStyle.None;
+            if (_refreshButton != null) _refreshButton.SetEnabled(true);
+
+            ScriptBrowserScanResult result;
+            if (task.IsFaulted || task.IsCanceled)
+            {
+                result = new ScriptBrowserScanResult { Cancelled = true, Failed = true };
+                if (task.Exception != null)
+                    Utils.LogError(nameof(ScriptBrowserWindow), $"Script scan failed: {task.Exception}");
+            }
+            else
+            {
+                result = task.Result;
+            }
+
+            if (scanner != null)
+            {
+                foreach (var warning in scanner.Warnings)
+                    Utils.LogWarning(nameof(ScriptBrowserScanner), warning);
+                foreach (var error in scanner.Errors)
+                    Utils.LogError(nameof(ScriptBrowserScanner), error);
+            }
+
+            ApplyScanResult(result, elapsed);
+        }
+
+        private void ApplyScanResult(ScriptBrowserScanResult result, double elapsedSeconds)
+        {
             _result = result;
             _hasScanned = true;
             _allEntries.Clear();
@@ -770,12 +937,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     _statusLabel.text = ScriptBrowserText.Lf("label.script_browser.status.done_with_skips_format",
                         "Scanned {0} scripts in {1:0.00} s ({2} skipped).", result.ScriptCount,
-                        stopwatch.Elapsed.TotalSeconds, result.SkippedCount);
+                        elapsedSeconds, result.SkippedCount);
                 }
                 else
                 {
                     _statusLabel.text = ScriptBrowserText.Lf("label.script_browser.status.done_format",
-                        "Scanned {0} scripts in {1:0.00} s.", result.ScriptCount, stopwatch.Elapsed.TotalSeconds);
+                        "Scanned {0} scripts in {1:0.00} s.", result.ScriptCount, elapsedSeconds);
                 }
             }
 

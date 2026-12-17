@@ -3,17 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using io.github.ykysnk.utils;
-using UnityEditor;
-using UnityEngine;
+using System.Threading;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
     /// <summary>
     ///     Enumerates <c>Assets/**/*.cs</c> and <c>Packages/**/*.cs</c> (embedded packages plus registry packages from
     ///     <c>Library/PackageCache</c>, mapped to their Unity virtual <c>Packages/&lt;name&gt;/...</c> paths). Files are
-    ///     read defensively and described by <see cref="ScriptBrowserAnalyzer" />. Runs synchronously behind a throttled,
-    ///     cancelable progress bar that is always cleared before returning.
+    ///     read defensively and described by <see cref="ScriptBrowserAnalyzer" />. The scan is pure managed code that can
+    ///     run off the main thread; progress is exposed through volatile fields and cancellation through a token.
     /// </summary>
     internal sealed class ScriptBrowserScanner
     {
@@ -28,55 +26,75 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly HashSet<string> _embeddedPackages = new(StringComparer.OrdinalIgnoreCase);
 
         private ScriptBrowserScanResult _result = new();
-        private string _progressTitle = "Script Browser";
-        private bool _progressShown;
-        private double _nextProgressTime;
         private bool _cancelled;
         private int _loggedFailures;
         private int _totalReadFailures;
 
+        /// <summary>0 while collecting files, 1 while analyzing them.</summary>
+        internal volatile int ProgressStage;
+
+        /// <summary>Number of analyzed files (or the 1-based index of the file currently being analyzed).</summary>
+        internal volatile int ProgressCurrent;
+
+        /// <summary>Total number of collected files.</summary>
+        internal volatile int ProgressTotal;
+
+        /// <summary>Asset path of the file currently being analyzed.</summary>
+        internal volatile string ProgressPath = string.Empty;
+
+        /// <summary>Non-fatal read failures collected on the scan thread; log them after the task completes.</summary>
+        internal List<string> Warnings { get; } = new();
+
+        /// <summary>Fatal scan errors collected on the scan thread; log them after the task completes.</summary>
+        internal List<string> Errors { get; } = new();
+
         /// <summary>Scans every <c>.cs</c> file under Assets and Packages and returns entries and folder trees.</summary>
-        internal ScriptBrowserScanResult Scan()
+        internal ScriptBrowserScanResult Scan(string projectRoot, CancellationToken cancellationToken = default)
         {
             var result = new ScriptBrowserScanResult();
             _result = result;
-            _progressTitle = ScriptBrowserText.L("label.script_browser.window.title", "Script Browser");
-            _progressShown = false;
-            _nextProgressTime = 0.0;
-            _cancelled = false;
+            _cancelled = cancellationToken.IsCancellationRequested;
             _loggedFailures = 0;
             _totalReadFailures = 0;
             _asmdefs.Clear();
             _embeddedPackages.Clear();
+            Warnings.Clear();
+            Errors.Clear();
+            ProgressStage = 0;
+            ProgressCurrent = 0;
+            ProgressTotal = 0;
+            ProgressPath = string.Empty;
 
             try
             {
-                var assetsRoot = Path.GetFullPath(Application.dataPath);
-                var projectRoot = Path.GetDirectoryName(assetsRoot) ?? string.Empty;
-                var collectText = ScriptBrowserText.L("label.script_browser.status.collecting",
-                    "Collecting script files from Assets/ and Packages/...");
-                if (UpdateProgress(collectText, 0f, true)) _cancelled = true;
-
+                var assetsRoot = Path.GetFullPath(Path.Combine(projectRoot, "Assets"));
                 var files = _cancelled
                     ? new List<SourceFile>()
-                    : CollectSourceFiles(assetsRoot, projectRoot, collectText);
+                    : CollectSourceFiles(assetsRoot, projectRoot, cancellationToken);
 
                 if (!_cancelled)
                 {
                     var total = files.Count;
+                    ProgressStage = 1;
+                    ProgressTotal = total;
                     for (var i = 0; i < total; i++)
                     {
-                        var file = files[i];
-                        var info = ScriptBrowserText.Lf("label.script_browser.status.scanning_file",
-                            "Analyzing {0} ({1}/{2})", file.AssetPath, i + 1, total);
-                        var progress = total > 0 ? (float)(i + 1) / total : 1f;
-                        if (UpdateProgress(info, progress))
+                        if (cancellationToken.IsCancellationRequested)
                         {
                             _cancelled = true;
                             break;
                         }
 
+                        var file = files[i];
+                        ProgressCurrent = i + 1;
+                        ProgressPath = file.AssetPath;
                         result.Entries.Add(AnalyzeFile(file));
+                    }
+
+                    if (!_cancelled)
+                    {
+                        ProgressCurrent = total;
+                        ProgressStage = 1;
                     }
                 }
 
@@ -84,21 +102,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception e)
             {
-                Utils.LogError(nameof(ScriptBrowserScanner), $"Script scan failed: {e}");
+                Errors.Add($"Script scan failed: {e}");
                 result.Cancelled = true;
                 result.Failed = true;
             }
-            finally
-            {
-                if (_progressShown)
-                {
-                    EditorUtility.ClearProgressBar();
-                    _progressShown = false;
-                }
-            }
 
             if (_totalReadFailures > _loggedFailures)
-                Utils.LogWarning(nameof(ScriptBrowserScanner),
+                Warnings.Add(
                     $"{_totalReadFailures - _loggedFailures} more script file(s) could not be read; only the first {MaxLoggedFailures} failure(s) were logged.");
 
             result.Entries.Sort(CompareEntries);
@@ -133,15 +143,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return result;
         }
 
-        private List<SourceFile> CollectSourceFiles(string assetsRoot, string projectRoot, string progressText)
+        private List<SourceFile> CollectSourceFiles(string assetsRoot, string projectRoot,
+            CancellationToken cancellationToken)
         {
             var files = new List<SourceFile>();
 
             if (Directory.Exists(assetsRoot))
-                CollectTree(assetsRoot, "Assets", ScriptBrowserSource.Assets, files, progressText);
+                CollectTree(assetsRoot, "Assets", ScriptBrowserSource.Assets, files, cancellationToken);
 
             var packagesRoot = string.IsNullOrEmpty(projectRoot) ? string.Empty : Path.Combine(projectRoot, "Packages");
-            if (!_cancelled && !string.IsNullOrEmpty(packagesRoot) && Directory.Exists(packagesRoot))
+            if (!cancellationToken.IsCancellationRequested && !string.IsNullOrEmpty(packagesRoot) &&
+                Directory.Exists(packagesRoot))
             {
                 try
                 {
@@ -156,13 +168,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     RecordFailure(packagesRoot, e);
                 }
 
-                CollectTree(packagesRoot, "Packages", ScriptBrowserSource.Packages, files, progressText);
+                CollectTree(packagesRoot, "Packages", ScriptBrowserSource.Packages, files, cancellationToken);
             }
 
             var cacheRoot = string.IsNullOrEmpty(projectRoot)
                 ? string.Empty
                 : Path.Combine(projectRoot, "Library", "PackageCache");
-            if (!_cancelled && !string.IsNullOrEmpty(cacheRoot) && Directory.Exists(cacheRoot))
+            if (!cancellationToken.IsCancellationRequested && !string.IsNullOrEmpty(cacheRoot) &&
+                Directory.Exists(cacheRoot))
             {
                 List<string>? packageDirectories = null;
                 try
@@ -180,7 +193,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var seenCachePackages = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var directory in packageDirectories)
                     {
-                        if (UpdateProgress(progressText, 0f))
+                        if (cancellationToken.IsCancellationRequested)
                         {
                             _cancelled = true;
                             break;
@@ -193,7 +206,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         if (packageName.Length == 0 || _embeddedPackages.Contains(packageName)) continue;
                         if (!seenCachePackages.Add(packageName)) continue;
                         CollectTree(directory, "Packages/" + packageName, ScriptBrowserSource.Packages, files,
-                            progressText);
+                            cancellationToken);
                     }
                 }
             }
@@ -202,14 +215,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         }
 
         private void CollectTree(string diskRoot, string virtualRoot, ScriptBrowserSource source,
-            List<SourceFile> files, string progressText)
+            List<SourceFile> files, CancellationToken cancellationToken)
         {
             var stack = new Stack<VirtualDirectory>();
             stack.Push(new VirtualDirectory(diskRoot, virtualRoot));
 
             while (stack.Count > 0)
             {
-                if (UpdateProgress(progressText, 0f))
+                if (cancellationToken.IsCancellationRequested)
                 {
                     _cancelled = true;
                     break;
@@ -230,6 +243,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     foreach (var file in childFiles)
                     {
+                        if (cancellationToken.IsCancellationRequested)
+                        {
+                            _cancelled = true;
+                            break;
+                        }
+
                         var extension = Path.GetExtension(file);
                         var fileName = Path.GetFileName(file);
                         if (extension.Equals(".cs", StringComparison.OrdinalIgnoreCase))
@@ -538,20 +557,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _totalReadFailures++;
             if (_loggedFailures >= MaxLoggedFailures) return;
             _loggedFailures++;
-            Utils.LogWarning(nameof(ScriptBrowserScanner), $"Could not read '{path}': {exception.Message}");
-        }
-
-        private bool UpdateProgress(string info, float progress, bool force = false)
-        {
-            if (_cancelled) return true;
-
-            var now = EditorApplication.timeSinceStartup;
-            if (!force && now < _nextProgressTime) return false;
-
-            _nextProgressTime = now + 0.05;
-            _progressShown = true;
-            _cancelled = EditorUtility.DisplayCancelableProgressBar(_progressTitle, info, Mathf.Clamp01(progress));
-            return _cancelled;
+            Warnings.Add($"Could not read '{path}': {exception.Message}");
         }
 
         private sealed class SourceFile
