@@ -1958,14 +1958,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             private void Initialize()
             {
                 if (_entry == null) throw new InvalidOperationException("Avatar registry entry is missing.");
-
-                if (_entry.sourceKind != AvatarUploadSourceKind.SceneObject)
-                {
-                    throw new InvalidOperationException(
-                        "Avatars must be uploaded from GameObjects placed in scenes. " +
-                        "Open the scene containing the avatar and register the scene avatar instead of using a prefab asset.");
-                }
-
                 InitializeScene();
             }
 
@@ -1974,7 +1966,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 // Never lose unsaved scene edits when the upload target is loaded, activated or modified.
                 SaveDirtyLoadedScenesBeforeModification();
 
-                var scenePath = _entry.assetPath ?? "";
+                var scenePath = _entry.scenePath ?? "";
                 _previousActiveScene = SceneManager.GetActiveScene();
 
                 var sourceSettings = ResolveSourceSettings(_entry);

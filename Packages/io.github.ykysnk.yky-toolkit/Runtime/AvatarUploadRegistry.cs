@@ -4,13 +4,6 @@ using UnityEngine;
 
 namespace io.github.ykysnk.ykyToolkit
 {
-    public enum AvatarUploadSourceKind
-    {
-        // Kept for serialization compatibility with older registry assets; new entries are always SceneObject.
-        PrefabAsset = 0,
-        SceneObject = 1
-    }
-
     /// <summary>
     ///     One registered avatar GameObject with <see cref="AvatarUploadSettings" /> placed in a scene. Entries are
     ///     resolved by the stored scene path, per-instance uploader id / GlobalObjectId and hierarchy path after the
@@ -20,8 +13,7 @@ namespace io.github.ykysnk.ykyToolkit
     public sealed class AvatarUploadRegistryEntry
     {
         public string id = "";
-        public AvatarUploadSourceKind sourceKind;
-        public string assetPath = "";
+        public string scenePath = "";
         public string globalObjectId = "";
         public string hierarchyPath = "";
         public string cachedAvatarName = "";
@@ -39,7 +31,9 @@ namespace io.github.ykysnk.ykyToolkit
         public const string FolderPath = "Assets/YKYToolkit/AvatarUploader";
         public const string ThumbnailsFolderPath = FolderPath + "/Thumbnails";
         public const string AssetPath = FolderPath + "/AvatarUploadRegistry.asset";
+        public const int CurrentFormatVersion = 1;
 
+        public int formatVersion;
         public List<string> projectTags = new();
         public List<AvatarUploadRegistryEntry> entries = new();
     }
