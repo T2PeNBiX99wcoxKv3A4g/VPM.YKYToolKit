@@ -170,12 +170,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             top.style.alignItems = Align.Center;
             top.style.flexShrink = 0f;
 
-            var title = new Label(ScriptBrowserText.L(TitleKey, TitleFallback));
-            title.style.fontSize = 14f;
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.marginRight = 12f;
-            top.Add(title);
-
             var spacer = new VisualElement();
             spacer.AddToClassList("yky-spacer");
             top.Add(spacer);

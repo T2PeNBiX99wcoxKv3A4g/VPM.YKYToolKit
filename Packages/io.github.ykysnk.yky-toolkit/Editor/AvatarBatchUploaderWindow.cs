@@ -227,15 +227,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             titleRow.style.alignItems = Align.Center;
             titleRow.style.marginBottom = 4f;
 
-            var title = new Label(AvatarUploaderText.L(TitleKey, TitleFallback));
-            title.style.fontSize = 14f;
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.color = YkyTheme.Accent;
-            title.style.marginRight = 8f;
-            title.style.marginTop = 0f;
-            title.style.marginBottom = 0f;
-            titleRow.Add(title);
-
             var spacer = new VisualElement();
             spacer.AddToClassList("yky-spacer");
             titleRow.Add(spacer);

@@ -163,16 +163,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             YkyTheme.Apply(root);
             rootVisualElement.Add(root);
 
-            var header = new VisualElement();
-            header.AddToClassList("yky-row");
-            header.style.marginBottom = 6f;
-            var title = new Label(PerformanceText.L(TitleKey, TitleFallback));
-            title.style.fontSize = 14f;
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.marginLeft = 2f;
-            header.Add(title);
-            root.Add(header);
-
             var tabBar = new VisualElement();
             tabBar.AddToClassList("yky-toolbar");
             tabBar.style.marginBottom = 4f;

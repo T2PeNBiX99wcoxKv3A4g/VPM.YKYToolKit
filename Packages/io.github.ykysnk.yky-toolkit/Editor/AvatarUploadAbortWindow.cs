@@ -193,14 +193,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             YkyTheme.Apply(root);
             rootVisualElement.Add(root);
 
-            var title = new Label(AvatarUploaderText.L(TitleKey, TitleFallback));
-            title.style.fontSize = 12f;
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.color = YkyTheme.Accent;
-            title.style.marginTop = 0f;
-            title.style.marginBottom = 3f;
-            root.Add(title);
-
             _statusLabel = new Label();
             _statusLabel.AddToClassList("yky-hint");
             _statusLabel.style.whiteSpace = WhiteSpace.Normal;

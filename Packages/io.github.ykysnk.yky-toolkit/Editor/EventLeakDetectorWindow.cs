@@ -54,18 +54,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             YkyTheme.Apply(root);
             rootVisualElement.Add(root);
 
-            var titleRow = new VisualElement();
-            titleRow.AddToClassList("yky-card__title");
-            var title = new Label(EventLeakText.L(TitleKey, TitleFallback));
-            title.AddToClassList("yky-section");
-            title.style.marginTop = 0f;
-            title.style.marginBottom = 0f;
-            title.style.paddingBottom = 0f;
-            title.style.borderBottomWidth = 0f;
-            title.style.fontSize = 14f;
-            titleRow.Add(title);
-            root.Add(titleRow);
-
             root.Add(CreateScopeCard());
             root.Add(CreateActionRow());
             root.Add(CreateSummaryAndFilter());
