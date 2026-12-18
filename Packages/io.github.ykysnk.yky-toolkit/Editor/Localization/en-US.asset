@@ -4000,7 +4000,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_upload_settings.label.capture_whitelist.help
-    translate: Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail.
+    translate: Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail. Click an entry to jump to its object. Directional Light objects in the same scene are added to the whitelist automatically when the component is added.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

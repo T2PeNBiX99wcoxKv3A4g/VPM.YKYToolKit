@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using io.github.ykysnk.utils;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace io.github.ykysnk.ykyToolkit
 {
@@ -63,7 +64,36 @@ namespace io.github.ykysnk.ykyToolkit
         private void Reset()
         {
             if (string.IsNullOrEmpty(avatarName) && gameObject != null) avatarName = gameObject.name;
+            AutoAddSceneDirectionalLights();
             NotifyRegistry();
+        }
+
+        private void AutoAddSceneDirectionalLights()
+        {
+#if UNITY_EDITOR
+            if (gameObject == null) return;
+            var scene = gameObject.scene;
+            if (!scene.IsValid() || !scene.isLoaded) return;
+            captureWhitelist ??= new List<GameObject>();
+
+            GameObject[] roots;
+            try { roots = scene.GetRootGameObjects(); }
+            catch (Exception) { return; }
+            foreach (var root in roots)
+            {
+                if (root == null) continue;
+                Light[] lights;
+                try { lights = root.GetComponentsInChildren<Light>(true); }
+                catch (Exception) { continue; }
+                foreach (var light in lights)
+                {
+                    if (light == null || light.type != LightType.Directional) continue;
+                    var lightObject = light.gameObject;
+                    if (lightObject == null || captureWhitelist.Contains(lightObject)) continue;
+                    captureWhitelist.Add(lightObject);
+                }
+            }
+#endif
         }
 
         private void OnEnable() => NotifyRegistry();

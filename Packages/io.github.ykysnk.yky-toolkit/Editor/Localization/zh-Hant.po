@@ -2377,7 +2377,7 @@ msgid "label.avatar_upload_settings.label.capture_whitelist"
 msgstr "拍攝白名單"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.help"
-msgstr "在場景中擷取和自動擷取時，非虛擬形象物件會被隱藏。在此新增 Scene 中的 GameObject，使其在縮圖中保持可見。"
+msgstr "在場景中擷取和自動擷取時，非虛擬形象物件會被隱藏。在此新增 Scene 中的 GameObject，使其在縮圖中保持可見。點擊項目可跳轉到其對應的物件。新增元件時，同一場景中的 Directional Light 物件會自動新增到白名單。"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.object"
 msgstr "Scene 物件"

@@ -2377,7 +2377,7 @@ msgid "label.avatar_upload_settings.label.capture_whitelist"
 msgstr "Capture Whitelist"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.help"
-msgstr "Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail."
+msgstr "Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail. Click an entry to jump to its object. Directional Light objects in the same scene are added to the whitelist automatically when the component is added."
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.object"
 msgstr "Scene Object"

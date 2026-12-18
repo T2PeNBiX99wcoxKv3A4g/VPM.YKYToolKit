@@ -596,7 +596,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             card.Add(CreateSectionTitle(T("label.capture_whitelist", "Capture Whitelist"), out _, out _));
             card.Add(CreateHintLabel(T("label.capture_whitelist.help",
-                "Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail.")));
+                "Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail. Click an entry to jump to its object. Directional Light objects in the same scene are added to the whitelist automatically when the component is added.")));
 
             _captureWhitelistRows = new VisualElement();
             card.Add(_captureWhitelistRows);
@@ -1130,16 +1130,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var index = i;
                 var target = list[i];
                 var row = CreateListRow();
-                var label = new Label(target != null
-                    ? target.name
-                    : T("label.capture_whitelist.missing", "(Missing)"));
-                label.style.flexGrow = 1f;
-                label.style.flexShrink = 1f;
-                label.style.minWidth = 0f;
-                label.style.unityTextAlign = TextAnchor.MiddleLeft;
+
+                var objectField = new TextField
+                {
+                    value = target != null ? target.name : T("label.capture_whitelist.missing", "(Missing)"),
+                    isReadOnly = true
+                };
+                objectField.style.flexGrow = 1f;
+                objectField.style.flexShrink = 1f;
+                objectField.style.minWidth = 0f;
+                objectField.style.marginTop = 0f;
+                objectField.style.marginBottom = 0f;
+                objectField.style.marginLeft = 0f;
+                objectField.style.marginRight = 4f;
                 if (target != null)
-                    label.tooltip = target.scene.IsValid() ? target.scene.path + " / " + target.name : target.name;
-                row.Add(label);
+                {
+                    objectField.tooltip = target.scene.IsValid()
+                        ? target.scene.path + " / " + target.name
+                        : target.name;
+                    var capturedTarget = target;
+                    objectField.RegisterCallback<MouseDownEvent>(evt =>
+                    {
+                        if (evt.button != 0) return;
+                        SelectCaptureWhitelistObject(capturedTarget);
+                        evt.StopPropagation();
+                    }, TrickleDown.TrickleDown);
+                }
+                row.Add(objectField);
 
                 var remove = new Button(() => RemoveCaptureWhitelistAt(index))
                 {
@@ -1148,6 +1165,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 StyleRowButton(remove);
                 row.Add(remove);
                 _captureWhitelistRows.Add(row);
+            }
+        }
+
+        private static void SelectCaptureWhitelistObject(GameObject? target)
+        {
+            if (target == null) return;
+            try
+            {
+                Selection.activeGameObject = target;
+                EditorGUIUtility.PingObject(target);
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(AvatarUploadSettingsEditor),
+                    $"Could not select whitelist object '{target.name}': {exception.Message}");
             }
         }
 

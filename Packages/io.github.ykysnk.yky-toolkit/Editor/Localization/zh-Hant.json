@@ -790,7 +790,7 @@
   "label.avatar_uploader.status.settings_scene_only": "Avatar Upload Settings 只能新增到 Scene GameObject。",
   "label.avatar_uploader.status.settings_add_failed": "無法新增 Avatar Upload Settings：{0}",
   "label.avatar_upload_settings.label.capture_whitelist": "拍攝白名單",
-  "label.avatar_upload_settings.label.capture_whitelist.help": "在場景中擷取和自動擷取時，非虛擬形象物件會被隱藏。在此新增 Scene 中的 GameObject，使其在縮圖中保持可見。",
+  "label.avatar_upload_settings.label.capture_whitelist.help": "在場景中擷取和自動擷取時，非虛擬形象物件會被隱藏。在此新增 Scene 中的 GameObject，使其在縮圖中保持可見。點擊項目可跳轉到其對應的物件。新增元件時，同一場景中的 Directional Light 物件會自動新增到白名單。",
   "label.avatar_upload_settings.label.capture_whitelist.object": "Scene 物件",
   "label.avatar_upload_settings.label.capture_whitelist.empty": "沒有白名單物件。",
   "label.avatar_upload_settings.label.capture_whitelist.scene_only": "白名單項目必須是已載入場景中的 GameObject。",
