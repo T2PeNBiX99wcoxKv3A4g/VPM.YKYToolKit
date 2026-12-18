@@ -268,7 +268,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     }
                 }
 
-                // Scan open scenes and prune stale entries that belong to them.
+                // Scan open scenes.
+                var scannedSceneIds = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
                 var loadedScenePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var sceneCount = SceneManager.sceneCount;
                 for (var i = 0; i < sceneCount; i++)
@@ -315,26 +316,83 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         }
                     }
 
-                    if (!sceneTrackable) continue;
-                    for (var j = registry.entries.Count - 1; j >= 0; j--)
+                    if (sceneTrackable)
                     {
-                        var entry = registry.entries[j];
-                        if (entry == null)
-                        {
-                            registry.entries.RemoveAt(j);
-                            registryChanged = true;
-                            continue;
-                        }
-
-                        if (entry.sourceKind != AvatarUploadSourceKind.SceneObject) continue;
-                        if (!string.Equals(entry.assetPath ?? string.Empty, scenePath, StringComparison.OrdinalIgnoreCase)) continue;
-                        if (!string.IsNullOrEmpty(entry.id) && sceneIds.Contains(entry.id)) continue;
-                        registry.entries.RemoveAt(j);
-                        registryChanged = true;
+                        if (scannedSceneIds.TryGetValue(scenePath, out var knownIds)) knownIds.UnionWith(sceneIds);
+                        else scannedSceneIds[scenePath] = sceneIds;
                     }
                 }
 
-                // Prune stale prefab entries and unopened scene entries whose scene asset no longer exists.
+                // Scan the remaining saved scene assets under Assets so avatars in closed scenes are discovered too.
+                // Scenes are opened additively one at a time and closed without being saved (unless registration had to
+                // assign a missing uploader id or normalize tags).
+                foreach (var path in allPaths)
+                {
+                    if (string.IsNullOrEmpty(path)) continue;
+                    if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (loadedScenePaths.Contains(path)) continue;
+                    if (scannedSceneIds.ContainsKey(path)) continue;
+
+                    Scene openedScene = default;
+                    var openedHere = false;
+                    try
+                    {
+                        openedScene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                        if (!openedScene.IsValid() || !openedScene.isLoaded) continue;
+                        openedHere = true;
+
+                        var sceneIds = new HashSet<string>(StringComparer.Ordinal);
+                        var sceneSettingsChanged = false;
+                        foreach (var root in openedScene.GetRootGameObjects())
+                        {
+                            if (root == null) continue;
+                            var components = root.GetComponentsInChildren<AvatarUploadSettings>(true);
+                            foreach (var component in components)
+                            {
+                                if (component == null) continue;
+                                if (IsInheritedPrefabComponent(component)) continue;
+                                if (RegisterCore(component, registry, out var settingsChanged)) registryChanged = true;
+                                if (settingsChanged)
+                                {
+                                    EditorUtility.SetDirty(component);
+                                    sceneSettingsChanged = true;
+                                }
+
+                                if (!string.IsNullOrEmpty(component.uploaderId)) sceneIds.Add(component.uploaderId);
+                            }
+                        }
+
+                        scannedSceneIds[path] = sceneIds;
+                        if (sceneSettingsChanged)
+                        {
+                            EditorSceneManager.MarkSceneDirty(openedScene);
+                            EditorSceneManager.SaveScene(openedScene);
+                        }
+                    }
+                    catch (Exception exception)
+                    {
+                        Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                            $"Could not scan closed scene '{path}': {exception.Message}");
+                    }
+                    finally
+                    {
+                        if (openedHere && openedScene.IsValid() && openedScene.isLoaded)
+                        {
+                            try
+                            {
+                                EditorSceneManager.CloseScene(openedScene, true);
+                            }
+                            catch (Exception exception)
+                            {
+                                Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                                    $"Could not close scene '{path}' after scanning it: {exception.Message}");
+                            }
+                        }
+                    }
+                }
+
+                // Prune stale prefab entries and scene entries that no longer exist in their source asset.
                 for (var i = registry.entries.Count - 1; i >= 0; i--)
                 {
                     var entry = registry.entries[i];
@@ -374,7 +432,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         continue;
                     }
 
-                    if (loadedScenePaths.Contains(sceneAssetPath)) continue;
+                    if (scannedSceneIds.TryGetValue(sceneAssetPath, out var scannedIds))
+                    {
+                        if (!string.IsNullOrEmpty(entry.id) && scannedIds.Contains(entry.id)) continue;
+                        registry.entries.RemoveAt(i);
+                        registryChanged = true;
+                        continue;
+                    }
+
+                    // The scene could not be opened or scanned (or lives outside Assets); keep the entry while the
+                    // scene asset still exists so it is not lost because of a transient load failure.
                     SceneAsset? sceneAsset = null;
                     try
                     {
