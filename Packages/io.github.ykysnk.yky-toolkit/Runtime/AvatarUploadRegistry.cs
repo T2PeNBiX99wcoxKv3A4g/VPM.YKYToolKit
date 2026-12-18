@@ -13,7 +13,7 @@ namespace io.github.ykysnk.ykyToolkit
     public sealed class AvatarUploadRegistryEntry
     {
         public string id = "";
-        public string scenePath = "";
+        public string assetPath = "";
         public string globalObjectId = "";
         public string hierarchyPath = "";
         public string cachedAvatarName = "";
@@ -31,9 +31,7 @@ namespace io.github.ykysnk.ykyToolkit
         public const string FolderPath = "Assets/YKYToolkit/AvatarUploader";
         public const string ThumbnailsFolderPath = FolderPath + "/Thumbnails";
         public const string AssetPath = FolderPath + "/AvatarUploadRegistry.asset";
-        public const int CurrentFormatVersion = 1;
 
-        public int formatVersion;
         public List<string> projectTags = new();
         public List<AvatarUploadRegistryEntry> entries = new();
     }

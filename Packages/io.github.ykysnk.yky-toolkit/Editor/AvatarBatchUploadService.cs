@@ -1966,7 +1966,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 // Never lose unsaved scene edits when the upload target is loaded, activated or modified.
                 SaveDirtyLoadedScenesBeforeModification();
 
-                var scenePath = _entry.scenePath ?? "";
+                var scenePath = _entry.assetPath ?? "";
                 _previousActiveScene = SceneManager.GetActiveScene();
 
                 var sourceSettings = ResolveSourceSettings(_entry);

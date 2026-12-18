@@ -46,13 +46,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (loaded != null)
                 {
                     EnsureFolders();
-                    if (loaded.formatVersion != AvatarUploadRegistry.CurrentFormatVersion)
+                    if (RemoveLegacyPrefabEntries(loaded))
                     {
-                        // The registry format is scene-only now; discard legacy entries while keeping project tags.
-                        loaded.formatVersion = AvatarUploadRegistry.CurrentFormatVersion;
-                        loaded.entries ??= new List<AvatarUploadRegistryEntry>();
-                        loaded.entries.Clear();
-                        loaded.projectTags ??= new List<string>();
                         EditorUtility.SetDirty(loaded);
                         AssetDatabase.SaveAssetIfDirty(loaded);
                     }
@@ -78,7 +73,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 var registry = ScriptableObject.CreateInstance<AvatarUploadRegistry>();
                 registry.name = "AvatarUploadRegistry";
-                registry.formatVersion = AvatarUploadRegistry.CurrentFormatVersion;
                 AssetDatabase.CreateAsset(registry, AvatarUploadRegistry.AssetPath);
                 EditorUtility.SetDirty(registry);
                 AssetDatabase.SaveAssetIfDirty(registry);
@@ -170,9 +164,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var registryChanged = EnsureRegistryCollections(registry);
                 if (DedupeEntries(registry)) registryChanged = true;
 
-                // Only currently open scenes are scanned. Adding or editing a component registers its scene entry
-                // automatically, so closed scenes are kept from the registry cache without opening every scene.
+                string[] allPaths;
+                try
+                {
+                    allPaths = AssetDatabase.GetAllAssetPaths();
+                }
+                catch (Exception exception)
+                {
+                    Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                        $"Failed to enumerate project assets while refreshing the avatar upload registry: {exception.Message}");
+                    allPaths = Array.Empty<string>();
+                }
+
+                // A normal component add/edit already registers its scene entry. Refresh is the exhaustive scan:
+                // it scans open scenes and opens every other saved scene additively one at a time, then closes it.
                 var scannedSceneIds = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+                var loadedScenePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var sceneCount = SceneManager.sceneCount;
                 for (var i = 0; i < sceneCount; i++)
                 {
@@ -182,6 +189,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                     var scenePath = scene.path ?? string.Empty;
                     var sceneTrackable = scenePath.Length > 0;
+                    if (sceneTrackable) loadedScenePaths.Add(scenePath);
 
                     // Preserve the user's pending edit before registration may add per-instance uploader ids or
                     // normalize project tags on scene components.
@@ -230,7 +238,75 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     }
                 }
 
-                // Prune stale entries for currently open scenes and entries whose scene asset no longer exists.
+                // Scan the remaining saved scenes additively so Refresh is exhaustive even for scenes or components
+                // that were never registered automatically.
+                foreach (var path in allPaths)
+                {
+                    if (string.IsNullOrEmpty(path)) continue;
+                    if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (loadedScenePaths.Contains(path)) continue;
+                    if (scannedSceneIds.ContainsKey(path)) continue;
+
+                    Scene openedScene = default;
+                    var openedHere = false;
+                    try
+                    {
+                        openedScene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                        if (!openedScene.IsValid() || !openedScene.isLoaded) continue;
+                        openedHere = true;
+
+                        var sceneIds = new HashSet<string>(StringComparer.Ordinal);
+                        var sceneSettingsChanged = false;
+                        foreach (var root in openedScene.GetRootGameObjects())
+                        {
+                            if (root == null) continue;
+                            var components = root.GetComponentsInChildren<AvatarUploadSettings>(true);
+                            foreach (var component in components)
+                            {
+                                if (component == null) continue;
+                                if (RegisterCore(component, registry, out var settingsChanged)) registryChanged = true;
+                                if (settingsChanged)
+                                {
+                                    EditorUtility.SetDirty(component);
+                                    sceneSettingsChanged = true;
+                                }
+
+                                if (!string.IsNullOrEmpty(component.uploaderId)) sceneIds.Add(component.uploaderId);
+                            }
+                        }
+
+                        scannedSceneIds[path] = sceneIds;
+                        if (sceneSettingsChanged)
+                        {
+                            EditorSceneManager.MarkSceneDirty(openedScene);
+                            SaveSceneIfDirty(openedScene, "after registering scene avatars");
+                        }
+                    }
+                    catch (Exception exception)
+                    {
+                        Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                            $"Could not scan closed scene '{path}': {exception.Message}");
+                    }
+                    finally
+                    {
+                        if (openedHere && openedScene.IsValid() && openedScene.isLoaded)
+                        {
+                            try
+                            {
+                                EditorSceneManager.CloseScene(openedScene, true);
+                            }
+                            catch (Exception exception)
+                            {
+                                Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                                    $"Could not close scene '{path}' after scanning it: {exception.Message}");
+                            }
+                            ReleaseMemoryAfterSceneChange();
+                        }
+                    }
+                }
+
+                // Prune stale scene entries that no longer exist in their source asset.
                 for (var i = registry.entries.Count - 1; i >= 0; i--)
                 {
                     var entry = registry.entries[i];
@@ -241,7 +317,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         continue;
                     }
 
-                    var sceneAssetPath = entry.scenePath ?? string.Empty;
+                    var sceneAssetPath = entry.assetPath ?? string.Empty;
                     if (sceneAssetPath.Length == 0)
                     {
                         // Entries from an unsaved scene can only stay while the scene object still resolves.
@@ -262,8 +338,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         continue;
                     }
 
-                    // Closed scene entries are kept from automatic registration as long as the scene asset exists;
-                    // Refresh does not open every scene.
+                    // The scene could not be opened or scanned; keep the entry while the scene asset still exists
+                    // so it is not lost because of a transient load failure.
                     SceneAsset? sceneAsset = null;
                     try
                     {
@@ -422,7 +498,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var candidate = registry.entries[i];
                 if (candidate == null) continue;
-                if (!string.Equals(candidate.scenePath ?? string.Empty, scenePath, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!string.Equals(candidate.assetPath ?? string.Empty, scenePath, StringComparison.OrdinalIgnoreCase)) continue;
                 if (!string.Equals(candidate.hierarchyPath ?? string.Empty, hierarchyPath, StringComparison.Ordinal)) continue;
                 if (string.Equals(candidate.id, settings.uploaderId, StringComparison.Ordinal))
                 {
@@ -441,7 +517,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     var candidate = registry.entries[i];
                     if (candidate == null) continue;
-                    if (!string.IsNullOrEmpty(candidate.scenePath)) continue;
+                    if (!string.IsNullOrEmpty(candidate.assetPath)) continue;
                     if (!string.Equals(candidate.id, settings.uploaderId, StringComparison.Ordinal)) continue;
                     entry = candidate;
                     break;
@@ -506,9 +582,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 registryChanged = true;
             }
 
-            if (!string.Equals(entry.scenePath ?? string.Empty, scenePath, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(entry.assetPath ?? string.Empty, scenePath, StringComparison.OrdinalIgnoreCase))
             {
-                entry.scenePath = scenePath;
+                entry.assetPath = scenePath;
                 registryChanged = true;
             }
 
@@ -676,8 +752,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var scene = component.gameObject.scene;
             if (!scene.IsValid() || !scene.isLoaded) return false;
             if (EditorSceneManager.IsPreviewScene(scene)) return false;
-            if (!string.IsNullOrEmpty(entry.scenePath) &&
-                !string.Equals(scene.path ?? string.Empty, entry.scenePath, StringComparison.OrdinalIgnoreCase)) return false;
+            if (!string.IsNullOrEmpty(entry.assetPath) &&
+                !string.Equals(scene.path ?? string.Empty, entry.assetPath, StringComparison.OrdinalIgnoreCase)) return false;
             if (!string.IsNullOrEmpty(entry.id) &&
                 !string.Equals(component.uploaderId, entry.id, StringComparison.Ordinal)) return false;
             return true;
@@ -704,8 +780,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var scene = component.gameObject.scene;
                 if (!scene.IsValid() || !scene.isLoaded) continue;
                 if (EditorSceneManager.IsPreviewScene(scene)) continue;
-                if (!string.IsNullOrEmpty(entry.scenePath) &&
-                    !string.Equals(scene.path ?? string.Empty, entry.scenePath, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!string.IsNullOrEmpty(entry.assetPath) &&
+                    !string.Equals(scene.path ?? string.Empty, entry.assetPath, StringComparison.OrdinalIgnoreCase)) continue;
                 if (!string.IsNullOrEmpty(entry.id))
                 {
                     if (!string.Equals(component.uploaderId, entry.id, StringComparison.Ordinal)) continue;
@@ -721,6 +797,26 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             result = hierarchyMatch;
             return result != null;
+        }
+
+        private static bool RemoveLegacyPrefabEntries(AvatarUploadRegistry registry)
+        {
+            if (registry == null || registry.entries == null) return false;
+            var changed = false;
+            for (var i = registry.entries.Count - 1; i >= 0; i--)
+            {
+                var entry = registry.entries[i];
+                if (entry != null)
+                {
+                    var path = entry.assetPath ?? string.Empty;
+                    if (!path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)) continue;
+                }
+
+                registry.entries.RemoveAt(i);
+                changed = true;
+            }
+
+            return changed;
         }
 
         private static bool IsSceneIdUsed(AvatarUploadRegistry registry, string id)
@@ -803,6 +899,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 Utils.LogWarning(nameof(AvatarUploadRegistryStore),
                     $"Failed to save scene '{scene.path}' {context}: {exception.Message}");
             }
+        }
+
+        private static void ReleaseMemoryAfterSceneChange()
+        {
+            try { EditorUtility.UnloadUnusedAssetsImmediate(); }
+            catch (Exception) { }
+            try
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            }
+            catch (Exception) { }
         }
 
         private static string GetGlobalObjectIdString(UnityEngine.Object target)

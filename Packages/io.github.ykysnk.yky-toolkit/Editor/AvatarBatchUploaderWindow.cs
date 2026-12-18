@@ -582,7 +582,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static bool MatchesSearch(AvatarUploadRegistryEntry entry, string query)
         {
-            if (ContainsText(entry.cachedAvatarName, query) || ContainsText(entry.scenePath, query) ||
+            if (ContainsText(entry.cachedAvatarName, query) || ContainsText(entry.assetPath, query) ||
                 ContainsText(entry.hierarchyPath, query) || ContainsText(entry.id, query)) return true;
             if (entry.cachedProjectTags == null) return false;
             foreach (var tag in entry.cachedProjectTags)
@@ -1002,7 +1002,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var tooltip = new StringBuilder();
             tooltip.Append(DisplayName(entry));
             tooltip.Append(" (").Append(SourceBadgeText()).Append(')');
-            if (!string.IsNullOrEmpty(entry.scenePath)) tooltip.Append('\n').Append(entry.scenePath);
+            if (!string.IsNullOrEmpty(entry.assetPath)) tooltip.Append('\n').Append(entry.assetPath);
             if (!string.IsNullOrEmpty(entry.hierarchyPath)) tooltip.Append('\n').Append(entry.hierarchyPath);
             var tagText = FormatEntryTags(entry, ", ", string.Empty);
             if (!string.IsNullOrEmpty(tagText)) tooltip.Append('\n').Append(tagText);
@@ -1103,7 +1103,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var entry = FindSelectedEntry();
             if (entry == null) return;
 
-            var assetPath = NormalizeAssetPath(entry.scenePath ?? string.Empty);
+            var assetPath = NormalizeAssetPath(entry.assetPath ?? string.Empty);
             var asset = string.IsNullOrEmpty(assetPath) ? null : AssetDatabase.LoadMainAssetAtPath(assetPath);
             if (asset != null)
             {
@@ -1130,7 +1130,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.asset_not_found",
-                "Asset not found: {0}", string.IsNullOrEmpty(entry.scenePath) ? entry.id : entry.scenePath));
+                "Asset not found: {0}", string.IsNullOrEmpty(entry.assetPath) ? entry.id : entry.assetPath));
         }
 
         private void RemoveSelectedEntry()
@@ -1160,9 +1160,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static string DisplayName(AvatarUploadRegistryEntry entry)
         {
             if (!string.IsNullOrEmpty(entry.cachedAvatarName)) return entry.cachedAvatarName;
-            if (!string.IsNullOrEmpty(entry.scenePath))
+            if (!string.IsNullOrEmpty(entry.assetPath))
             {
-                var name = Path.GetFileNameWithoutExtension(entry.scenePath.Replace('\\', '/'));
+                var name = Path.GetFileNameWithoutExtension(entry.assetPath.Replace('\\', '/'));
                 if (!string.IsNullOrEmpty(name)) return name;
             }
             return string.IsNullOrEmpty(entry.id)
@@ -1172,9 +1172,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static string FormatEntryLocation(AvatarUploadRegistryEntry entry)
         {
-            var path = string.IsNullOrEmpty(entry.scenePath)
+            var path = string.IsNullOrEmpty(entry.assetPath)
                 ? AvatarUploaderText.L("label.avatar_uploader.detail.no_path", "(no asset path)")
-                : entry.scenePath;
+                : entry.assetPath;
             if (string.IsNullOrEmpty(entry.hierarchyPath))
                 return path;
             return AvatarUploaderText.Lf("label.avatar_uploader.row.scene_path", "{0} · {1}", path, entry.hierarchyPath);
