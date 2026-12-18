@@ -67,6 +67,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private double _lastSyncTime;
         private double _lastHeaderPollTime;
 
+        private Button? _addSettingsButton;
         private Button? _refreshButton;
         private Label? _loginLabel;
         private Label? _buildTargetLabel;
@@ -230,6 +231,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var spacer = new VisualElement();
             spacer.AddToClassList("yky-spacer");
             titleRow.Add(spacer);
+
+            _addSettingsButton = new Button(AddSettingsToSelected)
+            {
+                text = AvatarUploaderText.L("label.avatar_uploader.header.add_settings", "Add Settings to Selected")
+            };
+            _addSettingsButton.tooltip = AvatarUploaderText.L("label.avatar_uploader.header.add_settings_tooltip",
+                "Add Avatar Upload Settings to the selected scene GameObjects and open the component in the Inspector");
+            _addSettingsButton.style.flexShrink = 0f;
+            _addSettingsButton.style.marginTop = 0f;
+            _addSettingsButton.style.marginBottom = 0f;
+            _addSettingsButton.style.marginLeft = 0f;
+            _addSettingsButton.style.marginRight = 4f;
+            titleRow.Add(_addSettingsButton);
 
             _refreshButton = new Button(RefreshProject)
             {
@@ -576,6 +590,45 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     $"Project scan failed: {e.Message}\n{e.StackTrace}");
                 SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.refresh_failed",
                     "Project scan failed: {0}", e.Message));
+            }
+        }
+
+        private void AddSettingsToSelected()
+        {
+            try
+            {
+                var result = AvatarUploadSettingsMenu.AddToSelectedSceneObjects(true);
+                if (!result.hadSelection)
+                {
+                    SetActionStatus(AvatarUploaderText.L("label.avatar_uploader.status.settings_no_selection",
+                        "Select scene GameObjects in the Hierarchy first."));
+                    return;
+                }
+
+                if (result.addedCount > 0)
+                {
+                    LoadRegistry();
+                    SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.settings_added",
+                        "Added Avatar Upload Settings to {0} selected GameObject(s).", result.addedCount));
+                }
+                else if (result.existingCount > 0)
+                {
+                    SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.settings_existing",
+                        "The selected GameObject(s) already have Avatar Upload Settings ({0}).",
+                        result.existingCount));
+                }
+                else if (result.skippedPersistentCount > 0)
+                {
+                    SetActionStatus(AvatarUploaderText.L("label.avatar_uploader.status.settings_scene_only",
+                        "Avatar Upload Settings can only be added to scene GameObjects."));
+                }
+            }
+            catch (Exception e)
+            {
+                Utils.LogError(nameof(AvatarBatchUploaderWindow),
+                    $"Could not add Avatar Upload Settings: {e.Message}\n{e.StackTrace}");
+                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.settings_add_failed",
+                    "Could not add Avatar Upload Settings: {0}", e.Message));
             }
         }
 
@@ -2311,6 +2364,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var selectedPlatforms = GetSelectedPlatforms();
 
             if (_refreshButton != null) _refreshButton.SetEnabled(interactive);
+            if (_addSettingsButton != null) _addSettingsButton.SetEnabled(interactive);
             if (_tagPopup != null) _tagPopup.SetEnabled(interactive);
             if (_searchField != null) _searchField.SetEnabled(interactive);
             if (_newTagField != null) _newTagField.SetEnabled(interactive);

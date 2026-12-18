@@ -65,6 +65,39 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         [NonSerialized] public string? originalBuildTargetHint;
     }
 
+    internal struct AvatarUploadPlatformSupport
+    {
+        public bool windows;
+        public bool android;
+        public bool ios;
+
+        public static AvatarUploadPlatformSupport All => new AvatarUploadPlatformSupport
+        {
+            windows = true,
+            android = true,
+            ios = true
+        };
+
+        public static AvatarUploadPlatformSupport FromSettings(AvatarUploadSettings? settings)
+        {
+            if (settings == null) return All;
+            return new AvatarUploadPlatformSupport
+            {
+                windows = settings.supportWindows,
+                android = settings.supportAndroid,
+                ios = settings.supportIOS
+            };
+        }
+
+        public bool Supports(AvatarUploadPlatform platform) => platform switch
+        {
+            AvatarUploadPlatform.Windows => windows,
+            AvatarUploadPlatform.Android => android,
+            AvatarUploadPlatform.iOS => ios,
+            _ => true
+        };
+    }
+
     /// <summary>
     ///     Cross-scene, cross-platform avatar upload engine. Uploads the selected registry entries through the VRChat
     ///     SDK avatar builder, persists blueprint IDs back to the source scene object, and keeps its queue in
@@ -85,6 +118,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static readonly string TempSceneFolder = AvatarUploadRegistry.FolderPath + "/Temp";
 
         private static readonly int MainThreadId;
+        private static readonly Dictionary<string, AvatarUploadPlatformSupport> PlatformSupportCache = new();
         private static bool _active;
         private static bool _taskRunning;
         private static bool _suspendedForSwitch;
@@ -207,6 +241,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             ClearPendingSessionState();
             TryDeleteCrashStateFile();
+            PlatformSupportCache.Clear();
             _state = null;
             _activeBuilder = null;
             _suspendedForSwitch = false;
@@ -417,6 +452,154 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         #endregion
 
+        #region Per-avatar platform support
+
+        private static bool IsPlatformEnabledForEntry(string entryId, AvatarUploadPlatform platform)
+        {
+            return GetPlatformSupport(entryId).Supports(platform);
+        }
+
+        private static bool SupportsPlatform(AvatarUploadSettings? settings, AvatarUploadPlatform platform)
+        {
+            return AvatarUploadPlatformSupport.FromSettings(settings).Supports(platform);
+        }
+
+        private static AvatarUploadPlatformSupport GetPlatformSupport(string entryId)
+        {
+            if (PlatformSupportCache.TryGetValue(entryId, out var cached)) return cached;
+
+            var support = AvatarUploadPlatformSupport.All;
+            try
+            {
+                var registry = AvatarUploadRegistryStore.EnsureRegistry();
+                var entry = registry?.entries?.FirstOrDefault(e => e != null && e.id == entryId);
+                if (entry != null)
+                {
+                    var settings = ResolveSettingsForPlatformSupportCheck(entry);
+                    if (settings != null) support = AvatarUploadPlatformSupport.FromSettings(settings);
+                }
+            }
+            catch (Exception ex)
+            {
+                Utils.LogWarning(LogPrefix, "Failed to read avatar platform support: " + ex.Message);
+            }
+
+            PlatformSupportCache[entryId] = support;
+            return support;
+        }
+
+        private static AvatarUploadSettings? ResolveSettingsForPlatformSupportCheck(AvatarUploadRegistryEntry entry)
+        {
+            var settings = AvatarUploadRegistryStore.ResolveEntry(entry);
+            if (settings != null) return settings;
+
+            var scenePath = (entry.assetPath ?? string.Empty).Replace('\\', '/');
+            if (string.IsNullOrWhiteSpace(scenePath)) return null;
+
+            var scene = FindLoadedSceneByPath(scenePath);
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                settings = AvatarUploadRegistryStore.ResolveEntry(entry);
+                return settings ?? FindSettingsInScene(scene, entry.id);
+            }
+
+            if (!SceneAssetExists(scenePath)) return null;
+
+            var previousActiveScene = SceneManager.GetActiveScene();
+            Scene openedScene;
+            try
+            {
+                openedScene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+            if (!openedScene.IsValid() || !openedScene.isLoaded) return null;
+
+            try
+            {
+                settings = AvatarUploadRegistryStore.ResolveEntry(entry);
+                if (settings == null) settings = FindSettingsInScene(openedScene, entry.id);
+                return settings;
+            }
+            finally
+            {
+                try
+                {
+                    if (previousActiveScene.IsValid() && previousActiveScene.isLoaded &&
+                        SceneManager.GetActiveScene() == openedScene)
+                        SceneManager.SetActiveScene(previousActiveScene);
+                }
+                catch (Exception) { }
+                try
+                {
+                    if (SceneManager.sceneCount > 1 && openedScene.isLoaded)
+                        EditorSceneManager.CloseScene(openedScene, true);
+                }
+                catch (Exception) { }
+                ReleaseMemoryAfterSceneChange();
+            }
+        }
+
+        private static Scene FindLoadedSceneByPath(string scenePath)
+        {
+            var normalized = (scenePath ?? string.Empty).Replace('\\', '/');
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (!scene.IsValid() || !scene.isLoaded) continue;
+                if (string.Equals((scene.path ?? string.Empty).Replace('\\', '/'), normalized,
+                        StringComparison.OrdinalIgnoreCase))
+                    return scene;
+            }
+            return default;
+        }
+
+        private static AvatarUploadSettings? FindSettingsInScene(Scene scene, string uploaderId)
+        {
+            if (!scene.IsValid() || !scene.isLoaded) return null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root == null) continue;
+                var all = root.GetComponentsInChildren<AvatarUploadSettings>(true);
+                if (all == null || all.Length == 0) continue;
+                if (!string.IsNullOrEmpty(uploaderId))
+                {
+                    foreach (var settings in all)
+                        if (settings != null && settings.uploaderId == uploaderId) return settings;
+                }
+                return all[0];
+            }
+            return null;
+        }
+
+        private static bool SceneAssetExists(string scenePath)
+        {
+            try
+            {
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) != null) return true;
+            }
+            catch (Exception) { }
+            if (File.Exists(scenePath)) return true;
+            try
+            {
+                var projectRoot = Path.GetDirectoryName(Application.dataPath);
+                return !string.IsNullOrEmpty(projectRoot) && File.Exists(Path.Combine(projectRoot!, scenePath));
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static string PlatformNotSupportedMessage(string platformName)
+        {
+            return $"Skipped: {platformName} is not enabled in Avatar Upload Settings.";
+        }
+
+        #endregion
+
         #region Run loop and state machine
 
         private static void LaunchRun()
@@ -575,6 +758,42 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var platform = (AvatarUploadPlatform)_state.platforms[platformIndex];
                 var platformName = GetPlatformDisplayName(platform);
 
+                if (_state.currentEntryIndex < 0) _state.currentEntryIndex = 0;
+                if (_state.currentEntryIndex >= _state.entryIds.Count)
+                {
+                    AdvancePlatform();
+                    SaveState();
+                    continue;
+                }
+
+                // Check the per-avatar platform switches before switching Unity's build target or touching the
+                // VRChat API, so a platform with nothing enabled on the selected avatars is skipped cleanly.
+                var anySupportedForPlatform = false;
+                for (var ei = _state.currentEntryIndex; ei < _state.entryIds.Count; ei++)
+                {
+                    if (!IsPlatformEnabledForEntry(_state.entryIds[ei], platform)) continue;
+                    anySupportedForPlatform = true;
+                    break;
+                }
+
+                if (!anySupportedForPlatform)
+                {
+                    _currentPlatformDisplayName = platformName;
+                    _currentMessage = $"Skipping avatars for {platformName}: platform is not enabled in Avatar Upload Settings.";
+                    NotifyChanged();
+                    while (_state.currentEntryIndex < _state.entryIds.Count)
+                    {
+                        var entryId = _state.entryIds[_state.currentEntryIndex];
+                        var cachedName = GetCachedAvatarName(entryId);
+                        AppendResultAndAdvance(CreateSkippedResult(entryId, cachedName, platform,
+                            PlatformNotSupportedMessage(platformName), true));
+                    }
+                    AdvancePlatform();
+                    SaveState();
+                    NotifyChanged();
+                    continue;
+                }
+
                 var prep = PreparePlatformForUpload(platformIndex, false);
                 if (prep == PlatformPrepResult.Unavailable)
                 {
@@ -584,14 +803,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     continue;
                 }
                 if (prep == PlatformPrepResult.Suspended) return false;
-
-                if (_state.currentEntryIndex < 0) _state.currentEntryIndex = 0;
-                if (_state.currentEntryIndex >= _state.entryIds.Count)
-                {
-                    AdvancePlatform();
-                    SaveState();
-                    continue;
-                }
 
                 _currentPlatformDisplayName = platformName;
                 while (_state.currentEntryIndex < _state.entryIds.Count)
@@ -606,26 +817,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                     var entryId = _state.entryIds[_state.currentEntryIndex];
                     var cachedName = GetCachedAvatarName(entryId);
-                    _currentAvatarName = cachedName;
-                    _currentMessage = $"Uploading {cachedName} for {platformName}...";
-                    NotifyChanged();
-
                     AvatarUploadItemResult result;
-                    try
+                    if (!IsPlatformEnabledForEntry(entryId, platform))
                     {
-                        result = await UploadItemAsync(entryId, platform, builder, token);
+                        result = CreateSkippedResult(entryId, cachedName, platform,
+                            PlatformNotSupportedMessage(platformName), true);
                     }
-                    catch (OperationCanceledException)
+                    else
                     {
-                        var cancelled = CreateSkippedResult(entryId, cachedName, platform, "Cancelled.", true);
-                        AppendResultAndAdvance(cancelled);
-                        SaveState();
+                        _currentAvatarName = cachedName;
+                        _currentMessage = $"Uploading {cachedName} for {platformName}...";
                         NotifyChanged();
-                        throw;
-                    }
-                    catch (Exception ex)
-                    {
-                        result = CreateSkippedResult(entryId, cachedName, platform, GetErrorMessage(ex), false);
+                        try
+                        {
+                            result = await UploadItemAsync(entryId, platform, builder, token);
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            var cancelled = CreateSkippedResult(entryId, cachedName, platform, "Cancelled.", true);
+                            AppendResultAndAdvance(cancelled);
+                            SaveState();
+                            NotifyChanged();
+                            throw;
+                        }
+                        catch (Exception ex)
+                        {
+                            result = CreateSkippedResult(entryId, cachedName, platform, GetErrorMessage(ex), false);
+                        }
                     }
 
                     AppendResultAndAdvance(result);
@@ -2131,6 +2349,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     : settings.avatarName.Trim();
                 result.avatarName = avatarName;
                 _currentAvatarName = avatarName;
+
+                if (!SupportsPlatform(settings, platform))
+                {
+                    result.success = false;
+                    result.skipped = true;
+                    result.message = PlatformNotSupportedMessage(GetPlatformDisplayName(platform));
+                    return result;
+                }
 
                 var description = settings.description ?? string.Empty;
                 var tags = AvatarUploaderMetadata.BuildVrchatTags(settings);

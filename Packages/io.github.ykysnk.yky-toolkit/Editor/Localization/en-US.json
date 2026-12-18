@@ -776,5 +776,17 @@
   "label.avatar_upload_registry.entries_empty": "No scene avatars registered. Add Avatar Upload Settings to a scene GameObject with a VRCAvatarDescriptor.",
   "label.avatar_uploader.menu.missing_descriptor_title": "VRCAvatarDescriptor Required",
   "label.avatar_uploader.menu.missing_descriptor_message": "The selected GameObject does not have a VRCAvatarDescriptor component. Add Avatar Upload Settings to an avatar root that has VRCAvatarDescriptor.\n\n{0}",
-  "label.avatar_uploader.menu.ok": "OK"
+  "label.avatar_uploader.menu.ok": "OK",
+  "label.avatar_upload_settings.label.upload_platforms": "Upload Platforms",
+  "label.avatar_upload_settings.label.support_windows": "Windows",
+  "label.avatar_upload_settings.label.support_android": "Android",
+  "label.avatar_upload_settings.label.support_ios": "iOS",
+  "label.avatar_upload_settings.label.upload_platforms.help": "Avatars are skipped when uploading to a platform that is not enabled here.",
+  "label.avatar_uploader.header.add_settings": "Add Settings to Selected",
+  "label.avatar_uploader.header.add_settings_tooltip": "Add Avatar Upload Settings to the selected scene GameObjects and open the component in the Inspector",
+  "label.avatar_uploader.status.settings_no_selection": "Select scene GameObjects in the Hierarchy first.",
+  "label.avatar_uploader.status.settings_added": "Added Avatar Upload Settings to {0} selected GameObject(s).",
+  "label.avatar_uploader.status.settings_existing": "The selected GameObject(s) already have Avatar Upload Settings ({0}).",
+  "label.avatar_uploader.status.settings_scene_only": "Avatar Upload Settings can only be added to scene GameObjects.",
+  "label.avatar_uploader.status.settings_add_failed": "Could not add Avatar Upload Settings: {0}"
 }

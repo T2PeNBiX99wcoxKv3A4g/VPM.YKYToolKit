@@ -173,6 +173,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             });
             card.Add(visibilityPopup);
 
+            var platformTitle = CreateSectionTitle(T("label.upload_platforms", "Upload Platforms"), out _, out _);
+            platformTitle.style.marginTop = 8f;
+            card.Add(platformTitle);
+
+            var platformRow = new VisualElement();
+            platformRow.style.flexDirection = FlexDirection.Row;
+            platformRow.style.flexWrap = Wrap.Wrap;
+            platformRow.style.alignItems = Align.Center;
+            platformRow.style.marginTop = 0f;
+            platformRow.style.marginBottom = 2f;
+            AddPlatformToggle(platformRow, "supportWindows", T("label.support_windows", "Windows"),
+                _settings.supportWindows);
+            AddPlatformToggle(platformRow, "supportAndroid", T("label.support_android", "Android"),
+                _settings.supportAndroid);
+            AddPlatformToggle(platformRow, "supportIOS", T("label.support_ios", "iOS"), _settings.supportIOS);
+            card.Add(platformRow);
+            card.Add(CreateHintLabel(T("label.upload_platforms.help",
+                "Avatars are skipped when uploading to a platform that is not enabled here.")));
+
             _primaryStylePopup = new PopupField<string>(T("label.primary_style", "Primary Style"),
                 new List<string> { T("label.style.not_specified", "Not Specified") }, 0);
             _primaryStylePopup.style.marginTop = 6f;
@@ -1216,6 +1235,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 MessageType.Warning => WarningColor,
                 _ => MutedColor
             };
+        }
+
+        private void AddPlatformToggle(VisualElement row, string propertyName, string label, bool value)
+        {
+            var toggle = new Toggle(label)
+            {
+                value = value
+            };
+            toggle.style.marginTop = 0f;
+            toggle.style.marginBottom = 0f;
+            toggle.style.marginLeft = 0f;
+            toggle.style.marginRight = 12f;
+            toggle.RegisterValueChangedCallback(evt =>
+            {
+                ApplyChange(so => so.FindProperty(propertyName).boolValue = evt.newValue);
+            });
+            row.Add(toggle);
         }
 
         private void ApplyChange(Action<SerializedObject> mutate)

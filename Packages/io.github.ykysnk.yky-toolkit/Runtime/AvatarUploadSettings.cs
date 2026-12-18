@@ -38,6 +38,9 @@ namespace io.github.ykysnk.ykyToolkit
         public string avatarName = "";
         public string description = "";
         public AvatarUploadVisibility visibility = AvatarUploadVisibility.Private;
+        public bool supportWindows = true;
+        public bool supportAndroid;
+        public bool supportIOS;
         public string primaryStyleId = "";
         public string secondaryStyleId = "";
 

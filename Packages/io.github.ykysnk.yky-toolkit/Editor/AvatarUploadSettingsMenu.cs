@@ -1,4 +1,5 @@
 #if YKYTOOLKIT_VRC_AVATARS
+using System;
 using System.Collections.Generic;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
@@ -9,6 +10,16 @@ using VRC.SDK3.Avatars.Components;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
+    internal sealed class AvatarUploadSettingsAddResult
+    {
+        internal bool hadSelection;
+        internal int addedCount;
+        internal int existingCount;
+        internal int missingDescriptorCount;
+        internal int skippedPersistentCount;
+        internal AvatarUploadSettings? firstSettings;
+    }
+
     /// <summary>Adds <see cref="AvatarUploadSettings" /> to the selected scene avatar roots.</summary>
     internal static class AvatarUploadSettingsMenu
     {
@@ -18,8 +29,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static void AddAvatarUploadSettings(MenuCommand menuCommand)
         {
             if (!Util.ShouldExecute(menuCommand)) return;
+            AddToSelectedSceneObjects(false);
+        }
+
+        internal static AvatarUploadSettingsAddResult AddToSelectedSceneObjects(bool focusComponent)
+        {
+            var result = new AvatarUploadSettingsAddResult();
             var selectedObjects = Selection.gameObjects;
-            if (selectedObjects == null || selectedObjects.Length == 0) return;
+            if (selectedObjects == null || selectedObjects.Length == 0) return result;
+            result.hadSelection = true;
 
             var missingDescriptor = new List<string>();
             foreach (var selected in selectedObjects)
@@ -27,6 +45,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (selected == null) continue;
                 if (EditorUtility.IsPersistent(selected))
                 {
+                    result.skippedPersistentCount++;
                     Utils.LogWarning(nameof(AvatarUploadSettingsMenu),
                         $"Skipped persistent asset '{selected.name}'. Add Avatar Upload Settings to a scene GameObject only.");
                     continue;
@@ -38,14 +57,48 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     continue;
                 }
 
-                if (selected.GetComponent<AvatarUploadSettings>() != null) continue;
-                var component = Undo.AddComponent<AvatarUploadSettings>(selected);
-                if (component == null) continue;
-                EditorUtility.SetDirty(selected);
-                if (selected.scene.IsValid()) EditorSceneManager.MarkSceneDirty(selected.scene);
+                var settings = selected.GetComponent<AvatarUploadSettings>();
+                if (settings == null)
+                {
+                    settings = Undo.AddComponent<AvatarUploadSettings>(selected);
+                    if (settings == null) continue;
+                    EditorUtility.SetDirty(selected);
+                    if (selected.scene.IsValid()) EditorSceneManager.MarkSceneDirty(selected.scene);
+                    result.addedCount++;
+                }
+                else
+                {
+                    result.existingCount++;
+                }
+
+                if (result.firstSettings == null) result.firstSettings = settings;
             }
 
+            result.missingDescriptorCount = missingDescriptor.Count;
             if (missingDescriptor.Count > 0) ShowMissingDescriptorDialog(missingDescriptor);
+
+            if (focusComponent && result.firstSettings != null) FocusSettingsComponent(result.firstSettings);
+            return result;
+        }
+
+        private static void FocusSettingsComponent(AvatarUploadSettings settings)
+        {
+            try
+            {
+                Selection.activeObject = settings;
+                EditorGUIUtility.PingObject(settings);
+                var inspectorType = typeof(EditorWindow).Assembly.GetType("UnityEditor.InspectorWindow");
+                if (inspectorType != null)
+                {
+                    var inspector = EditorWindow.GetWindow(inspectorType);
+                    inspector?.Focus();
+                }
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(AvatarUploadSettingsMenu),
+                    $"Could not focus the Avatar Upload Settings component: {exception.Message}");
+            }
         }
 
         private static void ShowMissingDescriptorDialog(List<string> missingNames)

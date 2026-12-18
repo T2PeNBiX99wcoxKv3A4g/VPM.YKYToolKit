@@ -2337,3 +2337,39 @@ msgstr "選択した GameObject には VRCAvatarDescriptor コンポーネント
 msgid "label.avatar_uploader.menu.ok"
 msgstr "OK"
 
+msgid "label.avatar_upload_settings.label.upload_platforms"
+msgstr "アップロードプラットフォーム"
+
+msgid "label.avatar_upload_settings.label.support_windows"
+msgstr "Windows"
+
+msgid "label.avatar_upload_settings.label.support_android"
+msgstr "Android"
+
+msgid "label.avatar_upload_settings.label.support_ios"
+msgstr "iOS"
+
+msgid "label.avatar_upload_settings.label.upload_platforms.help"
+msgstr "ここで有効になっていないプラットフォームへアップロードする場合、アバターはスキップされます。"
+
+msgid "label.avatar_uploader.header.add_settings"
+msgstr "選択した項目に設定を追加"
+
+msgid "label.avatar_uploader.header.add_settings_tooltip"
+msgstr "選択した Scene の GameObject に Avatar Upload Settings を追加し、Inspector でそのコンポーネントを開きます"
+
+msgid "label.avatar_uploader.status.settings_no_selection"
+msgstr "先に Hierarchy で Scene の GameObject を選択してください。"
+
+msgid "label.avatar_uploader.status.settings_added"
+msgstr "選択した {0} 個の GameObject に Avatar Upload Settings を追加しました。"
+
+msgid "label.avatar_uploader.status.settings_existing"
+msgstr "選択した GameObject にはすでに Avatar Upload Settings があります ({0})。"
+
+msgid "label.avatar_uploader.status.settings_scene_only"
+msgstr "Avatar Upload Settings は Scene の GameObject にのみ追加できます。"
+
+msgid "label.avatar_uploader.status.settings_add_failed"
+msgstr "Avatar Upload Settings を追加できませんでした: {0}"
+

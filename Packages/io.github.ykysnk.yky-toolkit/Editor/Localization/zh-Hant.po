@@ -2337,3 +2337,39 @@ msgstr "所選的 GameObject 沒有 VRCAvatarDescriptor 元件。請將 Avatar U
 msgid "label.avatar_uploader.menu.ok"
 msgstr "確定"
 
+msgid "label.avatar_upload_settings.label.upload_platforms"
+msgstr "上傳平台"
+
+msgid "label.avatar_upload_settings.label.support_windows"
+msgstr "Windows"
+
+msgid "label.avatar_upload_settings.label.support_android"
+msgstr "Android"
+
+msgid "label.avatar_upload_settings.label.support_ios"
+msgstr "iOS"
+
+msgid "label.avatar_upload_settings.label.upload_platforms.help"
+msgstr "上傳到此處未啟用的平台時，將略過虛擬形象。"
+
+msgid "label.avatar_uploader.header.add_settings"
+msgstr "為所選項目新增設定"
+
+msgid "label.avatar_uploader.header.add_settings_tooltip"
+msgstr "為所選的 Scene GameObject 新增 Avatar Upload Settings，並在 Inspector 中開啟該元件"
+
+msgid "label.avatar_uploader.status.settings_no_selection"
+msgstr "請先在 Hierarchy 中選擇 Scene 中的 GameObject。"
+
+msgid "label.avatar_uploader.status.settings_added"
+msgstr "已為所選的 {0} 個 GameObject 新增 Avatar Upload Settings。"
+
+msgid "label.avatar_uploader.status.settings_existing"
+msgstr "所選的 GameObject 已有 Avatar Upload Settings（{0}）。"
+
+msgid "label.avatar_uploader.status.settings_scene_only"
+msgstr "Avatar Upload Settings 只能新增到 Scene GameObject。"
+
+msgid "label.avatar_uploader.status.settings_add_failed"
+msgstr "無法新增 Avatar Upload Settings：{0}"
+

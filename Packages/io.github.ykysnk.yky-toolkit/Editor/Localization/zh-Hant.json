@@ -776,5 +776,17 @@
   "label.avatar_upload_registry.entries_empty": "尚無已登錄的 Scene 虛擬形象。請將 Avatar Upload Settings 新增到帶有 VRCAvatarDescriptor 的 Scene GameObject 上。",
   "label.avatar_uploader.menu.missing_descriptor_title": "需要 VRCAvatarDescriptor",
   "label.avatar_uploader.menu.missing_descriptor_message": "所選的 GameObject 沒有 VRCAvatarDescriptor 元件。請將 Avatar Upload Settings 新增到帶有 VRCAvatarDescriptor 的虛擬形象根物件上。\n\n{0}",
-  "label.avatar_uploader.menu.ok": "確定"
+  "label.avatar_uploader.menu.ok": "確定",
+  "label.avatar_upload_settings.label.upload_platforms": "上傳平台",
+  "label.avatar_upload_settings.label.support_windows": "Windows",
+  "label.avatar_upload_settings.label.support_android": "Android",
+  "label.avatar_upload_settings.label.support_ios": "iOS",
+  "label.avatar_upload_settings.label.upload_platforms.help": "上傳到此處未啟用的平台時，將略過虛擬形象。",
+  "label.avatar_uploader.header.add_settings": "為所選項目新增設定",
+  "label.avatar_uploader.header.add_settings_tooltip": "為所選的 Scene GameObject 新增 Avatar Upload Settings，並在 Inspector 中開啟該元件",
+  "label.avatar_uploader.status.settings_no_selection": "請先在 Hierarchy 中選擇 Scene 中的 GameObject。",
+  "label.avatar_uploader.status.settings_added": "已為所選的 {0} 個 GameObject 新增 Avatar Upload Settings。",
+  "label.avatar_uploader.status.settings_existing": "所選的 GameObject 已有 Avatar Upload Settings（{0}）。",
+  "label.avatar_uploader.status.settings_scene_only": "Avatar Upload Settings 只能新增到 Scene GameObject。",
+  "label.avatar_uploader.status.settings_add_failed": "無法新增 Avatar Upload Settings：{0}"
 }

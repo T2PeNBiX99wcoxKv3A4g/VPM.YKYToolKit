@@ -3911,5 +3911,65 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.upload_platforms
+    translate: "\u4E0A\u4F20\u5E73\u53F0"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.support_windows
+    translate: Windows
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.support_android
+    translate: Android
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.support_ios
+    translate: iOS
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.upload_platforms.help
+    translate: "\u4E0A\u4F20\u5230\u6B64\u5904\u672A\u542F\u7528\u7684\u5E73\u53F0\u65F6\uFF0C\u5C06\u8DF3\u8FC7\u865A\u62DF\u5F62\u8C61\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.add_settings
+    translate: "\u4E3A\u6240\u9009\u5BF9\u8C61\u6DFB\u52A0\u8BBE\u7F6E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.header.add_settings_tooltip
+    translate: "\u4E3A\u6240\u9009\u7684 Scene GameObject \u6DFB\u52A0 Avatar Upload Settings\uFF0C\u5E76\u5728 Inspector \u4E2D\u6253\u5F00\u8BE5\u7EC4\u4EF6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.settings_no_selection
+    translate: "\u8BF7\u5148\u5728 Hierarchy \u4E2D\u9009\u62E9 Scene \u4E2D\u7684 GameObject\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.settings_added
+    translate: "\u5DF2\u4E3A\u6240\u9009\u7684 {0} \u4E2A GameObject \u6DFB\u52A0 Avatar Upload Settings\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.settings_existing
+    translate: "\u6240\u9009\u7684 GameObject \u5DF2\u6709 Avatar Upload Settings\uFF08{0}\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.settings_scene_only
+    translate: "Avatar Upload Settings \u53EA\u80FD\u6DFB\u52A0\u5230 Scene GameObject\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.settings_add_failed
+    translate: "\u65E0\u6CD5\u6DFB\u52A0 Avatar Upload Settings\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

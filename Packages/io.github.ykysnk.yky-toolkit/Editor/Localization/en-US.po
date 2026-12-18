@@ -2337,3 +2337,39 @@ msgstr "The selected GameObject does not have a VRCAvatarDescriptor component. A
 msgid "label.avatar_uploader.menu.ok"
 msgstr "OK"
 
+msgid "label.avatar_upload_settings.label.upload_platforms"
+msgstr "Upload Platforms"
+
+msgid "label.avatar_upload_settings.label.support_windows"
+msgstr "Windows"
+
+msgid "label.avatar_upload_settings.label.support_android"
+msgstr "Android"
+
+msgid "label.avatar_upload_settings.label.support_ios"
+msgstr "iOS"
+
+msgid "label.avatar_upload_settings.label.upload_platforms.help"
+msgstr "Avatars are skipped when uploading to a platform that is not enabled here."
+
+msgid "label.avatar_uploader.header.add_settings"
+msgstr "Add Settings to Selected"
+
+msgid "label.avatar_uploader.header.add_settings_tooltip"
+msgstr "Add Avatar Upload Settings to the selected scene GameObjects and open the component in the Inspector"
+
+msgid "label.avatar_uploader.status.settings_no_selection"
+msgstr "Select scene GameObjects in the Hierarchy first."
+
+msgid "label.avatar_uploader.status.settings_added"
+msgstr "Added Avatar Upload Settings to {0} selected GameObject(s)."
+
+msgid "label.avatar_uploader.status.settings_existing"
+msgstr "The selected GameObject(s) already have Avatar Upload Settings ({0})."
+
+msgid "label.avatar_uploader.status.settings_scene_only"
+msgstr "Avatar Upload Settings can only be added to scene GameObjects."
+
+msgid "label.avatar_uploader.status.settings_add_failed"
+msgstr "Could not add Avatar Upload Settings: {0}"
+

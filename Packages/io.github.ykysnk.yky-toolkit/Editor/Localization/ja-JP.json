@@ -776,5 +776,17 @@
   "label.avatar_upload_registry.entries_empty": "登録されている Scene のアバターはありません。VRCAvatarDescriptor を持つ Scene の GameObject に Avatar Upload Settings を追加してください。",
   "label.avatar_uploader.menu.missing_descriptor_title": "VRCAvatarDescriptor が必要です",
   "label.avatar_uploader.menu.missing_descriptor_message": "選択した GameObject には VRCAvatarDescriptor コンポーネントがありません。VRCAvatarDescriptor を持つアバターのルートに Avatar Upload Settings を追加してください。\n\n{0}",
-  "label.avatar_uploader.menu.ok": "OK"
+  "label.avatar_uploader.menu.ok": "OK",
+  "label.avatar_upload_settings.label.upload_platforms": "アップロードプラットフォーム",
+  "label.avatar_upload_settings.label.support_windows": "Windows",
+  "label.avatar_upload_settings.label.support_android": "Android",
+  "label.avatar_upload_settings.label.support_ios": "iOS",
+  "label.avatar_upload_settings.label.upload_platforms.help": "ここで有効になっていないプラットフォームへアップロードする場合、アバターはスキップされます。",
+  "label.avatar_uploader.header.add_settings": "選択した項目に設定を追加",
+  "label.avatar_uploader.header.add_settings_tooltip": "選択した Scene の GameObject に Avatar Upload Settings を追加し、Inspector でそのコンポーネントを開きます",
+  "label.avatar_uploader.status.settings_no_selection": "先に Hierarchy で Scene の GameObject を選択してください。",
+  "label.avatar_uploader.status.settings_added": "選択した {0} 個の GameObject に Avatar Upload Settings を追加しました。",
+  "label.avatar_uploader.status.settings_existing": "選択した GameObject にはすでに Avatar Upload Settings があります ({0})。",
+  "label.avatar_uploader.status.settings_scene_only": "Avatar Upload Settings は Scene の GameObject にのみ追加できます。",
+  "label.avatar_uploader.status.settings_add_failed": "Avatar Upload Settings を追加できませんでした: {0}"
 }
