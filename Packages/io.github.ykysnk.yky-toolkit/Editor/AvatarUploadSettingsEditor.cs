@@ -1131,10 +1131,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var target = list[i];
                 var row = CreateListRow();
 
-                var objectField = new TextField
+                var fieldWrapper = new VisualElement();
+                fieldWrapper.style.flexGrow = 1f;
+                fieldWrapper.style.flexShrink = 1f;
+                fieldWrapper.style.minWidth = 0f;
+                fieldWrapper.style.marginTop = 0f;
+                fieldWrapper.style.marginBottom = 0f;
+                fieldWrapper.style.marginLeft = 0f;
+                fieldWrapper.style.marginRight = 4f;
+
+                var objectField = new ObjectField
                 {
-                    value = target != null ? target.name : T("label.capture_whitelist.missing", "(Missing)"),
-                    isReadOnly = true
+                    objectType = typeof(GameObject),
+                    allowSceneObjects = true,
+                    value = target
                 };
                 objectField.style.flexGrow = 1f;
                 objectField.style.flexShrink = 1f;
@@ -1142,21 +1152,42 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 objectField.style.marginTop = 0f;
                 objectField.style.marginBottom = 0f;
                 objectField.style.marginLeft = 0f;
-                objectField.style.marginRight = 4f;
+                objectField.style.marginRight = 0f;
+                var fieldLabel = objectField.Q<Label>(className: "unity-base-field__label");
+                if (fieldLabel != null) fieldLabel.style.display = DisplayStyle.None;
+                // The ObjectField itself stays enabled so it keeps the normal scene-object field appearance, but
+                // input is blocked by preventing picking on the field and covering it with a click target.
+                objectField.pickingMode = PickingMode.Ignore;
+                objectField.focusable = false;
+                foreach (var child in objectField.Children())
+                    DisablePickingRecursive(child);
+                fieldWrapper.Add(objectField);
+
+                var clickTarget = new VisualElement();
+                clickTarget.style.position = Position.Absolute;
+                clickTarget.style.left = 0f;
+                clickTarget.style.right = 0f;
+                clickTarget.style.top = 0f;
+                clickTarget.style.bottom = 0f;
+                clickTarget.pickingMode = PickingMode.Position;
+                clickTarget.focusable = false;
+                clickTarget.tooltip = target != null
+                    ? (target.scene.IsValid() ? target.scene.path + " / " + target.name : target.name)
+                    : T("label.capture_whitelist.missing", "(Missing)");
                 if (target != null)
                 {
-                    objectField.tooltip = target.scene.IsValid()
-                        ? target.scene.path + " / " + target.name
-                        : target.name;
                     var capturedTarget = target;
-                    objectField.RegisterCallback<MouseDownEvent>(evt =>
+                    clickTarget.RegisterCallback<MouseDownEvent>(evt =>
                     {
                         if (evt.button != 0) return;
                         SelectCaptureWhitelistObject(capturedTarget);
                         evt.StopPropagation();
-                    }, TrickleDown.TrickleDown);
+                    });
                 }
-                row.Add(objectField);
+                clickTarget.RegisterCallback<DragEnterEvent>(evt => evt.StopPropagation());
+                clickTarget.RegisterCallback<DragPerformEvent>(evt => evt.StopPropagation());
+                fieldWrapper.Add(clickTarget);
+                row.Add(fieldWrapper);
 
                 var remove = new Button(() => RemoveCaptureWhitelistAt(index))
                 {
@@ -1166,6 +1197,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 row.Add(remove);
                 _captureWhitelistRows.Add(row);
             }
+        }
+
+        private static void DisablePickingRecursive(VisualElement element)
+        {
+            if (element == null) return;
+            element.pickingMode = PickingMode.Ignore;
+            element.focusable = false;
+            foreach (var child in element.Children())
+                DisablePickingRecursive(child);
         }
 
         private static void SelectCaptureWhitelistObject(GameObject? target)
