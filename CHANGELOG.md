@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.5.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.0..1.5.1) - 2026-12-18
+
+### 🐛 Bug Fixes
+
+- *(script-browser)* Align folder list frame with script list - ([cea450e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/cea450eb45fb26095b2f42d028ae14e8964df3a5))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.5.1 - ([ca20c2a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ca20c2aae60f35084cecc8f0865884a51d3598d5))
+
+### Action
+
+- Update `CHANGELOG.md` - ([2a2a032](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2a2a032ac1289f9accba3204c8601dbb7304572d))
+
+
 ## [1.5.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.4.0..1.5.0) - 2026-12-18
 
 ### ⛰️  Features
