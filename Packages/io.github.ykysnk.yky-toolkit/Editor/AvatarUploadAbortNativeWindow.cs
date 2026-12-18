@@ -209,7 +209,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             string title,
             string abortAfterText,
             string abortImmediateText,
-            string initialStatus)
+            string initialStatus,
+            string fallbackTitle,
+            string fallbackAbortAfterText,
+            string fallbackAbortImmediateText)
         {
             lock (Sync)
             {
@@ -533,14 +536,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             if (hwnd != IntPtr.Zero) UpdateControls(hwnd, label, afterButton, immediateButton);
         }
-#else
+#elif !UNITY_EDITOR_LINUX && !UNITY_EDITOR_OSX
         internal static bool IsSupported => false;
 
         internal static bool TryStart(
             string title,
             string abortAfterText,
             string abortImmediateText,
-            string initialStatus) => false;
+            string initialStatus,
+            string fallbackTitle,
+            string fallbackAbortAfterText,
+            string fallbackAbortImmediateText) => false;
 
         internal static void Close()
         {

@@ -68,7 +68,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                 "Abort After Current"),
                             AvatarUploaderText.L("label.avatar_uploader.action.abort_immediate",
                                 "Abort Immediately"),
-                            BuildStatusText());
+                            BuildStatusText(),
+                            TitleFallback,
+                            "Abort After Current",
+                            "Abort Immediately");
                     }
                     if (_nativeWindowActive)
                     {
