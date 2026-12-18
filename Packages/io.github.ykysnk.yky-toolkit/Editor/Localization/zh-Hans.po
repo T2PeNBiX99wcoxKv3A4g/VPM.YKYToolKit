@@ -1882,16 +1882,16 @@ msgid "label.avatar_upload_settings.label.thumbnail.clear"
 msgstr "清除"
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera_required"
-msgstr "拍摄前请分配拍摄相机，或在虚拟形象下创建一个。"
+msgstr "拍摄前请分配拍摄相机，或在虚拟形象外的场景中创建一个。"
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera"
 msgstr "拍摄相机"
 
 msgid "label.avatar_upload_settings.label.thumbnail.create_camera"
-msgstr "在虚拟形象下创建相机"
+msgstr "创建场景拍摄相机"
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera_note"
-msgstr "拍摄相机的 Transform 以及背景/后处理选项会随此组件保存。"
+msgstr "拍摄相机的 Transform 以及背景/后处理选项会随此组件保存。拍摄相机可以放在虚拟形象外的场景中；虚拟形象内的相机会随虚拟形象一起上传。"
 
 msgid "label.avatar_upload_settings.label.thumbnail.select_dialog_title"
 msgstr "选择缩略图图片"
@@ -1900,7 +1900,7 @@ msgid "label.avatar_upload_settings.label.thumbnail.import_failed"
 msgstr "导入所选图片失败。请查看 Console 了解详情。"
 
 msgid "label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode"
-msgstr "请在预制体模式中打开预制体以添加拍摄相机。"
+msgstr "请选择场景中的虚拟形象（或在预制体模式中打开预制体）以创建场景拍摄相机。"
 
 msgid "label.avatar_upload_settings.label.fill_background"
 msgstr "填充背景"
@@ -2231,4 +2231,73 @@ msgstr "重试次数"
 
 msgid "label.avatar_uploader.options.delay"
 msgstr "延迟（秒）"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera_inside_avatar"
+msgstr "此相机位于虚拟形象内部，将包含在上传的虚拟形象中。请改用虚拟形象外的场景相机。"
+
+msgid "label.avatar_uploader.tag.manager_title"
+msgstr "管理项目标签 ({0})"
+
+msgid "label.avatar_uploader.tag.manager_empty"
+msgstr "尚无项目标签。"
+
+msgid "label.avatar_uploader.status.tag_removed_everywhere"
+msgstr "已从所有虚拟形象和场景中移除项目标签 '{0}'。"
+
+msgid "label.avatar_uploader.tag.manager_count"
+msgstr "{0} 个虚拟形象"
+
+msgid "label.avatar_uploader.tag.delete"
+msgstr "删除"
+
+msgid "label.avatar_uploader.tag.delete_tooltip"
+msgstr "从注册表和项目场景中的所有 Avatar Upload Settings 中移除项目标签 '{0}'。"
+
+msgid "label.avatar_uploader.options.defer_retries"
+msgstr "将失败的虚拟形象推迟到重试阶段"
+
+msgid "label.avatar_uploader.options.defer_retries_tooltip"
+msgstr "先完成每个虚拟形象的上传，然后在第二轮中重试失败的虚拟形象"
+
+msgid "label.avatar_uploader.options.auto_capture_thumbnail"
+msgstr "上传时自动拍摄缩略图"
+
+msgid "label.avatar_uploader.options.auto_capture_thumbnail_tooltip"
+msgstr "上传前自动从分配的拍摄相机拍摄新的缩略图"
+
+msgid "label.avatar_uploader.action.abort_after_current"
+msgstr "当前虚拟形象后中止"
+
+msgid "label.avatar_uploader.action.abort_after_current_tooltip"
+msgstr "完成当前虚拟形象的上传后停止批量上传"
+
+msgid "label.avatar_uploader.action.abort_immediate"
+msgstr "立即中止"
+
+msgid "label.avatar_uploader.action.abort_immediate_tooltip"
+msgstr "在下一个安全点停止批量上传，不中断正在阻塞的 SDK 工作"
+
+msgid "label.avatar_uploader.targets.toggle_tooltip"
+msgstr "点击以将此平台包含到上传中或从中排除"
+
+msgid "label.avatar_uploader.targets.selected"
+msgstr "已选择：{0}"
+
+msgid "label.avatar_uploader.targets.selected_none"
+msgstr "已选择：（无）"
+
+msgid "label.avatar_uploader.status.abort_failed"
+msgstr "无法请求中止：{0}"
+
+msgid "label.avatar_uploader.resume.title"
+msgstr "恢复上传"
+
+msgid "label.avatar_uploader.resume.message"
+msgstr "发现上次会话中未完成的虚拟形象上传（已处理 {0}/{1} 个任务）。\n\n是否恢复上传？"
+
+msgid "label.avatar_uploader.resume.ok"
+msgstr "恢复"
+
+msgid "label.avatar_uploader.resume.cancel"
+msgstr "放弃"
 

@@ -28,6 +28,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const float ResultRowHeight = 40f;
         private const float ThumbnailSize = 44f;
         private const float DetailThumbnailSize = 48f;
+        private const double HeaderPollInterval = 0.35;
 
         private static readonly AvatarUploadPlatform[] AllPlatforms =
         {
@@ -51,6 +52,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly Dictionary<string, Texture2D?> _thumbnailCache = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<AvatarUploadItemResult> _displayedResults = new();
         private readonly List<PlatformToggle> _platformRows = new();
+        private readonly List<Button> _tagDeleteButtons = new();
 
         private AvatarUploadRegistry? _registry;
         private bool _registryLoaded;
@@ -63,6 +65,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private bool _lastObservedBusy;
         private volatile bool _serviceDirty = true;
         private double _lastSyncTime;
+        private double _lastHeaderPollTime;
 
         private Button? _refreshButton;
         private Label? _loginLabel;
@@ -73,7 +76,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private ToolbarSearchField? _searchField;
         private TextField? _newTagField;
         private Button? _addTagButton;
-        private Button? _removeTagButton;
+        private Foldout? _tagManagerFoldout;
+        private VisualElement? _tagManagerList;
+        private Label? _tagManagerEmptyLabel;
         private Label? _actionStatusLabel;
         private ListView? _entryList;
         private Label? _emptyLabel;
@@ -87,11 +92,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _removeEntryButton;
         private Toggle? _continueOnErrorToggle;
         private Toggle? _rollbackToggle;
+        private Toggle? _deferRetriesToggle;
+        private Toggle? _autoCaptureToggle;
         private IntegerField? _retryField;
         private FloatField? _delayField;
         private Label? _platformHintLabel;
+        private Label? _platformSummaryLabel;
         private Button? _startButton;
-        private Button? _cancelButton;
+        private Button? _abortAfterCurrentButton;
+        private Button? _abortImmediateButton;
+        private VisualElement? _abortButtonsRow;
         private VisualElement? _progressFill;
         private Label? _progressMessageLabel;
         private Label? _progressDetailLabel;
@@ -111,15 +121,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private sealed class PlatformToggle
         {
-            internal PlatformToggle(AvatarUploadPlatform platform, Toggle toggle)
+            internal PlatformToggle(AvatarUploadPlatform platform, Button button)
             {
                 Platform = platform;
-                Toggle = toggle;
+                Button = button;
             }
 
             internal AvatarUploadPlatform Platform { get; }
 
-            internal Toggle Toggle { get; }
+            internal Button Button { get; }
+
+            internal bool Selected { get; set; }
+
+            internal bool Supported { get; set; }
         }
 
         private void OnEnable()
@@ -152,6 +166,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _lastObservedBusy = busy;
 
             if (_serviceDirty) SyncServiceState();
+
+            // Login, control panel and build target changes happen outside the service, so poll the header even
+            // while idle to keep the signed-in state fresh after signing in through the SDK control panel.
+            if (now - _lastHeaderPollTime >= HeaderPollInterval)
+            {
+                _lastHeaderPollTime = now;
+                UpdateHeaderState();
+            }
         }
 
         private void CreateGUI()
@@ -340,23 +362,36 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _addTagButton.style.marginTop = 0f;
             _addTagButton.style.marginBottom = 0f;
             _addTagButton.style.marginLeft = 0f;
-            _addTagButton.style.marginRight = 4f;
+            _addTagButton.style.marginRight = 0f;
             tagRow.Add(_addTagButton);
 
-            _removeTagButton = new Button(RemoveSelectedTag)
-            {
-                text = AvatarUploaderText.L("label.avatar_uploader.tag.remove", "Remove Tag")
-            };
-            _removeTagButton.tooltip = AvatarUploaderText.L("label.avatar_uploader.tag.remove_tooltip",
-                "Remove the selected project tag from the registry and from all avatars");
-            _removeTagButton.style.flexShrink = 0f;
-            _removeTagButton.style.marginTop = 0f;
-            _removeTagButton.style.marginBottom = 0f;
-            _removeTagButton.style.marginLeft = 0f;
-            _removeTagButton.style.marginRight = 0f;
-            tagRow.Add(_removeTagButton);
-
             card.Add(tagRow);
+
+            _tagManagerFoldout = new Foldout
+            {
+                value = true,
+                text = AvatarUploaderText.Lf("label.avatar_uploader.tag.manager_title",
+                    "Manage Project Tags ({0})", 0)
+            };
+            _tagManagerFoldout.style.marginTop = 4f;
+            _tagManagerFoldout.style.marginBottom = 0f;
+            _tagManagerFoldout.style.marginLeft = 0f;
+            _tagManagerFoldout.style.marginRight = 0f;
+
+            _tagManagerList = new VisualElement();
+            _tagManagerList.style.marginLeft = 12f;
+            _tagManagerList.style.marginTop = 2f;
+            _tagManagerList.style.flexDirection = FlexDirection.Column;
+            _tagManagerFoldout.Add(_tagManagerList);
+
+            _tagManagerEmptyLabel = new Label(AvatarUploaderText.L("label.avatar_uploader.tag.manager_empty",
+                "No project tags yet."));
+            _tagManagerEmptyLabel.AddToClassList("yky-hint");
+            _tagManagerEmptyLabel.style.marginLeft = 12f;
+            _tagManagerEmptyLabel.style.marginTop = 2f;
+            _tagManagerEmptyLabel.style.marginBottom = 2f;
+            _tagManagerFoldout.Add(_tagManagerEmptyLabel);
+            card.Add(_tagManagerFoldout);
 
             _actionStatusLabel = new Label();
             _actionStatusLabel.AddToClassList("yky-hint");
@@ -422,30 +457,106 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private void RemoveSelectedTag()
+        private void DeleteProjectTag(string tag)
         {
-            if (IsBatchBusy() || string.IsNullOrEmpty(_selectedTag)) return;
+            if (IsBatchBusy() || string.IsNullOrWhiteSpace(tag)) return;
 
-            var tag = _selectedTag;
+            var target = tag.Trim();
             try
             {
-                var removed = AvatarUploadRegistryStore.RemoveProjectTag(tag);
-                if (removed) AvatarUploadRegistryStore.SaveRegistry();
-                _selectedTag = string.Empty;
-                _selectedEntryId = string.Empty;
+                var removed = AvatarUploadRegistryStore.RemoveProjectTagEverywhere(target);
+                if (string.Equals(_selectedTag, target, StringComparison.OrdinalIgnoreCase))
+                    _selectedTag = string.Empty;
                 LoadRegistry();
                 SetActionStatus(removed
-                    ? AvatarUploaderText.Lf("label.avatar_uploader.status.tag_removed",
-                        "Removed project tag '{0}'.", tag)
+                    ? AvatarUploaderText.Lf("label.avatar_uploader.status.tag_removed_everywhere",
+                        "Removed project tag '{0}' from all avatars and scenes.", target)
                     : AvatarUploaderText.Lf("label.avatar_uploader.status.tag_remove_failed",
-                        "Could not remove project tag '{0}'.", tag));
+                        "Could not remove project tag '{0}'.", target));
             }
             catch (Exception e)
             {
                 Utils.LogError(nameof(AvatarBatchUploaderWindow),
-                    $"Failed to remove project tag '{tag}': {e.Message}\n{e.StackTrace}");
+                    $"Failed to remove project tag '{target}' everywhere: {e.Message}\n{e.StackTrace}");
                 SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.tag_remove_failed",
-                    "Could not remove project tag '{0}'.", tag));
+                    "Could not remove project tag '{0}'.", target));
+            }
+        }
+
+        private void RebuildTagManager()
+        {
+            if (_tagManagerFoldout == null || _tagManagerList == null || _tagManagerEmptyLabel == null) return;
+
+            _tagManagerList.Clear();
+            _tagDeleteButtons.Clear();
+
+            var tags = CollectProjectTags();
+            _tagManagerFoldout.text = AvatarUploaderText.Lf("label.avatar_uploader.tag.manager_title",
+                "Manage Project Tags ({0})", tags.Count);
+
+            if (tags.Count == 0)
+            {
+                _tagManagerList.style.display = DisplayStyle.None;
+                _tagManagerEmptyLabel.style.display = DisplayStyle.Flex;
+                return;
+            }
+
+            _tagManagerList.style.display = DisplayStyle.Flex;
+            _tagManagerEmptyLabel.style.display = DisplayStyle.None;
+
+            foreach (var tag in tags)
+            {
+                var captured = tag;
+                var row = new VisualElement();
+                row.style.flexDirection = FlexDirection.Row;
+                row.style.alignItems = Align.Center;
+                row.style.marginTop = 2f;
+                row.style.marginBottom = 2f;
+                row.style.paddingLeft = 2f;
+                row.style.paddingRight = 2f;
+
+                var tagLabel = new Label(tag);
+                tagLabel.style.fontSize = 11f;
+                tagLabel.style.flexGrow = 1f;
+                tagLabel.style.flexShrink = 1f;
+                tagLabel.style.minWidth = 0f;
+                tagLabel.style.whiteSpace = WhiteSpace.NoWrap;
+                tagLabel.style.overflow = Overflow.Hidden;
+                tagLabel.style.textOverflow = TextOverflow.Ellipsis;
+                tagLabel.style.marginTop = 0f;
+                tagLabel.style.marginBottom = 0f;
+                tagLabel.style.marginLeft = 0f;
+                tagLabel.style.marginRight = 6f;
+                row.Add(tagLabel);
+
+                var countLabel = new Label(AvatarUploaderText.Lf("label.avatar_uploader.tag.manager_count",
+                    "{0} avatars", CountEntriesWithTag(tag)));
+                countLabel.style.fontSize = 10f;
+                countLabel.style.color = MutedColor;
+                countLabel.style.flexShrink = 0f;
+                countLabel.style.marginTop = 0f;
+                countLabel.style.marginBottom = 0f;
+                countLabel.style.marginLeft = 0f;
+                countLabel.style.marginRight = 6f;
+                row.Add(countLabel);
+
+                var deleteButton = new Button(() => DeleteProjectTag(captured))
+                {
+                    text = AvatarUploaderText.L("label.avatar_uploader.tag.delete", "Delete")
+                };
+                deleteButton.AddToClassList("yky-button--small");
+                deleteButton.tooltip = AvatarUploaderText.Lf("label.avatar_uploader.tag.delete_tooltip",
+                    "Remove project tag '{0}' from the registry and from all avatar upload settings in project scenes.",
+                    tag);
+                deleteButton.style.flexShrink = 0f;
+                deleteButton.style.marginTop = 0f;
+                deleteButton.style.marginBottom = 0f;
+                deleteButton.style.marginLeft = 0f;
+                deleteButton.style.marginRight = 0f;
+                _tagDeleteButtons.Add(deleteButton);
+                row.Add(deleteButton);
+
+                _tagManagerList.Add(row);
             }
         }
 
@@ -531,6 +642,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             _updatingTagPopup = false;
+            RebuildTagManager();
         }
 
         private List<string> CollectProjectTags()
@@ -1234,11 +1346,30 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             foreach (var platform in AllPlatforms)
             {
                 var supported = supportedPlatforms.Contains(platform);
-                var toggle = CreatePlatformToggle(platform, initial.Contains(platform), supported);
-                _platformRows.Add(new PlatformToggle(platform, toggle));
-                platformRow.Add(toggle);
+                var row = new PlatformToggle(platform, CreatePlatformButton(platform, supported))
+                {
+                    Selected = supported && initial.Contains(platform),
+                    Supported = supported
+                };
+                ApplyPlatformButtonStyle(row);
+                BindPlatformButton(row);
+                _platformRows.Add(row);
+                platformRow.Add(row.Button);
             }
+            if (_platformRows.Count > 0)
+                _platformRows[_platformRows.Count - 1].Button.style.marginRight = 0f;
             card.Add(platformRow);
+
+            _platformSummaryLabel = new Label();
+            _platformSummaryLabel.style.fontSize = 10f;
+            _platformSummaryLabel.style.color = MutedColor;
+            _platformSummaryLabel.style.whiteSpace = WhiteSpace.Normal;
+            _platformSummaryLabel.style.marginTop = 2f;
+            _platformSummaryLabel.style.marginBottom = 2f;
+            _platformSummaryLabel.style.marginLeft = 0f;
+            _platformSummaryLabel.style.marginRight = 0f;
+            card.Add(_platformSummaryLabel);
+            UpdatePlatformSummary();
 
             _platformHintLabel = new Label(AvatarUploaderText.L("label.avatar_uploader.targets.hint",
                 "Disabled platforms have no Unity build support module installed."));
@@ -1312,6 +1443,30 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             fieldsRow.Add(_delayField);
             card.Add(fieldsRow);
 
+            _deferRetriesToggle = new Toggle(AvatarUploaderText.L(
+                "label.avatar_uploader.options.defer_retries", "Defer failed avatars to retry pass"))
+            {
+                value = true
+            };
+            _deferRetriesToggle.tooltip = AvatarUploaderText.L(
+                "label.avatar_uploader.options.defer_retries_tooltip",
+                "Finish uploading every avatar once, then retry failed avatars in a second pass");
+            _deferRetriesToggle.style.marginTop = 2f;
+            _deferRetriesToggle.style.marginBottom = 0f;
+            card.Add(_deferRetriesToggle);
+
+            _autoCaptureToggle = new Toggle(AvatarUploaderText.L(
+                "label.avatar_uploader.options.auto_capture_thumbnail", "Auto capture thumbnail on upload"))
+            {
+                value = true
+            };
+            _autoCaptureToggle.tooltip = AvatarUploaderText.L(
+                "label.avatar_uploader.options.auto_capture_thumbnail_tooltip",
+                "Automatically capture a fresh thumbnail from the assigned capture camera before uploading");
+            _autoCaptureToggle.style.marginTop = 0f;
+            _autoCaptureToggle.style.marginBottom = 0f;
+            card.Add(_autoCaptureToggle);
+
             _startButton = new Button(StartUpload)
             {
                 text = AvatarUploaderText.Lf("label.avatar_uploader.action.start", "Upload {0} Avatars", 0)
@@ -1370,20 +1525,53 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _progressCountLabel.style.marginRight = 0f;
             progressFooter.Add(_progressCountLabel);
 
-            var spacer = new VisualElement();
-            spacer.AddToClassList("yky-spacer");
-            progressFooter.Add(spacer);
-
-            _cancelButton = new Button(CancelUpload)
-            {
-                text = AvatarUploaderText.L("label.avatar_uploader.action.cancel", "Cancel")
-            };
-            _cancelButton.AddToClassList("yky-button--small");
-            _cancelButton.tooltip = AvatarUploaderText.L("label.avatar_uploader.action.cancel_tooltip",
-                "Request cancellation of the running batch upload");
-            _cancelButton.style.minWidth = 64f;
-            progressFooter.Add(_cancelButton);
             card.Add(progressFooter);
+
+            _abortButtonsRow = new VisualElement();
+            _abortButtonsRow.style.flexDirection = FlexDirection.Row;
+            _abortButtonsRow.style.alignItems = Align.Center;
+            _abortButtonsRow.style.marginTop = 2f;
+            _abortButtonsRow.style.display = DisplayStyle.None;
+
+            _abortAfterCurrentButton = new Button(RequestAbortAfterCurrent)
+            {
+                text = AvatarUploaderText.L("label.avatar_uploader.action.abort_after_current",
+                    "Abort After Current")
+            };
+            _abortAfterCurrentButton.AddToClassList("yky-button--small");
+            _abortAfterCurrentButton.tooltip = AvatarUploaderText.L(
+                "label.avatar_uploader.action.abort_after_current_tooltip",
+                "Finish uploading the current avatar, then stop the batch upload");
+            _abortAfterCurrentButton.style.flexGrow = 1f;
+            _abortAfterCurrentButton.style.flexBasis = 0f;
+            _abortAfterCurrentButton.style.flexShrink = 1f;
+            _abortAfterCurrentButton.style.minWidth = 0f;
+            _abortAfterCurrentButton.style.marginTop = 0f;
+            _abortAfterCurrentButton.style.marginBottom = 0f;
+            _abortAfterCurrentButton.style.marginLeft = 0f;
+            _abortAfterCurrentButton.style.marginRight = 3f;
+            _abortAfterCurrentButton.style.display = DisplayStyle.None;
+            _abortButtonsRow.Add(_abortAfterCurrentButton);
+
+            _abortImmediateButton = new Button(RequestAbortImmediate)
+            {
+                text = AvatarUploaderText.L("label.avatar_uploader.action.abort_immediate", "Abort Immediately")
+            };
+            _abortImmediateButton.AddToClassList("yky-button--small");
+            _abortImmediateButton.tooltip = AvatarUploaderText.L(
+                "label.avatar_uploader.action.abort_immediate_tooltip",
+                "Stop the batch upload at the next safe point without interrupting blocking SDK work");
+            _abortImmediateButton.style.flexGrow = 1f;
+            _abortImmediateButton.style.flexBasis = 0f;
+            _abortImmediateButton.style.flexShrink = 1f;
+            _abortImmediateButton.style.minWidth = 0f;
+            _abortImmediateButton.style.marginTop = 0f;
+            _abortImmediateButton.style.marginBottom = 0f;
+            _abortImmediateButton.style.marginLeft = 3f;
+            _abortImmediateButton.style.marginRight = 0f;
+            _abortImmediateButton.style.display = DisplayStyle.None;
+            _abortButtonsRow.Add(_abortImmediateButton);
+            card.Add(_abortButtonsRow);
 
             right.Add(card);
             return right;
@@ -1410,26 +1598,100 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return label;
         }
 
-        private Toggle CreatePlatformToggle(AvatarUploadPlatform platform, bool initialValue, bool supported)
+        private Button CreatePlatformButton(AvatarUploadPlatform platform, bool supported)
         {
             var displayName = PlatformDisplayName(platform);
-            var toggle = new Toggle(displayName)
-            {
-                value = supported && initialValue
-            };
-            toggle.style.marginTop = 0f;
-            toggle.style.marginBottom = 0f;
-            toggle.style.marginLeft = 0f;
-            toggle.style.marginRight = 6f;
-            toggle.style.flexGrow = 1f;
-            toggle.style.flexBasis = 0f;
-            toggle.style.minWidth = 0f;
-            toggle.tooltip = supported
-                ? string.Empty
+            var button = new Button();
+            button.style.height = 26f;
+            button.style.marginTop = 0f;
+            button.style.marginBottom = 0f;
+            button.style.marginLeft = 0f;
+            button.style.marginRight = 6f;
+            button.style.flexGrow = 1f;
+            button.style.flexBasis = 0f;
+            button.style.minWidth = 0f;
+            button.style.paddingLeft = 4f;
+            button.style.paddingRight = 4f;
+            button.style.unityTextAlign = TextAnchor.MiddleCenter;
+            button.tooltip = supported
+                ? AvatarUploaderText.L("label.avatar_uploader.targets.toggle_tooltip",
+                    "Click to include or exclude this platform from the upload")
                 : AvatarUploaderText.Lf("label.avatar_uploader.targets.unsupported_tooltip",
                     "Build support for {0} is not installed.", displayName);
-            toggle.RegisterValueChangedCallback(_ => UpdateActionState());
-            return toggle;
+            return button;
+        }
+
+        private void BindPlatformButton(PlatformToggle row)
+        {
+            var button = row.Button;
+            button.clicked += () => OnPlatformToggleClicked(row);
+            button.RegisterCallback<MouseEnterEvent>(_ =>
+            {
+                if (!button.enabledSelf) return;
+                SetPlatformButtonBorder(button, YkyTheme.Accent);
+            });
+            button.RegisterCallback<MouseLeaveEvent>(_ => ApplyPlatformButtonStyle(row));
+        }
+
+        private void OnPlatformToggleClicked(PlatformToggle row)
+        {
+            if (IsBatchBusy() || !row.Supported) return;
+            row.Selected = !row.Selected;
+            ApplyPlatformButtonStyle(row);
+            UpdatePlatformSummary();
+            UpdateActionState();
+        }
+
+        private static void ApplyPlatformButtonStyle(PlatformToggle row)
+        {
+            var button = row.Button;
+            var displayName = PlatformDisplayName(row.Platform);
+            if (row.Selected && row.Supported)
+            {
+                button.text = "✓ " + displayName;
+                button.style.backgroundColor = YkyTheme.Accent;
+                button.style.color = Color.white;
+                button.style.unityFontStyleAndWeight = FontStyle.Bold;
+                SetPlatformButtonBorder(button, YkyTheme.Accent);
+            }
+            else
+            {
+                button.text = displayName;
+                button.style.backgroundColor = new Color(1f, 1f, 1f, 0.08f);
+                button.style.color = row.Supported ? Color.white : MutedColor;
+                button.style.unityFontStyleAndWeight = FontStyle.Normal;
+                SetPlatformButtonBorder(button, new Color(1f, 1f, 1f, 0.18f));
+            }
+
+            button.style.opacity = row.Supported ? 1f : 0.55f;
+        }
+
+        private static void SetPlatformButtonBorder(Button button, Color color)
+        {
+            button.style.borderTopWidth = 1f;
+            button.style.borderBottomWidth = 1f;
+            button.style.borderLeftWidth = 1f;
+            button.style.borderRightWidth = 1f;
+            button.style.borderTopColor = color;
+            button.style.borderBottomColor = color;
+            button.style.borderLeftColor = color;
+            button.style.borderRightColor = color;
+        }
+
+        private void UpdatePlatformSummary()
+        {
+            if (_platformSummaryLabel == null) return;
+            var selectedNames = new List<string>();
+            foreach (var row in _platformRows)
+            {
+                if (!row.Selected || !row.Supported) continue;
+                selectedNames.Add(PlatformDisplayName(row.Platform));
+            }
+
+            _platformSummaryLabel.text = selectedNames.Count > 0
+                ? AvatarUploaderText.Lf("label.avatar_uploader.targets.selected", "Selected: {0}",
+                    string.Join(", ", selectedNames))
+                : AvatarUploaderText.L("label.avatar_uploader.targets.selected_none", "Selected: (none)");
         }
 
         private static string PlatformDisplayName(AvatarUploadPlatform platform) => platform switch
@@ -1455,7 +1717,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var selected = new List<AvatarUploadPlatform>();
             foreach (var row in _platformRows)
             {
-                if (!row.Toggle.value) continue;
+                if (!row.Selected) continue;
                 if (!AvatarBatchUploadService.PlatformSupported(row.Platform)) continue;
                 selected.Add(row.Platform);
             }
@@ -1494,7 +1756,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 continueUploadOnError = _continueOnErrorToggle == null || _continueOnErrorToggle.value,
                 rollbackPlatform = _rollbackToggle == null || _rollbackToggle.value,
                 retryCount = retryCount,
-                delayMilliseconds = Mathf.RoundToInt(delaySeconds * 1000f)
+                delayMilliseconds = Mathf.RoundToInt(delaySeconds * 1000f),
+                deferFailedRetries = _deferRetriesToggle == null || _deferRetriesToggle.value,
+                autoCaptureThumbnail = _autoCaptureToggle == null || _autoCaptureToggle.value
             };
 
             try
@@ -1514,19 +1778,38 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             SyncServiceState();
         }
 
-        private void CancelUpload()
+        private void RequestAbortAfterCurrent()
         {
-            if (AvatarBatchUploadService.Status != AvatarBatchUploadStatus.Running) return;
+            if (!IsBatchBusy()) return;
             try
             {
-                AvatarBatchUploadService.Cancel();
+                AvatarBatchUploadService.RequestAbortAfterCurrent();
             }
             catch (Exception e)
             {
                 Utils.LogError(nameof(AvatarBatchUploaderWindow),
-                    $"Failed to cancel batch upload: {e.Message}\n{e.StackTrace}");
-                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.cancel_failed",
-                    "Could not cancel upload: {0}", e.Message));
+                    $"Failed to request abort after current avatar: {e.Message}\n{e.StackTrace}");
+                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.abort_failed",
+                    "Could not request abort: {0}", e.Message));
+            }
+
+            _serviceDirty = true;
+            SyncServiceState();
+        }
+
+        private void RequestAbortImmediate()
+        {
+            if (!IsBatchBusy()) return;
+            try
+            {
+                AvatarBatchUploadService.RequestAbortImmediate();
+            }
+            catch (Exception e)
+            {
+                Utils.LogError(nameof(AvatarBatchUploaderWindow),
+                    $"Failed to request immediate abort: {e.Message}\n{e.StackTrace}");
+                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.abort_failed",
+                    "Could not request abort: {0}", e.Message));
             }
 
             _serviceDirty = true;
@@ -1817,7 +2100,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (result.success) return ResultKind.Success;
             var message = result.message;
             if (!string.IsNullOrEmpty(message) &&
-                message.IndexOf("cancel", StringComparison.OrdinalIgnoreCase) >= 0)
+                (message.IndexOf("cancel", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 message.IndexOf("abort", StringComparison.OrdinalIgnoreCase) >= 0))
                 return ResultKind.Cancelled;
             return result.skipped ? ResultKind.Skipped : ResultKind.Failed;
         }
@@ -2056,7 +2340,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (_startButton == null) return;
 
-            var status = AvatarBatchUploadService.Status;
             var busy = IsBatchBusy();
             var interactive = !busy;
             var selectedPlatforms = GetSelectedPlatforms();
@@ -2066,22 +2349,27 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_searchField != null) _searchField.SetEnabled(interactive);
             if (_newTagField != null) _newTagField.SetEnabled(interactive);
             if (_addTagButton != null) _addTagButton.SetEnabled(interactive);
-            if (_removeTagButton != null)
-                _removeTagButton.SetEnabled(interactive && !string.IsNullOrEmpty(_selectedTag));
             if (_continueOnErrorToggle != null) _continueOnErrorToggle.SetEnabled(interactive);
             if (_rollbackToggle != null) _rollbackToggle.SetEnabled(interactive);
+            if (_deferRetriesToggle != null) _deferRetriesToggle.SetEnabled(interactive);
+            if (_autoCaptureToggle != null) _autoCaptureToggle.SetEnabled(interactive);
             if (_retryField != null) _retryField.SetEnabled(interactive);
             if (_delayField != null) _delayField.SetEnabled(interactive);
+            foreach (var deleteButton in _tagDeleteButtons)
+                if (deleteButton != null) deleteButton.SetEnabled(interactive);
 
             var anyUnsupported = false;
             foreach (var row in _platformRows)
             {
                 var supported = AvatarBatchUploadService.PlatformSupported(row.Platform);
+                row.Supported = supported;
                 if (!supported) anyUnsupported = true;
-                row.Toggle.SetEnabled(interactive && supported);
+                row.Button.SetEnabled(interactive && supported);
+                ApplyPlatformButtonStyle(row);
             }
             if (_platformHintLabel != null)
                 _platformHintLabel.style.display = anyUnsupported ? DisplayStyle.Flex : DisplayStyle.None;
+            UpdatePlatformSummary();
 
             var count = _filteredEntries.Count;
             var canStart = interactive && _registryLoaded && count > 0 && selectedPlatforms.Count > 0;
@@ -2108,8 +2396,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             "Upload all avatars matching the current filter to the selected platforms");
             }
 
-            if (_cancelButton != null)
-                _cancelButton.SetEnabled(status == AvatarBatchUploadStatus.Running);
+            var abortRequested = AvatarBatchUploadService.AbortRequested;
+            var immediateAbortRequested = AvatarBatchUploadService.ImmediateAbortRequested;
+            if (_abortButtonsRow != null)
+                _abortButtonsRow.style.display = busy ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_abortAfterCurrentButton != null)
+            {
+                _abortAfterCurrentButton.style.display = busy ? DisplayStyle.Flex : DisplayStyle.None;
+                _abortAfterCurrentButton.SetEnabled(busy && !abortRequested && !immediateAbortRequested);
+            }
+            if (_abortImmediateButton != null)
+            {
+                _abortImmediateButton.style.display = busy ? DisplayStyle.Flex : DisplayStyle.None;
+                _abortImmediateButton.SetEnabled(busy && !immediateAbortRequested);
+            }
 
             var hasSelection = FindSelectedEntry() != null;
             if (_pingButton != null) _pingButton.SetEnabled(interactive && hasSelection);

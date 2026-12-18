@@ -3175,7 +3175,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_upload_settings.label.thumbnail.camera_required
-    translate: Assign a Capture Camera or create one under the avatar before capturing.
+    translate: Assign a Capture Camera or create one in the scene outside the avatar before capturing.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -3185,12 +3185,12 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_upload_settings.label.thumbnail.create_camera
-    translate: Create Camera Under Avatar
+    translate: Create Scene Capture Camera
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_upload_settings.label.thumbnail.camera_note
-    translate: The Capture Camera transform and the background/post-processing options are saved with this component.
+    translate: The Capture Camera transform and the background/post-processing options are saved with this component. The capture camera can live in the scene outside the avatar; cameras inside the avatar are uploaded with it.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -3205,7 +3205,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode
-    translate: Open the prefab in Prefab Mode to add a capture camera.
+    translate: Select an avatar in the scene (or open the prefab in Prefab Mode) to create a scene capture camera.
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -3756,6 +3756,121 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.options.delay
     translate: Delay (s)
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.thumbnail.camera_inside_avatar
+    translate: This camera is inside the avatar and will be included in the uploaded avatar. Use a scene camera outside the avatar instead.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.manager_title
+    translate: Manage Project Tags ({0})
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.manager_empty
+    translate: No project tags yet.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tag_removed_everywhere
+    translate: Removed project tag '{0}' from all avatars and scenes.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.manager_count
+    translate: '{0} avatars'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.delete
+    translate: Delete
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.delete_tooltip
+    translate: Remove project tag '{0}' from the registry and from all avatar upload settings in project scenes.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.defer_retries
+    translate: Defer failed avatars to retry pass
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.defer_retries_tooltip
+    translate: Finish uploading every avatar once, then retry failed avatars in a second pass
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.auto_capture_thumbnail
+    translate: Auto capture thumbnail on upload
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.options.auto_capture_thumbnail_tooltip
+    translate: Automatically capture a fresh thumbnail from the assigned capture camera before uploading
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.abort_after_current
+    translate: Abort After Current
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.abort_after_current_tooltip
+    translate: Finish uploading the current avatar, then stop the batch upload
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.abort_immediate
+    translate: Abort Immediately
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.action.abort_immediate_tooltip
+    translate: Stop the batch upload at the next safe point without interrupting blocking SDK work
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.targets.toggle_tooltip
+    translate: Click to include or exclude this platform from the upload
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.targets.selected
+    translate: 'Selected: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.targets.selected_none
+    translate: 'Selected: (none)'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.abort_failed
+    translate: 'Could not request abort: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.resume.title
+    translate: Resume Upload
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.resume.message
+    translate: "An unfinished avatar upload was found from a previous session ({0}/{1} jobs processed).\n\nResume the upload?"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.resume.ok
+    translate: Resume
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.resume.cancel
+    translate: Discard
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

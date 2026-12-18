@@ -1882,16 +1882,16 @@ msgid "label.avatar_upload_settings.label.thumbnail.clear"
 msgstr "Clear"
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera_required"
-msgstr "Assign a Capture Camera or create one under the avatar before capturing."
+msgstr "Assign a Capture Camera or create one in the scene outside the avatar before capturing."
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera"
 msgstr "Capture Camera"
 
 msgid "label.avatar_upload_settings.label.thumbnail.create_camera"
-msgstr "Create Camera Under Avatar"
+msgstr "Create Scene Capture Camera"
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera_note"
-msgstr "The Capture Camera transform and the background/post-processing options are saved with this component."
+msgstr "The Capture Camera transform and the background/post-processing options are saved with this component. The capture camera can live in the scene outside the avatar; cameras inside the avatar are uploaded with it."
 
 msgid "label.avatar_upload_settings.label.thumbnail.select_dialog_title"
 msgstr "Select Thumbnail Image"
@@ -1900,7 +1900,7 @@ msgid "label.avatar_upload_settings.label.thumbnail.import_failed"
 msgstr "Failed to import the selected image. Check the Console for details."
 
 msgid "label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode"
-msgstr "Open the prefab in Prefab Mode to add a capture camera."
+msgstr "Select an avatar in the scene (or open the prefab in Prefab Mode) to create a scene capture camera."
 
 msgid "label.avatar_upload_settings.label.fill_background"
 msgstr "Fill Background"
@@ -2231,4 +2231,73 @@ msgstr "Retry count"
 
 msgid "label.avatar_uploader.options.delay"
 msgstr "Delay (s)"
+
+msgid "label.avatar_upload_settings.label.thumbnail.camera_inside_avatar"
+msgstr "This camera is inside the avatar and will be included in the uploaded avatar. Use a scene camera outside the avatar instead."
+
+msgid "label.avatar_uploader.tag.manager_title"
+msgstr "Manage Project Tags ({0})"
+
+msgid "label.avatar_uploader.tag.manager_empty"
+msgstr "No project tags yet."
+
+msgid "label.avatar_uploader.status.tag_removed_everywhere"
+msgstr "Removed project tag '{0}' from all avatars and scenes."
+
+msgid "label.avatar_uploader.tag.manager_count"
+msgstr "{0} avatars"
+
+msgid "label.avatar_uploader.tag.delete"
+msgstr "Delete"
+
+msgid "label.avatar_uploader.tag.delete_tooltip"
+msgstr "Remove project tag '{0}' from the registry and from all avatar upload settings in project scenes."
+
+msgid "label.avatar_uploader.options.defer_retries"
+msgstr "Defer failed avatars to retry pass"
+
+msgid "label.avatar_uploader.options.defer_retries_tooltip"
+msgstr "Finish uploading every avatar once, then retry failed avatars in a second pass"
+
+msgid "label.avatar_uploader.options.auto_capture_thumbnail"
+msgstr "Auto capture thumbnail on upload"
+
+msgid "label.avatar_uploader.options.auto_capture_thumbnail_tooltip"
+msgstr "Automatically capture a fresh thumbnail from the assigned capture camera before uploading"
+
+msgid "label.avatar_uploader.action.abort_after_current"
+msgstr "Abort After Current"
+
+msgid "label.avatar_uploader.action.abort_after_current_tooltip"
+msgstr "Finish uploading the current avatar, then stop the batch upload"
+
+msgid "label.avatar_uploader.action.abort_immediate"
+msgstr "Abort Immediately"
+
+msgid "label.avatar_uploader.action.abort_immediate_tooltip"
+msgstr "Stop the batch upload at the next safe point without interrupting blocking SDK work"
+
+msgid "label.avatar_uploader.targets.toggle_tooltip"
+msgstr "Click to include or exclude this platform from the upload"
+
+msgid "label.avatar_uploader.targets.selected"
+msgstr "Selected: {0}"
+
+msgid "label.avatar_uploader.targets.selected_none"
+msgstr "Selected: (none)"
+
+msgid "label.avatar_uploader.status.abort_failed"
+msgstr "Could not request abort: {0}"
+
+msgid "label.avatar_uploader.resume.title"
+msgstr "Resume Upload"
+
+msgid "label.avatar_uploader.resume.message"
+msgstr "An unfinished avatar upload was found from a previous session ({0}/{1} jobs processed).\n\nResume the upload?"
+
+msgid "label.avatar_uploader.resume.ok"
+msgstr "Resume"
+
+msgid "label.avatar_uploader.resume.cancel"
+msgstr "Discard"
 

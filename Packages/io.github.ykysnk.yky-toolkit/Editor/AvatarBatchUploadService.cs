@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.Editor;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
@@ -59,6 +60,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public bool rollbackPlatform = true;
         public int retryCount = 2;
         public int delayMilliseconds = 1000;
+        public bool deferFailedRetries = true;
+        public bool autoCaptureThumbnail = true;
         [NonSerialized] public string? originalBuildTargetHint;
     }
 
@@ -74,7 +77,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const string SessionKey = "io.github.ykysnk.yky-toolkit.avatar-batch-upload.pending";
         private const int StateVersion = 1;
         private const int PhaseUpload = 0;
-        private const int PhaseRollback = 1;
+        private const int PhaseRetry = 1;
+        private const int PhaseRollback = 2;
         private const int MaxRollbackAttempts = 2;
         private const int MaxSdkReadyWaitSeconds = 30;
         private static readonly TimeSpan StaleStateTimeout = TimeSpan.FromHours(12);
@@ -98,6 +102,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static Func<BuildTarget, bool>? _isPlatformSupportLoaded;
         private static FieldInfo? _vrcPlatformField;
         private static bool _vrcPlatformWarningLogged;
+        private static bool _abortAfterCurrent;
+        private static bool _abortImmediate;
+        private static bool _resumeDialogShowing;
 
         static AvatarBatchUploadService()
         {
@@ -114,13 +121,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static int TotalCount => _totalCount;
         internal static float Progress => _totalCount <= 0 ? 0f : Mathf.Clamp01((float)_completedCount / _totalCount);
         internal static IReadOnlyList<AvatarUploadItemResult> Results => _results;
+        internal static bool AbortRequested => _abortAfterCurrent || _abortImmediate;
+        internal static bool ImmediateAbortRequested => _abortImmediate;
         internal static event Action? Changed;
 
         internal static bool IsLoggedIn
         {
             get
             {
-                try { return APIUser.IsLoggedIn; }
+                try
+                {
+                    if (APIUser.IsLoggedIn || APIUser.CurrentUser != null) return true;
+                    // The SDK stores the login session in ApiCredentials; APIUser.IsLoggedIn becomes true only after
+                    // the current user is fetched. Treat saved credentials as signed in so the header is not stale.
+                    return ApiCredentials.Load();
+                }
                 catch (Exception) { return false; }
             }
         }
@@ -191,9 +206,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             ClearPendingSessionState();
+            TryDeleteCrashStateFile();
             _state = null;
             _activeBuilder = null;
             _suspendedForSwitch = false;
+            _abortAfterCurrent = false;
+            _abortImmediate = false;
             _currentAvatarName = "";
             _currentPlatformDisplayName = "";
             _results = new List<AvatarUploadItemResult>();
@@ -245,6 +263,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 rollbackPlatform = options.rollbackPlatform,
                 retryCount = Math.Max(0, options.retryCount),
                 delayMilliseconds = Math.Max(0, options.delayMilliseconds),
+                deferFailedRetries = options.deferFailedRetries,
+                autoCaptureThumbnail = options.autoCaptureThumbnail,
                 originalBuildTarget = (int)currentTarget,
                 originalBuildTargetGroup = (int)targetGroup,
                 hasOriginalTarget = true,
@@ -270,26 +290,49 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             LaunchRun();
         }
 
-        internal static void Cancel()
+        /// <summary>
+        ///     Requests a graceful abort: the avatar currently being built/uploaded completes normally, then no further
+        ///     jobs, platforms or deferred retry rounds are started. Remaining jobs are marked as skipped.
+        /// </summary>
+        internal static void RequestAbortAfterCurrent()
         {
             if (!_active) return;
-            if (_status == AvatarBatchUploadStatus.Cancelling) return;
+            _abortAfterCurrent = true;
+            if (_taskRunning)
+            {
+                _currentMessage = "Stopping after the current avatar...";
+                NotifyChanged();
+                return;
+            }
+            if (!_suspendedForSwitch) return;
+            FinalizeSuspendedAbort(false);
+        }
 
+        /// <summary>
+        ///     Requests an immediate cooperative abort. The flag is checked at safe checkpoints before/after awaited
+        ///     SDK build and VRChat API/upload calls; in-progress blocking work is allowed to settle before the queue
+        ///     is cancelled, cleaned up and rolled back.
+        /// </summary>
+        internal static void RequestAbortImmediate()
+        {
+            if (!_active) return;
+            if (_abortImmediate && _status == AvatarBatchUploadStatus.Cancelling) return;
+            _abortImmediate = true;
             _status = AvatarBatchUploadStatus.Cancelling;
             _currentMessage = "Cancelling upload...";
             NotifyChanged();
 
-            try { _cts?.Cancel(); }
-            catch (Exception) { }
+            if (_taskRunning) return;
+            if (!_suspendedForSwitch) return;
+            FinalizeSuspendedAbort(true);
+        }
 
-            if (_taskRunning || !_suspendedForSwitch) return;
-
-            // Suspended while Unity switches the active build target; no async task is running to observe the
-            // cancellation, so finalize here. If a platform rollback is needed it is persisted and completes after
-            // the pending domain reload.
+        private static void FinalizeSuspendedAbort(bool immediate)
+        {
             if (_state == null)
             {
-                Complete(AvatarBatchUploadStatus.Completed, "Upload cancelled.", true);
+                Complete(AvatarBatchUploadStatus.Completed,
+                    immediate ? "Upload cancelled." : "Upload aborted after current avatar.", true);
                 return;
             }
 
@@ -299,17 +342,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            MarkAllRemainingSkipped("Cancelled.", true);
+            var pendingPlatformIndex = _state.currentPlatformIndex;
+            var skipMessage = immediate ? "Cancelled." : "Aborted.";
+            var finalPrefix = immediate ? "Upload cancelled" : "Upload aborted after current avatar";
+            if (_state.phase == PhaseRetry) MarkPendingRetryJobsSkipped(skipMessage);
+            MarkAllRemainingSkipped(skipMessage, true);
+            UpdateCompletedCount();
             _state.finalStatus = (int)AvatarBatchUploadStatus.Completed;
-            _state.finalMessage = BuildCompletionMessage("Upload cancelled");
+            _state.finalMessage = BuildCompletionMessage(finalPrefix);
             _state.rollbackAttempts = 0;
 
             var rollbackNeeded = NeedsRollback();
             if (!rollbackNeeded && _state.rollbackPlatform && _state.hasOriginalTarget &&
-                _state.currentPlatformIndex >= 0 && _state.currentPlatformIndex < _state.platforms.Count)
+                pendingPlatformIndex >= 0 && pendingPlatformIndex < _state.platforms.Count)
             {
                 // A build target switch is already in flight; the requested target is still pending.
-                var pendingTarget = GetBuildTarget((AvatarUploadPlatform)_state.platforms[_state.currentPlatformIndex]);
+                var pendingTarget = GetBuildTarget((AvatarUploadPlatform)_state.platforms[pendingPlatformIndex]);
                 rollbackNeeded = pendingTarget != (BuildTarget)_state.originalBuildTarget;
             }
 
@@ -425,9 +473,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     return;
                 }
 
+                if (_abortAfterCurrent || _abortImmediate)
+                {
+                    await AbortNowAsync();
+                    return;
+                }
+
                 _currentMessage = "Preparing VRChat SDK...";
                 NotifyChanged();
                 var readyError = await EnsureSdkReadyAsync(token);
+                ThrowIfImmediateAbort(token);
                 if (!string.IsNullOrEmpty(readyError))
                 {
                     Utils.LogError(LogPrefix, readyError);
@@ -445,140 +500,46 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     return;
                 }
 
-                while (_state != null && _state.phase == PhaseUpload)
+                if (_abortAfterCurrent || _abortImmediate)
                 {
-                    if (_state.currentPlatformIndex >= _state.platforms.Count)
-                    {
-                        await FinishWithRollbackAsync(
-                            AvatarBatchUploadStatus.Completed,
-                            BuildCompletionMessage("Upload finished"));
-                        return;
-                    }
-
-                    token.ThrowIfCancellationRequested();
-
-                    var platform = (AvatarUploadPlatform)_state.platforms[_state.currentPlatformIndex];
-                    var platformName = GetPlatformDisplayName(platform);
-                    var target = GetBuildTarget(platform);
-                    _currentPlatformDisplayName = platformName;
-
-                    if (!PlatformSupported(platform))
-                    {
-                        _currentMessage = $"Build support for {platformName} is not installed; skipping.";
-                        MarkRemainingPlatformSkipped(platform, $"Build support for {platformName} is not installed.", true);
-                        AdvancePlatform();
-                        SaveState();
-                        NotifyChanged();
-                        continue;
-                    }
-
-                    if (EditorUserBuildSettings.activeBuildTarget != target)
-                    {
-                        _currentMessage = $"Switching build target to {platformName}...";
-                        _currentAvatarName = "";
-                        NotifyChanged();
-                        SaveState();
-
-                        SaveDirtyLoadedScenesBeforeModification();
-                        ReleaseMemoryAfterSceneChange();
-                        if (!TrySwitchActiveBuildTarget(platform))
-                        {
-                            MarkRemainingPlatformSkipped(
-                                platform,
-                                $"Failed to switch the active build target to {platformName}.",
-                                false);
-                            AdvancePlatform();
-                            SaveState();
-                            NotifyChanged();
-                            continue;
-                        }
-
-                        if (EditorUserBuildSettings.activeBuildTarget != target)
-                        {
-                            // The switch is asynchronous and triggers a domain reload. Pending state is persisted;
-                            // InitializeOnLoad/IActiveBuildTargetChanged resumes after the reload.
-                            _currentMessage = $"Waiting for Unity to switch the build target to {platformName}...";
-                            _suspendedForSwitch = true;
-                            SaveState();
-                            NotifyChanged();
-                            return;
-                        }
-
-                        ReleaseMemoryAfterSceneChange();
-                    }
-
-                    // The active build target now matches the platform being uploaded. Clear VRC.Tools' cached
-                    // platform string so VRCApi calls use the right platform even without a domain reload.
-                    RefreshVrcPlatformCache();
-
-                    if (_state.currentEntryIndex < 0) _state.currentEntryIndex = 0;
-                    if (_state.currentEntryIndex >= _state.entryIds.Count)
-                    {
-                        AdvancePlatform();
-                        SaveState();
-                        continue;
-                    }
-
-                    _currentPlatformDisplayName = platformName;
-                    while (_state.currentEntryIndex < _state.entryIds.Count)
-                    {
-                        token.ThrowIfCancellationRequested();
-
-                        var entryId = _state.entryIds[_state.currentEntryIndex];
-                        var cachedName = GetCachedAvatarName(entryId);
-                        _currentAvatarName = cachedName;
-                        _currentMessage = $"Uploading {cachedName} for {platformName}...";
-                        NotifyChanged();
-
-                        AvatarUploadItemResult result;
-                        try
-                        {
-                            result = await UploadItemAsync(entryId, platform, builder, token);
-                        }
-                        catch (OperationCanceledException)
-                        {
-                            var cancelled = CreateSkippedResult(entryId, cachedName, platform, "Cancelled.", true);
-                            AppendResultAndAdvance(cancelled);
-                            SaveState();
-                            NotifyChanged();
-                            throw;
-                        }
-                        catch (Exception ex)
-                        {
-                            result = CreateSkippedResult(entryId, cachedName, platform, GetErrorMessage(ex), false);
-                        }
-
-                        if (token.IsCancellationRequested && !result.success)
-                        {
-                            result.skipped = true;
-                            result.message = "Cancelled.";
-                        }
-
-                        AppendResultAndAdvance(result);
-                        SaveState();
-                        NotifyChanged();
-
-                        if (token.IsCancellationRequested) throw new OperationCanceledException(token);
-
-                        if (!result.success && !result.skipped && !_state.continueUploadOnError)
-                        {
-                            MarkAllRemainingSkipped("Skipped because a previous upload failed.", true);
-                            SaveState();
-                            await FinishWithRollbackAsync(
-                                AvatarBatchUploadStatus.Failed,
-                                BuildCompletionMessage("Upload stopped after an error"));
-                            return;
-                        }
-
-                        if (_state.delayMilliseconds > 0 && _state.currentEntryIndex < _state.entryIds.Count)
-                        {
-                            await Task.Delay(_state.delayMilliseconds, token);
-                        }
-                    }
-
-                    AdvancePlatform();
-                    SaveState();
+                    await AbortNowAsync();
+                    return;
                 }
+
+                if (_state.phase == PhaseUpload)
+                {
+                    var firstPassComplete = await RunUploadPhaseAsync(builder, token);
+                    if (!firstPassComplete || _state == null) return;
+
+                    if (_state.deferFailedRetries && _state.retryCount > 0 && HasPendingRetryFailures())
+                    {
+                        // All first-pass jobs across all selected platforms have been attempted once. Failures are
+                        // retried only now, in deferred retry rounds of retryCount.
+                        _state.phase = PhaseRetry;
+                        _state.retryRound = 1;
+                        _state.currentPlatformIndex = 0;
+                        _state.currentEntryIndex = 0;
+                        _currentAvatarName = "";
+                        _currentPlatformDisplayName = "";
+                        _currentMessage = $"Retrying failed uploads (round 1/{_state.retryCount})...";
+                        SaveState();
+                        NotifyChanged();
+                    }
+                }
+
+                if (_state.phase == PhaseRetry)
+                {
+                    await RunRetryPhaseAsync(builder, token);
+                    return;
+                }
+
+                if (_state.phase == PhaseRollback)
+                {
+                    await ProcessRollbackAsync();
+                    return;
+                }
+
+                await FinishAfterPhasesAsync();
             }
             catch (OperationCanceledException)
             {
@@ -590,6 +551,470 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
+        /// <summary>
+        ///     Runs the first pass: every selected avatar x platform job is attempted exactly once. With
+        ///     <see cref="PendingState.deferFailedRetries" /> failures are recorded and deferred to the retry phase.
+        ///     When <see cref="PendingState.continueUploadOnError" /> is false, remaining first-pass jobs are skipped as
+        ///     soon as one fails, but the deferred retry rounds still run for the jobs that already failed.
+        /// </summary>
+        private static async Task<bool> RunUploadPhaseAsync(IVRCSdkAvatarBuilderApi builder, CancellationToken token)
+        {
+            while (_state != null && _state.phase == PhaseUpload)
+            {
+                if (_abortAfterCurrent || _abortImmediate)
+                {
+                    await AbortNowAsync();
+                    return false;
+                }
+
+                if (_state.currentPlatformIndex >= _state.platforms.Count) return true;
+
+                ThrowIfImmediateAbort(token);
+
+                var platformIndex = _state.currentPlatformIndex;
+                var platform = (AvatarUploadPlatform)_state.platforms[platformIndex];
+                var platformName = GetPlatformDisplayName(platform);
+
+                var prep = PreparePlatformForUpload(platformIndex, false);
+                if (prep == PlatformPrepResult.Unavailable)
+                {
+                    AdvancePlatform();
+                    SaveState();
+                    NotifyChanged();
+                    continue;
+                }
+                if (prep == PlatformPrepResult.Suspended) return false;
+
+                if (_state.currentEntryIndex < 0) _state.currentEntryIndex = 0;
+                if (_state.currentEntryIndex >= _state.entryIds.Count)
+                {
+                    AdvancePlatform();
+                    SaveState();
+                    continue;
+                }
+
+                _currentPlatformDisplayName = platformName;
+                while (_state.currentEntryIndex < _state.entryIds.Count)
+                {
+                    if (_abortAfterCurrent || _abortImmediate)
+                    {
+                        await AbortNowAsync();
+                        return false;
+                    }
+
+                    ThrowIfImmediateAbort(token);
+
+                    var entryId = _state.entryIds[_state.currentEntryIndex];
+                    var cachedName = GetCachedAvatarName(entryId);
+                    _currentAvatarName = cachedName;
+                    _currentMessage = $"Uploading {cachedName} for {platformName}...";
+                    NotifyChanged();
+
+                    AvatarUploadItemResult result;
+                    try
+                    {
+                        result = await UploadItemAsync(entryId, platform, builder, token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        var cancelled = CreateSkippedResult(entryId, cachedName, platform, "Cancelled.", true);
+                        AppendResultAndAdvance(cancelled);
+                        SaveState();
+                        NotifyChanged();
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        result = CreateSkippedResult(entryId, cachedName, platform, GetErrorMessage(ex), false);
+                    }
+
+                    AppendResultAndAdvance(result);
+                    SaveState();
+                    NotifyChanged();
+
+                    if (_abortAfterCurrent || _abortImmediate)
+                    {
+                        await AbortNowAsync();
+                        return false;
+                    }
+
+                    if (!result.success && !result.skipped)
+                    {
+                        if (!_state.deferFailedRetries)
+                        {
+                            if (!_state.continueUploadOnError)
+                            {
+                                MarkAllRemainingSkipped("Skipped because a previous upload failed.", true);
+                                SaveState();
+                                await FinishWithRollbackAsync(
+                                    AvatarBatchUploadStatus.Failed,
+                                    BuildCompletionMessage("Upload stopped after an error"));
+                                return false;
+                            }
+                        }
+                        else if (!_state.continueUploadOnError)
+                        {
+                            _state.stoppedOnError = true;
+                            MarkAllRemainingSkipped("Skipped because a previous upload failed.", true);
+                            SaveState();
+                            NotifyChanged();
+                            return true;
+                        }
+                    }
+
+                    if (_state.delayMilliseconds > 0 && _state.currentEntryIndex < _state.entryIds.Count)
+                    {
+                        await DelayWithAbortAsync(_state.delayMilliseconds, token);
+                    }
+                }
+
+                AdvancePlatform();
+                SaveState();
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     Runs deferred retry rounds. Each round scans platforms and entries in deterministic order and retries
+        ///     every job whose result is still a non-skipped failure once. Results are updated in place, never appended.
+        /// </summary>
+        private static async Task RunRetryPhaseAsync(IVRCSdkAvatarBuilderApi builder, CancellationToken token)
+        {
+            while (_state != null && _state.phase == PhaseRetry)
+            {
+                if (_abortAfterCurrent || _abortImmediate)
+                {
+                    await AbortNowAsync();
+                    return;
+                }
+
+                if (_state.currentPlatformIndex >= _state.platforms.Count)
+                {
+                    if (HasPendingRetryFailures() && _state.retryRound < _state.retryCount)
+                    {
+                        _state.retryRound++;
+                        _state.currentPlatformIndex = 0;
+                        _state.currentEntryIndex = 0;
+                        _currentAvatarName = "";
+                        _currentPlatformDisplayName = "";
+                        _currentMessage = $"Retrying failed uploads (round {_state.retryRound}/{_state.retryCount})...";
+                        SaveState();
+                        NotifyChanged();
+                        continue;
+                    }
+
+                    SaveState();
+                    await FinishAfterPhasesAsync();
+                    return;
+                }
+
+                ThrowIfImmediateAbort(token);
+
+                var platformIndex = _state.currentPlatformIndex;
+                var platform = (AvatarUploadPlatform)_state.platforms[platformIndex];
+                var platformName = GetPlatformDisplayName(platform);
+
+                var prep = PreparePlatformForUpload(platformIndex, true);
+                if (prep == PlatformPrepResult.Unavailable)
+                {
+                    AdvancePlatform();
+                    SaveState();
+                    NotifyChanged();
+                    continue;
+                }
+                if (prep == PlatformPrepResult.Suspended) return;
+
+                if (_state.currentEntryIndex < 0) _state.currentEntryIndex = 0;
+                _currentPlatformDisplayName = platformName;
+                while (_state.currentEntryIndex < _state.entryIds.Count)
+                {
+                    if (_abortAfterCurrent || _abortImmediate)
+                    {
+                        await AbortNowAsync();
+                        return;
+                    }
+
+                    ThrowIfImmediateAbort(token);
+
+                    var entryId = _state.entryIds[_state.currentEntryIndex];
+                    var existingIndex = FindResultIndex(platform, entryId);
+                    if (existingIndex < 0)
+                    {
+                        _state.currentEntryIndex++;
+                        continue;
+                    }
+
+                    var existing = _results[existingIndex];
+                    if (existing == null || existing.success || existing.skipped)
+                    {
+                        _state.currentEntryIndex++;
+                        continue;
+                    }
+
+                    var cachedName = GetCachedAvatarName(entryId);
+                    _currentAvatarName = cachedName;
+                    _currentMessage =
+                        $"Retrying {cachedName} for {platformName} (round {_state.retryRound}/{_state.retryCount})...";
+                    NotifyChanged();
+
+                    AvatarUploadItemResult retryResult;
+                    try
+                    {
+                        retryResult = await UploadItemAsync(entryId, platform, builder, token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        existing.success = false;
+                        existing.skipped = true;
+                        existing.message = "Cancelled.";
+                        _state.currentEntryIndex++;
+                        SaveState();
+                        NotifyChanged();
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        retryResult = CreateSkippedResult(entryId, cachedName, platform, GetErrorMessage(ex), false);
+                    }
+
+                    ApplyRetryResult(existingIndex, retryResult, entryId, cachedName, platform);
+                    _state.currentEntryIndex++;
+                    SaveState();
+                    NotifyChanged();
+
+                    if (_abortAfterCurrent || _abortImmediate)
+                    {
+                        await AbortNowAsync();
+                        return;
+                    }
+
+                    if (_state.delayMilliseconds > 0 && _state.currentEntryIndex < _state.entryIds.Count)
+                    {
+                        await DelayWithAbortAsync(_state.delayMilliseconds, token);
+                    }
+                }
+
+                AdvancePlatform();
+                SaveState();
+            }
+        }
+
+        private static void ApplyRetryResult(
+            int index,
+            AvatarUploadItemResult retryResult,
+            string entryId,
+            string fallbackAvatarName,
+            AvatarUploadPlatform platform)
+        {
+            if (_state == null || index < 0 || index >= _results.Count) return;
+            var existing = _results[index];
+            if (existing == null) return;
+            var avatarName = string.IsNullOrWhiteSpace(retryResult.avatarName)
+                ? fallbackAvatarName
+                : retryResult.avatarName;
+            existing.entryId = entryId;
+            existing.avatarName = string.IsNullOrWhiteSpace(avatarName) ? entryId : avatarName;
+            existing.platform = platform;
+            existing.success = retryResult.success;
+            existing.skipped = retryResult.skipped;
+            if (!string.IsNullOrEmpty(retryResult.blueprintId)) existing.blueprintId = retryResult.blueprintId;
+
+            if (retryResult.success)
+            {
+                var suffix = $"(succeeded on retry round {_state.retryRound}/{_state.retryCount})";
+                existing.message = string.IsNullOrWhiteSpace(retryResult.message)
+                    ? suffix
+                    : retryResult.message + " " + suffix;
+            }
+            else if (!retryResult.skipped && _state.retryRound >= _state.retryCount)
+            {
+                existing.message = _state.retryCount == 1
+                    ? "Failed after 1 retry: " + retryResult.message
+                    : $"Failed after {_state.retryCount} retries: " + retryResult.message;
+            }
+            else
+            {
+                existing.message = retryResult.message;
+            }
+
+            _state.results = _results;
+        }
+
+        private enum PlatformPrepResult
+        {
+            Ready,
+            Suspended,
+            Unavailable
+        }
+
+        private static PlatformPrepResult PreparePlatformForUpload(int platformIndex, bool retryPhase)
+        {
+            if (_state == null) return PlatformPrepResult.Unavailable;
+            var platform = (AvatarUploadPlatform)_state.platforms[platformIndex];
+            var platformName = GetPlatformDisplayName(platform);
+            var target = GetBuildTarget(platform);
+            _currentPlatformDisplayName = platformName;
+
+            if (!PlatformSupported(platform))
+            {
+                _currentMessage = $"Build support for {platformName} is not installed; skipping.";
+                MarkPlatformJobsSkipped(platform, $"Build support for {platformName} is not installed.", retryPhase, true);
+                return PlatformPrepResult.Unavailable;
+            }
+
+            if (EditorUserBuildSettings.activeBuildTarget != target)
+            {
+                _currentMessage = $"Switching build target to {platformName}...";
+                _currentAvatarName = "";
+                NotifyChanged();
+                SaveState();
+
+                SaveDirtyLoadedScenesBeforeModification();
+                ReleaseMemoryAfterSceneChange();
+                if (!TrySwitchActiveBuildTarget(platform))
+                {
+                    MarkPlatformJobsSkipped(
+                        platform,
+                        $"Failed to switch the active build target to {platformName}.",
+                        retryPhase,
+                        false);
+                    return PlatformPrepResult.Unavailable;
+                }
+
+                if (EditorUserBuildSettings.activeBuildTarget != target)
+                {
+                    // The switch is asynchronous and triggers a domain reload. Pending state is persisted;
+                    // InitializeOnLoad/IActiveBuildTargetChanged resumes after the reload.
+                    _currentMessage = $"Waiting for Unity to switch the build target to {platformName}...";
+                    _suspendedForSwitch = true;
+                    SaveState();
+                    NotifyChanged();
+                    return PlatformPrepResult.Suspended;
+                }
+
+                ReleaseMemoryAfterSceneChange();
+            }
+
+            // The active build target now matches the platform being uploaded. Clear VRC.Tools' cached platform
+            // string so VRCApi calls use the right platform even without a domain reload.
+            RefreshVrcPlatformCache();
+            return PlatformPrepResult.Ready;
+        }
+
+        private static void MarkPlatformJobsSkipped(
+            AvatarUploadPlatform platform,
+            string message,
+            bool retryPhase,
+            bool skipped)
+        {
+            if (_state == null) return;
+            if (!retryPhase)
+            {
+                MarkRemainingPlatformSkipped(platform, message, skipped);
+                return;
+            }
+
+            for (var i = _state.currentEntryIndex; i < _state.entryIds.Count; i++)
+            {
+                var index = FindResultIndex(platform, _state.entryIds[i]);
+                if (index < 0) continue;
+                var result = _results[index];
+                if (result == null || result.success || result.skipped) continue;
+                result.skipped = true;
+                result.message = message;
+            }
+            _state.results = _results;
+        }
+
+        private static async Task FinishAfterPhasesAsync()
+        {
+            if (_state != null && _state.stoppedOnError)
+            {
+                await FinishWithRollbackAsync(
+                    AvatarBatchUploadStatus.Failed,
+                    BuildCompletionMessage("Upload stopped after an error"));
+                return;
+            }
+
+            await FinishWithRollbackAsync(
+                AvatarBatchUploadStatus.Completed,
+                BuildCompletionMessage("Upload finished"));
+        }
+
+        private static async Task AbortNowAsync()
+        {
+            var immediate = _abortImmediate;
+            if (_state == null)
+            {
+                Complete(
+                    AvatarBatchUploadStatus.Completed,
+                    immediate ? "Upload cancelled." : "Upload aborted after current avatar.",
+                    true);
+                return;
+            }
+
+            var skipMessage = immediate ? "Cancelled." : "Aborted.";
+            if (_state.phase == PhaseRetry) MarkPendingRetryJobsSkipped(skipMessage);
+            MarkAllRemainingSkipped(skipMessage, true);
+            UpdateCompletedCount();
+            _state.results = _results;
+            SaveState();
+
+            var baseMessage = immediate ? "Upload cancelled" : "Upload aborted after current avatar";
+            await FinishWithRollbackAsync(AvatarBatchUploadStatus.Completed, BuildCompletionMessage(baseMessage));
+        }
+
+        private static bool HasPendingRetryFailures()
+        {
+            for (var i = 0; i < _results.Count; i++)
+            {
+                var result = _results[i];
+                if (result != null && !result.success && !result.skipped) return true;
+            }
+            return false;
+        }
+
+        private static void MarkPendingRetryJobsSkipped(string message)
+        {
+            if (_state == null || _state.platforms == null || _state.entryIds == null) return;
+            for (var pi = Math.Max(0, _state.currentPlatformIndex); pi < _state.platforms.Count; pi++)
+            {
+                var platform = (AvatarUploadPlatform)_state.platforms[pi];
+                var firstEntry = pi == _state.currentPlatformIndex ? Math.Max(0, _state.currentEntryIndex) : 0;
+                for (var ei = firstEntry; ei < _state.entryIds.Count; ei++)
+                {
+                    var index = FindResultIndex(platform, _state.entryIds[ei]);
+                    if (index < 0) continue;
+                    var result = _results[index];
+                    if (result == null || result.success || result.skipped) continue;
+                    result.skipped = true;
+                    result.message = message;
+                }
+            }
+            _state.results = _results;
+        }
+
+        private static async Task DelayWithAbortAsync(int milliseconds, CancellationToken token)
+        {
+            var remaining = Math.Max(0, milliseconds);
+            while (remaining > 0)
+            {
+                ThrowIfImmediateAbort(token);
+                if (_abortAfterCurrent) return;
+                var slice = Math.Min(remaining, 100);
+                await Task.Delay(slice, token);
+                remaining -= slice;
+            }
+            ThrowIfImmediateAbort(token);
+        }
+
+        private static void ThrowIfImmediateAbort(CancellationToken token)
+        {
+            if (_abortImmediate || token.IsCancellationRequested)
+                throw new OperationCanceledException(token);
+        }
+
         private static async Task HandleCancelledAsync()
         {
             if (_state == null)
@@ -598,7 +1023,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
+            if (_state.phase == PhaseRetry) MarkPendingRetryJobsSkipped("Cancelled.");
             MarkAllRemainingSkipped("Cancelled.", true);
+            UpdateCompletedCount();
+            _state.results = _results;
             SaveState();
             await FinishWithRollbackAsync(AvatarBatchUploadStatus.Completed, BuildCompletionMessage("Upload cancelled"));
         }
@@ -733,9 +1161,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _suspendedForSwitch = false;
             _taskRunning = false;
             _activeBuilder = null;
+            _abortAfterCurrent = false;
+            _abortImmediate = false;
             if (clearPending)
             {
                 ClearPendingSessionState();
+                TryDeleteCrashStateFile();
                 _state = null;
             }
 
@@ -752,8 +1183,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _taskRunning = false;
             _suspendedForSwitch = false;
             _activeBuilder = null;
+            _abortAfterCurrent = false;
+            _abortImmediate = false;
             _state = null;
             ClearPendingSessionState();
+            TryDeleteCrashStateFile();
             try { _cts?.Dispose(); }
             catch (Exception) { }
             _cts = null;
@@ -770,10 +1204,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _taskRunning = false;
             _suspendedForSwitch = false;
             _activeBuilder = null;
+            _abortAfterCurrent = false;
+            _abortImmediate = false;
             _state = null;
             _currentAvatarName = "";
             _currentPlatformDisplayName = "";
             ClearPendingSessionState();
+            TryDeleteCrashStateFile();
             try { _cts?.Dispose(); }
             catch (Exception) { }
             _cts = null;
@@ -789,12 +1226,27 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static void AppendResultAndAdvance(AvatarUploadItemResult result)
         {
             _results.Add(result);
-            _completedCount = _results.Count;
+            UpdateCompletedCount();
             if (_state != null)
             {
                 _state.results = _results;
                 _state.currentEntryIndex++;
             }
+        }
+
+        private static void UpdateCompletedCount()
+        {
+            _completedCount = _totalCount > 0 ? Math.Min(_results.Count, _totalCount) : _results.Count;
+        }
+
+        private static int FindResultIndex(AvatarUploadPlatform platform, string entryId)
+        {
+            for (var i = 0; i < _results.Count; i++)
+            {
+                var r = _results[i];
+                if (r != null && r.platform == platform && r.entryId == entryId) return i;
+            }
+            return -1;
         }
 
         private static void MarkRemainingPlatformSkipped(AvatarUploadPlatform platform, string message, bool skipped)
@@ -806,7 +1258,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (ContainsResult(platform, id)) continue;
                 _results.Add(CreateSkippedResult(id, GetCachedAvatarName(id), platform, message, skipped));
             }
-            _completedCount = _results.Count;
+            UpdateCompletedCount();
             _state.results = _results;
         }
 
@@ -826,7 +1278,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     _results.Add(CreateSkippedResult(id, GetCachedAvatarName(id), platform, message, skipped));
                 }
             }
-            _completedCount = _results.Count;
+            UpdateCompletedCount();
             _state.results = _results;
             _state.currentPlatformIndex = _state.platforms.Count;
             _state.currentEntryIndex = 0;
@@ -913,6 +1365,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static void ResumePendingIfAny()
         {
             if (_taskRunning) return;
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                EditorApplication.delayCall += ResumePendingIfAny;
+                return;
+            }
+
             if (_active)
             {
                 if (_suspendedForSwitch && _state != null)
@@ -928,39 +1386,70 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             CleanupOrphanedTempScenes();
 
-            PendingState? state;
+            string json;
             try
             {
-                var json = SessionState.GetString(SessionKey, "");
-                if (string.IsNullOrEmpty(json)) return;
-                state = JsonUtility.FromJson<PendingState>(json);
+                json = SessionState.GetString(SessionKey, "");
             }
             catch (Exception ex)
             {
                 Utils.LogWarning(LogPrefix, "Failed to read pending upload state: " + ex.Message);
-                ClearPendingSessionState();
-                return;
+                json = "";
             }
 
-            if (state == null || state.version != StateVersion || state.entryIds == null || state.platforms == null ||
-                state.entryIds.Count == 0 || state.platforms.Count == 0)
+            if (!string.IsNullOrEmpty(json))
             {
-                ClearPendingSessionState();
+                PendingState? state;
+                try
+                {
+                    state = JsonUtility.FromJson<PendingState>(json);
+                }
+                catch (Exception ex)
+                {
+                    Utils.LogWarning(LogPrefix, "Failed to read pending upload state: " + ex.Message);
+                    ClearPendingSessionState();
+                    TryDeleteCrashStateFile();
+                    return;
+                }
+
+                if (!IsValidPendingState(state))
+                {
+                    ClearPendingSessionState();
+                    TryDeleteCrashStateFile();
+                    return;
+                }
+
+                if (IsStateStale(state!))
+                {
+                    Utils.LogWarning(LogPrefix, "Discarding stale pending upload state.");
+                    ClearPendingSessionState();
+                    TryDeleteCrashStateFile();
+                    return;
+                }
+
+                ActivateResumedState(state!);
                 return;
             }
 
-            if (IsStateStale(state))
-            {
-                Utils.LogWarning(LogPrefix, "Discarding stale pending upload state.");
-                ClearPendingSessionState();
-                return;
-            }
+            if (_resumeDialogShowing) return;
+            PromptCrashResumeIfAny();
+        }
 
+        private static bool IsValidPendingState(PendingState? state)
+        {
+            if (state == null || state.version != StateVersion || state.entryIds == null ||
+                state.platforms == null || state.entryIds.Count == 0 || state.platforms.Count == 0)
+                return false;
+            return state.phase == PhaseUpload || state.phase == PhaseRetry || state.phase == PhaseRollback;
+        }
+
+        private static void ActivateResumedState(PendingState state)
+        {
             _state = state;
             _results = state.results ?? new List<AvatarUploadItemResult>();
             state.results = _results;
             _totalCount = state.entryIds.Count * state.platforms.Count;
-            _completedCount = _results.Count;
+            _completedCount = Math.Min(_results.Count, _totalCount);
             _status = AvatarBatchUploadStatus.Running;
             _currentMessage = "Resuming upload...";
             _currentAvatarName = "";
@@ -968,12 +1457,97 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _active = true;
             _suspendedForSwitch = false;
             _activeBuilder = null;
+            _abortAfterCurrent = false;
+            _abortImmediate = false;
             RefreshVrcPlatformCache();
             try { _cts?.Dispose(); }
             catch (Exception) { }
             _cts = new CancellationTokenSource();
+            SaveState();
             NotifyChanged();
             LaunchRun();
+        }
+
+        private static void PromptCrashResumeIfAny()
+        {
+            string path;
+            try
+            {
+                path = CrashStateFilePath;
+                if (!File.Exists(path)) return;
+            }
+            catch (Exception ex)
+            {
+                Utils.LogWarning(LogPrefix, "Failed to check the crash-recovery upload state file: " + ex.Message);
+                return;
+            }
+
+            PendingState? state = null;
+            try
+            {
+                var json = File.ReadAllText(path);
+                if (!string.IsNullOrWhiteSpace(json)) state = JsonUtility.FromJson<PendingState>(json);
+            }
+            catch (Exception ex)
+            {
+                Utils.LogWarning(LogPrefix, "Failed to read the crash-recovery upload state file: " + ex.Message);
+                TryDeleteCrashStateFile();
+                return;
+            }
+
+            if (!IsValidPendingState(state) || IsStateStale(state!))
+            {
+                Utils.LogWarning(LogPrefix, "Discarding invalid or stale crash-recovery upload state.");
+                TryDeleteCrashStateFile();
+                return;
+            }
+
+            _resumeDialogShowing = true;
+            _ = ShowCrashResumeDialogAsync(state!);
+        }
+
+        private static async Task ShowCrashResumeDialogAsync(PendingState state)
+        {
+            var resume = false;
+            try
+            {
+                var title = AvatarUploaderText.L("label.avatar_uploader.resume.title", "Resume Upload");
+                var total = state.entryIds.Count * state.platforms.Count;
+                var processed = state.results != null ? Math.Min(state.results.Count, total) : 0;
+                var message = AvatarUploaderText.Lf(
+                    "label.avatar_uploader.resume.message",
+                    "An unfinished avatar upload was found from a previous session ({0}/{1} jobs processed).\n\nResume the upload?",
+                    processed,
+                    total);
+                resume = await EditorUtils.DisplayDialogAsync(
+                    title,
+                    message,
+                    AvatarUploaderText.L("label.avatar_uploader.resume.ok", "Resume"),
+                    AvatarUploaderText.L("label.avatar_uploader.resume.cancel", "Discard"));
+            }
+            catch (Exception ex)
+            {
+                Utils.LogWarning(LogPrefix, "Failed to show the crash-recovery dialog: " + ex.Message);
+            }
+            finally
+            {
+                _resumeDialogShowing = false;
+            }
+
+            if (_active || _taskRunning) return;
+
+            if (resume)
+            {
+                Utils.Log(LogPrefix, "Resuming unfinished avatar upload from crash-recovery state.");
+                ActivateResumedState(state);
+            }
+            else
+            {
+                Utils.Log(LogPrefix, "Discarded crash-recovery upload state.");
+                ClearPendingSessionState();
+                TryDeleteCrashStateFile();
+                _state = null;
+            }
         }
 
         private static void CleanupOrphanedTempScenes()
@@ -1012,7 +1586,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static string GetResumePlatformDisplayName(PendingState state)
         {
-            if (state.phase != PhaseUpload) return "";
+            if (state.phase != PhaseUpload && state.phase != PhaseRetry) return "";
             if (state.platforms == null || state.currentPlatformIndex < 0 || state.currentPlatformIndex >= state.platforms.Count)
                 return "";
             return GetPlatformDisplayName((AvatarUploadPlatform)state.platforms[state.currentPlatformIndex]);
@@ -1025,6 +1599,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return DateTime.UtcNow.Ticks - updated > StaleStateTimeout.Ticks;
         }
 
+        private static string CrashStateFilePath =>
+            Path.GetFullPath(Path.Combine("Library", "YKYToolkit", "AvatarUploader", "pending-upload.json"));
+
         private static void SaveState()
         {
             if (_state == null) return;
@@ -1032,11 +1609,41 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 _state.results = _results;
                 _state.updatedAtUtcTicks = DateTime.UtcNow.Ticks;
-                SessionState.SetString(SessionKey, JsonUtility.ToJson(_state));
+                var json = JsonUtility.ToJson(_state);
+                SessionState.SetString(SessionKey, json);
+                SaveCrashStateFile(json);
             }
             catch (Exception ex)
             {
                 Utils.LogWarning(LogPrefix, "Failed to save pending upload state: " + ex.Message);
+            }
+        }
+
+        private static void SaveCrashStateFile(string json)
+        {
+            try
+            {
+                var path = CrashStateFilePath;
+                var directory = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+                File.WriteAllText(path, json);
+            }
+            catch (Exception ex)
+            {
+                Utils.LogWarning(LogPrefix, "Failed to save the crash-recovery upload state file: " + ex.Message);
+            }
+        }
+
+        private static void TryDeleteCrashStateFile()
+        {
+            try
+            {
+                var path = CrashStateFilePath;
+                if (File.Exists(path)) File.Delete(path);
+            }
+            catch (Exception ex)
+            {
+                Utils.LogWarning(LogPrefix, "Failed to delete the crash-recovery upload state file: " + ex.Message);
             }
         }
 
@@ -1358,7 +1965,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var deadline = DateTime.UtcNow.AddSeconds(MaxSdkReadyWaitSeconds);
             while (true)
             {
-                token.ThrowIfCancellationRequested();
+                ThrowIfImmediateAbort(token);
 
                 IVRCSdkAvatarBuilderApi? builder = null;
                 try
@@ -1419,7 +2026,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     }
                     catch (OperationCanceledException)
                     {
-                        if (token.IsCancellationRequested) throw;
+                        if (token.IsCancellationRequested || _abortImmediate) throw;
                         return "Timed out while loading VRChat user information.";
                     }
                     catch (Exception ex)
@@ -1490,7 +2097,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             // Ensure VRC.Tools.Platform reflects the current active build target before any VRChat API call.
             RefreshVrcPlatformCache();
-            token.ThrowIfCancellationRequested();
+            ThrowIfImmediateAbort(token);
 
             AvatarUploadRegistryEntry? entry;
             try
@@ -1533,7 +2140,48 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var secondaryStyle = string.IsNullOrWhiteSpace(settings.secondaryStyleId) ? null : settings.secondaryStyleId.Trim();
                 var platformName = GetPlatformDisplayName(platform);
 
-                token.ThrowIfCancellationRequested();
+                ThrowIfImmediateAbort(token);
+
+                if (_state != null && _state.autoCaptureThumbnail && settings.thumbnailCamera != null)
+                {
+                    _currentMessage = $"Capturing thumbnail for {avatarName}...";
+                    NotifyChanged();
+                    var captured = false;
+                    try
+                    {
+                        captured = AvatarUploadThumbnailUtility.CaptureFromScene(settings);
+                    }
+                    catch (Exception ex)
+                    {
+                        Utils.LogWarning(LogPrefix,
+                            $"Auto-capture thumbnail failed for '{avatarName}': {ex.Message}");
+                    }
+
+                    if (captured)
+                    {
+                        scope.MarkTargetSceneNeedsSave();
+                    }
+                    else
+                    {
+                        Utils.LogWarning(LogPrefix,
+                            $"Auto-capture thumbnail failed for '{avatarName}'; continuing with the existing thumbnail.");
+                    }
+
+                    ThrowIfImmediateAbort(token);
+                }
+
+                try
+                {
+                    // The utility logs its own warnings on real failures; false also means "already unique" or
+                    // "no thumbnail", which is not an error here.
+                    if (AvatarUploadThumbnailUtility.EnsureUniqueThumbnailAsset(settings))
+                        scope.MarkTargetSceneNeedsSave();
+                }
+                catch (Exception ex)
+                {
+                    Utils.LogWarning(LogPrefix,
+                        $"Failed to ensure a unique thumbnail asset for '{avatarName}': {ex.Message}");
+                }
 
                 _currentMessage = $"Preparing thumbnail for {avatarName}...";
                 NotifyChanged();
@@ -1554,6 +2202,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         return result;
                     }
 
+                    ThrowIfImmediateAbort(token);
                     _currentMessage = $"Creating VRChat avatar record for {avatarName}...";
                     NotifyChanged();
                     var createInfo = new VRCAvatar
@@ -1564,6 +2213,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         ReleaseStatus = releaseStatus
                     };
                     vrcAvatar = await VRCApi.CreateAvatarRecord(createInfo, cancellationToken: token);
+                    ThrowIfImmediateAbort(token);
                     if (string.IsNullOrWhiteSpace(vrcAvatar.ID))
                     {
                         result.message = "VRChat did not return an avatar ID for the new avatar record.";
@@ -1578,6 +2228,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
                 else
                 {
+                    ThrowIfImmediateAbort(token);
                     _currentMessage = $"Checking VRChat avatar record for {avatarName}...";
                     NotifyChanged();
                     VRCAvatar existing = default;
@@ -1591,6 +2242,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     {
                         found = false;
                     }
+                    ThrowIfImmediateAbort(token);
 
                     if (!found)
                     {
@@ -1611,6 +2263,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             ReleaseStatus = releaseStatus
                         };
                         vrcAvatar = await VRCApi.CreateAvatarRecord(createInfo, cancellationToken: token);
+                        ThrowIfImmediateAbort(token);
                         if (string.IsNullOrWhiteSpace(vrcAvatar.ID))
                         {
                             result.message = "VRChat did not return an avatar ID for the new avatar record.";
@@ -1638,7 +2291,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     }
                 }
 
-                token.ThrowIfCancellationRequested();
+                ThrowIfImmediateAbort(token);
 
                 vrcAvatar.ID = blueprintId;
                 vrcAvatar.Name = avatarName;
@@ -1649,19 +2302,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 _currentMessage = $"Confirming copyright agreement for {avatarName}...";
                 NotifyChanged();
+                ThrowIfImmediateAbort(token);
                 await EnsureCopyrightAgreementAsync(blueprintId);
-                token.ThrowIfCancellationRequested();
+                ThrowIfImmediateAbort(token);
 
                 _currentMessage = $"Building {avatarName} for {platformName}...";
                 NotifyChanged();
                 scope.RemoveUploadSettingsFromBuildTarget();
+                ThrowIfImmediateAbort(token);
                 var bundlePath = await BuildAvatarAsync(builder, scope, pm, token);
-                token.ThrowIfCancellationRequested();
+                // Let an in-progress SDK build finish, then stop before starting any upload.
+                ThrowIfImmediateAbort(token);
 
                 if (hasThumbnail)
                 {
                     _currentMessage = $"Uploading thumbnail for {avatarName}...";
                     NotifyChanged();
+                    ThrowIfImmediateAbort(token);
                     try
                     {
                         vrcAvatar = await WithUploadRetryAsync(
@@ -1673,11 +2330,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     {
                         Utils.Log(LogPrefix, $"Thumbnail for '{avatarName}' is already uploaded; skipping.");
                     }
-                    token.ThrowIfCancellationRequested();
+                    ThrowIfImmediateAbort(token);
                 }
 
                 _currentMessage = $"Uploading avatar bundle for {avatarName} to {platformName}...";
                 NotifyChanged();
+                ThrowIfImmediateAbort(token);
                 try
                 {
                     vrcAvatar = await WithUploadRetryAsync(
@@ -1689,7 +2347,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     Utils.Log(LogPrefix, $"Avatar bundle for '{avatarName}' is already uploaded; skipping.");
                 }
-                token.ThrowIfCancellationRequested();
+                ThrowIfImmediateAbort(token);
 
                 _currentMessage = $"Updating avatar metadata for {avatarName}...";
                 NotifyChanged();
@@ -1699,13 +2357,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 vrcAvatar.Tags = new List<string>(uploadTags);
                 vrcAvatar.ReleaseStatus = releaseStatus;
                 vrcAvatar.Styles = new VRCAvatar.AvatarStyles { Primary = primaryStyle, Secondary = secondaryStyle };
+                ThrowIfImmediateAbort(token);
                 await WithUploadRetryAsync(
                     () => VRCApi.UpdateAvatarInfo(blueprintId, vrcAvatar, token),
                     "Avatar metadata update",
                     token);
 
-                token.ThrowIfCancellationRequested();
-
+                // The final metadata call succeeded; let this job finish as successful and stop before the next job.
                 scope.RefreshSourceRegistry();
                 result.success = true;
                 result.skipped = false;
@@ -1743,7 +2401,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             PipelineManager pipelineManager,
             CancellationToken token)
         {
-            token.ThrowIfCancellationRequested();
+            ThrowIfImmediateAbort(token);
             if (builder == null) throw new BuilderException("VRChat SDK avatar builder is not available.");
             if (builder.UploadState == SdkUploadState.Uploading)
                 throw new UploadException("Another VRChat SDK upload is currently in progress.");
@@ -1826,17 +2484,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             string operation,
             CancellationToken token)
         {
-            var maxRetries = _state != null ? Math.Max(0, _state.retryCount) : 0;
+            // When deferred retries are enabled, each job is attempted once per pass/round and failures are queued
+            // for a later retry round instead of retrying the API operation immediately.
+            var deferred = _state != null && _state.deferFailedRetries;
+            var maxRetries = _state != null && !deferred ? Math.Max(0, _state.retryCount) : 0;
             var retryDelay = _state != null ? Math.Max(0, _state.delayMilliseconds) : 0;
 
             for (var attempt = 0; ; attempt++)
             {
-                token.ThrowIfCancellationRequested();
+                ThrowIfImmediateAbort(token);
                 try
                 {
                     return await action();
                 }
-                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                catch (OperationCanceledException)
                 {
                     throw;
                 }
@@ -1844,7 +2505,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     Utils.LogWarning(LogPrefix,
                         $"{operation} failed (attempt {attempt + 1}/{maxRetries + 1}), retrying: {GetErrorMessage(ex)}");
-                    if (retryDelay > 0) await Task.Delay(retryDelay, token);
+                    ThrowIfImmediateAbort(token);
+                    if (retryDelay > 0) await DelayWithAbortAsync(retryDelay, token);
+                    ThrowIfImmediateAbort(token);
                 }
             }
         }
@@ -1854,7 +2517,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             switch (ex)
             {
                 case OperationCanceledException _:
-                    return !token.IsCancellationRequested;
+                    return !token.IsCancellationRequested && !_abortImmediate;
                 case OwnershipException _:
                 case BuilderException _:
                 case BuildBlockedException _:
@@ -2331,10 +2994,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             public bool rollbackPlatform = true;
             public int retryCount = 2;
             public int delayMilliseconds = 1000;
+            public bool deferFailedRetries = true;
+            public bool autoCaptureThumbnail = true;
             public int originalBuildTarget;
             public int originalBuildTargetGroup;
             public bool hasOriginalTarget;
             public int phase = PhaseUpload;
+            public int retryRound;
+            public bool stoppedOnError;
             public int currentPlatformIndex;
             public int currentEntryIndex;
             public List<AvatarUploadItemResult> results = new();

@@ -6,6 +6,7 @@ using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -35,7 +36,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private PopupField<string>? _primaryStylePopup;
         private PopupField<string>? _secondaryStylePopup;
         private Label? _secondaryHint;
-        private Label? _contentWarningsCountLabel;
+        private Foldout? _contentWarningsFoldout;
         private Toggle[] _contentWarningToggles = Array.Empty<Toggle>();
         private Label? _vrchatTagsCountLabel;
         private VisualElement? _vrchatTagRows;
@@ -51,6 +52,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _captureButton;
         private Button? _clearButton;
         private HelpBox? _cameraInfo;
+        private HelpBox? _cameraInsideAvatarWarning;
         private HelpBox? _avatarRootWarning;
         private Label? _thumbnailMessageLabel;
         private ObjectField? _cameraField;
@@ -213,14 +215,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             var card = CreateCard();
 
-            card.Add(CreateSectionTitle(T("label.content_warnings", "Content Warnings"), out var warningsTitleRow,
-                out _contentWarningsCountLabel));
-            _contentWarningsCountLabel!.style.fontSize = 10f;
-            _contentWarningsCountLabel.style.color = MutedColor;
-            _contentWarningsCountLabel.style.marginLeft = 6f;
-            warningsTitleRow.Add(_contentWarningsCountLabel);
-            card.Add(CreateHintLabel(T("label.content_warnings.help",
-                "Content warning tags are uploaded to VRChat with the avatar metadata.")));
+            _contentWarningsFoldout = new Foldout
+            {
+                text = T("label.content_warnings", "Content Warnings"),
+                value = false
+            };
+            _contentWarningsFoldout.style.marginTop = 2f;
+            _contentWarningsFoldout.style.marginBottom = 2f;
+
+            var warningsHelp = CreateHintLabel(T("label.content_warnings.help",
+                "Content warning tags are uploaded to VRChat with the avatar metadata."));
+            warningsHelp.style.marginLeft = 2f;
+            _contentWarningsFoldout.contentContainer.Add(warningsHelp);
 
             var toggleContainer = new VisualElement();
             toggleContainer.style.marginTop = 2f;
@@ -255,7 +261,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _contentWarningToggles[i] = toggle;
                 toggleContainer.Add(toggle);
             }
-            card.Add(toggleContainer);
+            _contentWarningsFoldout.contentContainer.Add(toggleContainer);
+            card.Add(_contentWarningsFoldout);
 
             var divider = CreateDivider();
             card.Add(divider);
@@ -493,7 +500,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _cameraInfo = new HelpBox(
                 T("label.thumbnail.camera_required",
-                    "Assign a Capture Camera or create one under the avatar before capturing."),
+                    "Assign a Capture Camera or create one in the scene outside the avatar before capturing."),
                 HelpBoxMessageType.Info);
             _cameraInfo.style.marginTop = 4f;
             _cameraInfo.style.marginBottom = 4f;
@@ -516,15 +523,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             });
             card.Add(_cameraField);
 
+            _cameraInsideAvatarWarning = new HelpBox(
+                T("label.thumbnail.camera_inside_avatar",
+                    "This camera is inside the avatar and will be included in the uploaded avatar. Use a scene camera outside the avatar instead."),
+                HelpBoxMessageType.Warning);
+            _cameraInsideAvatarWarning.style.marginTop = 2f;
+            _cameraInsideAvatarWarning.style.marginBottom = 4f;
+            _cameraInsideAvatarWarning.style.display = DisplayStyle.None;
+            card.Add(_cameraInsideAvatarWarning);
+
             var createCameraButton = new Button(() =>
             {
                 FlushPendingChanges(_settings!);
-                CreateCameraUnderAvatar(_settings!);
+                CreateSceneCaptureCamera(_settings!);
                 serializedObject.Update();
                 RefreshThumbnailUi();
             })
             {
-                text = T("label.thumbnail.create_camera", "Create Camera Under Avatar")
+                text = T("label.thumbnail.create_camera", "Create Scene Capture Camera")
             };
             createCameraButton.style.marginLeft = 0f;
             createCameraButton.style.marginRight = 0f;
@@ -533,7 +549,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             card.Add(createCameraButton);
 
             var cameraNote = CreateHintLabel(T("label.thumbnail.camera_note",
-                "The Capture Camera transform and the background/post-processing options are saved with this component."));
+                "The Capture Camera transform and the background/post-processing options are saved with this component. The capture camera can live in the scene outside the avatar; cameras inside the avatar are uploaded with it."));
             cameraNote.style.marginLeft = 0f;
             card.Add(cameraNote);
 
@@ -941,14 +957,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _nameHint.style.display = empty ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
-            if (_contentWarningsCountLabel != null)
+            if (_contentWarningsFoldout != null)
             {
                 var count = 0;
                 foreach (var entry in AvatarUploaderMetadata.ContentWarnings)
                 {
                     if ((_settings.contentWarnings & entry.Warning) != 0) count++;
                 }
-                _contentWarningsCountLabel.text = Tf("label.content_warnings.count", "{0}/5 Selected", count);
+                var countText = Tf("label.content_warnings.count", "{0}/5 Selected", count);
+                _contentWarningsFoldout.text = $"{T("label.content_warnings", "Content Warnings")} {countText}";
             }
 
             if (_secondaryStylePopup != null)
@@ -1011,8 +1028,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_cameraInfo != null)
             {
                 _cameraInfo.text = T("label.thumbnail.camera_required",
-                    "Assign a Capture Camera or create one under the avatar before capturing.");
+                    "Assign a Capture Camera or create one in the scene outside the avatar before capturing.");
                 _cameraInfo.style.display = _settings.thumbnailCamera == null ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            if (_cameraInsideAvatarWarning != null)
+            {
+                _cameraInsideAvatarWarning.text = T("label.thumbnail.camera_inside_avatar",
+                    "This camera is inside the avatar and will be included in the uploaded avatar. Use a scene camera outside the avatar instead.");
+                _cameraInsideAvatarWarning.style.display = IsCameraInsideAvatar(_settings, _settings.thumbnailCamera)
+                    ? DisplayStyle.Flex
+                    : DisplayStyle.None;
             }
             if (_cameraField != null) _cameraField.SetValueWithoutNotify(_settings.thumbnailCamera);
 
@@ -1044,32 +1069,42 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     "Failed to import the selected image. Check the Console for details."), MessageType.Error);
         }
 
-        private void CreateCameraUnderAvatar(AvatarUploadSettings settings)
+        private void CreateSceneCaptureCamera(AvatarUploadSettings settings)
         {
             if (EditorUtility.IsPersistent(settings))
             {
                 SetThumbnailMessage(T("label.thumbnail.create_camera_prefab_mode",
-                    "Open the prefab in Prefab Mode to add a capture camera."), MessageType.Warning);
+                    "Select an avatar in the scene (or open the prefab in Prefab Mode) to create a scene capture camera."), MessageType.Warning);
                 return;
             }
 
-            var root = settings.transform;
-            if (root == null) return;
+            if (settings.gameObject == null) return;
+            var scene = settings.gameObject.scene;
+            if (!scene.IsValid())
+            {
+                SetThumbnailMessage(T("label.thumbnail.create_camera_prefab_mode",
+                    "Select an avatar in the scene (or open the prefab in Prefab Mode) to create a scene capture camera."), MessageType.Warning);
+                return;
+            }
 
             Transform? cameraTransform = null;
             Camera? camera = null;
-            var existing = root.Find(ThumbnailCameraName);
-            if (existing != null && existing.TryGetComponent<Camera>(out var existingCamera))
+            foreach (var rootObject in scene.GetRootGameObjects())
             {
-                cameraTransform = existing;
-                camera = existingCamera;
+                if (rootObject == null || !string.Equals(rootObject.name, ThumbnailCameraName, StringComparison.Ordinal)) continue;
+                if (!rootObject.TryGetComponent<Camera>(out var rootCamera)) continue;
+                cameraTransform = rootObject.transform;
+                camera = rootCamera;
                 Undo.RecordObject(cameraTransform, "Update Avatar Thumbnail Camera");
+                break;
             }
-            else
+
+            if (camera == null || cameraTransform == null)
             {
                 var cameraObject = new GameObject(ThumbnailCameraName);
                 Undo.RegisterCreatedObjectUndo(cameraObject, "Create Avatar Thumbnail Camera");
-                cameraObject.transform.SetParent(root, false);
+                if (cameraObject.scene != scene) SceneManager.MoveGameObjectToScene(cameraObject, scene);
+                cameraObject.transform.SetParent(null, false);
                 camera = cameraObject.AddComponent<Camera>();
                 cameraTransform = cameraObject.transform;
             }
@@ -1098,7 +1133,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                     if (method != null && method.GetParameters().Length == 1)
                     {
-                        method.Invoke(descriptor, new object[] { cameraTransform });
+                        var originalParent = cameraTransform.parent;
+                        if (originalParent != descriptor.transform)
+                            cameraTransform.SetParent(descriptor.transform, true);
+                        try
+                        {
+                            method.Invoke(descriptor, new object[] { cameraTransform });
+                        }
+                        finally
+                        {
+                            if (originalParent != descriptor.transform)
+                                cameraTransform.SetParent(originalParent, true);
+                        }
                         return;
                     }
 
@@ -1120,8 +1166,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
             }
 
-            cameraTransform.localPosition = new Vector3(0f, 1.3f, 1.2f);
-            cameraTransform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var avatarRoot = settings.transform;
+            cameraTransform.position = avatarRoot.TransformPoint(new Vector3(0f, 1.3f, 1.2f));
+            cameraTransform.rotation = avatarRoot.rotation * Quaternion.Euler(0f, 180f, 0f);
+        }
+
+        private static bool IsCameraInsideAvatar(AvatarUploadSettings settings, Camera? camera)
+        {
+            if (settings == null || camera == null || settings.gameObject == null) return false;
+            var cameraTransform = camera.transform;
+            if (cameraTransform == null) return false;
+            var avatarRoot = settings.transform != null ? settings.transform.root : settings.gameObject.transform.root;
+            if (avatarRoot != null && (cameraTransform == avatarRoot || cameraTransform.IsChildOf(avatarRoot))) return true;
+            var descriptor = FindAvatarDescriptor(settings.gameObject);
+            if (descriptor != null)
+            {
+                var descriptorTransform = descriptor.transform;
+                if (cameraTransform == descriptorTransform || cameraTransform.IsChildOf(descriptorTransform)) return true;
+            }
+            return false;
         }
 
         private void FlushPendingChanges(AvatarUploadSettings settings)

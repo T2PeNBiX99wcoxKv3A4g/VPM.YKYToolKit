@@ -156,13 +156,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     // The preview clone is temporary, so it is safe to activate a camera that is disabled in the prefab.
                     if (!camera.gameObject.activeInHierarchy) camera.gameObject.SetActive(true);
                     if (!camera.enabled) camera.enabled = true;
+                    return CaptureWithCamera(settings, camera);
                 }
                 else
                 {
-                    camera = sourceCamera;
-                }
+                    if (EditorUtility.IsPersistent(sourceCamera.gameObject))
+                    {
+                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                            "Cannot capture the avatar thumbnail: the Capture Camera must be a camera in a loaded scene, not a prefab asset.");
+                        return false;
+                    }
 
-                return CaptureWithCamera(settings, camera);
+                    var cameraScene = sourceCamera.gameObject.scene;
+                    if (!cameraScene.IsValid() || !cameraScene.isLoaded)
+                    {
+                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                            "Cannot capture the avatar thumbnail: the Capture Camera's scene is not loaded.");
+                        return false;
+                    }
+
+                    camera = sourceCamera;
+                    return CaptureSceneCamera(settings, camera);
+                }
             }
             catch (Exception exception)
             {
@@ -187,7 +202,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (!EditorUtility.IsPersistent(settings) && PrefabUtility.IsPartOfPrefabInstance(settings))
                 PrefabUtility.RecordPrefabInstancePropertyModifications(settings);
 
-            if (oldPath.Length > 0 && IsInsideThumbnailsFolder(oldPath))
+            if (oldPath.Length > 0 && IsOwnedThumbnailPath(oldPath, settings.uploaderId))
             {
                 try
                 {
@@ -200,6 +215,106 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             AvatarUploadRegistryStore.Register(settings);
+        }
+
+        internal static bool EnsureUniqueThumbnailAsset(AvatarUploadSettings settings)
+        {
+            if (settings == null || settings.thumbnail == null) return false;
+            try
+            {
+                var uploaderId = EnsureUploaderId(settings);
+                var expectedPath = BuildThumbnailAssetPath(settings, uploaderId);
+                var currentPath = AssetDatabase.GetAssetPath(settings.thumbnail) ?? string.Empty;
+                if (string.Equals(currentPath, expectedPath, StringComparison.OrdinalIgnoreCase)) return false;
+
+                var pngBytes = ReadThumbnailPngBytes(settings.thumbnail, currentPath);
+                if (pngBytes == null || pngBytes.Length == 0)
+                {
+                    Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                        $"Could not ensure a unique thumbnail for '{settings.name}': the thumbnail has no readable image source.");
+                    return false;
+                }
+
+                if (!EnsureThumbnailsFolder()) return false;
+                var newTexture = WriteAndImportThumbnailAsset(expectedPath, pngBytes);
+                if (newTexture == null)
+                {
+                    Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                        $"Could not ensure a unique thumbnail for '{settings.name}' at '{expectedPath}'.");
+                    return false;
+                }
+
+                AssignThumbnail(settings, newTexture, "Assign Unique Avatar Thumbnail");
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                    $"Failed to ensure a unique thumbnail for '{settings.name}': {exception.Message}");
+                return false;
+            }
+        }
+
+        private static byte[]? ReadThumbnailPngBytes(Texture2D? thumbnail, string assetPath)
+        {
+            byte[]? sourceBytes = null;
+            try
+            {
+                if (!string.IsNullOrEmpty(assetPath))
+                {
+                    var fullPath = Path.GetFullPath(assetPath);
+                    if (File.Exists(fullPath) && IsSupportedImageFile(fullPath))
+                    {
+                        if (string.Equals(Path.GetExtension(fullPath), ".png", StringComparison.OrdinalIgnoreCase))
+                            return File.ReadAllBytes(fullPath);
+                        sourceBytes = File.ReadAllBytes(fullPath);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                    $"Could not read the thumbnail image file '{assetPath}': {exception.Message}");
+            }
+
+            if (sourceBytes != null && sourceBytes.Length > 0)
+            {
+                Texture2D? decoded = null;
+                try
+                {
+                    decoded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (ImageConversion.LoadImage(decoded, sourceBytes, false))
+                    {
+                        var png = decoded.EncodeToPNG();
+                        if (png != null && png.Length > 0) return png;
+                    }
+                }
+                catch (Exception exception)
+                {
+                    Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                        $"Could not decode the thumbnail image file '{assetPath}': {exception.Message}");
+                }
+                finally
+                {
+                    if (decoded != null) UnityEngine.Object.DestroyImmediate(decoded);
+                }
+            }
+
+            try
+            {
+                if (thumbnail != null && thumbnail.isReadable)
+                {
+                    var png = thumbnail.EncodeToPNG();
+                    if (png != null && png.Length > 0) return png;
+                }
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                    $"Could not encode the thumbnail texture: {exception.Message}");
+            }
+
+            return null;
         }
 
         internal static string? PrepareCroppedThumbnailForUpload(AvatarUploadSettings settings, int width = 800, int height = 600)
@@ -342,6 +457,59 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 if (decoded != null) UnityEngine.Object.DestroyImmediate(decoded);
                 if (output != null) UnityEngine.Object.DestroyImmediate(output);
+            }
+        }
+
+        private static bool CaptureSceneCamera(AvatarUploadSettings settings, Camera camera)
+        {
+            var previousEnabled = camera.enabled;
+            var activatedObjects = new List<GameObject>();
+            try
+            {
+                if (!previousEnabled) camera.enabled = true;
+                if (!camera.gameObject.activeInHierarchy)
+                {
+                    var inactiveChain = new List<GameObject>();
+                    var current = camera.transform;
+                    while (current != null)
+                    {
+                        if (!current.gameObject.activeSelf) inactiveChain.Add(current.gameObject);
+                        current = current.parent;
+                    }
+
+                    for (var i = inactiveChain.Count - 1; i >= 0; i--)
+                    {
+                        inactiveChain[i].SetActive(true);
+                        activatedObjects.Add(inactiveChain[i]);
+                    }
+                }
+
+                return CaptureWithCamera(settings, camera);
+            }
+            finally
+            {
+                for (var i = activatedObjects.Count - 1; i >= 0; i--)
+                {
+                    try
+                    {
+                        if (activatedObjects[i] != null) activatedObjects[i].SetActive(false);
+                    }
+                    catch (Exception exception)
+                    {
+                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                            $"Could not restore the Capture Camera object state after capture: {exception.Message}");
+                    }
+                }
+
+                try
+                {
+                    if (camera != null && camera.enabled != previousEnabled) camera.enabled = previousEnabled;
+                }
+                catch (Exception exception)
+                {
+                    Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                        $"Could not restore the Capture Camera component state after capture: {exception.Message}");
+                }
             }
         }
 
@@ -606,17 +774,59 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (!EnsureThumbnailsFolder()) return false;
 
             var uploaderId = EnsureUploaderId(settings);
+            var assetPath = BuildThumbnailAssetPath(settings, uploaderId);
+            var oldPath = settings.thumbnail != null ? AssetDatabase.GetAssetPath(settings.thumbnail) ?? string.Empty : string.Empty;
+
+            try
+            {
+                var texture = WriteAndImportThumbnailAsset(assetPath, pngBytes);
+                if (texture == null)
+                {
+                    Utils.LogError(nameof(AvatarUploadThumbnailUtility), $"Failed to load thumbnail texture at '{assetPath}'.");
+                    return false;
+                }
+
+                AssignThumbnail(settings, texture, undoName);
+
+                if (oldPath.Length > 0 &&
+                    !string.Equals(oldPath, assetPath, StringComparison.OrdinalIgnoreCase) &&
+                    IsOwnedThumbnailPath(oldPath, uploaderId))
+                {
+                    try
+                    {
+                        AssetDatabase.DeleteAsset(oldPath);
+                    }
+                    catch (Exception exception)
+                    {
+                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                            $"Could not delete previous thumbnail '{oldPath}': {exception.Message}");
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Utils.LogError(nameof(AvatarUploadThumbnailUtility), $"Failed to save thumbnail asset: {exception.Message}");
+                return false;
+            }
+        }
+
+        private static string BuildThumbnailAssetPath(AvatarUploadSettings settings, string uploaderId)
+        {
             var rawName = string.IsNullOrWhiteSpace(settings.avatarName)
-                ? settings.gameObject != null ? settings.gameObject.name : "avatar"
+                ? (settings.gameObject != null ? settings.gameObject.name : "avatar")
                 : settings.avatarName;
             var namePart = SanitizeFileNamePart(rawName, "avatar");
             if (namePart.Length > 40) namePart = namePart.Substring(0, 40).TrimEnd('_', '.', ' ');
             if (namePart.Length == 0) namePart = "avatar";
             var idPart = SanitizeFileNamePart(uploaderId, "avatar");
             if (idPart.Length > 32) idPart = idPart.Substring(0, 32);
-            var assetPath = $"{AvatarUploadRegistry.ThumbnailsFolderPath}/{namePart}_{idPart}.png";
-            var oldPath = settings.thumbnail != null ? AssetDatabase.GetAssetPath(settings.thumbnail) ?? string.Empty : string.Empty;
+            return $"{AvatarUploadRegistry.ThumbnailsFolderPath}/{namePart}_{idPart}.png";
+        }
 
+        private static Texture2D? WriteAndImportThumbnailAsset(string assetPath, byte[] pngBytes)
+        {
             try
             {
                 var fullPath = Path.GetFullPath(assetPath);
@@ -643,42 +853,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     AssetDatabase.Refresh();
                 }
 
-                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
-                if (texture == null)
-                {
-                    Utils.LogError(nameof(AvatarUploadThumbnailUtility), $"Failed to load thumbnail texture at '{assetPath}'.");
-                    return false;
-                }
-
-                if (!EditorUtility.IsPersistent(settings)) Undo.RecordObject(settings, undoName);
-                settings.thumbnail = texture;
-                EditorUtility.SetDirty(settings);
-                if (!EditorUtility.IsPersistent(settings) && PrefabUtility.IsPartOfPrefabInstance(settings))
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(settings);
-
-                if (oldPath.Length > 0 &&
-                    !string.Equals(oldPath, assetPath, StringComparison.OrdinalIgnoreCase) &&
-                    IsInsideThumbnailsFolder(oldPath))
-                {
-                    try
-                    {
-                        AssetDatabase.DeleteAsset(oldPath);
-                    }
-                    catch (Exception exception)
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
-                            $"Could not delete previous thumbnail '{oldPath}': {exception.Message}");
-                    }
-                }
-
-                AvatarUploadRegistryStore.Register(settings);
-                return true;
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
             }
             catch (Exception exception)
             {
-                Utils.LogError(nameof(AvatarUploadThumbnailUtility), $"Failed to save thumbnail asset: {exception.Message}");
-                return false;
+                Utils.LogError(nameof(AvatarUploadThumbnailUtility), $"Failed to write thumbnail asset '{assetPath}': {exception.Message}");
+                return null;
             }
+        }
+
+        private static void AssignThumbnail(AvatarUploadSettings settings, Texture2D texture, string undoName)
+        {
+            if (!EditorUtility.IsPersistent(settings)) Undo.RecordObject(settings, undoName);
+            settings.thumbnail = texture;
+            EditorUtility.SetDirty(settings);
+            if (!EditorUtility.IsPersistent(settings) && PrefabUtility.IsPartOfPrefabInstance(settings))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(settings);
+            AvatarUploadRegistryStore.Register(settings);
+        }
+
+        private static bool IsOwnedThumbnailPath(string assetPath, string? uploaderId)
+        {
+            if (!IsInsideThumbnailsFolder(assetPath) || string.IsNullOrWhiteSpace(uploaderId)) return false;
+            var idPart = SanitizeFileNamePart(uploaderId, string.Empty);
+            if (idPart.Length == 0) return false;
+            if (idPart.Length > 32) idPart = idPart.Substring(0, 32);
+            var fileName = Path.GetFileName(assetPath) ?? string.Empty;
+            return fileName.EndsWith("_" + idPart + ".png", StringComparison.OrdinalIgnoreCase);
         }
 
         private static string EnsureUploaderId(AvatarUploadSettings settings)
