@@ -270,6 +270,39 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
+            // Resolve every avatar's platform switches once before any scene save, SDK preparation or build-target
+            // switch. Avatars or platforms with no supported jobs are removed from the queue entirely.
+            var supportedEntryIds = new List<string>();
+            var entryPlatformMasks = new List<int>();
+            var supportedPlatforms = new HashSet<AvatarUploadPlatform>();
+            foreach (var id in entryIds)
+            {
+                var support = GetPlatformSupport(id);
+                var mask = 0;
+                foreach (var platform in platforms)
+                {
+                    if (!support.Supports(platform)) continue;
+                    mask |= PlatformBit(platform);
+                    supportedPlatforms.Add(platform);
+                }
+                if (mask == 0) continue;
+                supportedEntryIds.Add(id);
+                entryPlatformMasks.Add(mask);
+            }
+
+            if (supportedEntryIds.Count == 0 || supportedPlatforms.Count == 0)
+            {
+                _totalCount = 0;
+                ResetInactiveState();
+                _status = AvatarBatchUploadStatus.Failed;
+                _currentMessage = "No avatars support the selected platforms.";
+                NotifyChanged();
+                return;
+            }
+
+            entryIds = supportedEntryIds;
+            platforms = platforms.Where(platform => supportedPlatforms.Contains(platform)).ToList();
+
             // Save the scene the user is working in before any build-target switch or temporary scene handling, and
             // remember it so the editor can return there once the whole batch finishes.
             var initialActiveScene = SceneManager.GetActiveScene();
@@ -282,7 +315,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             catch (Exception) { }
             _cts = new CancellationTokenSource();
 
-            _totalCount = entryIds.Count * platforms.Count;
+            _totalCount = CountSupportedJobs(entryPlatformMasks);
             RefreshVrcPlatformCache();
 
             var currentTarget = EditorUserBuildSettings.activeBuildTarget;
@@ -304,6 +337,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 version = StateVersion,
                 entryIds = entryIds,
+                entryPlatformMasks = entryPlatformMasks,
                 platforms = platforms.Select(p => (int)p).ToList(),
                 continueUploadOnError = options.continueUploadOnError,
                 rollbackPlatform = options.rollbackPlatform,
@@ -523,9 +557,49 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         #region Per-avatar platform support
 
-        private static bool IsPlatformEnabledForEntry(string entryId, AvatarUploadPlatform platform)
+        private static int PlatformBit(AvatarUploadPlatform platform) => 1 << (int)platform;
+
+        private static bool IsPlatformEnabledInState(int entryIndex, AvatarUploadPlatform platform)
         {
-            return GetPlatformSupport(entryId).Supports(platform);
+            if (_state?.entryPlatformMasks == null) return true;
+            if (entryIndex < 0 || entryIndex >= _state.entryPlatformMasks.Count) return true;
+            return (_state.entryPlatformMasks[entryIndex] & PlatformBit(platform)) != 0;
+        }
+
+        private static int CountSupportedJobs(List<int>? entryPlatformMasks)
+        {
+            if (entryPlatformMasks == null) return 0;
+            var count = 0;
+            foreach (var mask in entryPlatformMasks)
+            {
+                var value = mask;
+                while (value != 0)
+                {
+                    value &= value - 1;
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        private static int CountSupportedJobs(PendingState? state)
+        {
+            if (state?.entryIds == null || state.platforms == null) return 0;
+            if (state.entryPlatformMasks == null || state.entryPlatformMasks.Count != state.entryIds.Count)
+                return state.entryIds.Count * state.platforms.Count;
+            var selectedMask = 0;
+            foreach (var raw in state.platforms) selectedMask |= 1 << raw;
+            var count = 0;
+            foreach (var rawMask in state.entryPlatformMasks)
+            {
+                var value = rawMask & selectedMask;
+                while (value != 0)
+                {
+                    value &= value - 1;
+                    count++;
+                }
+            }
+            return count;
         }
 
         private static bool SupportsPlatform(AvatarUploadSettings? settings, AvatarUploadPlatform platform)
@@ -840,7 +914,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var anySupportedForPlatform = false;
                 for (var ei = _state.currentEntryIndex; ei < _state.entryIds.Count; ei++)
                 {
-                    if (!IsPlatformEnabledForEntry(_state.entryIds[ei], platform)) continue;
+                    if (!IsPlatformEnabledInState(ei, platform)) continue;
                     anySupportedForPlatform = true;
                     break;
                 }
@@ -850,13 +924,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     _currentPlatformDisplayName = platformName;
                     _currentMessage = $"Skipping avatars for {platformName}: platform is not enabled in Avatar Upload Settings.";
                     NotifyChanged();
-                    while (_state.currentEntryIndex < _state.entryIds.Count)
-                    {
-                        var entryId = _state.entryIds[_state.currentEntryIndex];
-                        var cachedName = GetCachedAvatarName(entryId);
-                        AppendResultAndAdvance(CreateSkippedResult(entryId, cachedName, platform,
-                            PlatformNotSupportedMessage(platformName), true));
-                    }
+                    _state.currentEntryIndex = _state.entryIds.Count;
                     AdvancePlatform();
                     SaveState();
                     NotifyChanged();
@@ -884,35 +952,34 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                     ThrowIfImmediateAbort(token);
 
-                    var entryId = _state.entryIds[_state.currentEntryIndex];
+                    var entryIndex = _state.currentEntryIndex;
+                    var entryId = _state.entryIds[entryIndex];
+                    if (!IsPlatformEnabledInState(entryIndex, platform))
+                    {
+                        _state.currentEntryIndex++;
+                        continue;
+                    }
+
                     var cachedName = GetCachedAvatarName(entryId);
                     AvatarUploadItemResult result;
-                    if (!IsPlatformEnabledForEntry(entryId, platform))
+                    _currentAvatarName = cachedName;
+                    _currentMessage = $"Uploading {cachedName} for {platformName}...";
+                    NotifyChanged();
+                    try
                     {
-                        result = CreateSkippedResult(entryId, cachedName, platform,
-                            PlatformNotSupportedMessage(platformName), true);
+                        result = await UploadItemAsync(entryId, platform, builder, token);
                     }
-                    else
+                    catch (OperationCanceledException)
                     {
-                        _currentAvatarName = cachedName;
-                        _currentMessage = $"Uploading {cachedName} for {platformName}...";
+                        var cancelled = CreateSkippedResult(entryId, cachedName, platform, "Cancelled.", true);
+                        AppendResultAndAdvance(cancelled);
+                        SaveState();
                         NotifyChanged();
-                        try
-                        {
-                            result = await UploadItemAsync(entryId, platform, builder, token);
-                        }
-                        catch (OperationCanceledException)
-                        {
-                            var cancelled = CreateSkippedResult(entryId, cachedName, platform, "Cancelled.", true);
-                            AppendResultAndAdvance(cancelled);
-                            SaveState();
-                            NotifyChanged();
-                            throw;
-                        }
-                        catch (Exception ex)
-                        {
-                            result = CreateSkippedResult(entryId, cachedName, platform, GetErrorMessage(ex), false);
-                        }
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        result = CreateSkippedResult(entryId, cachedName, platform, GetErrorMessage(ex), false);
                     }
 
                     AppendResultAndAdvance(result);
@@ -1024,7 +1091,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                     ThrowIfImmediateAbort(token);
 
-                    var entryId = _state.entryIds[_state.currentEntryIndex];
+                    var entryIndex = _state.currentEntryIndex;
+                    if (!IsPlatformEnabledInState(entryIndex, platform))
+                    {
+                        _state.currentEntryIndex++;
+                        continue;
+                    }
+                    var entryId = _state.entryIds[entryIndex];
                     var existingIndex = FindResultIndex(platform, entryId);
                     if (existingIndex < 0)
                     {
@@ -1204,6 +1277,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             for (var i = _state.currentEntryIndex; i < _state.entryIds.Count; i++)
             {
+                if (!IsPlatformEnabledInState(i, platform)) continue;
                 var index = FindResultIndex(platform, _state.entryIds[i]);
                 if (index < 0) continue;
                 var result = _results[index];
@@ -1271,6 +1345,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var firstEntry = pi == _state.currentPlatformIndex ? Math.Max(0, _state.currentEntryIndex) : 0;
                 for (var ei = firstEntry; ei < _state.entryIds.Count; ei++)
                 {
+                    if (!IsPlatformEnabledInState(ei, platform)) continue;
                     var index = FindResultIndex(platform, _state.entryIds[ei]);
                     if (index < 0) continue;
                     var result = _results[index];
@@ -1589,6 +1664,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_state == null) return;
             for (var i = _state.currentEntryIndex; i < _state.entryIds.Count; i++)
             {
+                if (!IsPlatformEnabledInState(i, platform)) continue;
                 var id = _state.entryIds[i];
                 if (ContainsResult(platform, id)) continue;
                 _results.Add(CreateSkippedResult(id, GetCachedAvatarName(id), platform, message, skipped));
@@ -1608,6 +1684,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var firstEntry = pi == startPlatform ? startEntry : 0;
                 for (var ei = firstEntry; ei < _state.entryIds.Count; ei++)
                 {
+                    if (!IsPlatformEnabledInState(ei, platform)) continue;
                     var id = _state.entryIds[ei];
                     if (ContainsResult(platform, id)) continue;
                     _results.Add(CreateSkippedResult(id, GetCachedAvatarName(id), platform, message, skipped));
@@ -1784,7 +1861,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _results = state.results ?? new List<AvatarUploadItemResult>();
             state.results = _results;
             state.autoCapturedEntryIds ??= new List<string>();
-            _totalCount = state.entryIds.Count * state.platforms.Count;
+            _totalCount = CountSupportedJobs(state);
             _completedCount = Math.Min(_results.Count, _totalCount);
             _status = AvatarBatchUploadStatus.Running;
             _currentMessage = "Resuming upload...";
@@ -1849,7 +1926,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             try
             {
                 var title = AvatarUploaderText.L("label.avatar_uploader.resume.title", "Resume Upload");
-                var total = state.entryIds.Count * state.platforms.Count;
+                var total = CountSupportedJobs(state);
                 var processed = state.results != null ? Math.Min(state.results.Count, total) : 0;
                 var message = AvatarUploaderText.Lf(
                     "label.avatar_uploader.resume.message",
@@ -3338,6 +3415,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             public int version = StateVersion;
             public List<string> entryIds = new();
+            public List<int> entryPlatformMasks = new();
             public List<int> platforms = new();
             public bool continueUploadOnError = true;
             public bool rollbackPlatform = true;
