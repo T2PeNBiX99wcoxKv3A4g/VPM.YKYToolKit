@@ -45,6 +45,48 @@
     white-space: normal;
 }
 
+/* ---------- foldout card (Transform inspector style) ---------- */
+
+.yky-foldout-card {
+    margin: 5px 0;
+    padding: 6px 8px 8px 8px;
+    background-color: rgba(128, 128, 128, 0.05);
+    border-width: 1px;
+    border-left-width: 2px;
+    border-color: rgba(128, 128, 128, 0.20);
+    border-left-color: var(--yky-accent-line, rgba(96, 141, 235, 0.55));
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+.yky-foldout-card .unity-foldout__toggle {
+    margin: 0;
+    padding: 0;
+}
+
+.yky-foldout-card .unity-foldout__text {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: var(--yky-accent-text, rgb(120, 165, 255));
+}
+
+.yky-foldout-card .unity-foldout__checkmark {
+    -unity-background-image-tint-color: var(--yky-accent-text, rgb(120, 165, 255));
+}
+
+.yky-foldout-card .unity-foldout__toggle:hover .unity-foldout__text {
+    color: var(--yky-accent-text-strong, rgba(170, 205, 255, 1));
+}
+
+.yky-foldout-card .unity-foldout__content {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top-width: 1px;
+    border-top-color: rgba(128, 128, 128, 0.20);
+}
+
 /* ---------- buttons ---------- */
 
 /* Class selectors: the default theme styles these elements through their class, which beats a type selector. */

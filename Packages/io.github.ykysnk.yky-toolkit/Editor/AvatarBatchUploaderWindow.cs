@@ -89,7 +89,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Image? _detailThumbImage;
         private Label? _detailThumbPlaceholder;
         private Button? _pingButton;
-        private Button? _removeEntryButton;
         private Toggle? _continueOnErrorToggle;
         private Toggle? _rollbackToggle;
         private Toggle? _deferRetriesToggle;
@@ -373,6 +372,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 text = AvatarUploaderText.Lf("label.avatar_uploader.tag.manager_title",
                     "Manage Project Tags ({0})", 0)
             };
+            _tagManagerFoldout.AddToClassList("yky-foldout-card");
             _tagManagerFoldout.style.marginTop = 4f;
             _tagManagerFoldout.style.marginBottom = 0f;
             _tagManagerFoldout.style.marginLeft = 0f;
@@ -936,18 +936,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _pingButton.tooltip = AvatarUploaderText.L("label.avatar_uploader.detail.ping_tooltip",
                 "Select and reveal the avatar asset in the Project window");
             _pingButton.style.minWidth = 104f;
-            _pingButton.style.marginBottom = 4f;
+            _pingButton.style.marginBottom = 0f;
             actions.Add(_pingButton);
-
-            _removeEntryButton = new Button(RemoveSelectedEntry)
-            {
-                text = AvatarUploaderText.L("label.avatar_uploader.detail.remove", "Remove from List")
-            };
-            _removeEntryButton.AddToClassList("yky-button--small");
-            _removeEntryButton.tooltip = AvatarUploaderText.L("label.avatar_uploader.detail.remove_tooltip",
-                "Remove this avatar from the registry list; the asset is not deleted and Refresh finds it again while the component exists");
-            _removeEntryButton.style.minWidth = 104f;
-            actions.Add(_removeEntryButton);
             card.Add(actions);
 
             return card;
@@ -1243,30 +1233,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.asset_not_found",
                 "Asset not found: {0}", string.IsNullOrEmpty(entry.assetPath) ? entry.id : entry.assetPath));
-        }
-
-        private void RemoveSelectedEntry()
-        {
-            var entry = FindSelectedEntry();
-            if (entry == null || IsBatchBusy()) return;
-
-            var name = DisplayName(entry);
-            try
-            {
-                AvatarUploadRegistryStore.RemoveEntry(entry.id);
-                AvatarUploadRegistryStore.SaveRegistry();
-                _selectedEntryId = string.Empty;
-                LoadRegistry();
-                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.entry_removed",
-                    "Removed '{0}' from the avatar list.", name));
-            }
-            catch (Exception e)
-            {
-                Utils.LogError(nameof(AvatarBatchUploaderWindow),
-                    $"Failed to remove avatar entry '{entry.id}': {e.Message}\n{e.StackTrace}");
-                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.entry_remove_failed",
-                    "Could not remove '{0}': {1}", name, e.Message));
-            }
         }
 
         private static string DisplayName(AvatarUploadRegistryEntry entry)
@@ -2413,7 +2379,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var hasSelection = FindSelectedEntry() != null;
             if (_pingButton != null) _pingButton.SetEnabled(interactive && hasSelection);
-            if (_removeEntryButton != null) _removeEntryButton.SetEnabled(interactive && hasSelection);
         }
 
         private static string JoinPlatformNames(List<AvatarUploadPlatform> platforms)

@@ -115,6 +115,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             root.Add(CreateBasicCard());
+            root.Add(CreateContentWarningsCard());
             root.Add(CreateContentCard());
             root.Add(CreateThumbnailCard());
 
@@ -211,26 +212,29 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return card;
         }
 
-        private VisualElement CreateContentCard()
+        private VisualElement CreateContentWarningsCard()
         {
-            var card = CreateCard();
+            var card = new VisualElement();
+            card.AddToClassList("yky-foldout-card");
 
             _contentWarningsFoldout = new Foldout
             {
                 text = T("label.content_warnings", "Content Warnings"),
                 value = false
             };
-            _contentWarningsFoldout.style.marginTop = 2f;
-            _contentWarningsFoldout.style.marginBottom = 2f;
+            _contentWarningsFoldout.style.marginTop = 0f;
+            _contentWarningsFoldout.style.marginBottom = 0f;
+            _contentWarningsFoldout.style.marginLeft = 0f;
+            _contentWarningsFoldout.style.marginRight = 0f;
 
             var warningsHelp = CreateHintLabel(T("label.content_warnings.help",
                 "Content warning tags are uploaded to VRChat with the avatar metadata."));
-            warningsHelp.style.marginLeft = 2f;
+            warningsHelp.style.marginLeft = 0f;
             _contentWarningsFoldout.contentContainer.Add(warningsHelp);
 
             var toggleContainer = new VisualElement();
             toggleContainer.style.marginTop = 2f;
-            toggleContainer.style.marginLeft = 4f;
+            toggleContainer.style.marginLeft = 2f;
             var warnings = AvatarUploaderMetadata.ContentWarnings;
             _contentWarningToggles = new Toggle[warnings.Length];
             for (var i = 0; i < warnings.Length; i++)
@@ -263,9 +267,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             _contentWarningsFoldout.contentContainer.Add(toggleContainer);
             card.Add(_contentWarningsFoldout);
+            return card;
+        }
 
-            var divider = CreateDivider();
-            card.Add(divider);
+        private VisualElement CreateContentCard()
+        {
+            var card = CreateCard();
 
             card.Add(CreateSectionTitle(T("label.vrchat_tags", "VRChat Tags"), out var tagsTitleRow,
                 out _vrchatTagsCountLabel));

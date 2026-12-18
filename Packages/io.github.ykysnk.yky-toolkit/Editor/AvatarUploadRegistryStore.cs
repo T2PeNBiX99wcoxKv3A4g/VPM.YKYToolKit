@@ -370,37 +370,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        internal static void RemoveEntry(string entryId)
-        {
-            if (string.IsNullOrEmpty(entryId)) return;
-            try
-            {
-                var registry = EnsureRegistry();
-                if (EnsureRegistryCollections(registry)) SaveRegistryInternal(registry);
-                var removed = false;
-                for (var i = registry.entries.Count - 1; i >= 0; i--)
-                {
-                    var entry = registry.entries[i];
-                    if (entry == null)
-                    {
-                        registry.entries.RemoveAt(i);
-                        removed = true;
-                        continue;
-                    }
-
-                    if (!string.Equals(entry.id, entryId, StringComparison.Ordinal)) continue;
-                    registry.entries.RemoveAt(i);
-                    removed = true;
-                }
-
-                if (removed) SaveRegistryInternal(registry);
-            }
-            catch (Exception exception)
-            {
-                Utils.LogError(nameof(AvatarUploadRegistryStore), $"Failed to remove registry entry: {exception.Message}");
-            }
-        }
-
         internal static void SaveRegistry()
         {
             try
@@ -1054,6 +1023,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var registry = EnsureRegistry();
                 var registryChanged = false;
+                var componentIds = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var root in scene.GetRootGameObjects())
                 {
                     if (root == null) continue;
@@ -1062,6 +1032,29 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     {
                         if (component == null) continue;
                         if (RegisterCore(component, registry, out _)) registryChanged = true;
+                        if (!string.IsNullOrEmpty(component.uploaderId)) componentIds.Add(component.uploaderId);
+                    }
+                }
+
+                // Entries exist only while their scene GameObject still has the component.
+                var scenePath = scene.path ?? string.Empty;
+                if (scenePath.Length > 0)
+                {
+                    for (var i = registry.entries.Count - 1; i >= 0; i--)
+                    {
+                        var entry = registry.entries[i];
+                        if (entry == null)
+                        {
+                            registry.entries.RemoveAt(i);
+                            registryChanged = true;
+                            continue;
+                        }
+
+                        if (!string.Equals(entry.assetPath ?? string.Empty, scenePath, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        if (!string.IsNullOrEmpty(entry.id) && componentIds.Contains(entry.id)) continue;
+                        registry.entries.RemoveAt(i);
+                        registryChanged = true;
                     }
                 }
 
