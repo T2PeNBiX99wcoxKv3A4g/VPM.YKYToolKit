@@ -2373,3 +2373,24 @@ msgstr "Avatar Upload Settings 只能添加到 Scene GameObject。"
 msgid "label.avatar_uploader.status.settings_add_failed"
 msgstr "无法添加 Avatar Upload Settings：{0}"
 
+msgid "label.avatar_upload_settings.label.capture_whitelist"
+msgstr "拍摄白名单"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.help"
+msgstr "在场景中拍摄和自动拍摄时，非虚拟形象对象会被隐藏。在此添加 Scene 中的 GameObject，使其在缩略图中保持可见。"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.object"
+msgstr "Scene 对象"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.empty"
+msgstr "没有白名单对象。"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.scene_only"
+msgstr "白名单条目必须是已加载场景中的 GameObject。"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.missing"
+msgstr "（缺失）"
+
+msgid "label.avatar_uploader.abort_window.title"
+msgstr "虚拟形象上传进行中"
+

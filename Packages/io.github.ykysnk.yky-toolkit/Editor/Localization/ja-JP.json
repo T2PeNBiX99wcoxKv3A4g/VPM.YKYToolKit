@@ -788,5 +788,12 @@
   "label.avatar_uploader.status.settings_added": "選択した {0} 個の GameObject に Avatar Upload Settings を追加しました。",
   "label.avatar_uploader.status.settings_existing": "選択した GameObject にはすでに Avatar Upload Settings があります ({0})。",
   "label.avatar_uploader.status.settings_scene_only": "Avatar Upload Settings は Scene の GameObject にのみ追加できます。",
-  "label.avatar_uploader.status.settings_add_failed": "Avatar Upload Settings を追加できませんでした: {0}"
+  "label.avatar_uploader.status.settings_add_failed": "Avatar Upload Settings を追加できませんでした: {0}",
+  "label.avatar_upload_settings.label.capture_whitelist": "撮影ホワイトリスト",
+  "label.avatar_upload_settings.label.capture_whitelist.help": "シーン内で撮影や自動撮影の際、アバター以外のオブジェクトは非表示になります。サムネイルに表示したままにするには、Scene の GameObject をここに追加してください。",
+  "label.avatar_upload_settings.label.capture_whitelist.object": "Scene オブジェクト",
+  "label.avatar_upload_settings.label.capture_whitelist.empty": "ホワイトリストのオブジェクトはありません。",
+  "label.avatar_upload_settings.label.capture_whitelist.scene_only": "ホワイトリストの項目は、読み込まれているシーンの GameObject である必要があります。",
+  "label.avatar_upload_settings.label.capture_whitelist.missing": "(欠落)",
+  "label.avatar_uploader.abort_window.title": "アバターアップロード実行中"
 }

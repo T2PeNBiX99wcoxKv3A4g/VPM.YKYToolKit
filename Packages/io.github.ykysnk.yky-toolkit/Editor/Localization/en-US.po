@@ -2373,3 +2373,24 @@ msgstr "Avatar Upload Settings can only be added to scene GameObjects."
 msgid "label.avatar_uploader.status.settings_add_failed"
 msgstr "Could not add Avatar Upload Settings: {0}"
 
+msgid "label.avatar_upload_settings.label.capture_whitelist"
+msgstr "Capture Whitelist"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.help"
+msgstr "Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail."
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.object"
+msgstr "Scene Object"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.empty"
+msgstr "No whitelist objects."
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.scene_only"
+msgstr "Whitelist entries must be GameObjects in a loaded scene."
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.missing"
+msgstr "(Missing)"
+
+msgid "label.avatar_uploader.abort_window.title"
+msgstr "Avatar Upload Running"
+

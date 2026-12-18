@@ -788,5 +788,12 @@
   "label.avatar_uploader.status.settings_added": "Added Avatar Upload Settings to {0} selected GameObject(s).",
   "label.avatar_uploader.status.settings_existing": "The selected GameObject(s) already have Avatar Upload Settings ({0}).",
   "label.avatar_uploader.status.settings_scene_only": "Avatar Upload Settings can only be added to scene GameObjects.",
-  "label.avatar_uploader.status.settings_add_failed": "Could not add Avatar Upload Settings: {0}"
+  "label.avatar_uploader.status.settings_add_failed": "Could not add Avatar Upload Settings: {0}",
+  "label.avatar_upload_settings.label.capture_whitelist": "Capture Whitelist",
+  "label.avatar_upload_settings.label.capture_whitelist.help": "Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail.",
+  "label.avatar_upload_settings.label.capture_whitelist.object": "Scene Object",
+  "label.avatar_upload_settings.label.capture_whitelist.empty": "No whitelist objects.",
+  "label.avatar_upload_settings.label.capture_whitelist.scene_only": "Whitelist entries must be GameObjects in a loaded scene.",
+  "label.avatar_upload_settings.label.capture_whitelist.missing": "(Missing)",
+  "label.avatar_uploader.abort_window.title": "Avatar Upload Running"
 }

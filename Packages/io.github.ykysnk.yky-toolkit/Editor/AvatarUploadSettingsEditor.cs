@@ -56,6 +56,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private HelpBox? _avatarRootWarning;
         private Label? _thumbnailMessageLabel;
         private ObjectField? _cameraField;
+        private VisualElement? _captureWhitelistRows;
+        private ObjectField? _captureWhitelistField;
+        private Button? _captureWhitelistAddButton;
         private VisualElement? _backgroundColorRow;
         private ColorField? _backgroundColorField;
         private Toggle? _fillBackgroundToggle;
@@ -591,6 +594,41 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             card.Add(CreateDivider());
 
+            card.Add(CreateSectionTitle(T("label.capture_whitelist", "Capture Whitelist"), out _, out _));
+            card.Add(CreateHintLabel(T("label.capture_whitelist.help",
+                "Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail.")));
+
+            _captureWhitelistRows = new VisualElement();
+            card.Add(_captureWhitelistRows);
+
+            var whitelistInputRow = CreateInputRow();
+            _captureWhitelistField = new ObjectField
+            {
+                label = T("label.capture_whitelist.object", "Scene Object"),
+                objectType = typeof(GameObject),
+                allowSceneObjects = true,
+                value = null
+            };
+            _captureWhitelistField.style.flexGrow = 1f;
+            _captureWhitelistField.style.flexShrink = 1f;
+            _captureWhitelistField.style.minWidth = 0f;
+            _captureWhitelistField.style.marginTop = 0f;
+            _captureWhitelistField.style.marginBottom = 0f;
+            _captureWhitelistField.style.marginLeft = 0f;
+            _captureWhitelistField.style.marginRight = 6f;
+            _captureWhitelistField.RegisterValueChangedCallback(_ => RefreshCaptureWhitelistFieldState());
+            whitelistInputRow.Add(_captureWhitelistField);
+
+            _captureWhitelistAddButton = new Button(AddCaptureWhitelistFromField)
+            {
+                text = T("label.add", "Add")
+            };
+            StyleRowButton(_captureWhitelistAddButton);
+            whitelistInputRow.Add(_captureWhitelistAddButton);
+            card.Add(whitelistInputRow);
+
+            card.Add(CreateDivider());
+
             _fillBackgroundToggle = new Toggle(T("label.fill_background", "Fill Background"))
             {
                 value = _settings.fillBackground
@@ -1029,6 +1067,103 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _projectTagAddButton.SetEnabled(AvatarUploaderMetadata.NormalizeProjectTag(_newProjectTag).Length > 0);
         }
 
+        private void AddCaptureWhitelistFromField()
+        {
+            if (_settings == null || _captureWhitelistField == null) return;
+            var target = _captureWhitelistField.value as GameObject;
+            if (target == null) return;
+            if (EditorUtility.IsPersistent(target))
+            {
+                SetThumbnailMessage(T("label.capture_whitelist.scene_only",
+                    "Whitelist entries must be GameObjects in a loaded scene."), MessageType.Warning);
+                RefreshCaptureWhitelistFieldState();
+                return;
+            }
+
+            if (!HasCaptureWhitelistObject(target))
+            {
+                _settings.captureWhitelist ??= new List<GameObject>();
+                Undo.RecordObject(_settings, "Add Capture Whitelist Object");
+                _settings.captureWhitelist.Add(target);
+                EditorUtility.SetDirty(_settings);
+                if (PrefabUtility.IsPartOfPrefabInstance(_settings))
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(_settings);
+                AvatarUploadRegistryStore.Register(_settings);
+            }
+
+            _captureWhitelistField.SetValueWithoutNotify(null);
+            serializedObject.Update();
+            RebuildCaptureWhitelistRows();
+            RefreshCaptureWhitelistFieldState();
+        }
+
+        private void RemoveCaptureWhitelistAt(int index)
+        {
+            if (_settings == null || _settings.captureWhitelist == null) return;
+            if (index < 0 || index >= _settings.captureWhitelist.Count) return;
+            Undo.RecordObject(_settings, "Remove Capture Whitelist Object");
+            _settings.captureWhitelist.RemoveAt(index);
+            EditorUtility.SetDirty(_settings);
+            if (PrefabUtility.IsPartOfPrefabInstance(_settings))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(_settings);
+            AvatarUploadRegistryStore.Register(_settings);
+            serializedObject.Update();
+            RebuildCaptureWhitelistRows();
+            RefreshCaptureWhitelistFieldState();
+        }
+
+        private void RebuildCaptureWhitelistRows()
+        {
+            if (_captureWhitelistRows == null || _settings == null) return;
+            _captureWhitelistRows.Clear();
+            var list = _settings.captureWhitelist;
+            if (list == null || list.Count == 0)
+            {
+                var empty = CreateHintLabel(T("label.capture_whitelist.empty", "No whitelist objects."));
+                empty.style.marginLeft = 0f;
+                _captureWhitelistRows.Add(empty);
+                return;
+            }
+
+            for (var i = 0; i < list.Count; i++)
+            {
+                var index = i;
+                var target = list[i];
+                var row = CreateListRow();
+                var label = new Label(target != null
+                    ? target.name
+                    : T("label.capture_whitelist.missing", "(Missing)"));
+                label.style.flexGrow = 1f;
+                label.style.flexShrink = 1f;
+                label.style.minWidth = 0f;
+                label.style.unityTextAlign = TextAnchor.MiddleLeft;
+                if (target != null)
+                    label.tooltip = target.scene.IsValid() ? target.scene.path + " / " + target.name : target.name;
+                row.Add(label);
+
+                var remove = new Button(() => RemoveCaptureWhitelistAt(index))
+                {
+                    text = T("label.remove", "Remove")
+                };
+                StyleRowButton(remove);
+                row.Add(remove);
+                _captureWhitelistRows.Add(row);
+            }
+        }
+
+        private void RefreshCaptureWhitelistFieldState()
+        {
+            if (_captureWhitelistAddButton != null) _captureWhitelistAddButton.SetEnabled(_settings != null);
+        }
+
+        private bool HasCaptureWhitelistObject(GameObject target)
+        {
+            if (_settings == null || _settings.captureWhitelist == null || target == null) return false;
+            foreach (var item in _settings.captureWhitelist)
+                if (item == target) return true;
+            return false;
+        }
+
         private void RefreshThumbnailUi()
         {
             if (!_built || _settings == null) return;
@@ -1076,6 +1211,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     : DisplayStyle.None;
             }
             if (_cameraField != null) _cameraField.SetValueWithoutNotify(_settings.thumbnailCamera);
+            RebuildCaptureWhitelistRows();
+            RefreshCaptureWhitelistFieldState();
 
             if (_thumbnailMessageLabel != null)
             {

@@ -788,5 +788,12 @@
   "label.avatar_uploader.status.settings_added": "已为所选的 {0} 个 GameObject 添加 Avatar Upload Settings。",
   "label.avatar_uploader.status.settings_existing": "所选的 GameObject 已有 Avatar Upload Settings（{0}）。",
   "label.avatar_uploader.status.settings_scene_only": "Avatar Upload Settings 只能添加到 Scene GameObject。",
-  "label.avatar_uploader.status.settings_add_failed": "无法添加 Avatar Upload Settings：{0}"
+  "label.avatar_uploader.status.settings_add_failed": "无法添加 Avatar Upload Settings：{0}",
+  "label.avatar_upload_settings.label.capture_whitelist": "拍摄白名单",
+  "label.avatar_upload_settings.label.capture_whitelist.help": "在场景中拍摄和自动拍摄时，非虚拟形象对象会被隐藏。在此添加 Scene 中的 GameObject，使其在缩略图中保持可见。",
+  "label.avatar_upload_settings.label.capture_whitelist.object": "Scene 对象",
+  "label.avatar_upload_settings.label.capture_whitelist.empty": "没有白名单对象。",
+  "label.avatar_upload_settings.label.capture_whitelist.scene_only": "白名单条目必须是已加载场景中的 GameObject。",
+  "label.avatar_upload_settings.label.capture_whitelist.missing": "（缺失）",
+  "label.avatar_uploader.abort_window.title": "虚拟形象上传进行中"
 }

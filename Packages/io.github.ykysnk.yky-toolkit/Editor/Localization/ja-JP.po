@@ -2373,3 +2373,24 @@ msgstr "Avatar Upload Settings は Scene の GameObject にのみ追加できま
 msgid "label.avatar_uploader.status.settings_add_failed"
 msgstr "Avatar Upload Settings を追加できませんでした: {0}"
 
+msgid "label.avatar_upload_settings.label.capture_whitelist"
+msgstr "撮影ホワイトリスト"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.help"
+msgstr "シーン内で撮影や自動撮影の際、アバター以外のオブジェクトは非表示になります。サムネイルに表示したままにするには、Scene の GameObject をここに追加してください。"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.object"
+msgstr "Scene オブジェクト"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.empty"
+msgstr "ホワイトリストのオブジェクトはありません。"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.scene_only"
+msgstr "ホワイトリストの項目は、読み込まれているシーンの GameObject である必要があります。"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.missing"
+msgstr "(欠落)"
+
+msgid "label.avatar_uploader.abort_window.title"
+msgstr "アバターアップロード実行中"
+

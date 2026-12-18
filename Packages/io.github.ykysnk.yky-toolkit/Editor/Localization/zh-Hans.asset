@@ -3971,5 +3971,40 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist
+    translate: "\u62CD\u6444\u767D\u540D\u5355"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.help
+    translate: "\u5728\u573A\u666F\u4E2D\u62CD\u6444\u548C\u81EA\u52A8\u62CD\u6444\u65F6\uFF0C\u975E\u865A\u62DF\u5F62\u8C61\u5BF9\u8C61\u4F1A\u88AB\u9690\u85CF\u3002\u5728\u6B64\u6DFB\u52A0 Scene \u4E2D\u7684 GameObject\uFF0C\u4F7F\u5176\u5728\u7F29\u7565\u56FE\u4E2D\u4FDD\u6301\u53EF\u89C1\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.object
+    translate: "Scene \u5BF9\u8C61"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.empty
+    translate: "\u6CA1\u6709\u767D\u540D\u5355\u5BF9\u8C61\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.scene_only
+    translate: "\u767D\u540D\u5355\u6761\u76EE\u5FC5\u987B\u662F\u5DF2\u52A0\u8F7D\u573A\u666F\u4E2D\u7684 GameObject\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.missing
+    translate: "\uFF08\u7F3A\u5931\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.abort_window.title
+    translate: "\u865A\u62DF\u5F62\u8C61\u4E0A\u4F20\u8FDB\u884C\u4E2D"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

@@ -119,13 +119,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static readonly int MainThreadId;
         private static readonly Dictionary<string, AvatarUploadPlatformSupport> PlatformSupportCache = new();
-        private static bool _active;
-        private static bool _taskRunning;
+        private static volatile bool _active;
+        private static volatile bool _taskRunning;
         private static bool _suspendedForSwitch;
         private static long _runId;
         private static AvatarBatchUploadStatus _status = AvatarBatchUploadStatus.Idle;
-        private static string _currentMessage = "";
-        private static string _currentAvatarName = "";
+        private static volatile string _currentMessage = "";
+        private static volatile string _currentAvatarName = "";
         private static string _currentPlatformDisplayName = "";
         private static int _completedCount;
         private static int _totalCount;
@@ -136,14 +136,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static Func<BuildTarget, bool>? _isPlatformSupportLoaded;
         private static FieldInfo? _vrcPlatformField;
         private static bool _vrcPlatformWarningLogged;
-        private static bool _abortAfterCurrent;
-        private static bool _abortImmediate;
+        private static volatile bool _abortAfterCurrent;
+        private static volatile bool _abortImmediate;
         private static bool _resumeDialogShowing;
+        private static int _pendingBackgroundAbortRequest;
 
         static AvatarBatchUploadService()
         {
             MainThreadId = Thread.CurrentThread.ManagedThreadId;
             EditorApplication.delayCall += ResumePendingIfAny;
+            EditorApplication.update += ProcessBackgroundAbortRequests;
         }
 
         internal static bool IsUploading => _active || _taskRunning;
@@ -242,6 +244,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             ClearPendingSessionState();
             TryDeleteCrashStateFile();
             PlatformSupportCache.Clear();
+            Interlocked.Exchange(ref _pendingBackgroundAbortRequest, 0);
             _state = null;
             _activeBuilder = null;
             _suspendedForSwitch = false;
@@ -266,6 +269,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 NotifyChanged();
                 return;
             }
+
+            // Save the scene the user is working in before any build-target switch or temporary scene handling, and
+            // remember it so the editor can return there once the whole batch finishes.
+            var initialActiveScene = SceneManager.GetActiveScene();
+            var initialActiveScenePath = initialActiveScene.IsValid() && initialActiveScene.isLoaded
+                ? (initialActiveScene.path ?? string.Empty)
+                : string.Empty;
+            SaveDirtyLoadedScenesBeforeModification();
 
             try { _cts?.Dispose(); }
             catch (Exception) { }
@@ -303,6 +314,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 originalBuildTarget = (int)currentTarget,
                 originalBuildTargetGroup = (int)targetGroup,
                 hasOriginalTarget = true,
+                initialActiveScenePath = initialActiveScenePath,
+                autoCapturedEntryIds = new List<string>(),
                 phase = PhaseUpload,
                 currentPlatformIndex = 0,
                 currentEntryIndex = 0,
@@ -336,11 +349,60 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_taskRunning)
             {
                 _currentMessage = "Stopping after the current avatar...";
+                SaveState();
                 NotifyChanged();
                 return;
             }
             if (!_suspendedForSwitch) return;
             FinalizeSuspendedAbort(false);
+        }
+
+        /// <summary>
+        ///     Thread-safe abort request used by the native abort window. Only flags and the cancellation token are
+        ///     touched here; the main thread reacts on its next update tick or service checkpoint.
+        /// </summary>
+        internal static void RequestAbortFromBackground(bool immediate)
+        {
+            if (!IsUploading) return;
+            if (immediate)
+            {
+                _abortImmediate = true;
+                var cts = _cts;
+                if (cts != null)
+                {
+                    try { cts.Cancel(); }
+                    catch (Exception) { }
+                }
+            }
+            else
+            {
+                _abortAfterCurrent = true;
+            }
+
+            var bit = immediate ? 2 : 1;
+            while (true)
+            {
+                var current = Volatile.Read(ref _pendingBackgroundAbortRequest);
+                if ((current & bit) != 0) break;
+                if (Interlocked.CompareExchange(ref _pendingBackgroundAbortRequest, current | bit, current) == current)
+                    break;
+            }
+        }
+
+        private static void ProcessBackgroundAbortRequests()
+        {
+            if (Thread.CurrentThread.ManagedThreadId != MainThreadId) return;
+            var pending = Interlocked.Exchange(ref _pendingBackgroundAbortRequest, 0);
+            if (pending == 0) return;
+            try
+            {
+                if ((pending & 2) != 0) RequestAbortImmediate();
+                else if ((pending & 1) != 0) RequestAbortAfterCurrent();
+            }
+            catch (Exception ex)
+            {
+                Utils.LogWarning(LogPrefix, "Failed to process an abort request: " + ex.Message);
+            }
         }
 
         /// <summary>
@@ -355,6 +417,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _abortImmediate = true;
             _status = AvatarBatchUploadStatus.Cancelling;
             _currentMessage = "Cancelling upload...";
+            var cts = _cts;
+            if (cts != null)
+            {
+                try { cts.Cancel(); }
+                catch (Exception) { }
+            }
+            SaveState();
             NotifyChanged();
 
             if (_taskRunning) return;
@@ -1368,9 +1437,52 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
+        private static bool WasAutoCaptureAttempted(string entryId)
+        {
+            return _state?.autoCapturedEntryIds != null && _state.autoCapturedEntryIds.Contains(entryId);
+        }
+
+        private static void MarkAutoCaptureAttempted(string entryId)
+        {
+            if (_state == null) return;
+            _state.autoCapturedEntryIds ??= new List<string>();
+            if (_state.autoCapturedEntryIds.Contains(entryId)) return;
+            _state.autoCapturedEntryIds.Add(entryId);
+            SaveState();
+        }
+
+        private static void RestoreInitialActiveScene(string? scenePath)
+        {
+            if (string.IsNullOrEmpty(scenePath)) return;
+            var normalized = scenePath!.Replace('\\', '/');
+            try
+            {
+                for (var i = 0; i < SceneManager.sceneCount; i++)
+                {
+                    var scene = SceneManager.GetSceneAt(i);
+                    if (!scene.IsValid() || !scene.isLoaded) continue;
+                    if (!string.Equals((scene.path ?? string.Empty).Replace('\\', '/'), normalized,
+                            StringComparison.OrdinalIgnoreCase)) continue;
+                    if (SceneManager.GetActiveScene() != scene) SceneManager.SetActiveScene(scene);
+                    return;
+                }
+
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) != null)
+                {
+                    var opened = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+                    if (opened.IsValid() && opened.isLoaded) SceneManager.SetActiveScene(opened);
+                }
+            }
+            catch (Exception ex)
+            {
+                Utils.LogWarning(LogPrefix, $"Could not restore the initial active scene '{scenePath}': {ex.Message}");
+            }
+        }
+
         private static void Complete(AvatarBatchUploadStatus status, string message, bool clearPending)
         {
             RefreshVrcPlatformCache();
+            var initialActiveScenePath = _state != null ? _state.initialActiveScenePath : null;
             _status = status;
             _currentMessage = message ?? string.Empty;
             _currentAvatarName = "";
@@ -1391,12 +1503,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             try { _cts?.Dispose(); }
             catch (Exception) { }
             _cts = null;
+            Interlocked.Exchange(ref _pendingBackgroundAbortRequest, 0);
+            RestoreInitialActiveScene(initialActiveScenePath);
             ReleaseMemoryAfterSceneChange();
             NotifyChanged();
         }
 
         private static void ForceResetToFailed(string message)
         {
+            var initialActiveScenePath = _state != null ? _state.initialActiveScenePath : null;
             _active = false;
             _taskRunning = false;
             _suspendedForSwitch = false;
@@ -1404,6 +1519,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _abortAfterCurrent = false;
             _abortImmediate = false;
             _state = null;
+            Interlocked.Exchange(ref _pendingBackgroundAbortRequest, 0);
             ClearPendingSessionState();
             TryDeleteCrashStateFile();
             try { _cts?.Dispose(); }
@@ -1413,6 +1529,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _currentMessage = message ?? "Upload failed.";
             _currentAvatarName = "";
             _currentPlatformDisplayName = "";
+            RestoreInitialActiveScene(initialActiveScenePath);
             NotifyChanged();
         }
 
@@ -1666,6 +1783,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _state = state;
             _results = state.results ?? new List<AvatarUploadItemResult>();
             state.results = _results;
+            state.autoCapturedEntryIds ??= new List<string>();
             _totalCount = state.entryIds.Count * state.platforms.Count;
             _completedCount = Math.Min(_results.Count, _totalCount);
             _status = AvatarBatchUploadStatus.Running;
@@ -1675,8 +1793,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _active = true;
             _suspendedForSwitch = false;
             _activeBuilder = null;
-            _abortAfterCurrent = false;
-            _abortImmediate = false;
+            _abortAfterCurrent = state.abortAfterCurrent;
+            _abortImmediate = state.abortImmediate;
+            if (_abortImmediate) _status = AvatarBatchUploadStatus.Cancelling;
             RefreshVrcPlatformCache();
             try { _cts?.Dispose(); }
             catch (Exception) { }
@@ -1826,6 +1945,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             try
             {
                 _state.results = _results;
+                _state.abortAfterCurrent = _abortAfterCurrent;
+                _state.abortImmediate = _abortImmediate;
                 _state.updatedAtUtcTicks = DateTime.UtcNow.Ticks;
                 var json = JsonUtility.ToJson(_state);
                 SessionState.SetString(SessionKey, json);
@@ -2368,7 +2489,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 ThrowIfImmediateAbort(token);
 
-                if (_state != null && _state.autoCaptureThumbnail && settings.thumbnailCamera != null)
+                if (_state != null && _state.autoCaptureThumbnail && settings.thumbnailCamera != null &&
+                    !WasAutoCaptureAttempted(entryId))
                 {
                     _currentMessage = $"Capturing thumbnail for {avatarName}...";
                     NotifyChanged();
@@ -2393,6 +2515,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             $"Auto-capture thumbnail failed for '{avatarName}'; continuing with the existing thumbnail.");
                     }
 
+                    MarkAutoCaptureAttempted(entryId);
                     ThrowIfImmediateAbort(token);
                 }
 
@@ -3222,6 +3345,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             public int delayMilliseconds = 1000;
             public bool deferFailedRetries = true;
             public bool autoCaptureThumbnail = true;
+            public bool abortAfterCurrent;
+            public bool abortImmediate;
+            public string initialActiveScenePath = "";
+            public List<string> autoCapturedEntryIds = new();
             public int originalBuildTarget;
             public int originalBuildTargetGroup;
             public bool hasOriginalTarget;

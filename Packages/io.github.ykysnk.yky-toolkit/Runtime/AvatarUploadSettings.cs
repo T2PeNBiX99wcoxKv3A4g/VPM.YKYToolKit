@@ -52,6 +52,7 @@ namespace io.github.ykysnk.ykyToolkit
 
         public Texture2D thumbnail;
         public Camera thumbnailCamera;
+        public List<GameObject> captureWhitelist = new();
         public bool fillBackground;
         public Color backgroundColor = Color.black;
         public bool usePostProcessing;
