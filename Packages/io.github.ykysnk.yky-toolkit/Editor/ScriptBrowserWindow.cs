@@ -320,6 +320,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _folderList.AddToClassList("yky-list");
             _folderList.style.flexGrow = 1f;
             _folderList.style.minHeight = 0f;
+            _folderList.style.marginTop = 0f;
+            _folderList.style.marginBottom = 0f;
             _folderList.selectionChanged += _ => OnFolderSelectionChanged();
             left.Add(_folderList);
             columns.Add(left);
