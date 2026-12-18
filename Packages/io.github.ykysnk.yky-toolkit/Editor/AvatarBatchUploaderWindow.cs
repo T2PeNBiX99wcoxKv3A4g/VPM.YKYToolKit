@@ -140,6 +140,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             EditorApplication.update += OnEditorUpdate;
             AvatarBatchUploadService.Changed += OnServiceChanged;
+            AvatarUploadRegistryStore.Changed += OnRegistryChanged;
             _serviceDirty = true;
         }
 
@@ -147,10 +148,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             EditorApplication.update -= OnEditorUpdate;
             AvatarBatchUploadService.Changed -= OnServiceChanged;
+            AvatarUploadRegistryStore.Changed -= OnRegistryChanged;
             _uiBuilt = false;
         }
 
         private void OnServiceChanged() => _serviceDirty = true;
+
+        private void OnRegistryChanged()
+        {
+            if (!_uiBuilt) return;
+            LoadRegistry();
+        }
 
         private void OnEditorUpdate()
         {

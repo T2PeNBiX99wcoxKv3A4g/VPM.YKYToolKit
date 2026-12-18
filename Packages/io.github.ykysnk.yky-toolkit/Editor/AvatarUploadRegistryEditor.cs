@@ -32,6 +32,27 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void OnEnable()
         {
             _registry = target as AvatarUploadRegistry;
+            AvatarUploadRegistryStore.Changed += OnRegistryChanged;
+        }
+
+        private void OnDisable()
+        {
+            AvatarUploadRegistryStore.Changed -= OnRegistryChanged;
+        }
+
+        private void OnRegistryChanged()
+        {
+            if (!_built || _registry == null) return;
+            try
+            {
+                serializedObject.Update();
+                RefreshUi();
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(AvatarUploadRegistryEditor),
+                    $"Failed to refresh the avatar upload registry inspector: {exception.Message}");
+            }
         }
 
         public override VisualElement CreateInspectorGUI()

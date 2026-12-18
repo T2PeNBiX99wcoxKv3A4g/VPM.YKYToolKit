@@ -23,6 +23,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static bool _fallbackLogged;
         private static int _suppressDepth;
         private static bool _inRegistration;
+        private static bool _changeNotificationScheduled;
+
+        /// <summary>Raised on the editor tick after registry tags or cached entry data change.</summary>
+        internal static event Action? Changed;
 
         static AvatarUploadRegistryStore()
         {
@@ -899,6 +903,29 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (registry == null || !EditorUtility.IsPersistent(registry)) return;
             EditorUtility.SetDirty(registry);
             AssetDatabase.SaveAssetIfDirty(registry);
+            NotifyChanged();
+        }
+
+        private static void NotifyChanged()
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            if (_changeNotificationScheduled) return;
+            _changeNotificationScheduled = true;
+            EditorApplication.delayCall += FireChanged;
+        }
+
+        private static void FireChanged()
+        {
+            _changeNotificationScheduled = false;
+            try
+            {
+                Changed?.Invoke();
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                    $"Failed to notify avatar upload registry listeners: {exception.Message}");
+            }
         }
 
         private static bool IsTemporaryPreviewScene(AvatarUploadSettings settings)

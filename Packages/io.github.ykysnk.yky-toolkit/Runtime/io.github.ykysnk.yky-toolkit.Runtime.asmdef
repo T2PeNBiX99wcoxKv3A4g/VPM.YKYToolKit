@@ -2,7 +2,9 @@
   "name": "io.github.ykysnk.yky-toolkit.Runtime",
   "rootNamespace": "io.github.ykysnk.ykyToolkit",
   "references": [
-    "io.github.ykysnk.utils"
+    "io.github.ykysnk.utils",
+    "VRC.SDKBase",
+    "nadena.dev.ndmf.runtime"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

@@ -75,6 +75,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void OnEnable()
         {
             AvatarUploadStyleCatalog.Changed += OnStylesChanged;
+            AvatarUploadRegistryStore.Changed += OnRegistryChanged;
             if (!AvatarUploadStyleCatalog.Loaded && !AvatarUploadStyleCatalog.Loading)
                 AvatarUploadStyleCatalog.RequestRefresh();
         }
@@ -82,7 +83,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void OnDisable()
         {
             AvatarUploadStyleCatalog.Changed -= OnStylesChanged;
+            AvatarUploadRegistryStore.Changed -= OnRegistryChanged;
             _built = false;
+        }
+
+        private void OnRegistryChanged()
+        {
+            if (!_built || _settings == null) return;
+            RebuildProjectTagRows();
         }
 
         public override VisualElement CreateInspectorGUI()
