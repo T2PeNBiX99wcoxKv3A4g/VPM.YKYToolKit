@@ -182,7 +182,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static void Open(AnimationClip? targetClip = null, AnimatorController? targetController = null)
         {
             var window = GetWindow<AnimatorParameterWindow>();
-            window.titleContent = ToolkitIcons.Content(Title, "settings");
+            window.titleContent = ToolkitIcons.Content(Title, "animator-parameter-curves");
             window.minSize = new Vector2(620, 560);
             if (targetClip != null) window.clip = targetClip;
             if (targetController != null) window.controller = targetController;

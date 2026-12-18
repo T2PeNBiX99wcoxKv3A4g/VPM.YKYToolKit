@@ -23,7 +23,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const string ThemePath = "Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss";
         private const string TitleKey = "label.avatar_uploader.window.title";
         private const string TitleFallback = "Avatar Batch Uploader";
-        private const string IconName = "packages";
+        private const string IconName = "avatar-batch-uploader";
         private const float EntryRowHeight = 60f;
         private const float ResultRowHeight = 40f;
         private const float ThumbnailSize = 44f;
