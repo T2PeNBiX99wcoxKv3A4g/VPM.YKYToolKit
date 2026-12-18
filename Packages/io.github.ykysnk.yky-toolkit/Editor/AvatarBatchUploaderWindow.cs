@@ -369,7 +369,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _tagManagerFoldout = new Foldout
             {
-                value = true,
+                value = false,
                 text = AvatarUploaderText.Lf("label.avatar_uploader.tag.manager_title",
                     "Manage Project Tags ({0})", 0)
             };
