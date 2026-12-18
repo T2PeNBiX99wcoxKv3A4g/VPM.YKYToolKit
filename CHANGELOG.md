@@ -1,5 +1,59 @@
 # Changelog
 
+## [1.5.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.4.0..1.5.0) - 2026-12-18
+
+### ⛰️  Features
+
+- *(avatar-uploader)* Select objects from whitelist and auto-add directional lights - ([1754e0d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/1754e0d712210ed936aee03ebb7bf5dbc2e56fbc))
+- *(avatar-uploader)* Add Linux and macOS abort windows - ([cabf009](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/cabf00999ad488f20b0e032ce51f8861254a28f8))
+- *(avatar-uploader)* Isolate thumbnails, restore scene and add abort window - ([77dc0cb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/77dc0cbe64f24c68187ef718ed1c99a538fd4dfc))
+- *(avatar-uploader)* Add platform support switches and settings button - ([cf08086](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/cf08086845f655aa056b4968bc85a2af6f0f5b5a))
+- *(avatar-uploader)* Add registry inspector, menu item and warning styles - ([7bbae7a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/7bbae7a5902442d0f9c2d5eee527dacaa1662850))
+- *(avatar-uploader)* Style foldouts, add icons and remove list deletion - ([0117887](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/0117887630bf195ccc84e2a46193edbeab27b872))
+- *(avatar-uploader)* Improve UI, retries, abort, recovery and thumbnail automation - ([8102a4d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8102a4d55b3af70dcc1299568e4f50fc3fb69043))
+- *(avatar-uploader)* Scan avatars in all project scenes - ([6a0ad88](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6a0ad88b5a2930cc7c5052c97b45c72201c871a3))
+- *(avatar-uploader)* Add cross-scene avatar batch uploader - ([beadee0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/beadee0636f2b6a88b33832cdbfa1ff536f0448c))
+- Add performance diagnostics and script browser tools - ([f11c93c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f11c93c092aba92b630e435e2bf1f9e1ee34554d))
+- Bundle VRChat component icons and guard lilEditorToolbox patch - ([d495004](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/d495004e9ba4b15a6b558c7f8370ef46412bb4cf))
+- Add Event Leak Detector window icon - ([2564b6e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2564b6e8312144bb5777f543fd9e56e708861ed8))
+- Add component icon overrides and event leak detector - ([977c2d8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/977c2d8c23356aae7417b56b32cda3f279eea4ed))
+- Show generated texture content for container assets in Project window - ([2c876e6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2c876e6936d80ab658bef7956434a00150907ee8))
+
+### 🐛 Bug Fixes
+
+- *(avatar-uploader)* Prefilter unsupported avatar platform jobs - ([5c497ff](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/5c497ff2cb3a0bf4eb86269c9da8dded535713c7))
+- *(avatar-uploader)* Use read-only object fields for whitelist entries - ([58d1ec2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/58d1ec27d710533e9dd68617242ff50aba4d2897))
+- *(avatar-uploader)* Compile shaders synchronously for inactive avatar capture - ([1290e56](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/1290e56c735e92e07df4314a0a46bbe174732ed0))
+- *(avatar-uploader)* Refresh tags live and reference NDMF runtime - ([04b8f80](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/04b8f808b00fc78d7a4760b066b21863b1f2ae98))
+- *(avatar-uploader)* Collapse project tag manager by default - ([8174e76](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8174e765216fd46c94ed2119fa2e7a4bd4ad8722))
+- *(avatar-uploader)* Remove registry format version and restore exhaustive scene refresh - ([33cceec](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/33cceec7b9052aa7293fbf2867fb794691cdd900))
+- *(avatar-uploader)* Upload scene GameObjects only - ([a28f568](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a28f568c28252219b03b476f2453000036759290))
+- *(ui)* Remove Icon attribute and normalize icon import settings - ([a0c2b95](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a0c2b95372decff0a3905d65cd343b2a3c134b36))
+- *(ui)* Fix FolderIconData icon and icon transparency settings - ([cdc9b29](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/cdc9b29d25b4f0210c3c40395eeaeb19ccba47d7))
+- *(ui)* Reuse uploader icon for Avatar Upload Settings component - ([843a51f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/843a51f887241e363e04100884f8429600536518))
+- *(ui)* Remove duplicated in-window title labels - ([156caf8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/156caf8be483b95ef4697c231dfc3c4b9532a219))
+- *(ui)* Add dedicated Folder Icon window title icon - ([e082510](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/e0825107ac94602cd6fa7c0d655385d1578e79ae))
+- *(ui)* Refine window icons for uploader, script browser and animator curves - ([9b74c1a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/9b74c1a1ca6456354e902a9ff5caea10464d4b40))
+- Stabilize Script Browser toolbar layout - ([dac4d8b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/dac4d8b1a134177226f8e20a0c9d7676487591c4))
+- Align Folder Icon menu priority with other toolkit windows - ([6a83574](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6a835749dd6c019e8a2b45ec33a60d5f117816ae))
+
+### 🚜 Refactor
+
+- *(avatar-uploader)* Rewrite scene registry format with auto-registration - ([8fe31a0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8fe31a02ca86033bf824ed6657fc2ee997c4666c))
+
+### ⚡ Performance
+
+- Run Script Browser scans off main thread with in-window progress - ([8095ebb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8095ebbd890d2df4adf89cda42183dd51a841bd4))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.5.0 - ([8975b35](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8975b35701e60cde9aa2d9e26afca04844b940d3))
+
+### Action
+
+- Update `CHANGELOG.md` - ([fdff61e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/fdff61ed2480647f71b75c6e7538b756e20ee41e))
+
+
 ## [1.4.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.3.2..1.4.0) - 2026-12-16
 
 ### ⛰️  Features
