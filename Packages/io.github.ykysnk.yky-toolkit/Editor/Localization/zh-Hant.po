@@ -2301,3 +2301,39 @@ msgstr "恢復"
 msgid "label.avatar_uploader.resume.cancel"
 msgstr "捨棄"
 
+msgid "label.avatar_upload_registry.title"
+msgstr "虛擬形象上傳登錄表"
+
+msgid "label.avatar_upload_registry.summary"
+msgstr "{0} 個虛擬形象（{1} 個 Scene）"
+
+msgid "label.avatar_upload_registry.hint"
+msgstr "在 Scene 的 GameObject 上新增或編輯 Avatar Upload Settings 後，會自動登錄到這裡。"
+
+msgid "label.avatar_upload_registry.refresh"
+msgstr "重新掃描 Project"
+
+msgid "label.avatar_upload_registry.refresh_tooltip"
+msgstr "掃描 Project 中所有已儲存的 Scene 並重新整理登錄表"
+
+msgid "label.avatar_upload_registry.tags"
+msgstr "Project 標籤 ({0})"
+
+msgid "label.avatar_upload_registry.tags_empty"
+msgstr "尚無 Project 標籤。"
+
+msgid "label.avatar_upload_registry.entries"
+msgstr "已登錄的虛擬形象 ({0})"
+
+msgid "label.avatar_upload_registry.entries_empty"
+msgstr "尚無已登錄的 Scene 虛擬形象。請將 Avatar Upload Settings 新增到帶有 VRCAvatarDescriptor 的 Scene GameObject 上。"
+
+msgid "label.avatar_uploader.menu.missing_descriptor_title"
+msgstr "需要 VRCAvatarDescriptor"
+
+msgid "label.avatar_uploader.menu.missing_descriptor_message"
+msgstr "所選的 GameObject 沒有 VRCAvatarDescriptor 元件。請將 Avatar Upload Settings 新增到帶有 VRCAvatarDescriptor 的虛擬形象根物件上。\n\n{0}"
+
+msgid "label.avatar_uploader.menu.ok"
+msgstr "確定"
+

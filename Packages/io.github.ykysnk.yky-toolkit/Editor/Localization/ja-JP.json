@@ -764,5 +764,17 @@
   "label.avatar_uploader.resume.title": "アップロードを再開",
   "label.avatar_uploader.resume.message": "前回のセッションで未完了のアバターアップロードが見つかりました ({0}/{1} 件のジョブを処理済み)。\n\nアップロードを再開しますか？",
   "label.avatar_uploader.resume.ok": "再開",
-  "label.avatar_uploader.resume.cancel": "破棄"
+  "label.avatar_uploader.resume.cancel": "破棄",
+  "label.avatar_upload_registry.title": "アバターアップロードレジストリ",
+  "label.avatar_upload_registry.summary": "{0} 件のアバター（{1} 個の Scene）",
+  "label.avatar_upload_registry.hint": "Scene の GameObject に Avatar Upload Settings を追加または編集すると、ここに自動的に登録されます。",
+  "label.avatar_upload_registry.refresh": "Project を再スキャン",
+  "label.avatar_upload_registry.refresh_tooltip": "Project 内の保存済み Scene をすべてスキャンし、レジストリを更新します",
+  "label.avatar_upload_registry.tags": "Project タグ ({0})",
+  "label.avatar_upload_registry.tags_empty": "Project タグはまだありません。",
+  "label.avatar_upload_registry.entries": "登録済みアバター ({0})",
+  "label.avatar_upload_registry.entries_empty": "登録されている Scene のアバターはありません。VRCAvatarDescriptor を持つ Scene の GameObject に Avatar Upload Settings を追加してください。",
+  "label.avatar_uploader.menu.missing_descriptor_title": "VRCAvatarDescriptor が必要です",
+  "label.avatar_uploader.menu.missing_descriptor_message": "選択した GameObject には VRCAvatarDescriptor コンポーネントがありません。VRCAvatarDescriptor を持つアバターのルートに Avatar Upload Settings を追加してください。\n\n{0}",
+  "label.avatar_uploader.menu.ok": "OK"
 }

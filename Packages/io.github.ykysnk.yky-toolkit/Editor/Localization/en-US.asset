@@ -3874,5 +3874,65 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.title
+    translate: Avatar Upload Registry
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.summary
+    translate: '{0} avatars in {1} scenes'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.hint
+    translate: Adding or editing Avatar Upload Settings on a scene GameObject registers it here automatically.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.refresh
+    translate: Rescan Project
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.refresh_tooltip
+    translate: Scan all saved scenes in the project and refresh the registry
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.tags
+    translate: 'Project Tags ({0})'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.tags_empty
+    translate: No project tags yet.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.entries
+    translate: 'Registered Avatars ({0})'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.entries_empty
+    translate: No scene avatars registered. Add Avatar Upload Settings to a scene GameObject with a VRCAvatarDescriptor.
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.menu.missing_descriptor_title
+    translate: VRCAvatarDescriptor Required
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.menu.missing_descriptor_message
+    translate: "The selected GameObject does not have a VRCAvatarDescriptor component. Add Avatar Upload Settings to an avatar root that has VRCAvatarDescriptor.\n\n{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.menu.ok
+    translate: OK
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 6e72198484143e7449ee76937982b4cc, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 220dc13c173d4294c93efe037715c538, type: 3}

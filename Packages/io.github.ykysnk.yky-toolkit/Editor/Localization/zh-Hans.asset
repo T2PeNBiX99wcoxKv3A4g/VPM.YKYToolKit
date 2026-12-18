@@ -3851,5 +3851,65 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.title
+    translate: "\u865A\u62DF\u5F62\u8C61\u4E0A\u4F20\u6CE8\u518C\u8868"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.summary
+    translate: "{0} \u4E2A\u865A\u62DF\u5F62\u8C61\uFF08{1} \u4E2A Scene\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.hint
+    translate: "\u5728 Scene \u7684 GameObject \u4E0A\u6DFB\u52A0\u6216\u7F16\u8F91 Avatar Upload Settings \u540E\uFF0C\u5B83\u4F1A\u81EA\u52A8\u6CE8\u518C\u5230\u8FD9\u91CC\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.refresh
+    translate: "\u91CD\u65B0\u626B\u63CF Project"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.refresh_tooltip
+    translate: "\u626B\u63CF Project \u4E2D\u6240\u6709\u5DF2\u4FDD\u5B58\u7684 Scene \u5E76\u5237\u65B0\u6CE8\u518C\u8868"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.tags
+    translate: "Project \u6807\u7B7E ({0})"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.tags_empty
+    translate: "\u5C1A\u65E0 Project \u6807\u7B7E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.entries
+    translate: "\u5DF2\u6CE8\u518C\u7684\u865A\u62DF\u5F62\u8C61 ({0})"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_registry.entries_empty
+    translate: "\u5C1A\u65E0\u5DF2\u6CE8\u518C\u7684 Scene \u865A\u62DF\u5F62\u8C61\u3002\u8BF7\u5C06 Avatar Upload Settings \u6DFB\u52A0\u5230\u5E26\u6709 VRCAvatarDescriptor \u7684 Scene GameObject \u4E0A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.menu.missing_descriptor_title
+    translate: "\u9700\u8981 VRCAvatarDescriptor"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.menu.missing_descriptor_message
+    translate: "\u6240\u9009 GameObject \u6CA1\u6709 VRCAvatarDescriptor \u7EC4\u4EF6\u3002\u8BF7\u5C06 Avatar Upload Settings \u6DFB\u52A0\u5230\u5E26\u6709 VRCAvatarDescriptor \u7684\u865A\u62DF\u5F62\u8C61\u6839\u5BF9\u8C61\u4E0A\u3002\n\n{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.menu.ok
+    translate: "\u786E\u5B9A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

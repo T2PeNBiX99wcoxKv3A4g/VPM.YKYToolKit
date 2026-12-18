@@ -764,5 +764,17 @@
   "label.avatar_uploader.resume.title": "恢復上傳",
   "label.avatar_uploader.resume.message": "發現上次工作階段中未完成的虛擬形象上傳（已處理 {0}/{1} 個工作）。\n\n是否恢復上傳？",
   "label.avatar_uploader.resume.ok": "恢復",
-  "label.avatar_uploader.resume.cancel": "捨棄"
+  "label.avatar_uploader.resume.cancel": "捨棄",
+  "label.avatar_upload_registry.title": "虛擬形象上傳登錄表",
+  "label.avatar_upload_registry.summary": "{0} 個虛擬形象（{1} 個 Scene）",
+  "label.avatar_upload_registry.hint": "在 Scene 的 GameObject 上新增或編輯 Avatar Upload Settings 後，會自動登錄到這裡。",
+  "label.avatar_upload_registry.refresh": "重新掃描 Project",
+  "label.avatar_upload_registry.refresh_tooltip": "掃描 Project 中所有已儲存的 Scene 並重新整理登錄表",
+  "label.avatar_upload_registry.tags": "Project 標籤 ({0})",
+  "label.avatar_upload_registry.tags_empty": "尚無 Project 標籤。",
+  "label.avatar_upload_registry.entries": "已登錄的虛擬形象 ({0})",
+  "label.avatar_upload_registry.entries_empty": "尚無已登錄的 Scene 虛擬形象。請將 Avatar Upload Settings 新增到帶有 VRCAvatarDescriptor 的 Scene GameObject 上。",
+  "label.avatar_uploader.menu.missing_descriptor_title": "需要 VRCAvatarDescriptor",
+  "label.avatar_uploader.menu.missing_descriptor_message": "所選的 GameObject 沒有 VRCAvatarDescriptor 元件。請將 Avatar Upload Settings 新增到帶有 VRCAvatarDescriptor 的虛擬形象根物件上。\n\n{0}",
+  "label.avatar_uploader.menu.ok": "確定"
 }

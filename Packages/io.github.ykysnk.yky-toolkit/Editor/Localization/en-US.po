@@ -2301,3 +2301,39 @@ msgstr "Resume"
 msgid "label.avatar_uploader.resume.cancel"
 msgstr "Discard"
 
+msgid "label.avatar_upload_registry.title"
+msgstr "Avatar Upload Registry"
+
+msgid "label.avatar_upload_registry.summary"
+msgstr "{0} avatars in {1} scenes"
+
+msgid "label.avatar_upload_registry.hint"
+msgstr "Adding or editing Avatar Upload Settings on a scene GameObject registers it here automatically."
+
+msgid "label.avatar_upload_registry.refresh"
+msgstr "Rescan Project"
+
+msgid "label.avatar_upload_registry.refresh_tooltip"
+msgstr "Scan all saved scenes in the project and refresh the registry"
+
+msgid "label.avatar_upload_registry.tags"
+msgstr "Project Tags ({0})"
+
+msgid "label.avatar_upload_registry.tags_empty"
+msgstr "No project tags yet."
+
+msgid "label.avatar_upload_registry.entries"
+msgstr "Registered Avatars ({0})"
+
+msgid "label.avatar_upload_registry.entries_empty"
+msgstr "No scene avatars registered. Add Avatar Upload Settings to a scene GameObject with a VRCAvatarDescriptor."
+
+msgid "label.avatar_uploader.menu.missing_descriptor_title"
+msgstr "VRCAvatarDescriptor Required"
+
+msgid "label.avatar_uploader.menu.missing_descriptor_message"
+msgstr "The selected GameObject does not have a VRCAvatarDescriptor component. Add Avatar Upload Settings to an avatar root that has VRCAvatarDescriptor.\n\n{0}"
+
+msgid "label.avatar_uploader.menu.ok"
+msgstr "OK"
+

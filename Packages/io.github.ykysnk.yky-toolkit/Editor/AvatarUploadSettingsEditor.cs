@@ -125,6 +125,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RebuildVrchatTagRows();
             RebuildProjectTagRows();
             RefreshThumbnailUi();
+            root.AddToClassList("yky-inspector");
+            YkyStyles.StyleHelpBoxes(root);
             return root;
         }
 

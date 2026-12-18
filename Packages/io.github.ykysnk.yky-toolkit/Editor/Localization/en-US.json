@@ -764,5 +764,17 @@
   "label.avatar_uploader.resume.title": "Resume Upload",
   "label.avatar_uploader.resume.message": "An unfinished avatar upload was found from a previous session ({0}/{1} jobs processed).\n\nResume the upload?",
   "label.avatar_uploader.resume.ok": "Resume",
-  "label.avatar_uploader.resume.cancel": "Discard"
+  "label.avatar_uploader.resume.cancel": "Discard",
+  "label.avatar_upload_registry.title": "Avatar Upload Registry",
+  "label.avatar_upload_registry.summary": "{0} avatars in {1} scenes",
+  "label.avatar_upload_registry.hint": "Adding or editing Avatar Upload Settings on a scene GameObject registers it here automatically.",
+  "label.avatar_upload_registry.refresh": "Rescan Project",
+  "label.avatar_upload_registry.refresh_tooltip": "Scan all saved scenes in the project and refresh the registry",
+  "label.avatar_upload_registry.tags": "Project Tags ({0})",
+  "label.avatar_upload_registry.tags_empty": "No project tags yet.",
+  "label.avatar_upload_registry.entries": "Registered Avatars ({0})",
+  "label.avatar_upload_registry.entries_empty": "No scene avatars registered. Add Avatar Upload Settings to a scene GameObject with a VRCAvatarDescriptor.",
+  "label.avatar_uploader.menu.missing_descriptor_title": "VRCAvatarDescriptor Required",
+  "label.avatar_uploader.menu.missing_descriptor_message": "The selected GameObject does not have a VRCAvatarDescriptor component. Add Avatar Upload Settings to an avatar root that has VRCAvatarDescriptor.\n\n{0}",
+  "label.avatar_uploader.menu.ok": "OK"
 }

@@ -2301,3 +2301,39 @@ msgstr "再開"
 msgid "label.avatar_uploader.resume.cancel"
 msgstr "破棄"
 
+msgid "label.avatar_upload_registry.title"
+msgstr "アバターアップロードレジストリ"
+
+msgid "label.avatar_upload_registry.summary"
+msgstr "{0} 件のアバター（{1} 個の Scene）"
+
+msgid "label.avatar_upload_registry.hint"
+msgstr "Scene の GameObject に Avatar Upload Settings を追加または編集すると、ここに自動的に登録されます。"
+
+msgid "label.avatar_upload_registry.refresh"
+msgstr "Project を再スキャン"
+
+msgid "label.avatar_upload_registry.refresh_tooltip"
+msgstr "Project 内の保存済み Scene をすべてスキャンし、レジストリを更新します"
+
+msgid "label.avatar_upload_registry.tags"
+msgstr "Project タグ ({0})"
+
+msgid "label.avatar_upload_registry.tags_empty"
+msgstr "Project タグはまだありません。"
+
+msgid "label.avatar_upload_registry.entries"
+msgstr "登録済みアバター ({0})"
+
+msgid "label.avatar_upload_registry.entries_empty"
+msgstr "登録されている Scene のアバターはありません。VRCAvatarDescriptor を持つ Scene の GameObject に Avatar Upload Settings を追加してください。"
+
+msgid "label.avatar_uploader.menu.missing_descriptor_title"
+msgstr "VRCAvatarDescriptor が必要です"
+
+msgid "label.avatar_uploader.menu.missing_descriptor_message"
+msgstr "選択した GameObject には VRCAvatarDescriptor コンポーネントがありません。VRCAvatarDescriptor を持つアバターのルートに Avatar Upload Settings を追加してください。\n\n{0}"
+
+msgid "label.avatar_uploader.menu.ok"
+msgstr "OK"
+

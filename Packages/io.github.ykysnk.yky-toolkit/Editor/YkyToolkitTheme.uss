@@ -87,6 +87,153 @@
     border-top-color: rgba(128, 128, 128, 0.20);
 }
 
+/* ---------- help box callout ---------- */
+
+/* Flat callout with a coloured left bar instead of Unity's filled message box. */
+.yky-help-box {
+    margin: 2px 0 6px 0;
+    padding: 4px 6px 4px 9px;
+    border-radius: 3px;
+    border-width: 0;
+    border-left-width: 3px;
+    border-left-color: rgba(127, 127, 127, 0.5);
+    background-color: rgba(127, 127, 127, 0.05);
+    white-space: normal;
+}
+
+.yky-help-box--info {
+    border-left-color: var(--yky-accent, rgb(76, 141, 255));
+    background-color: var(--yky-accent-6, rgba(76, 141, 255, 0.06));
+}
+
+.yky-help-box--warning {
+    border-left-color: rgba(224, 164, 0, 0.95);
+    background-color: rgba(224, 164, 0, 0.07);
+}
+
+.yky-help-box--error {
+    border-left-color: rgba(224, 90, 90, 0.95);
+    background-color: rgba(224, 90, 90, 0.07);
+}
+
+.yky-help-box .unity-help-box__icon {
+    width: 14px;
+    height: 14px;
+    margin-right: 7px;
+    margin-top: 1px;
+}
+
+.yky-help-box .unity-help-box__label {
+    white-space: normal;
+}
+
+/* ---------- inspector inputs ---------- */
+
+/* Filled, borderless inputs: the inspector stops looking like a stack of dark outlines. */
+.yky-inspector {
+    padding: 6px 6px 8px 6px;
+}
+
+.yky-inspector .unity-base-field__input.unity-text-field__input,
+.yky-inspector .unity-base-field__input.unity-enum-field__input,
+.yky-inspector .unity-base-field__input.unity-object-field__input,
+.yky-inspector .unity-base-field.unity-popup-field > .unity-base-field__input.unity-popup-field__input {
+    border-width: 0;
+    border-radius: 3px;
+    background-color: rgba(0, 0, 0, 0.32);
+    background-image: none;
+}
+
+.yky-inspector .unity-enum-field__arrow,
+.yky-inspector .unity-object-field__selector,
+.yky-inspector .unity-base-popup-field__arrow {
+    border-width: 0;
+    background-color: transparent;
+}
+
+.yky-inspector .unity-base-field__input.unity-text-field__input:hover,
+.yky-inspector .unity-base-field__input.unity-enum-field__input:hover,
+.yky-inspector .unity-base-field__input.unity-object-field__input:hover,
+.yky-inspector .unity-base-field__input.unity-popup-field__input:hover {
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.yky-inspector .unity-base-field__input.unity-text-field__input:focus {
+    background-color: rgba(0, 0, 0, 0.45);
+    border-width: 1px;
+    border-color: var(--yky-accent-line-strong, rgba(76, 141, 255, 0.85));
+}
+
+.yky-inspector .unity-base-field__label {
+    color: rgba(200, 200, 200, 0.95);
+}
+
+.yky-inspector .unity-toggle__text {
+    color: rgba(210, 210, 210, 0.95);
+}
+
+.yky-inspector .unity-foldout__text {
+    white-space: normal;
+}
+
+.yky-inspector-list-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 24px;
+    padding: 2px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.14);
+}
+
+.yky-inspector-list-row__title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgba(220, 220, 220, 0.95);
+    white-space: normal;
+}
+
+.yky-inspector-list-row__meta {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 10px;
+    color: rgba(150, 150, 150, 0.95);
+    white-space: normal;
+}
+
+.yky-inspector-entry-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.14);
+}
+
+.yky-inspector-entry-row__thumb {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    margin-right: 8px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(128, 128, 128, 0.18);
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    overflow: hidden;
+}
+
+.yky-inspector-entry-row__info {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    flex-direction: column;
+}
+
 /* ---------- buttons ---------- */
 
 /* Class selectors: the default theme styles these elements through their class, which beats a type selector. */

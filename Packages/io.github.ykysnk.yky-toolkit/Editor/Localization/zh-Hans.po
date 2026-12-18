@@ -2301,3 +2301,39 @@ msgstr "恢复"
 msgid "label.avatar_uploader.resume.cancel"
 msgstr "放弃"
 
+msgid "label.avatar_upload_registry.title"
+msgstr "虚拟形象上传注册表"
+
+msgid "label.avatar_upload_registry.summary"
+msgstr "{0} 个虚拟形象（{1} 个 Scene）"
+
+msgid "label.avatar_upload_registry.hint"
+msgstr "在 Scene 的 GameObject 上添加或编辑 Avatar Upload Settings 后，它会自动注册到这里。"
+
+msgid "label.avatar_upload_registry.refresh"
+msgstr "重新扫描 Project"
+
+msgid "label.avatar_upload_registry.refresh_tooltip"
+msgstr "扫描 Project 中所有已保存的 Scene 并刷新注册表"
+
+msgid "label.avatar_upload_registry.tags"
+msgstr "Project 标签 ({0})"
+
+msgid "label.avatar_upload_registry.tags_empty"
+msgstr "尚无 Project 标签。"
+
+msgid "label.avatar_upload_registry.entries"
+msgstr "已注册的虚拟形象 ({0})"
+
+msgid "label.avatar_upload_registry.entries_empty"
+msgstr "尚无已注册的 Scene 虚拟形象。请将 Avatar Upload Settings 添加到带有 VRCAvatarDescriptor 的 Scene GameObject 上。"
+
+msgid "label.avatar_uploader.menu.missing_descriptor_title"
+msgstr "需要 VRCAvatarDescriptor"
+
+msgid "label.avatar_uploader.menu.missing_descriptor_message"
+msgstr "所选 GameObject 没有 VRCAvatarDescriptor 组件。请将 Avatar Upload Settings 添加到带有 VRCAvatarDescriptor 的虚拟形象根对象上。\n\n{0}"
+
+msgid "label.avatar_uploader.menu.ok"
+msgstr "确定"
+
