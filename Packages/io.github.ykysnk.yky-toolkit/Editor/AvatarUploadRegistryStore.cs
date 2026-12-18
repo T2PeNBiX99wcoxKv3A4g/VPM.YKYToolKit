@@ -38,6 +38,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (loaded != null)
                 {
                     EnsureFolders();
+                    if (RemoveLegacyPrefabEntries(loaded))
+                    {
+                        EditorUtility.SetDirty(loaded);
+                        AssetDatabase.SaveAssetIfDirty(loaded);
+                    }
+
                     _cachedRegistry = loaded;
                     return loaded;
                 }
@@ -119,34 +125,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (entry == null) return null;
 
-            if (entry.sourceKind == AvatarUploadSourceKind.PrefabAsset)
-            {
-                if (string.IsNullOrEmpty(entry.assetPath)) return null;
-                GameObject? prefab = null;
-                try
-                {
-                    prefab = AssetDatabase.LoadAssetAtPath<GameObject>(entry.assetPath);
-                }
-                catch (Exception)
-                {
-                    prefab = null;
-                }
-
-                if (prefab == null) return null;
-                var components = prefab.GetComponentsInChildren<AvatarUploadSettings>(true);
-                if (components == null || components.Length == 0) return null;
-                if (!string.IsNullOrEmpty(entry.id))
-                {
-                    foreach (var component in components)
-                    {
-                        if (component != null && string.Equals(component.uploaderId, entry.id, StringComparison.Ordinal))
-                            return component;
-                    }
-                }
-
-                return components.Length == 1 ? components[0] : null;
-            }
-
             if (entry.sourceKind == AvatarUploadSourceKind.SceneObject)
             {
                 if (!string.IsNullOrEmpty(entry.globalObjectId))
@@ -183,9 +161,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var registryChanged = EnsureRegistryCollections(registry);
                 if (DedupeEntries(registry)) registryChanged = true;
 
-                // Scan every prefab asset under Assets so prefab avatars, including nested prefabs, are indexed.
-                var prefabIds = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-                var changedPrefabPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 string[] allPaths;
                 try
                 {
@@ -198,76 +173,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     allPaths = Array.Empty<string>();
                 }
 
-                foreach (var path in allPaths)
-                {
-                    if (string.IsNullOrEmpty(path)) continue;
-                    if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (!path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)) continue;
-                    // VRChat SDK generates prefab-id-v1_* prefabs when building avatars; they are derived copies and
-                    // must not take over the registry entry of the source avatar prefab.
-                    if (Path.GetFileName(path).StartsWith("prefab-id-v1_", StringComparison.OrdinalIgnoreCase)) continue;
-
-                    GameObject? prefab;
-                    try
-                    {
-                        prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                    }
-                    catch (Exception exception)
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadRegistryStore), $"Could not load prefab '{path}': {exception.Message}");
-                        continue;
-                    }
-
-                    if (prefab == null) continue;
-                    AvatarUploadSettings[] components;
-                    try
-                    {
-                        components = prefab.GetComponentsInChildren<AvatarUploadSettings>(true);
-                    }
-                    catch (Exception exception)
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadRegistryStore), $"Could not inspect prefab '{path}': {exception.Message}");
-                        continue;
-                    }
-
-                    if (components == null || components.Length == 0) continue;
-                    if (!prefabIds.TryGetValue(path, out var ids))
-                    {
-                        ids = new HashSet<string>(StringComparer.Ordinal);
-                        prefabIds[path] = ids;
-                    }
-
-                    var prefabSettingsChanged = false;
-                    foreach (var component in components)
-                    {
-                        if (component == null) continue;
-                        // Components inherited from a base prefab live in their source asset; skip them so scanning a
-                        // prefab variant does not overwrite the source entry with the variant's asset path.
-                        if (IsInheritedPrefabComponent(component)) continue;
-                        if (RegisterCore(component, registry, out var settingsChanged)) registryChanged = true;
-                        if (settingsChanged) prefabSettingsChanged = true;
-                        if (!string.IsNullOrEmpty(component.uploaderId)) ids.Add(component.uploaderId);
-                    }
-
-                    if (prefabSettingsChanged) changedPrefabPaths.Add(path);
-                }
-
-                foreach (var path in changedPrefabPaths)
-                {
-                    GameObject? prefab = null;
-                    try
-                    {
-                        prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                        if (prefab == null) continue;
-                        EditorUtility.SetDirty(prefab);
-                        AssetDatabase.SaveAssetIfDirty(prefab);
-                    }
-                    catch (Exception exception)
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadRegistryStore), $"Could not save updated prefab '{path}': {exception.Message}");
-                    }
-                }
-
+                // Only GameObjects placed in scenes are indexed. Prefab assets under Assets are not avatars by
+                // themselves; scene instances (including inherited prefab components with overrides) are registered
+                // individually with a per-instance uploader id.
                 // Scan open scenes.
                 var scannedSceneIds = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
                 var loadedScenePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -281,6 +189,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var scenePath = scene.path ?? string.Empty;
                     var sceneTrackable = scenePath.Length > 0;
                     if (sceneTrackable) loadedScenePaths.Add(scenePath);
+
+                    // Preserve the user's pending edit before registration may add per-instance uploader ids or
+                    // normalize project tags on scene components.
+                    SaveSceneIfDirty(scene, "before scanning");
                     var sceneIds = new HashSet<string>(StringComparer.Ordinal);
 
                     GameObject[] roots;
@@ -294,6 +206,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         continue;
                     }
 
+                    var sceneSettingsChanged = false;
                     foreach (var root in roots)
                     {
                         if (root == null) continue;
@@ -301,15 +214,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         foreach (var component in components)
                         {
                             if (component == null) continue;
-                            // Prefab instances placed in a scene inherit the component from their prefab asset; skip
-                            // them so the registry keeps pointing at the prefab rather than the scene path.
-                            if (IsInheritedPrefabComponent(component)) continue;
+                            // Scene instances are the source of truth, even when the component is inherited from
+                            // a prefab asset with per-instance overrides.
                             if (RegisterCore(component, registry, out var settingsChanged)) registryChanged = true;
                             if (settingsChanged)
                             {
                                 EditorUtility.SetDirty(component);
                                 if (component.gameObject.scene.IsValid())
                                     EditorSceneManager.MarkSceneDirty(component.gameObject.scene);
+                                sceneSettingsChanged = true;
                             }
 
                             if (!string.IsNullOrEmpty(component.uploaderId)) sceneIds.Add(component.uploaderId);
@@ -318,6 +231,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                     if (sceneTrackable)
                     {
+                        if (sceneSettingsChanged) SaveSceneIfDirty(scene, "after registering scene avatars");
                         if (scannedSceneIds.TryGetValue(scenePath, out var knownIds)) knownIds.UnionWith(sceneIds);
                         else scannedSceneIds[scenePath] = sceneIds;
                     }
@@ -351,7 +265,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             foreach (var component in components)
                             {
                                 if (component == null) continue;
-                                if (IsInheritedPrefabComponent(component)) continue;
+                                // Include inherited prefab components too: every scene instance is a separate avatar
+                                // candidate with its own overrides and per-instance uploader id.
                                 if (RegisterCore(component, registry, out var settingsChanged)) registryChanged = true;
                                 if (settingsChanged)
                                 {
@@ -367,7 +282,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         if (sceneSettingsChanged)
                         {
                             EditorSceneManager.MarkSceneDirty(openedScene);
-                            EditorSceneManager.SaveScene(openedScene);
+                            SaveSceneIfDirty(openedScene, "after registering scene avatars");
                         }
                     }
                     catch (Exception exception)
@@ -388,6 +303,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                 Utils.LogWarning(nameof(AvatarUploadRegistryStore),
                                     $"Could not close scene '{path}' after scanning it: {exception.Message}");
                             }
+                            ReleaseMemoryAfterSceneChange();
                         }
                     }
                 }
@@ -403,22 +319,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         continue;
                     }
 
-                    if (entry.sourceKind == AvatarUploadSourceKind.PrefabAsset)
+                    if (entry.sourceKind != AvatarUploadSourceKind.SceneObject)
                     {
-                        var path = entry.assetPath ?? string.Empty;
-                        if (path.Length == 0 ||
-                            string.IsNullOrEmpty(entry.id) ||
-                            !prefabIds.TryGetValue(path, out var ids) ||
-                            !ids.Contains(entry.id))
-                        {
-                            registry.entries.RemoveAt(i);
-                            registryChanged = true;
-                        }
-
+                        // Prefab-asset entries from older versions are no longer supported; only scene GameObjects
+                        // are indexed and uploaded.
+                        registry.entries.RemoveAt(i);
+                        registryChanged = true;
                         continue;
                     }
 
-                    if (entry.sourceKind != AvatarUploadSourceKind.SceneObject) continue;
                     var sceneAssetPath = entry.assetPath ?? string.Empty;
                     if (sceneAssetPath.Length == 0)
                     {
@@ -581,38 +490,55 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             settingsChanged = false;
             var registryChanged = EnsureRegistryCollections(registry);
 
-            var prefabStage = EditorUtility.IsPersistent(settings) ? null : PrefabStageUtility.GetPrefabStage(settings.gameObject);
-            AvatarUploadSourceKind sourceKind;
-            string assetPath;
-            string globalObjectId;
-            string hierarchyPath = BuildTransformPath(settings.transform);
+            // Prefab assets and Prefab Mode edits are not avatars. Only GameObjects placed in scenes are indexed.
+            if (EditorUtility.IsPersistent(settings)) return registryChanged;
+            if (PrefabStageUtility.GetPrefabStage(settings.gameObject) != null) return registryChanged;
+            var componentScene = settings.gameObject.scene;
+            if (!componentScene.IsValid() || !componentScene.isLoaded || EditorSceneManager.IsPreviewScene(componentScene))
+                return registryChanged;
 
-            if (EditorUtility.IsPersistent(settings))
+            const AvatarUploadSourceKind sourceKind = AvatarUploadSourceKind.SceneObject;
+            var assetPath = componentScene.path ?? string.Empty;
+            var globalObjectId = GetGlobalObjectIdString(settings);
+            var hierarchyPath = BuildTransformPath(settings.transform);
+
+            // Inherited prefab components share the prefab's uploader id, and one scene can hold several instances
+            // of the same prefab. Match existing entries by scene path + hierarchy path instead of trusting the
+            // component's id, then make sure each scene instance has its own unique id override.
+            AvatarUploadRegistryEntry? entry = null;
+            for (var i = 0; i < registry.entries.Count; i++)
             {
-                sourceKind = AvatarUploadSourceKind.PrefabAsset;
-                assetPath = AssetDatabase.GetAssetPath(settings) ?? string.Empty;
-                globalObjectId = GetGlobalObjectIdString(settings);
+                var candidate = registry.entries[i];
+                if (candidate == null) continue;
+                if (candidate.sourceKind != AvatarUploadSourceKind.SceneObject) continue;
+                if (!string.Equals(candidate.assetPath ?? string.Empty, assetPath, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!string.Equals(candidate.hierarchyPath ?? string.Empty, hierarchyPath, StringComparison.Ordinal)) continue;
+                if (string.Equals(candidate.id, settings.uploaderId, StringComparison.Ordinal))
+                {
+                    entry = candidate;
+                    break;
+                }
+
+                if (entry == null) entry = candidate;
             }
-            else if (prefabStage != null)
+
+            if (entry != null)
             {
-                sourceKind = AvatarUploadSourceKind.PrefabAsset;
-                assetPath = prefabStage.assetPath ?? string.Empty;
-                globalObjectId = GetGlobalObjectIdString(settings);
+                if (!string.Equals(settings.uploaderId, entry.id, StringComparison.Ordinal))
+                {
+                    settings.uploaderId = entry.id;
+                    settingsChanged = true;
+                }
             }
             else
             {
-                sourceKind = AvatarUploadSourceKind.SceneObject;
-                var scene = settings.gameObject.scene;
-                assetPath = scene.IsValid() ? scene.path ?? string.Empty : string.Empty;
-                globalObjectId = GetGlobalObjectIdString(settings);
-            }
-
-            var id = settings.uploaderId ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(id))
-            {
-                id = Guid.NewGuid().ToString("N");
-                settings.uploaderId = id;
-                settingsChanged = true;
+                var candidateId = settings.uploaderId ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(candidateId) || IsSceneIdUsed(registry, candidateId))
+                {
+                    candidateId = Guid.NewGuid().ToString("N");
+                    settings.uploaderId = candidateId;
+                    settingsChanged = true;
+                }
             }
 
             var canonicalTags = new List<string>();
@@ -647,19 +573,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 : settings.avatarName.Trim();
             var thumbnailPath = settings.thumbnail != null ? AssetDatabase.GetAssetPath(settings.thumbnail) ?? string.Empty : string.Empty;
 
-            AvatarUploadRegistryEntry? entry = null;
-            for (var i = 0; i < registry.entries.Count; i++)
-            {
-                var candidate = registry.entries[i];
-                if (candidate == null) continue;
-                if (!string.Equals(candidate.id, id, StringComparison.Ordinal)) continue;
-                entry = candidate;
-                break;
-            }
-
             if (entry == null)
             {
-                entry = new AvatarUploadRegistryEntry { id = id };
+                entry = new AvatarUploadRegistryEntry { id = settings.uploaderId ?? string.Empty };
                 registry.entries.Add(entry);
                 registryChanged = true;
             }
@@ -840,6 +756,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var scene = component.gameObject.scene;
             if (!scene.IsValid() || !scene.isLoaded) return false;
             if (EditorSceneManager.IsPreviewScene(scene)) return false;
+            if (!string.IsNullOrEmpty(entry.assetPath) &&
+                !string.Equals(scene.path ?? string.Empty, entry.assetPath, StringComparison.OrdinalIgnoreCase)) return false;
             if (!string.IsNullOrEmpty(entry.id) &&
                 !string.Equals(component.uploaderId, entry.id, StringComparison.Ordinal)) return false;
             return true;
@@ -885,18 +803,61 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return result != null;
         }
 
-        private static bool IsInheritedPrefabComponent(AvatarUploadSettings component)
+        private static bool RemoveLegacyPrefabEntries(AvatarUploadRegistry registry)
         {
-            if (component == null) return false;
+            if (registry == null || registry.entries == null) return false;
+            var changed = false;
+            for (var i = registry.entries.Count - 1; i >= 0; i--)
+            {
+                var entry = registry.entries[i];
+                if (entry != null && entry.sourceKind == AvatarUploadSourceKind.SceneObject) continue;
+                registry.entries.RemoveAt(i);
+                changed = true;
+            }
+
+            return changed;
+        }
+
+        private static bool IsSceneIdUsed(AvatarUploadRegistry registry, string id)
+        {
+            if (registry == null || registry.entries == null || string.IsNullOrEmpty(id)) return false;
+            foreach (var entry in registry.entries)
+            {
+                if (entry == null || entry.sourceKind != AvatarUploadSourceKind.SceneObject) continue;
+                if (string.Equals(entry.id, id, StringComparison.Ordinal)) return true;
+            }
+
+            return false;
+        }
+
+        private static void SaveSceneIfDirty(Scene scene, string context)
+        {
+            if (!scene.IsValid() || !scene.isLoaded) return;
+            if (string.IsNullOrEmpty(scene.path) || !scene.isDirty) return;
             try
             {
-                if (PrefabUtility.GetCorrespondingObjectFromSource(component) != null) return true;
-                return PrefabUtility.IsPartOfPrefabInstance(component);
+                if (!EditorSceneManager.SaveScene(scene))
+                    Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                        $"Failed to save scene '{scene.path}' {context}.");
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                return false;
+                Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                    $"Failed to save scene '{scene.path}' {context}: {exception.Message}");
             }
+        }
+
+        private static void ReleaseMemoryAfterSceneChange()
+        {
+            try { EditorUtility.UnloadUnusedAssetsImmediate(); }
+            catch (Exception) { }
+            try
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            }
+            catch (Exception) { }
         }
 
         private static string GetGlobalObjectIdString(UnityEngine.Object target)

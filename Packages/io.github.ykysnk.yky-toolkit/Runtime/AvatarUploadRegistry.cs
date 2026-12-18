@@ -6,14 +6,15 @@ namespace io.github.ykysnk.ykyToolkit
 {
     public enum AvatarUploadSourceKind
     {
+        // Kept for serialization compatibility with older registry assets; new entries are always SceneObject.
         PrefabAsset = 0,
         SceneObject = 1
     }
 
     /// <summary>
-    ///     One registered avatar root with <see cref="AvatarUploadSettings" />. Prefab assets are resolved by asset path;
-    ///     scene objects are resolved by the stored scene path and GlobalObjectId after the scene is opened. The cached
-    ///     fields let the batch window list and filter entries without opening every scene.
+    ///     One registered avatar GameObject with <see cref="AvatarUploadSettings" /> placed in a scene. Entries are
+    ///     resolved by the stored scene path, per-instance uploader id / GlobalObjectId and hierarchy path after the
+    ///     scene is opened. The cached fields let the batch window list and filter entries without opening every scene.
     /// </summary>
     [Serializable]
     public sealed class AvatarUploadRegistryEntry

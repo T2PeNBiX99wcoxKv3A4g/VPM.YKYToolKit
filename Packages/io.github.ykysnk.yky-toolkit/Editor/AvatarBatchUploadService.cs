@@ -20,7 +20,6 @@ using VRC.SDK3A.Editor;
 using VRC.SDKBase;
 using VRC.SDKBase.Editor;
 using VRC.SDKBase.Editor.Api;
-using Object = UnityEngine.Object;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
@@ -65,7 +64,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
     /// <summary>
     ///     Cross-scene, cross-platform avatar upload engine. Uploads the selected registry entries through the VRChat
-    ///     SDK avatar builder, persists blueprint IDs back to the source prefab or scene, and keeps its queue in
+    ///     SDK avatar builder, persists blueprint IDs back to the source scene object, and keeps its queue in
     ///     SessionState so a build target switch (domain reload) resumes automatically where it left off.
     /// </summary>
     [InitializeOnLoad]
@@ -480,6 +479,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         NotifyChanged();
                         SaveState();
 
+                        SaveDirtyLoadedScenesBeforeModification();
+                        ReleaseMemoryAfterSceneChange();
                         if (!TrySwitchActiveBuildTarget(platform))
                         {
                             MarkRemainingPlatformSkipped(
@@ -502,6 +503,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             NotifyChanged();
                             return;
                         }
+
+                        ReleaseMemoryAfterSceneChange();
                     }
 
                     // The active build target now matches the platform being uploaded. Clear VRC.Tools' cached
@@ -675,6 +678,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (originalGroup == BuildTargetGroup.Unknown)
                 originalGroup = BuildPipeline.GetBuildTargetGroup(originalTarget);
 
+            SaveDirtyLoadedScenesBeforeModification();
+            ReleaseMemoryAfterSceneChange();
             bool switching;
             try
             {
@@ -699,6 +704,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return Task.CompletedTask;
             }
 
+            ReleaseMemoryAfterSceneChange();
             Complete(finalStatus, finalMessage, true);
             return Task.CompletedTask;
         }
@@ -736,6 +742,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             try { _cts?.Dispose(); }
             catch (Exception) { }
             _cts = null;
+            ReleaseMemoryAfterSceneChange();
             NotifyChanged();
         }
 
@@ -1064,6 +1071,64 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 Utils.Log(LogPrefix, $"Active build target changed from {previousTarget} to {newTarget}.");
                 EditorApplication.delayCall += ResumePendingIfAny;
+            }
+        }
+
+        #endregion
+
+        #region Editor memory and scene persistence helpers
+
+        private static void ReleaseMemoryAfterSceneChange()
+        {
+            if (Thread.CurrentThread.ManagedThreadId != MainThreadId)
+            {
+                EditorApplication.delayCall += ReleaseMemoryAfterSceneChange;
+                return;
+            }
+
+            try { EditorUtility.UnloadUnusedAssetsImmediate(); }
+            catch (Exception) { }
+
+            try
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            }
+            catch (Exception) { }
+        }
+
+        private static void SaveDirtyLoadedScenesBeforeModification()
+        {
+            var sceneCount = SceneManager.sceneCount;
+            for (var i = 0; i < sceneCount; i++)
+            {
+                Scene scene;
+                try { scene = SceneManager.GetSceneAt(i); }
+                catch (Exception) { continue; }
+                if (!scene.IsValid() || !scene.isLoaded || !scene.isDirty) continue;
+                if (string.IsNullOrEmpty(scene.path) || scene.isSubScene) continue;
+
+                try
+                {
+                    if (EditorSceneManager.IsPreviewScene(scene)) continue;
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    if (!EditorSceneManager.SaveScene(scene))
+                        Utils.LogWarning(LogPrefix,
+                            $"Failed to save scene '{scene.path}' before modifying the avatar upload target.");
+                }
+                catch (Exception ex)
+                {
+                    Utils.LogWarning(LogPrefix,
+                        $"Failed to save scene '{scene.path}' before modifying the avatar upload target: {ex.Message}");
+                }
             }
         }
 
@@ -1688,7 +1753,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var blueprintId = pipelineManager.blueprintId;
             scope.RemoveUploadSettingsFromBuildTarget();
             string bundlePath;
-            using (new SetBlueprintIdEveryFrame(pipelineManager, blueprintId))
+            using (new SetBlueprintIdEveryFrame(pipelineManager, blueprintId, scope.MarkTargetSceneNeedsSave))
             {
                 VRC_SdkBuilder.ActiveBuildType = VRC_SdkBuilder.BuildType.Publish;
                 try
@@ -1856,13 +1921,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             private readonly AvatarUploadRegistryEntry _entry;
             private readonly List<(GameObject go, bool active)> _previousActiveStates = new();
-            private GameObject? _clone;
-            private Scene _tempScene;
-            private string _tempScenePath = "";
             private Scene _previousActiveScene;
             private Scene _openedScene;
             private bool _openedSceneByUs;
-            private IDisposable? _suppression;
+            private Scene _targetScene;
+            private bool _targetSceneNeedsSave;
             private bool _disposed;
             private string _persistedSourceBlueprintId = "";
 
@@ -1870,8 +1933,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             public AvatarUploadSettings SourceSettings { get; private set; } = null!;
             public GameObject AvatarObject { get; private set; } = null!;
             public PipelineManager AvatarPipelineManager { get; private set; } = null!;
-            public bool IsPrefab { get; private set; }
-            public string SourcePrefabPath { get; private set; } = "";
 
             private UploadScope(AvatarUploadRegistryEntry entry)
             {
@@ -1898,64 +1959,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 if (_entry == null) throw new InvalidOperationException("Avatar registry entry is missing.");
 
-                if (_entry.sourceKind == AvatarUploadSourceKind.PrefabAsset)
+                if (_entry.sourceKind != AvatarUploadSourceKind.SceneObject)
                 {
-                    if (string.IsNullOrWhiteSpace(_entry.assetPath))
-                        throw new InvalidOperationException("Avatar registry entry has no asset path.");
-                    InitializePrefab();
+                    throw new InvalidOperationException(
+                        "Avatars must be uploaded from GameObjects placed in scenes. " +
+                        "Open the scene containing the avatar and register the scene avatar instead of using a prefab asset.");
                 }
-                else
-                {
-                    InitializeScene();
-                }
-            }
 
-            private void InitializePrefab()
-            {
-                var prefabPath = _entry.assetPath;
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-                if (prefab == null)
-                    throw new InvalidOperationException($"Avatar prefab was not found at '{prefabPath}'.");
-
-                var sourceSettings = ResolveSourceSettings(_entry) ?? FindSettingsComponent(prefab, _entry.id);
-                if (sourceSettings == null)
-                    throw new InvalidOperationException($"Avatar upload settings were not found in prefab '{prefabPath}'.");
-
-                var sourcePipelineManager = prefab.GetComponent<PipelineManager>();
-                _persistedSourceBlueprintId = sourcePipelineManager != null ? sourcePipelineManager.blueprintId ?? "" : "";
-
-                SourcePrefabPath = prefabPath;
-                IsPrefab = true;
-                SourceSettings = sourceSettings;
-                // Metadata, thumbnail and registry reads always use the source component; the build clone has its
-                // AvatarUploadSettings removed because the VRChat SDK rejects custom MonoBehaviours on avatars.
-                Settings = sourceSettings;
-                _previousActiveScene = SceneManager.GetActiveScene();
-
-                _suppression = AvatarUploadRegistryStore.SuppressRegistration();
-                _tempScene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Additive);
-                if (!_tempScene.IsValid())
-                    throw new InvalidOperationException("Failed to create a temporary upload scene.");
-                SceneManager.SetActiveScene(_tempScene);
-
-                _clone = Object.Instantiate(prefab);
-                _clone.name = prefab.name;
-                MoveCloneToTempScene();
-                EnsureActiveHierarchy(_clone.transform);
-                DestroyUploadSettingsOnClone();
-                SaveTempScene();
-
-                var pm = _clone.GetComponent<PipelineManager>();
-                if (pm == null) pm = _clone.AddComponent<PipelineManager>();
-                if (string.IsNullOrEmpty(pm.blueprintId) && !string.IsNullOrEmpty(_persistedSourceBlueprintId))
-                    pm.blueprintId = _persistedSourceBlueprintId;
-
-                AvatarPipelineManager = pm;
-                AvatarObject = _clone;
+                InitializeScene();
             }
 
             private void InitializeScene()
             {
+                // Never lose unsaved scene edits when the upload target is loaded, activated or modified.
+                SaveDirtyLoadedScenesBeforeModification();
+
                 var scenePath = _entry.assetPath ?? "";
                 _previousActiveScene = SceneManager.GetActiveScene();
 
@@ -2010,7 +2028,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 SourceSettings = sourceSettings;
                 Settings = sourceSettings;
-                IsPrefab = false;
 
                 // Scene objects are built in place (AvatarUploadSettings implements IEditorOnly and is stripped by
                 // the SDK build). Never destroy components on the user's scene object.
@@ -2021,8 +2038,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 var pm = avatarRoot.GetComponent<PipelineManager>();
                 if (pm == null) pm = sourceSettings.GetComponent<PipelineManager>();
-                if (pm == null) pm = avatarRoot.AddComponent<PipelineManager>();
+                if (pm == null)
+                {
+                    pm = avatarRoot.AddComponent<PipelineManager>();
+                    EditorUtility.SetDirty(pm);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(pm);
+                    _targetScene = avatarRoot.scene;
+                    MarkTargetSceneNeedsSave();
+                }
+
                 AvatarPipelineManager = pm;
+                _targetScene = avatarRoot.scene.IsValid() ? avatarRoot.scene : pm.gameObject.scene;
                 _persistedSourceBlueprintId = pm.blueprintId ?? "";
             }
 
@@ -2031,165 +2057,79 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (AvatarObject == null) return;
                 var chain = new List<Transform>();
                 for (var t = AvatarObject.transform; t != null; t = t.parent) chain.Add(t);
+                var changedActiveState = false;
                 for (var i = chain.Count - 1; i >= 0; i--)
                 {
                     var go = chain[i].gameObject;
                     var wasActive = go.activeSelf;
                     _previousActiveStates.Add((go, wasActive));
-                    if (!wasActive) go.SetActive(true);
+                    if (!wasActive)
+                    {
+                        go.SetActive(true);
+                        changedActiveState = true;
+                    }
+                }
+
+                // SetActive marks the scene dirty; save it again after the original active states are restored in
+                // Dispose so the temporary activation is never left as a pending unsaved change.
+                if (changedActiveState)
+                {
+                    _targetScene = AvatarObject.scene;
+                    MarkTargetSceneNeedsSave();
                 }
             }
 
-            private void MoveCloneToTempScene()
+            public void MarkTargetSceneNeedsSave()
             {
-                if (_clone == null || !_tempScene.IsValid()) return;
-                if (_clone.scene != _tempScene && _clone.scene.IsValid())
-                    SceneManager.MoveGameObjectToScene(_clone, _tempScene);
-            }
-
-            private void SaveTempScene()
-            {
-                EnsureAssetFolder(TempSceneFolder);
-                _tempScenePath = TempSceneFolder + "/upload-" + Guid.NewGuid().ToString("N") + ".unity";
-                if (!EditorSceneManager.SaveScene(_tempScene, _tempScenePath))
-                    throw new InvalidOperationException("Failed to save the temporary upload scene.");
-            }
-
-            private void DestroyUploadSettingsOnClone()
-            {
-                if (_clone == null) return;
-                DestroyUploadSettingsComponents(_clone);
+                _targetSceneNeedsSave = true;
+                try
+                {
+                    var scene = AvatarPipelineManager != null
+                        ? AvatarPipelineManager.gameObject.scene
+                        : _targetScene;
+                    if (scene.IsValid()) EditorSceneManager.MarkSceneDirty(scene);
+                }
+                catch (Exception) { }
             }
 
             /// <summary>
-            ///     Removes every AvatarUploadSettings from the object tree that will be built. Safe to call multiple times
-            ///     and guaranteed to run before the VRChat SDK build so validation never sees the custom component.
+            ///     Scene avatars are built in place. AvatarUploadSettings implements IEditorOnly and is stripped by the
+            ///     VRChat SDK build, so nothing is removed from the user's scene object here.
             /// </summary>
             public void RemoveUploadSettingsFromBuildTarget()
             {
-                // Only the prefab build clone may be stripped here. Scene objects are the user's own objects and
-                // AvatarUploadSettings is an IEditorOnly component, which the SDK strips during the build.
-                if (!IsPrefab || AvatarObject == null) return;
-                using (AvatarUploadRegistryStore.SuppressRegistration())
-                {
-                    DestroyUploadSettingsComponents(AvatarObject);
-                }
-            }
-
-            private static void DestroyUploadSettingsComponents(GameObject root)
-            {
-                if (root == null) return;
-                AvatarUploadSettings[] components;
-                try
-                {
-                    components = root.GetComponentsInChildren<AvatarUploadSettings>(true);
-                }
-                catch (Exception)
-                {
-                    return;
-                }
-
-                if (components == null) return;
-                foreach (var component in components)
-                {
-                    if (component == null) continue;
-                    try { Object.DestroyImmediate(component); }
-                    catch (Exception ex) { Utils.LogWarning(LogPrefix, "Failed to remove AvatarUploadSettings from the build clone: " + ex.Message); }
-                }
             }
 
             public void PersistBlueprintId(string blueprintId)
             {
                 if (string.IsNullOrEmpty(blueprintId)) return;
 
-                if (!IsPrefab)
+                if (AvatarPipelineManager == null)
+                    throw new InvalidOperationException("PipelineManager is not available for the scene avatar.");
+
+                var changed = AvatarPipelineManager.blueprintId != blueprintId ||
+                              _persistedSourceBlueprintId != blueprintId;
+                if (!changed)
                 {
-                    if (AvatarPipelineManager == null)
-                        throw new InvalidOperationException("PipelineManager is not available for the scene avatar.");
-
-                    var changed = AvatarPipelineManager.blueprintId != blueprintId ||
-                                  _persistedSourceBlueprintId != blueprintId;
-                    if (!changed)
-                    {
-                        _persistedSourceBlueprintId = blueprintId;
-                        return;
-                    }
-
-                    AvatarPipelineManager.blueprintId = blueprintId;
-                    EditorUtility.SetDirty(AvatarPipelineManager);
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(AvatarPipelineManager);
-
-                    var scene = AvatarPipelineManager.gameObject.scene;
-                    if (scene.IsValid())
-                    {
-                        EditorSceneManager.MarkSceneDirty(scene);
-                        if (scene.isLoaded && !string.IsNullOrEmpty(scene.path))
-                        {
-                            if (!EditorSceneManager.SaveScene(scene))
-                                Utils.LogWarning(LogPrefix, $"Failed to save scene '{scene.path}' after assigning the blueprint ID.");
-                        }
-                    }
-
                     _persistedSourceBlueprintId = blueprintId;
                     return;
                 }
 
-                // Keep the prefab build clone in sync as well.
-                if (AvatarPipelineManager != null && AvatarPipelineManager.blueprintId != blueprintId)
-                {
-                    AvatarPipelineManager.blueprintId = blueprintId;
-                    EditorUtility.SetDirty(AvatarPipelineManager);
-                }
+                AvatarPipelineManager.blueprintId = blueprintId;
+                EditorUtility.SetDirty(AvatarPipelineManager);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(AvatarPipelineManager);
+                MarkTargetSceneNeedsSave();
 
-                if (string.IsNullOrEmpty(SourcePrefabPath)) return;
-                if (_persistedSourceBlueprintId == blueprintId) return;
-
-                IDisposable? nestedSuppression = _suppression == null ? AvatarUploadRegistryStore.SuppressRegistration() : null;
-                GameObject? root = null;
-                try
-                {
-                    root = PrefabUtility.LoadPrefabContents(SourcePrefabPath);
-                    if (root == null)
-                    {
-                        Utils.LogWarning(LogPrefix, $"Failed to load prefab contents for '{SourcePrefabPath}'.");
-                        return;
-                    }
-
-                    var pm = root.GetComponent<PipelineManager>();
-                    if (pm == null) pm = root.AddComponent<PipelineManager>();
-                    pm.blueprintId = blueprintId;
-                    EditorUtility.SetDirty(pm);
-                    PrefabUtility.SaveAsPrefabAsset(root, SourcePrefabPath);
-                    _persistedSourceBlueprintId = blueprintId;
-                }
-                catch (Exception ex)
-                {
-                    Utils.LogWarning(LogPrefix,
-                        $"Failed to persist blueprint ID to prefab '{SourcePrefabPath}': {ex.Message}");
-                }
-                finally
-                {
-                    if (root != null)
-                    {
-                        try { PrefabUtility.UnloadPrefabContents(root); }
-                        catch (Exception) { }
-                    }
-                    try { nestedSuppression?.Dispose(); }
-                    catch (Exception) { }
-                }
+                // The scene is saved in Dispose after temporary active states are restored, so a temporary
+                // active-state change can never be written instead of the user's real hierarchy state.
+                _persistedSourceBlueprintId = blueprintId;
             }
 
             public void RefreshSourceRegistry()
             {
-                ReleaseSuppression();
                 try
                 {
                     var fresh = ResolveSourceSettings(_entry);
-                    if (fresh == null && IsPrefab)
-                    {
-                        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SourcePrefabPath);
-                        if (prefab != null) fresh = FindSettingsComponent(prefab, _entry.id);
-                    }
                     if (fresh == null && SourceSettings != null) fresh = SourceSettings;
                     if (fresh != null) AvatarUploadRegistryStore.Register(fresh);
                 }
@@ -2199,12 +2139,38 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
             }
 
-            private void ReleaseSuppression()
+            private void SaveTargetSceneIfNeeded()
             {
-                if (_suppression == null) return;
-                try { _suppression.Dispose(); }
-                catch (Exception) { }
-                _suppression = null;
+                if (!_targetSceneNeedsSave) return;
+
+                var scene = _targetScene;
+                if (AvatarPipelineManager != null)
+                {
+                    var pmScene = AvatarPipelineManager.gameObject.scene;
+                    if (pmScene.IsValid()) scene = pmScene;
+                }
+                if (!scene.IsValid() || !scene.isLoaded) return;
+                if (string.IsNullOrEmpty(scene.path))
+                {
+                    Utils.LogWarning(LogPrefix,
+                        "Avatar scene has no asset path; the updated blueprint ID could not be saved.");
+                    return;
+                }
+
+                try
+                {
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    if (!EditorSceneManager.SaveScene(scene))
+                        Utils.LogWarning(LogPrefix,
+                            $"Failed to save scene '{scene.path}' after modifying the avatar upload target.");
+                    else
+                        _targetSceneNeedsSave = false;
+                }
+                catch (Exception ex)
+                {
+                    Utils.LogWarning(LogPrefix,
+                        $"Failed to save scene '{scene.path}' after modifying the avatar upload target: {ex.Message}");
+                }
             }
 
             public void Dispose()
@@ -2212,11 +2178,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (_disposed) return;
                 _disposed = true;
 
-                try { ReleaseSuppression(); }
-                catch (Exception) { }
-
+                var closedOpenedScene = false;
                 using (AvatarUploadRegistryStore.SuppressRegistration())
                 {
+                    // Restore temporary active states first so the final scene write contains the user's real state.
                     for (var i = _previousActiveStates.Count - 1; i >= 0; i--)
                     {
                         var (go, active) = _previousActiveStates[i];
@@ -2228,45 +2193,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     }
                     _previousActiveStates.Clear();
 
-                    try
-                    {
-                        if (_clone != null) Object.DestroyImmediate(_clone);
-                    }
-                    catch (Exception ex)
-                    {
-                        Utils.LogWarning(LogPrefix, "Failed to destroy temporary avatar clone: " + ex.Message);
-                    }
-                    _clone = null;
-
-                    try
-                    {
-                        if (_tempScene.IsValid())
-                        {
-                            if (_previousActiveScene.IsValid() && _previousActiveScene.isLoaded &&
-                                _previousActiveScene != _tempScene)
-                            {
-                                SceneManager.SetActiveScene(_previousActiveScene);
-                            }
-                            if (_tempScene.isLoaded) EditorSceneManager.CloseScene(_tempScene, true);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Utils.LogWarning(LogPrefix, "Failed to close temporary upload scene: " + ex.Message);
-                    }
-
-                    try
-                    {
-                        if (!string.IsNullOrEmpty(_tempScenePath) &&
-                            AssetDatabase.LoadAssetAtPath<SceneAsset>(_tempScenePath) != null)
-                        {
-                            AssetDatabase.DeleteAsset(_tempScenePath);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Utils.LogWarning(LogPrefix, "Failed to delete temporary upload scene asset: " + ex.Message);
-                    }
+                    SaveTargetSceneIfNeeded();
 
                     if (_openedSceneByUs && _openedScene.IsValid() && _openedScene.isLoaded)
                     {
@@ -2274,12 +2201,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         {
                             if (SceneManager.GetActiveScene() == _openedScene &&
                                 _previousActiveScene.IsValid() && _previousActiveScene.isLoaded &&
-                                _previousActiveScene != _tempScene)
+                                _previousActiveScene != _openedScene)
                             {
                                 SceneManager.SetActiveScene(_previousActiveScene);
                             }
                             if (SceneManager.sceneCount > 1)
+                            {
                                 EditorSceneManager.CloseScene(_openedScene, true);
+                                closedOpenedScene = true;
+                            }
                         }
                         catch (Exception ex)
                         {
@@ -2287,6 +2217,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         }
                     }
                 }
+
+                if (closedOpenedScene) ReleaseMemoryAfterSceneChange();
             }
 
             private static AvatarUploadSettings? ResolveSourceSettings(AvatarUploadRegistryEntry entry)
@@ -2315,14 +2247,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     }
                 }
                 return all[0];
-            }
-
-            private static void EnsureActiveHierarchy(Transform transform)
-            {
-                for (var t = transform; t != null; t = t.parent)
-                {
-                    if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
-                }
             }
 
             private static Scene FindLoadedScene(string scenePath)
@@ -2363,37 +2287,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 return (path ?? string.Empty).Replace('\\', '/');
             }
-
-            private static void EnsureAssetFolder(string folder)
-            {
-                folder = NormalizePath(folder).TrimEnd('/');
-                if (string.IsNullOrEmpty(folder)) return;
-                if (AssetDatabase.IsValidFolder(folder)) return;
-
-                var lastSlash = folder.LastIndexOf('/');
-                if (lastSlash <= 0)
-                {
-                    AssetDatabase.CreateFolder("Assets", folder);
-                    return;
-                }
-
-                var parent = folder.Substring(0, lastSlash);
-                var name = folder.Substring(lastSlash + 1);
-                EnsureAssetFolder(parent);
-                if (!AssetDatabase.IsValidFolder(folder))
-                    AssetDatabase.CreateFolder(parent, name);
-            }
         }
 
         private sealed class SetBlueprintIdEveryFrame : IDisposable
         {
             private readonly PipelineManager? _pipelineManager;
             private readonly string _blueprintId;
+            private readonly Action? _onModified;
 
-            public SetBlueprintIdEveryFrame(PipelineManager pipelineManager, string blueprintId)
+            public SetBlueprintIdEveryFrame(PipelineManager pipelineManager, string blueprintId, Action? onModified = null)
             {
                 _pipelineManager = pipelineManager;
                 _blueprintId = blueprintId ?? "";
+                _onModified = onModified;
                 EditorApplication.update += OnUpdate;
             }
 
@@ -2404,6 +2310,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _pipelineManager.blueprintId = _blueprintId;
                 EditorUtility.SetDirty(_pipelineManager);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(_pipelineManager);
+                try
+                {
+                    var scene = _pipelineManager.gameObject.scene;
+                    if (scene.IsValid()) EditorSceneManager.MarkSceneDirty(scene);
+                }
+                catch (Exception) { }
+                _onModified?.Invoke();
             }
 
             public void Dispose()
