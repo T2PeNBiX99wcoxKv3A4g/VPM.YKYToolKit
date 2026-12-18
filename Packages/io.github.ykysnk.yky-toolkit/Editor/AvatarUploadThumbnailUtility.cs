@@ -530,6 +530,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var postProcessState = new PostProcessState();
             RenderTexture? renderTexture = null;
             Texture2D? captured = null;
+            var previousAllowAsyncCompilation = ShaderUtil.allowAsyncCompilation;
 
             try
             {
@@ -554,6 +555,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
 
                 ApplyPostProcessing(camera, settings.usePostProcessing, postProcessState);
+                // Force synchronous shader compilation for the capture. Activating an inactive avatar or rendering
+                // a material for the first time would otherwise show Unity's cyan "shader still compiling" placeholder.
+                if (previousAllowAsyncCompilation) ShaderUtil.allowAsyncCompilation = false;
                 using (CaptureIsolationScope.Apply(settings, camera, avatarRootOverride, isolateSceneOutsideAvatar))
                 {
                     camera.Render();
@@ -618,6 +622,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
 
                 RestorePostProcessing(postProcessState);
+
+                try
+                {
+                    if (ShaderUtil.allowAsyncCompilation != previousAllowAsyncCompilation)
+                        ShaderUtil.allowAsyncCompilation = previousAllowAsyncCompilation;
+                }
+                catch (Exception exception)
+                {
+                    Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                        $"Could not restore asynchronous shader compilation after capture: {exception.Message}");
+                }
 
                 if (renderTexture != null)
                 {
@@ -690,6 +705,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 DisableNdmfPreview();
 
                 var avatarRoot = avatarRootOverride != null ? avatarRootOverride : ResolveAvatarRoot(settings);
+                if (avatarRoot != null) ActivateAvatarHierarchy(avatarRoot);
                 var whitelist = new HashSet<Transform>();
                 if (settings != null && settings.captureWhitelist != null)
                 {
@@ -847,6 +863,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     if (child != null)
                         ApplyAvatarNode(child, effective, avatarRoot, actions, whitelist, false);
+                }
+            }
+
+            private void ActivateAvatarHierarchy(Transform avatarRoot)
+            {
+                if (avatarRoot == null || avatarRoot.gameObject.activeInHierarchy) return;
+                var chain = new List<GameObject>();
+                var current = avatarRoot;
+                while (current != null)
+                {
+                    if (!current.gameObject.activeSelf) chain.Add(current.gameObject);
+                    current = current.parent;
+                }
+
+                for (var i = chain.Count - 1; i >= 0; i--)
+                {
+                    try
+                    {
+                        if (chain[i] == null || chain[i].activeSelf) continue;
+                        chain[i].SetActive(true);
+                        _activatedObjects.Add(chain[i]);
+                    }
+                    catch (Exception exception)
+                    {
+                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                            $"Could not temporarily activate the avatar for thumbnail capture: {exception.Message}");
+                    }
                 }
             }
 
