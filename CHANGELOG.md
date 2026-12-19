@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.5.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.2..1.5.3) - 2026-12-19
+
+### 🐛 Bug Fixes
+
+- *(upm-installer)* Shorten update button labels - ([2f885f1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2f885f12dd22c07d7caeefa709186ba9eca1b83d))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.5.3 - ([ba63fc7](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ba63fc7a4f70c19a853914decb4917a082dbc470))
+
+### Action
+
+- Update `CHANGELOG.md` - ([34a680a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/34a680af45c0b7f157fab1f3b08e1fdee11afae4))
+
+
 ## [1.5.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.1..1.5.2) - 2026-12-19
 
 ### 🐛 Bug Fixes
