@@ -257,6 +257,39 @@
     flex-shrink: 0;
 }
 
+/* In a narrow host (for example one column of the prefab comparison view) keep the label width and the row
+   buttons from squeezing the numeric inputs. The label and its buttons share the first line, the inputs take the
+   full width on the second. */
+.transform-editor--compact .transform-card .unity-composite-field {
+    flex-direction: column;
+}
+
+.transform-editor--compact .transform-card .unity-composite-field > .unity-base-field__label {
+    width: 100%;
+    height: 18px;
+    min-width: 0;
+    min-height: 18px;
+    padding-right: 88px;
+}
+
+.transform-editor--compact .transform-card .unity-composite-field > .unity-base-field__input {
+    width: 100%;
+    flex-grow: 0;
+}
+
+.transform-editor--compact .transform-card .extra-slot {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    margin: 0;
+    align-self: auto;
+}
+
+.transform-editor--compact .transform-card .link-slot {
+    right: 66px;
+    margin-right: 0;
+}
+
 /* A long number has to give up width instead of squeezing the buttons of the row out of the card: the inputs
    shrink and clip their text, the buttons keep their size. */
 .transform-card .unity-composite-field__input {

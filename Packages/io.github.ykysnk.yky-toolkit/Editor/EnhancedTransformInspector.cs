@@ -23,6 +23,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     [CanEditMultipleObjects]
     public partial class EnhancedTransformInspector : BasicEditor
     {
+        private const float CompactLayoutWidth = 360f;
+        private const float NarrowDefaultLabelWidth = 72f;
+        private const string CompactLayoutClass = "transform-editor--compact";
+
         [SerializeField] private VisualTreeAsset? uxml;
 
         private UnityEditor.Editor? _defaultEditor;
@@ -58,6 +62,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (_defaultEditor != null)
                 DestroyImmediate(_defaultEditor);
+        }
+
+        private static void UpdateCompactLayout(VisualElement tree, float width)
+        {
+            if (float.IsNaN(width) || width <= 0f) return;
+            var compact = width < CompactLayoutWidth;
+            if (compact == tree.ClassListContains(CompactLayoutClass)) return;
+            if (compact)
+                tree.AddToClassList(CompactLayoutClass);
+            else
+                tree.RemoveFromClassList(CompactLayoutClass);
         }
 
         private void RefreshTransformFields()
@@ -115,6 +130,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             tree.RegisterCallback<WheelEvent>(_ => HideSuggestions());
             tree.RegisterCallback<DetachFromPanelEvent>(_ => RemoveSuggestionPopup());
 
+            // Narrow hosts such as the prefab comparison view split the inspector into a column too slim for the
+            // default label column and the row buttons next to the vector inputs. Stack each vector field there.
+            tree.RegisterCallback<GeometryChangedEvent>(evt => UpdateCompactLayout(tree, evt.newRect.width));
+
             var parts = CreateParts(tree, (Transform)target);
 
             BuildDefaultGUI(parts);
@@ -166,7 +185,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             defaultGUI.onGUIHandler = () =>
             {
                 GUI.enabled = !parts.Settings.lockTransform;
-                _defaultEditor?.OnInspectorGUI();
+
+                // Unity's Transform inspector lays its labels out from the global IMGUI label width. Keep the
+                // default labels narrow in a narrow host so its numeric fields do not collapse.
+                var previousLabelWidth = EditorGUIUtility.labelWidth;
+                var width = defaultGUI.resolvedStyle.width;
+                if (float.IsNaN(width) || width <= 0f) width = defaultGUI.layout.width;
+                if (width > 0f && width < CompactLayoutWidth) EditorGUIUtility.labelWidth = NarrowDefaultLabelWidth;
+                try
+                {
+                    _defaultEditor?.OnInspectorGUI();
+                }
+                finally
+                {
+                    EditorGUIUtility.labelWidth = previousLabelWidth;
+                }
             };
         }
     }
