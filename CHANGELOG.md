@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.5.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.1..1.5.2) - 2026-12-19
+
+### 🐛 Bug Fixes
+
+- Adapt transform inspector layout for narrow hosts - ([86639e3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/86639e3795479a61373ba627ca850878dc146dd8))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.5.2 - ([c5ed067](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/c5ed0671fda96213c3821367d824df878877c54d))
+
+### Action
+
+- Update `CHANGELOG.md` - ([a65cb62](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a65cb6218a2cf9b30a22f925a6904830a0f61928))
+
+
 ## [1.5.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.0..1.5.1) - 2026-12-18
 
 ### 🐛 Bug Fixes
