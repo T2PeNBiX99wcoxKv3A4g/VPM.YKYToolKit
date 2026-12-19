@@ -25,13 +25,13 @@ msgid "label.upm_installer_window.remove"
 msgstr "削除"
 
 msgid "label.upm_installer_window.update"
-msgstr "更新"
+msgstr "更新を確認"
 
 msgid "label.upm_installer_window.clear"
 msgstr "クリア"
 
 msgid "label.upm_installer_window.check_and_upgrade"
-msgstr "更新を確認し、すべてのUPMパッケージをアップグレードする"
+msgstr "すべて更新"
 
 msgid "label.upm_installer_package.name"
 msgstr "名前"

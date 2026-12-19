@@ -25,13 +25,13 @@ msgid "label.upm_installer_window.remove"
 msgstr "Remove"
 
 msgid "label.upm_installer_window.update"
-msgstr "Update"
+msgstr "Check Updates"
 
 msgid "label.upm_installer_window.clear"
 msgstr "Clear"
 
 msgid "label.upm_installer_window.check_and_upgrade"
-msgstr "Check update then upgrade all UPM packages"
+msgstr "Update All"
 
 msgid "label.upm_installer_package.name"
 msgstr "Name"

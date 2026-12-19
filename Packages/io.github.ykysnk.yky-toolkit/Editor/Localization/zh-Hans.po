@@ -25,13 +25,13 @@ msgid "label.upm_installer_window.remove"
 msgstr "删除"
 
 msgid "label.upm_installer_window.update"
-msgstr "更新"
+msgstr "检查更新"
 
 msgid "label.upm_installer_window.clear"
 msgstr "清除"
 
 msgid "label.upm_installer_window.check_and_upgrade"
-msgstr "检查更新并升级所有 UPM 包"
+msgstr "全部更新"
 
 msgid "label.upm_installer_package.name"
 msgstr "名称"

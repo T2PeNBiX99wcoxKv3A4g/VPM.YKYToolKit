@@ -46,7 +46,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.upm_installer_window.update
-    translate: Update
+    translate: Check Updates
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -56,7 +56,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.upm_installer_window.check_and_upgrade
-    translate: Check update then upgrade all UPM packages
+    translate: Update All
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

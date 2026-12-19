@@ -46,7 +46,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.upm_installer_window.update
-    translate: "\u66F4\u65B0"
+    translate: "\u68C0\u67E5\u66F4\u65B0"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -56,7 +56,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.upm_installer_window.check_and_upgrade
-    translate: "\u68C0\u67E5\u66F4\u65B0\u5E76\u5347\u7EA7\u6240\u6709 UPM \u5305"
+    translate: "\u5168\u90E8\u66F4\u65B0"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
