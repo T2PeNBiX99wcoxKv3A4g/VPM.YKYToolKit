@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.5.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.3..1.5.4) - 2026-12-20
+
+### 🐛 Bug Fixes
+
+- Resolve nullable warnings - ([fbf43c8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/fbf43c84998a87e7ed45c7bae7775f5ad2283dea))
+
+### 🚜 Refactor
+
+- Split remaining large editor files into partial files - ([dbea311](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/dbea311dec50d8d48c5bd57ac452dc74f93eef11))
+- Split avatar batch upload service into partial files - ([4cdc805](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/4cdc805880b4797df9e820d7e39ec95e54d12841))
+
+### 📚 Documentation
+
+- Credit Continuous Avatar Uploader - ([d8315ea](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/d8315ea9e556c9bfd854147e6ddf1429dce8ef11))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.5.4 - ([57e4f4b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/57e4f4bb575919eb8337c96be020da4d4fe69f1c))
+- Update project manifests and VRC SDK define - ([2a502ff](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2a502ffc9cf8f2267031e56d4ca90db78eaf6838))
+
+### Action
+
+- Update `CHANGELOG.md` - ([ff8f91d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ff8f91da0d210564e09d457b454b767983759164))
+
+
 ## [1.5.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.2..1.5.3) - 2026-12-19
 
 ### 🐛 Bug Fixes
