@@ -29,6 +29,9 @@
     },
     "com.vrchat.avatars": {
       "version": "3.10.7"
+    },
+    "nadena.dev.modular-avatar": {
+      "version": "1.20.1"
     }
   },
   "locked": {
@@ -83,13 +86,13 @@
       "dependencies": {}
     },
     "io.github.ykysnk.localization": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "dependencies": {
         "io.github.ykysnk.utils": ">=0.33.2"
       }
     },
     "io.github.ykysnk.utils": {
-      "version": "1.11.3",
+      "version": "1.11.4",
       "dependencies": {}
     },
     "jp.lilxyzw.liltoon": {
@@ -100,6 +103,16 @@
       "version": "3.10.7",
       "dependencies": {
         "com.vrchat.base": "3.10.7"
+      }
+    },
+    "nadena.dev.ndmf": {
+      "version": "1.15.4",
+      "dependencies": {}
+    },
+    "nadena.dev.modular-avatar": {
+      "version": "1.20.1",
+      "dependencies": {
+        "nadena.dev.ndmf": ">=1.15.0-beta.1 <2.0.0-a"
       }
     }
   }
