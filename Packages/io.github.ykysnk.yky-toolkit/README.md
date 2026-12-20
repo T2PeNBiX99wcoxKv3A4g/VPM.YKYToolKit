@@ -50,6 +50,9 @@ English text and the language picker in the corner switches the rest.
 
 ## Credits
 
+- The avatar batch uploader's VRChat SDK upload flow, upload consent handling and blueprint ID workaround are
+  based on [Continuous Avatar Uploader](https://github.com/anatawa12/ContinuousAvatarUploader) by **anatawa12**
+  (MIT License, Copyright (c) 2023 anatawa12).
 - The VRChat component icons in `Editor/Icons/vrc-component-icons` are CC0 1.0 assets provided by **lilxyzw**
   (lilEditorToolbox). See [Editor/Icons/vrc-component-icons/license.md](Editor/Icons/vrc-component-icons/license.md).
 
