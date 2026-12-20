@@ -51,8 +51,8 @@ namespace io.github.ykysnk.ykyToolkit
         [Tooltip("VRChat author tags. Entries are uploaded as author_tag_<lowercase_with_underscores>.")]
         public List<string> vrchatTags = new();
 
-        public Texture2D thumbnail;
-        public Camera thumbnailCamera;
+        public Texture2D? thumbnail;
+        public Camera? thumbnailCamera;
         public List<GameObject> captureWhitelist = new();
         public bool fillBackground;
         public Color backgroundColor = Color.black;

@@ -87,19 +87,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             fullName = fullName?.Trim();
             if (string.IsNullOrEmpty(fullName)) return null;
-            if (TypeCache.TryGetValue(fullName!, out var cached)) return cached;
+            var key = fullName!;
+            if (TypeCache.TryGetValue(key, out var cached)) return cached;
 
-            var type = Type.GetType(fullName, false);
+            var type = Type.GetType(key, false);
             if (type == null)
             {
                 foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
                 {
-                    type = assembly.GetType(fullName, false);
+                    type = assembly.GetType(key, false);
                     if (type != null) break;
                 }
             }
 
-            TypeCache[fullName] = type;
+            TypeCache[key] = type;
             return type;
         }
     }

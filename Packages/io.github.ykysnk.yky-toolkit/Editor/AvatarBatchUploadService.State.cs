@@ -175,7 +175,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private static void Complete(AvatarBatchUploadStatus status, string message, bool clearPending)
+        private static void Complete(AvatarBatchUploadStatus status, string? message, bool clearPending)
         {
             RefreshVrcPlatformCache();
             var initialActiveScenePath = _state != null ? _state.initialActiveScenePath : null;

@@ -37,13 +37,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static string? GetStyleName(string? id)
         {
             if (string.IsNullOrWhiteSpace(id)) return null;
-            return NameById.TryGetValue(id.Trim(), out var name) ? name : null;
+            var key = id!.Trim();
+            return NameById.TryGetValue(key, out var name) ? name : null;
         }
 
         internal static string? GetStyleId(string? name)
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
-            return IdByName.TryGetValue(name.Trim(), out var id) ? id : null;
+            var key = name!.Trim();
+            return IdByName.TryGetValue(key, out var id) ? id : null;
         }
 
         private static async Task RefreshAsync()
