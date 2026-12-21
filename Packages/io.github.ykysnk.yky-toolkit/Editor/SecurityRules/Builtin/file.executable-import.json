@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "file.executable-import",
+  "category": "File type",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.file_executable_title",
+  "descriptionKey": "label.package_import_security.file_executable_desc",
+  "match": {
+    "extensions": [
+      ".exe",
+      ".scr",
+      ".com",
+      ".msi"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "file.invalid-macho",
+  "category": "Binary",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.file_invalid_macho_title",
+  "descriptionKey": "label.package_import_security.file_invalid_macho_desc",
+  "match": {
+    "extensions": [
+      ".dylib"
+    ],
+    "conditions": [
+      {
+        "type": "hex",
+        "hex": "FEEDFACE",
+        "negate": true
+      },
+      {
+        "type": "hex",
+        "hex": "CFFAEDFE",
+        "negate": true
+      },
+      {
+        "type": "hex",
+        "hex": "CAFEBABE",
+        "negate": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "persistence-command",
+  "category": "Persistence",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.persistence_command.title",
+  "descriptionKey": "label.package_import_security.rule.persistence_command.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "(?:CurrentVersion\\\\+Run(?:Once)?|SpecialFolder\\.Startup|StartupFolder|New-Service|\\bschtasks\\b|\\breg\\s+add\\b|\\bsc\\s+create\\b|\\bWMI\\b.{0,80}\\bEventConsumer\\b)",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cs.anti-security",
+  "category": "Defense evasion",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.cs_anti_security.title",
+  "descriptionKey": "label.package_import_security.rule.cs_anti_security.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:AmsiScanBuffer|amsi\\.dll|DisableAntiSpyware|Windows\\s+Defender|MsMpEng|EventTracing|EtwEventWrite)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

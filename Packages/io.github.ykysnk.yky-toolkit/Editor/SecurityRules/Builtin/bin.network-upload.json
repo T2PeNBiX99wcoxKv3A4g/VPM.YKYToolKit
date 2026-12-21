@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "bin.network-upload",
+  "category": "Network",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.bin_network_upload.title",
+  "descriptionKey": "label.package_import_security.rule.bin_network_upload.desc",
+  "match": {
+    "extensions": [
+      ".dll",
+      ".exe",
+      ".scr",
+      ".com",
+      ".msi",
+      ".pyd",
+      ".so",
+      ".dylib"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "strings",
+        "pattern": "\\b(?:UploadFile|UploadData|UploadString|DownloadString|DownloadData|WebClient|HttpClient)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

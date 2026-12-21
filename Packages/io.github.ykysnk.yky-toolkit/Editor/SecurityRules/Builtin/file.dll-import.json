@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "file.dll-import",
+  "category": "File type",
+  "severity": "High",
+  "titleKey": "label.package_import_security.file_dll_title",
+  "descriptionKey": "label.package_import_security.file_dll_desc",
+  "match": {
+    "extensions": [
+      ".dll"
+    ]
+  }
+}

@@ -2919,3 +2919,129 @@ msgstr "この MESH ファイルに読み取り可能なメッシュデータが
 msgid "label.package_preview.material_texture_unavailable"
 msgstr "インポート前にマテリアルのテクスチャを読み取れませんでした。テクスチャなしのプレビューを表示しています。"
 
+msgid "label.package_import_security.rule.cs_network_listener.title"
+msgstr "ネットワークリスナー"
+
+msgid "label.package_import_security.rule.cs_network_listener.desc"
+msgstr "コードがローカルネットワークリスナーまたは WebSocket エンドポイントを開きます。"
+
+msgid "label.package_import_security.rule.cs_native_export.title"
+msgstr "マネージドコードからのネイティブエクスポート"
+
+msgid "label.package_import_security.rule.cs_native_export.desc"
+msgstr "コードがマネージドメソッドをネイティブエントリポイントとしてエクスポートします（DllExport / UnmanagedCallersOnly）。"
+
+msgid "label.package_import_security.rule.cs_anti_debugging.title"
+msgstr "アンチデバッグチェック"
+
+msgid "label.package_import_security.rule.cs_anti_debugging.desc"
+msgstr "コードがデバッガーがアタッチされているかを確認します。"
+
+msgid "label.package_import_security.rule.script_powershell_download.title"
+msgstr "PowerShell のダウンロードまたはバイパス"
+
+msgid "label.package_import_security.rule.script_powershell_download.desc"
+msgstr "スクリプトに PowerShell のダウンロード、呼び出し、または実行ポリシーのバイパスパターンが含まれています。"
+
+msgid "label.package_import_security.rule.file_git_hook.title"
+msgstr "パッケージ内の Git フック"
+
+msgid "label.package_import_security.rule.file_git_hook.desc"
+msgstr "パッケージに .git/hooks 配下のファイルが含まれています。Git の操作時にコードが実行される可能性があります。"
+
+msgid "label.package_import_security.rule.file_office_macro.title"
+msgstr "マクロ有効 Office 文書が含まれています"
+
+msgid "label.package_import_security.rule.file_office_macro.desc"
+msgstr "パッケージにマクロ有効 Office 文書（.docm、.xlsm、.pptm など）が含まれています。"
+
+msgid "label.package_security_rules.title"
+msgstr "パッケージセキュリティルール"
+
+msgid "label.package_security_rules.summary"
+msgstr "組み込みルール: {0}  •  プロジェクトルール: {1}  •  リモートリンク: {2}"
+
+msgid "label.package_security_rules.builtin_hint"
+msgstr "組み込みルールは常に有効で、ネットワーク接続は必要ありません。"
+
+msgid "label.package_security_rules.remote_title"
+msgstr "リモートルールリンク"
+
+msgid "label.package_security_rules.remote_hint"
+msgstr "リンクはプロジェクトをまたいで保存されます。インストールすると、そのルールはこのプロジェクトにのみダウンロードされます。"
+
+msgid "label.package_security_rules.url_placeholder"
+msgstr "https://example.com/rule.json"
+
+msgid "label.package_security_rules.add_link"
+msgstr "リンクを追加"
+
+msgid "label.package_security_rules.install"
+msgstr "インストール / 更新"
+
+msgid "label.package_security_rules.remove_link"
+msgstr "リンクを削除"
+
+msgid "label.package_security_rules.uninstall"
+msgstr "アンインストール"
+
+msgid "label.package_security_rules.status_installed"
+msgstr "インストール済み"
+
+msgid "label.package_security_rules.status_not_installed"
+msgstr "未インストール"
+
+msgid "label.package_security_rules.status_downloading"
+msgstr "ダウンロード中..."
+
+msgid "label.package_security_rules.project_rules_title"
+msgstr "プロジェクトルール"
+
+msgid "label.package_security_rules.project_rules_hint"
+msgstr "UserSettings/YKYToolkit/SecurityRules 内のすべての JSON ファイルが読み込まれます。リモートダウンロードとして登録されていないファイルは、ローカルルールとして扱われます。"
+
+msgid "label.package_security_rules.open_folder"
+msgstr "ルールフォルダーを開く"
+
+msgid "label.package_security_rules.refresh"
+msgstr "再読み込み"
+
+msgid "label.package_security_rules.origin_builtin"
+msgstr "組み込み"
+
+msgid "label.package_security_rules.origin_network"
+msgstr "ネットワーク"
+
+msgid "label.package_security_rules.origin_local"
+msgstr "ローカル"
+
+msgid "label.package_security_rules.origin_legacy"
+msgstr "旧ローカル"
+
+msgid "label.package_security_rules.status_invalid_url"
+msgstr "有効な http/https URL を入力してください。"
+
+msgid "label.package_security_rules.status_duplicate_url"
+msgstr "このリンクはグローバルリストに既にあります。"
+
+msgid "label.package_security_rules.status_link_added"
+msgstr "リンクを追加しました。"
+
+msgid "label.package_security_rules.status_download_failed"
+msgstr "ダウンロードに失敗しました: {0}"
+
+msgid "label.package_security_rules.status_install_failed"
+msgstr "インストールに失敗しました: {0}"
+
+msgid "label.package_security_rules.status_rule_installed"
+msgstr "ルール「{0}」をインストールしました。"
+
+msgid "label.package_security_rules.status_uninstalled"
+msgstr "ルールをアンインストールしました。"
+
+msgid "label.package_security_rules.status_no_project_rules"
+msgstr "プロジェクトルールはまだインストールされていません。"
+
+msgid "label.package_security_rules.rule_invalid"
+msgstr "無効なルールファイル"
+

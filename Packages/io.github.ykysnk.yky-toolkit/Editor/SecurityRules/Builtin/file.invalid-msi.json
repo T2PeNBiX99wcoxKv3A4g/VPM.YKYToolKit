@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "file.invalid-msi",
+  "category": "Binary",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.file_invalid_msi_title",
+  "descriptionKey": "label.package_import_security.file_invalid_msi_desc",
+  "match": {
+    "extensions": [
+      ".msi"
+    ],
+    "conditions": [
+      {
+        "type": "hex",
+        "hex": "4D5A",
+        "negate": true
+      },
+      {
+        "type": "hex",
+        "hex": "D0CF11E0",
+        "negate": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "file.nested-package",
+  "category": "File type",
+  "severity": "High",
+  "titleKey": "label.package_import_security.file_nested_package_title",
+  "descriptionKey": "label.package_import_security.file_nested_package_desc",
+  "match": {
+    "extensions": [
+      ".unitypackage"
+    ]
+  }
+}

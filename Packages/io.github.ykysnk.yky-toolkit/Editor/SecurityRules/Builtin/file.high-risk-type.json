@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "file.high-risk-type",
+  "category": "File type",
+  "severity": "High",
+  "titleKey": "label.package_import_security.file_high_risk_title",
+  "descriptionKey": "label.package_import_security.file_high_risk_desc",
+  "match": {
+    "extensions": [
+      ".pyd",
+      ".so",
+      ".dylib",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".lnk",
+      ".url",
+      ".reg",
+      ".scf",
+      ".inf",
+      ".jar"
+    ]
+  }
+}

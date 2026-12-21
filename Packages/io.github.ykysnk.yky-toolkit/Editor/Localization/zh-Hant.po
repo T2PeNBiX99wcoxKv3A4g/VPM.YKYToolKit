@@ -2919,3 +2919,129 @@ msgstr "此 MESH 檔案中找不到可讀取的網格資料。"
 msgid "label.package_preview.material_texture_unavailable"
 msgstr "匯入前無法讀取材質貼圖；目前顯示無貼圖預覽。"
 
+msgid "label.package_import_security.rule.cs_network_listener.title"
+msgstr "網路接聽程式"
+
+msgid "label.package_import_security.rule.cs_network_listener.desc"
+msgstr "程式碼會開啟本機網路接聽程式或 WebSocket 端點。"
+
+msgid "label.package_import_security.rule.cs_native_export.title"
+msgstr "從受控程式碼匯出原生方法"
+
+msgid "label.package_import_security.rule.cs_native_export.desc"
+msgstr "程式碼會將受控方法匯出為原生進入點（DllExport / UnmanagedCallersOnly）。"
+
+msgid "label.package_import_security.rule.cs_anti_debugging.title"
+msgstr "反偵錯檢查"
+
+msgid "label.package_import_security.rule.cs_anti_debugging.desc"
+msgstr "程式碼會檢查是否附加了偵錯工具。"
+
+msgid "label.package_import_security.rule.script_powershell_download.title"
+msgstr "PowerShell 下載或略過"
+
+msgid "label.package_import_security.rule.script_powershell_download.desc"
+msgstr "指令碼包含 PowerShell 下載、叫用或執行原則略過模式。"
+
+msgid "label.package_import_security.rule.file_git_hook.title"
+msgstr "套件內含 Git 鉤子"
+
+msgid "label.package_import_security.rule.file_git_hook.desc"
+msgstr "套件在 .git/hooks 下包含檔案，這些檔案可能在 Git 作業時執行程式碼。"
+
+msgid "label.package_import_security.rule.file_office_macro.title"
+msgstr "包含啟用巨集的 Office 文件"
+
+msgid "label.package_import_security.rule.file_office_macro.desc"
+msgstr "套件中包含啟用巨集的 Office 文件（.docm、.xlsm、.pptm 等）。"
+
+msgid "label.package_security_rules.title"
+msgstr "套件安全性規則"
+
+msgid "label.package_security_rules.summary"
+msgstr "內建規則：{0}  •  專案規則：{1}  •  遠端連結：{2}"
+
+msgid "label.package_security_rules.builtin_hint"
+msgstr "內建規則一律啟用，不需要網路連線。"
+
+msgid "label.package_security_rules.remote_title"
+msgstr "遠端規則連結"
+
+msgid "label.package_security_rules.remote_hint"
+msgstr "連結會跨專案儲存。安裝時只會將規則下載到此專案。"
+
+msgid "label.package_security_rules.url_placeholder"
+msgstr "https://example.com/rule.json"
+
+msgid "label.package_security_rules.add_link"
+msgstr "新增連結"
+
+msgid "label.package_security_rules.install"
+msgstr "安裝 / 更新"
+
+msgid "label.package_security_rules.remove_link"
+msgstr "移除連結"
+
+msgid "label.package_security_rules.uninstall"
+msgstr "解除安裝"
+
+msgid "label.package_security_rules.status_installed"
+msgstr "已安裝"
+
+msgid "label.package_security_rules.status_not_installed"
+msgstr "未安裝"
+
+msgid "label.package_security_rules.status_downloading"
+msgstr "正在下載..."
+
+msgid "label.package_security_rules.project_rules_title"
+msgstr "專案規則"
+
+msgid "label.package_security_rules.project_rules_hint"
+msgstr "會載入 UserSettings/YKYToolkit/SecurityRules 中的所有 JSON 檔案。未登錄為遠端下載的檔案會視為本機規則。"
+
+msgid "label.package_security_rules.open_folder"
+msgstr "開啟規則資料夾"
+
+msgid "label.package_security_rules.refresh"
+msgstr "重新整理"
+
+msgid "label.package_security_rules.origin_builtin"
+msgstr "內建"
+
+msgid "label.package_security_rules.origin_network"
+msgstr "網路"
+
+msgid "label.package_security_rules.origin_local"
+msgstr "本機"
+
+msgid "label.package_security_rules.origin_legacy"
+msgstr "舊版本機"
+
+msgid "label.package_security_rules.status_invalid_url"
+msgstr "請輸入有效的 http/https URL。"
+
+msgid "label.package_security_rules.status_duplicate_url"
+msgstr "此連結已在全域清單中。"
+
+msgid "label.package_security_rules.status_link_added"
+msgstr "已新增連結。"
+
+msgid "label.package_security_rules.status_download_failed"
+msgstr "下載失敗：{0}"
+
+msgid "label.package_security_rules.status_install_failed"
+msgstr "安裝失敗：{0}"
+
+msgid "label.package_security_rules.status_rule_installed"
+msgstr "已安裝規則「{0}」。"
+
+msgid "label.package_security_rules.status_uninstalled"
+msgstr "已解除安裝規則。"
+
+msgid "label.package_security_rules.status_no_project_rules"
+msgstr "尚未安裝任何專案規則。"
+
+msgid "label.package_security_rules.rule_invalid"
+msgstr "無效的規則檔案"
+

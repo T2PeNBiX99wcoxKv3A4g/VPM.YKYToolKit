@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cs.base64-decode",
+  "category": "Obfuscation",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.cs_base64_decode.title",
+  "descriptionKey": "label.package_import_security.rule.cs_base64_decode.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\bConvert\\s*\\.\\s*FromBase64String\\b|\\bFromBase64Transform\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

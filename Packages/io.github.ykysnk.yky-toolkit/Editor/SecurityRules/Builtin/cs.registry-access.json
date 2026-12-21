@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cs.registry-access",
+  "category": "Persistence",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.rule.cs_registry_access.title",
+  "descriptionKey": "label.package_import_security.rule.cs_registry_access.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\bMicrosoft\\.Win32\\b|\\bRegistryKey\\b|\\bRegistry\\s*\\.\\s*(?:CurrentUser|LocalMachine|ClassesRoot)\\b|\\bHKEY_(?:CURRENT_USER|LOCAL_MACHINE|CLASSES_ROOT)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

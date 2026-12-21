@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "bin.dynamic-assembly",
+  "category": "Code loading",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.bin_dynamic_assembly.title",
+  "descriptionKey": "label.package_import_security.rule.bin_dynamic_assembly.desc",
+  "match": {
+    "extensions": [
+      ".dll",
+      ".exe",
+      ".scr",
+      ".com",
+      ".msi",
+      ".pyd",
+      ".so",
+      ".dylib"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "strings",
+        "pattern": "\\b(?:Assembly\\.Load(?:File|From)?|FromBase64String|Reflection\\.Emit)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

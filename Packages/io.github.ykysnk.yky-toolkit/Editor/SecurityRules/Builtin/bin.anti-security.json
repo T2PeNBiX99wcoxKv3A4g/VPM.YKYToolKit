@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "bin.anti-security",
+  "category": "Defense evasion",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.bin_anti_security.title",
+  "descriptionKey": "label.package_import_security.rule.bin_anti_security.desc",
+  "match": {
+    "extensions": [
+      ".dll",
+      ".exe",
+      ".scr",
+      ".com",
+      ".msi",
+      ".pyd",
+      ".so",
+      ".dylib"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "strings",
+        "pattern": "\\b(?:AmsiScanBuffer|amsi\\.dll|DisableAntiSpyware|MsMpEng)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

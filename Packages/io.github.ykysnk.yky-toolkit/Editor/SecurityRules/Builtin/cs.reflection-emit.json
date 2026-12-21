@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "cs.reflection-emit",
+  "category": "Code loading",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.cs_reflection_emit.title",
+  "descriptionKey": "label.package_import_security.rule.cs_reflection_emit.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\bReflection\\.Emit\\b|\\bCSharpCodeProvider\\b|\\bCodeDomProvider\\b|\\bMicrosoft\\.CodeAnalysis\\.CSharp\\b|\\bCSharpCompilation\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

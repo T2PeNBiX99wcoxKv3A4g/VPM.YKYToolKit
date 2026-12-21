@@ -4904,5 +4904,215 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_listener.title
+    translate: "Network listener"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_listener.desc
+    translate: "Code opens a local network listener or WebSocket endpoint."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_native_export.title
+    translate: "Native export from managed code"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_native_export.desc
+    translate: "Code exports a managed method as a native entry point (DllExport / UnmanagedCallersOnly)."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_anti_debugging.title
+    translate: "Anti-debugging check"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_anti_debugging.desc
+    translate: "Code checks for an attached debugger."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_powershell_download.title
+    translate: "PowerShell download or bypass"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_powershell_download.desc
+    translate: "Script contains PowerShell download, invocation or execution-policy bypass patterns."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.file_git_hook.title
+    translate: "Git hook inside package"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.file_git_hook.desc
+    translate: "The package contains files under .git/hooks, which can run code on git operations."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.file_office_macro.title
+    translate: "Macro-enabled Office document included"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.file_office_macro.desc
+    translate: "The package contains a macro-enabled Office document (.docm, .xlsm, .pptm, etc.)."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.title
+    translate: "Package Security Rules"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.summary
+    translate: "Built-in rules: {0}  \u2022  Project rules: {1}  \u2022  Remote links: {2}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.builtin_hint
+    translate: "Built-in rules are always active and do not require a network connection."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.remote_title
+    translate: "Remote Rule Links"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.remote_hint
+    translate: "Links are saved across projects. Installing downloads the rule into this project only."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.url_placeholder
+    translate: "https://example.com/rule.json"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.add_link
+    translate: "Add Link"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.install
+    translate: "Install / Update"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.remove_link
+    translate: "Remove Link"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.uninstall
+    translate: "Uninstall"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_installed
+    translate: "Installed"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_not_installed
+    translate: "Not installed"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_downloading
+    translate: "Downloading..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.project_rules_title
+    translate: "Project Rules"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.project_rules_hint
+    translate: "All JSON files in UserSettings/YKYToolkit/SecurityRules are loaded. Files not registered as remote downloads are treated as local rules."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.open_folder
+    translate: "Open Rules Folder"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.refresh
+    translate: "Refresh"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.origin_builtin
+    translate: "Built-in"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.origin_network
+    translate: "Network"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.origin_local
+    translate: "Local"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.origin_legacy
+    translate: "Legacy local"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_invalid_url
+    translate: "Enter a valid http/https URL."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_duplicate_url
+    translate: "This link is already in the global list."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_link_added
+    translate: "Link added."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_download_failed
+    translate: "Download failed: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_install_failed
+    translate: "Install failed: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_rule_installed
+    translate: "Installed rule '{0}'."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_uninstalled
+    translate: "Uninstalled rule."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_no_project_rules
+    translate: "No project rules installed yet."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.rule_invalid
+    translate: "Invalid rule file"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 6e72198484143e7449ee76937982b4cc, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 220dc13c173d4294c93efe037715c538, type: 3}

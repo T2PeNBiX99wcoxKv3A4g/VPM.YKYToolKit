@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "file.invalid-pe",
+  "category": "Binary",
+  "severity": "High",
+  "titleKey": "label.package_import_security.file_invalid_pe_title",
+  "descriptionKey": "label.package_import_security.file_invalid_pe_desc",
+  "match": {
+    "extensions": [
+      ".dll",
+      ".exe",
+      ".scr",
+      ".com"
+    ],
+    "conditions": [
+      {
+        "type": "hex",
+        "hex": "4D5A",
+        "negate": true
+      }
+    ]
+  }
+}

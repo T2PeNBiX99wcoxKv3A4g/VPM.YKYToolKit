@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "file.invalid-elf",
+  "category": "Binary",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.file_invalid_elf_title",
+  "descriptionKey": "label.package_import_security.file_invalid_elf_desc",
+  "match": {
+    "extensions": [
+      ".so"
+    ],
+    "conditions": [
+      {
+        "type": "hex",
+        "hex": "7F454C46",
+        "negate": true
+      }
+    ]
+  }
+}

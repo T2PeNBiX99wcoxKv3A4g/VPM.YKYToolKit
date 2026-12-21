@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "file.git-hook",
+  "category": "File path",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.file_git_hook.title",
+  "descriptionKey": "label.package_import_security.rule.file_git_hook.desc",
+  "match": {
+    "pathRegex": "(?i)(?:^|/)\\.git/hooks/"
+  }
+}

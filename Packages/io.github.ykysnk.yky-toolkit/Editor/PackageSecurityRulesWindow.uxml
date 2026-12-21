@@ -1,0 +1,45 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/PackageSecurityRulesWindow.uss?fileID=7433441132597879392&amp;guid=bd56957e8a483ef1014e4953ed06c6de&amp;type=3#PackageSecurityRulesWindow"/>
+    <ui:VisualElement class="root yky-security-rules">
+        <ui:VisualElement class="yky-security-rules__header">
+            <ui:Label text="label.package_security_rules.title" class="yky-security-rules__title"/>
+            <ui:Label name="summaryLabel" class="yky-security-rules__summary"/>
+            <ui:Label text="label.package_security_rules.builtin_hint" class="yky-hint"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card yky-security-rules__card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:Label text="label.package_security_rules.remote_title" class="yky-section"/>
+                <ui:VisualElement class="yky-spacer"/>
+            </ui:VisualElement>
+            <ui:Label text="label.package_security_rules.remote_hint" class="yky-hint"/>
+            <ui:VisualElement class="yky-security-rules__add-row">
+                <ui:TextField name="urlField" class="yky-security-rules__url-field"/>
+                <ui:Button name="addButton" text="label.package_security_rules.add_link"
+                           class="yky-button--primary yky-security-rules__add-button"/>
+            </ui:VisualElement>
+            <ui:Label name="remoteStatusLabel" class="yky-security-rules__status" style="display: none;"/>
+            <ui:ScrollView name="remoteList" class="yky-security-rules__list"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card yky-security-rules__card">
+            <ui:VisualElement class="yky-card__title">
+                <ui:Label text="label.package_security_rules.project_rules_title" class="yky-section"/>
+                <ui:VisualElement class="yky-spacer"/>
+            </ui:VisualElement>
+            <ui:Label text="label.package_security_rules.project_rules_hint" class="yky-hint"/>
+            <ui:VisualElement class="yky-security-rules__toolbar">
+                <ui:Button name="openFolderButton" text="label.package_security_rules.open_folder"
+                           class="yky-button--small yky-security-rules__toolbar-button"/>
+                <ui:Button name="refreshButton" text="label.package_security_rules.refresh"
+                           class="yky-button--small yky-security-rules__toolbar-button"/>
+                <ui:VisualElement class="yky-spacer"/>
+            </ui:VisualElement>
+            <ui:Label name="projectStatusLabel" class="yky-security-rules__status" style="display: none;"/>
+            <ui:Label name="emptyProjectLabel" text="label.package_security_rules.status_no_project_rules"
+                      class="yky-list-empty"/>
+            <ui:ScrollView name="projectList" class="yky-security-rules__list"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "shell-tool",
+  "category": "Execution",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.shell_tool.title",
+  "descriptionKey": "label.package_import_security.rule.shell_tool.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:powershell(?:\\.exe)?|pwsh(?:\\.exe)?|cmd\\.exe|/bin/(?:ba)?sh|osascript|wscript|cscript|mshta(?:\\.exe)?|certutil(?:\\.exe)?|bitsadmin(?:\\.exe)?|rundll32(?:\\.exe)?|regsvr32(?:\\.exe)?)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

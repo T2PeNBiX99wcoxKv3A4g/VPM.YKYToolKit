@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "bin.persistence",
+  "category": "Persistence",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.bin_persistence.title",
+  "descriptionKey": "label.package_import_security.rule.bin_persistence.desc",
+  "match": {
+    "extensions": [
+      ".dll",
+      ".exe",
+      ".scr",
+      ".com",
+      ".msi",
+      ".pyd",
+      ".so",
+      ".dylib"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "strings",
+        "pattern": "(?:CurrentVersion\\\\+Run(?:Once)?|\\bschtasks\\b|\\breg\\s+add\\b|\\.StartUp\\b)",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

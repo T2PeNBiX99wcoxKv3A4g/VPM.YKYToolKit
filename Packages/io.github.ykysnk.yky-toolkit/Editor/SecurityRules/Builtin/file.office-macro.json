@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "file.office-macro",
+  "category": "File type",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.file_office_macro.title",
+  "descriptionKey": "label.package_import_security.rule.file_office_macro.desc",
+  "match": {
+    "extensions": [
+      ".docm",
+      ".xlsm",
+      ".pptm",
+      ".dotm",
+      ".xltm",
+      ".potm"
+    ]
+  }
+}

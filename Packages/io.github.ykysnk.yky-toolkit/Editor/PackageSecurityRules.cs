@@ -2,7 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
@@ -16,97 +21,135 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         Critical = 3
     }
 
-    internal sealed class PackageSecurityRule
+    internal enum PackageSecurityRuleOrigin
     {
-        internal PackageSecurityRule(string id, string category, string title, string description,
-            PackageSecuritySeverity severity, Regex regex, params string[] extensions)
+        Builtin = 0,
+        Network = 1,
+        Local = 2,
+        Legacy = 3
+    }
+
+    internal sealed class PackageProjectRuleStatus
+    {
+        internal string FileName = string.Empty;
+        internal string RuleId = string.Empty;
+        internal string Category = string.Empty;
+        internal string Title = string.Empty;
+        internal string SourceUrl = string.Empty;
+        internal PackageSecuritySeverity Severity;
+        internal PackageSecurityRuleOrigin Origin;
+        internal string Error = string.Empty;
+    }
+
+    internal sealed class PackageRuleContentCondition
+    {
+        internal string Type = "regex"; // regex | hex
+        internal string Scope = "text"; // text | strings (hex uses bytes)
+        internal string Pattern = string.Empty;
+        internal Regex? Regex;
+        internal string Hex = string.Empty;
+        internal byte[] Bytes = Array.Empty<byte>();
+        internal int Offset;
+        internal bool Anywhere;
+        internal bool Negate;
+        internal bool StripComments;
+        internal bool WholeText;
+
+        internal bool IsHex => string.Equals(Type, "hex", StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal sealed class PackageRuleMatch
+    {
+        internal string[] Extensions = Array.Empty<string>();
+        internal string[] NotExtensions = Array.Empty<string>();
+        internal Regex? PathRegex;
+        internal Regex? FileNameRegex;
+        internal long MinBytes;
+        internal long MaxBytes;
+        internal readonly List<PackageRuleContentCondition> Conditions = new();
+
+        internal bool HasContentConditions => Conditions.Count > 0;
+
+        internal bool MatchesMetadata(string path, string fileName, string extension, int? assetLength)
         {
-            Id = id;
-            Category = category;
-            Title = title;
-            Description = description;
-            Severity = severity;
-            Regex = regex;
-            Extensions = extensions ?? Array.Empty<string>();
+            if (Extensions.Length > 0 && !ContainsExtension(Extensions, extension)) return false;
+            if (NotExtensions.Length > 0 && ContainsExtension(NotExtensions, extension)) return false;
+            if (PathRegex != null)
+            {
+                try
+                {
+                    if (!PathRegex.IsMatch(path)) return false;
+                }
+                catch (RegexMatchTimeoutException)
+                {
+                    return false;
+                }
+            }
+            if (FileNameRegex != null)
+            {
+                try
+                {
+                    if (!FileNameRegex.IsMatch(fileName)) return false;
+                }
+                catch (RegexMatchTimeoutException)
+                {
+                    return false;
+                }
+            }
+            if (assetLength.HasValue)
+            {
+                var length = assetLength.Value;
+                if (MinBytes > 0 && length < MinBytes) return false;
+                if (MaxBytes > 0 && length > MaxBytes) return false;
+            }
+            return true;
         }
 
-        internal string Id { get; }
-        internal string Category { get; }
-        internal string Title { get; }
-        internal string Description { get; }
-        internal PackageSecuritySeverity Severity { get; }
-        internal Regex Regex { get; }
-        internal string[] Extensions { get; }
-
-        internal bool AppliesTo(string extension)
+        private static bool ContainsExtension(string[] extensions, string extension)
         {
-            if (Extensions.Length == 0) return true;
-            foreach (var item in Extensions)
-                if (string.Equals(item, extension, StringComparison.OrdinalIgnoreCase))
+            if (extensions.Length == 0) return true;
+            if (string.IsNullOrEmpty(extension)) return extensions.Contains("*");
+            foreach (var item in extensions)
+                if (item == "*" || string.Equals(item, extension, StringComparison.OrdinalIgnoreCase))
                     return true;
             return false;
         }
     }
 
+    internal sealed class PackageSecurityRule
+    {
+        internal string Id = string.Empty;
+        internal string Category = "Custom";
+        internal string Title = string.Empty;
+        internal string Description = string.Empty;
+        internal string SourcePath = string.Empty;
+        internal string SourceUrl = string.Empty;
+        internal PackageSecuritySeverity Severity = PackageSecuritySeverity.Warning;
+        internal PackageSecurityRuleOrigin Origin = PackageSecurityRuleOrigin.Local;
+        internal PackageRuleMatch Match = new();
+        internal bool Disabled;
+
+        internal bool AppliesTo(string extension) =>
+            Match.MatchesMetadata(string.Empty, string.Empty, extension, null);
+    }
+
     /// <summary>
-    ///     Built-in detection rules for imported packages, plus optional user rules from
-    ///     <c>UserSettings/YKYToolkit/PackageSecurityRules.json</c>. Rules are plain regular expressions so new indicators
-    ///     can be added without recompiling the toolkit.
+    ///     JSON rule schema v1. One rule per JSON file. Built-in rules are bundled as individual JSON files under
+    ///     Editor/SecurityRules/Builtin; project rules live under UserSettings/YKYToolkit/SecurityRules and may be
+    ///     local or downloaded from globally remembered URLs.
     /// </summary>
     internal static class PackageSecurityRules
     {
-        private const string CustomRulesRelativePath = "UserSettings/YKYToolkit/PackageSecurityRules.json";
-        private static readonly TimeSpan MatchTimeout = TimeSpan.FromMilliseconds(250);
-
-        private static readonly string[] CSharp = { ".cs", ".csx" };
-        private static readonly string[] Scripts =
-        {
-            ".cs", ".csx", ".ps1", ".psm1", ".psd1", ".bat", ".cmd", ".vbs", ".vbe", ".wsf", ".wsh",
-            ".hta", ".js", ".jse", ".sh", ".bash", ".zsh", ".command", ".applescript", ".py", ".boo"
-        };
-
-        private static readonly string[] Binary =
-        {
-            ".dll", ".exe", ".scr", ".com", ".msi", ".pyd", ".so", ".dylib"
-        };
-
-        private static readonly string[] HighRiskExtensions =
-        {
-            ".dll", ".pyd", ".so", ".dylib", ".ps1", ".psm1", ".psd1", ".bat", ".cmd", ".vbs", ".vbe",
-            ".wsf", ".wsh", ".hta", ".js", ".jse", ".sh", ".bash", ".zsh", ".command", ".applescript",
-            ".py", ".lnk", ".url", ".reg", ".scf", ".inf", ".jar", ".unitypackage"
-        };
-
-        private static readonly string[] CriticalExtensions = { ".exe", ".scr", ".com", ".msi" };
-
-        private static readonly Lazy<List<PackageSecurityRule>> DefaultTextRules = new(BuildTextRules);
-        private static readonly Lazy<List<PackageSecurityRule>> DefaultBinaryRules = new(BuildBinaryRules);
-
-        internal static IReadOnlyList<PackageSecurityRule> GetTextRules(string? projectRoot = null)
-        {
-            var rules = new List<PackageSecurityRule>(DefaultTextRules.Value);
-            rules.AddRange(LoadCustomRules(projectRoot, false));
-            return rules;
-        }
-
-        internal static IReadOnlyList<PackageSecurityRule> GetBinaryRules(string? projectRoot = null)
-        {
-            var rules = new List<PackageSecurityRule>(DefaultBinaryRules.Value);
-            rules.AddRange(LoadCustomRules(projectRoot, true));
-            return rules;
-        }
-
-        internal static bool IsTextScript(string extension) =>
-            ContainsIgnoreCase(Scripts, extension);
-
-        internal static bool IsBinaryToInspect(string extension) =>
-            ContainsIgnoreCase(Binary, extension);
-
-        internal static bool IsHighRiskExtension(string extension) =>
-            ContainsIgnoreCase(HighRiskExtensions, extension);
-
-        internal static bool IsCriticalExtension(string extension) =>
-            ContainsIgnoreCase(CriticalExtensions, extension);
+        private const int SupportedSchemaVersion = 1;
+        private const int MaxRuleFileBytes = 1024 * 1024;
+        private const string ProjectRulesRelativeDirectory = "UserSettings/YKYToolkit/SecurityRules";
+        private const string InstalledRulesRelativePath = "UserSettings/YKYToolkit/PackageSecurityRules.installed.json";
+        private const string LegacyRulesRelativePath = "UserSettings/YKYToolkit/PackageSecurityRules.json";
+        private const string RemoteUrlsPrefKey = "YKYToolkit/PackageSecurityRules/RemoteUrls";
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
+        private static readonly object BuiltinLock = new();
+        private static IReadOnlyList<PackageSecurityRule>? _builtinRules;
+        private static string _builtinDirectory = string.Empty;
 
         internal static string SeverityLabel(PackageSecuritySeverity severity) => severity switch
         {
@@ -116,234 +159,623 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _ => "label.package_import_security.severity_info"
         };
 
-        private const string CustomRulesTemplate =
-            "{\n" +
-            "  \"rules\": [\n" +
-            "    {\n" +
-            "      \"id\": \"custom.example\",\n" +
-            "      \"category\": \"Custom\",\n" +
-            "      \"title\": \"Example rule\",\n" +
-            "      \"description\": \"Example custom regex rule; replace or add your own.\",\n" +
-            "      \"severity\": \"Warning\",\n" +
-            "      \"pattern\": \"ExampleDangerousApi\",\n" +
-            "      \"extensions\": [\".cs\"],\n" +
-            "      \"ignoreCase\": true\n" +
-            "    }\n" +
-            "  ]\n" +
-            "}\n";
+        // ---------- public loading API ----------
 
-        [MenuItem("Tools/YKYToolkit/Package Security Rules")]
-        private static void OpenCustomRulesFile()
+        internal static void Prepare(string? projectRoot = null)
+        {
+            GetBuiltinRules(projectRoot);
+        }
+
+        internal static IReadOnlyList<PackageSecurityRule> GetRules(string? projectRoot = null)
+        {
+            var rules = GetBuiltinRules(projectRoot);
+            var effective = new Dictionary<string, PackageSecurityRule>(StringComparer.OrdinalIgnoreCase);
+            foreach (var rule in rules)
+                if (!rule.Disabled) effective[rule.Id] = rule;
+
+            foreach (var rule in LoadProjectRules(projectRoot, null))
+                if (!rule.Disabled) effective[rule.Id] = rule;
+            return effective.Values.ToList();
+        }
+
+        internal static int GetBuiltinRuleCount() => GetBuiltinRules(null).Count;
+
+        internal static IReadOnlyList<PackageProjectRuleStatus> GetProjectRuleStatuses(string? projectRoot = null)
+        {
+            var statuses = new List<PackageProjectRuleStatus>();
+            LoadProjectRules(projectRoot, statuses);
+            return statuses;
+        }
+
+        // ---------- remote URL registry (global across projects) ----------
+
+        [Serializable]
+        private sealed class RemoteUrlFile
+        {
+            public string[] urls = Array.Empty<string>();
+        }
+
+        internal static IReadOnlyList<string> GetRemoteUrls()
         {
             try
             {
-                var root = Path.GetDirectoryName(Application.dataPath) ?? string.Empty;
-                var path = Path.Combine(root, CustomRulesRelativePath);
-                var directory = Path.GetDirectoryName(path);
-                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-                if (!File.Exists(path)) File.WriteAllText(path, CustomRulesTemplate, new System.Text.UTF8Encoding(false));
-                EditorUtility.RevealInFinder(path);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning($"Could not open the package security rules file: {exception.Message}");
-            }
-        }
-
-        private static bool ContainsIgnoreCase(string[] values, string extension)
-        {
-            if (string.IsNullOrEmpty(extension)) return false;
-            foreach (var value in values)
-                if (string.Equals(value, extension, StringComparison.OrdinalIgnoreCase))
-                    return true;
-            return false;
-        }
-
-        private static List<PackageSecurityRule> BuildTextRules()
-        {
-            return new List<PackageSecurityRule>
-            {
-                Rule("cs.process-launch", "Execution", "label.package_import_security.rule.cs_process_launch.title",
-                    "label.package_import_security.rule.cs_process_launch.desc",
-                    PackageSecuritySeverity.High,
-                    @"\b(?:Process\s*\.\s*Start\s*\(|ProcessStartInfo\b|new\s+Process\s*\()", CSharp),
-                Rule("shell-tool", "Execution", "label.package_import_security.rule.shell_tool.title",
-                    "label.package_import_security.rule.shell_tool.desc",
-                    PackageSecuritySeverity.Critical,
-                    @"\b(?:powershell(?:\.exe)?|pwsh(?:\.exe)?|cmd\.exe|/bin/(?:ba)?sh|osascript|wscript|cscript|mshta(?:\.exe)?|certutil(?:\.exe)?|bitsadmin(?:\.exe)?|rundll32(?:\.exe)?|regsvr32(?:\.exe)?)\b",
-                    Scripts),
-                Rule("cs.dynamic-assembly-load", "Code loading", "label.package_import_security.rule.cs_dynamic_assembly_load.title",
-                    "label.package_import_security.rule.cs_dynamic_assembly_load.desc",
-                    PackageSecuritySeverity.Critical,
-                    @"\bAssembly\s*\.\s*(?:Load|LoadFile|LoadFrom|UnsafeLoadFrom)\b|\bAppDomain\s*\.\s*CurrentDomain\s*\.\s*Load\b|\bAssemblyLoadContext\b",
-                    CSharp),
-                Rule("cs.reflection-emit", "Code loading", "label.package_import_security.rule.cs_reflection_emit.title",
-                    "label.package_import_security.rule.cs_reflection_emit.desc",
-                    PackageSecuritySeverity.High,
-                    @"\bReflection\.Emit\b|\bCSharpCodeProvider\b|\bCodeDomProvider\b|\bMicrosoft\.CodeAnalysis\.CSharp\b|\bCSharpCompilation\b",
-                    CSharp),
-                Rule("cs.native-import", "Native code", "label.package_import_security.rule.cs_native_import.title",
-                    "label.package_import_security.rule.cs_native_import.desc",
-                    PackageSecuritySeverity.Warning,
-                    @"\bDllImport\s*\(", CSharp),
-                Rule("cs.dangerous-native-api", "Native code", "label.package_import_security.rule.cs_dangerous_native_api.title",
-                    "label.package_import_security.rule.cs_dangerous_native_api.desc",
-                    PackageSecuritySeverity.Critical,
-                    @"\b(?:CreateProcess|ShellExecute|WinExec|LoadLibrary|GetProcAddress|VirtualAlloc|VirtualProtect|WriteProcessMemory|CreateRemoteThread|OpenProcess|SetWindowsHookEx|GetAsyncKeyState|keybd_event|SendInput|NtCreateThreadEx|RtlCreateUserThread)\b",
-                    Scripts),
-                Rule("persistence-command", "Persistence", "label.package_import_security.rule.persistence_command.title",
-                    "label.package_import_security.rule.persistence_command.desc",
-                    PackageSecuritySeverity.High,
-                    @"(?:CurrentVersion\\+Run(?:Once)?|SpecialFolder\.Startup|StartupFolder|New-Service|\bschtasks\b|\breg\s+add\b|\bsc\s+create\b|\bWMI\b.{0,80}\bEventConsumer\b)",
-                    Scripts),
-                Rule("cs.registry-access", "Persistence", "label.package_import_security.rule.cs_registry_access.title",
-                    "label.package_import_security.rule.cs_registry_access.desc",
-                    PackageSecuritySeverity.Warning,
-                    @"\bMicrosoft\.Win32\b|\bRegistryKey\b|\bRegistry\s*\.\s*(?:CurrentUser|LocalMachine|ClassesRoot)\b|\bHKEY_(?:CURRENT_USER|LOCAL_MACHINE|CLASSES_ROOT)\b",
-                    Scripts),
-                Rule("cs.base64-decode", "Obfuscation", "label.package_import_security.rule.cs_base64_decode.title",
-                    "label.package_import_security.rule.cs_base64_decode.desc",
-                    PackageSecuritySeverity.High,
-                    @"\bConvert\s*\.\s*FromBase64String\b|\bFromBase64Transform\b",
-                    Scripts),
-                Rule("cs.obfuscated-bytes", "Obfuscation", "label.package_import_security.rule.cs_obfuscated_bytes.title",
-                    "label.package_import_security.rule.cs_obfuscated_bytes.desc",
-                    PackageSecuritySeverity.High,
-                    @"(?:\\x[0-9a-fA-F]{2}){12,}|(?:0x[0-9a-fA-F]{2}\s*,\s*){20,}",
-                    CSharp),
-                Rule("cs.network-client", "Network", "label.package_import_security.rule.cs_network_client.title",
-                    "label.package_import_security.rule.cs_network_client.desc",
-                    PackageSecuritySeverity.Warning,
-                    @"\b(?:HttpClient|WebClient|WebRequest|HttpWebRequest|TcpClient|UdpClient|Socket)\b|\bUnityWebRequest\b",
-                    Scripts),
-                Rule("cs.network-upload", "Network", "label.package_import_security.rule.cs_network_upload.title",
-                    "label.package_import_security.rule.cs_network_upload.desc",
-                    PackageSecuritySeverity.High,
-                    @"\b(?:UploadFile|UploadData|UploadString|UploadValues|PutAsync|PostAsync|SendAsync|DownloadString|DownloadData|DownloadFile)\b",
-                    Scripts),
-                Rule("cs.credential-access", "Credentials", "label.package_import_security.rule.cs_credential_access.title",
-                    "label.package_import_security.rule.cs_credential_access.desc",
-                    PackageSecuritySeverity.High,
-                    @"(?:Login Data|Local State|leveldb|AuthCookie|id_rsa|wallet\.dat|Cookies\b|ProtectedData\b|Discord.{0,30}(?:token|Token)|(?:TOKEN|SECRET|PASSWORD|API[_-]?KEY)\b.{0,40}Environment\.GetEnvironmentVariable|Environment\.GetEnvironmentVariable.{0,40}(?:TOKEN|SECRET|PASSWORD|API[_-]?KEY))",
-                    Scripts),
-                Rule("cs.anti-security", "Defense evasion", "label.package_import_security.rule.cs_anti_security.title",
-                    "label.package_import_security.rule.cs_anti_security.desc",
-                    PackageSecuritySeverity.Critical,
-                    @"\b(?:AmsiScanBuffer|amsi\.dll|DisableAntiSpyware|Windows\s+Defender|MsMpEng|EventTracing|EtwEventWrite)\b",
-                    Scripts),
-                Rule("cs.editor-auto-run", "Auto execution", "label.package_import_security.rule.cs_editor_auto_run.title",
-                    "label.package_import_security.rule.cs_editor_auto_run.desc",
-                    PackageSecuritySeverity.Warning,
-                    @"\[\s*(?:InitializeOnLoad|InitializeOnLoadMethod|DidReloadScripts|InitializeOnEnterPlayMode)\b",
-                    CSharp),
-                Rule("cs.long-base64-string", "Obfuscation", "label.package_import_security.rule.cs_long_base64_string.title",
-                    "label.package_import_security.rule.cs_long_base64_string.desc",
-                    PackageSecuritySeverity.Warning,
-                    @"[A-Za-z0-9+/]{120,}={0,2}",
-                    Scripts)
-            };
-        }
-
-        private static List<PackageSecurityRule> BuildBinaryRules()
-        {
-            return new List<PackageSecurityRule>
-            {
-                Rule("bin.shell-tool", "Execution", "label.package_import_security.rule.bin_shell_tool.title",
-                    "label.package_import_security.rule.bin_shell_tool.desc",
-                    PackageSecuritySeverity.Critical,
-                    @"(?i)\b(?:powershell(?:\.exe)?|pwsh(?:\.exe)?|cmd\.exe|/bin/(?:ba)?sh|osascript|mshta|certutil|bitsadmin|rundll32|regsvr32)\b"),
-                Rule("bin.dangerous-native-api", "Native code", "label.package_import_security.rule.bin_dangerous_native_api.title",
-                    "label.package_import_security.rule.bin_dangerous_native_api.desc",
-                    PackageSecuritySeverity.Critical,
-                    @"(?i)\b(?:WriteProcessMemory|CreateRemoteThread|VirtualAllocEx|LoadLibraryA|LoadLibraryW|GetProcAddress|SetWindowsHookEx|GetAsyncKeyState|NtCreateThreadEx|RtlCreateUserThread)\b"),
-                Rule("bin.anti-security", "Defense evasion", "label.package_import_security.rule.bin_anti_security.title",
-                    "label.package_import_security.rule.bin_anti_security.desc",
-                    PackageSecuritySeverity.Critical,
-                    @"(?i)\b(?:AmsiScanBuffer|amsi\.dll|DisableAntiSpyware|MsMpEng)\b"),
-                Rule("bin.persistence", "Persistence", "label.package_import_security.rule.bin_persistence.title",
-                    "label.package_import_security.rule.bin_persistence.desc",
-                    PackageSecuritySeverity.High,
-                    @"(?i)(?:CurrentVersion\\+Run(?:Once)?|\bschtasks\b|\breg\s+add\b|\.StartUp\b)"),
-                Rule("bin.dynamic-assembly", "Code loading", "label.package_import_security.rule.bin_dynamic_assembly.title",
-                    "label.package_import_security.rule.bin_dynamic_assembly.desc",
-                    PackageSecuritySeverity.High,
-                    @"(?i)\b(?:Assembly\.Load(?:File|From)?|FromBase64String|Reflection\.Emit)\b"),
-                Rule("bin.network-upload", "Network", "label.package_import_security.rule.bin_network_upload.title",
-                    "label.package_import_security.rule.bin_network_upload.desc",
-                    PackageSecuritySeverity.High,
-                    @"(?i)\b(?:UploadFile|UploadData|UploadString|DownloadString|DownloadData|WebClient|HttpClient)\b")
-            };
-        }
-
-        private static PackageSecurityRule Rule(string id, string category, string title, string description,
-            PackageSecuritySeverity severity, string pattern, params string[] extensions)
-        {
-            var options = RegexOptions.CultureInvariant;
-            if (!pattern.StartsWith("(?i)", StringComparison.Ordinal)) options |= RegexOptions.IgnoreCase;
-            return new PackageSecurityRule(id, category, title, description, severity,
-                new Regex(pattern, options, MatchTimeout), extensions);
-        }
-
-        private static List<PackageSecurityRule> LoadCustomRules(string? projectRoot, bool binary)
-        {
-            var result = new List<PackageSecurityRule>();
-            try
-            {
-                var root = !string.IsNullOrEmpty(projectRoot)
-                    ? projectRoot!
-                    : Path.GetDirectoryName(Application.dataPath) ?? string.Empty;
-                if (string.IsNullOrEmpty(root)) return result;
-                var path = Path.Combine(root, CustomRulesRelativePath);
-                if (!File.Exists(path)) return result;
-
-                var file = JsonUtility.FromJson<CustomRuleFile>(File.ReadAllText(path));
-                if (file?.rules == null) return result;
-                foreach (var custom in file.rules)
+                var raw = EditorPrefs.GetString(RemoteUrlsPrefKey, string.Empty);
+                if (string.IsNullOrWhiteSpace(raw)) return Array.Empty<string>();
+                var file = JsonUtility.FromJson<RemoteUrlFile>(raw);
+                if (file?.urls == null) return Array.Empty<string>();
+                var result = new List<string>();
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var url in file.urls)
                 {
-                    if (custom == null || string.IsNullOrWhiteSpace(custom.pattern)) continue;
-                    var severity = Enum.TryParse<PackageSecuritySeverity>(custom.severity, true, out var parsed)
-                        ? parsed
-                        : PackageSecuritySeverity.Warning;
-                    var options = RegexOptions.CultureInvariant;
-                    if (custom.ignoreCase) options |= RegexOptions.IgnoreCase;
-                    try
-                    {
-                        var rule = new PackageSecurityRule(
-                            string.IsNullOrWhiteSpace(custom.id) ? "custom.rule" : custom.id,
-                            string.IsNullOrWhiteSpace(custom.category) ? "Custom" : custom.category,
-                            string.IsNullOrWhiteSpace(custom.title) ? custom.id : custom.title,
-                            custom.description ?? string.Empty,
-                            severity,
-                            new Regex(custom.pattern, options, MatchTimeout),
-                            custom.extensions ?? Array.Empty<string>());
-                        var appliesToBinary = ContainsIgnoreCase(rule.Extensions, ".dll") ||
-                                              ContainsIgnoreCase(rule.Extensions, ".exe") ||
-                                              ContainsIgnoreCase(rule.Extensions, ".so") ||
-                                              ContainsIgnoreCase(rule.Extensions, ".dylib");
-                        if (appliesToBinary == binary) result.Add(rule);
-                    }
-                    catch (ArgumentException)
-                    {
-                        // Ignore a malformed custom rule instead of breaking the whole scan.
-                    }
+                    var normalized = NormalizeUrl(url);
+                    if (normalized.Length > 0 && seen.Add(normalized)) result.Add(normalized);
+                }
+                return result;
+            }
+            catch (Exception)
+            {
+                return Array.Empty<string>();
+            }
+        }
+
+        internal static void SaveRemoteUrls(IEnumerable<string> urls)
+        {
+            var list = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var url in urls)
+            {
+                var normalized = NormalizeUrl(url);
+                if (normalized.Length > 0 && seen.Add(normalized)) list.Add(normalized);
+            }
+            var file = new RemoteUrlFile { urls = list.ToArray() };
+            EditorPrefs.SetString(RemoteUrlsPrefKey, JsonUtility.ToJson(file));
+        }
+
+        internal static bool TryAddRemoteUrl(string url, out string error)
+        {
+            error = string.Empty;
+            var normalized = NormalizeUrl(url);
+            if (!IsHttpUrl(normalized))
+            {
+                error = "label.package_security_rules.status_invalid_url";
+                return false;
+            }
+            var urls = new List<string>(GetRemoteUrls());
+            if (urls.Contains(normalized, StringComparer.Ordinal))
+            {
+                error = "label.package_security_rules.status_duplicate_url";
+                return false;
+            }
+            urls.Add(normalized);
+            SaveRemoteUrls(urls);
+            return true;
+        }
+
+        internal static bool RemoveRemoteUrl(string url)
+        {
+            var normalized = NormalizeUrl(url);
+            if (normalized.Length == 0) return false;
+            var urls = new List<string>(GetRemoteUrls());
+            if (urls.RemoveAll(item => string.Equals(item, normalized, StringComparison.Ordinal)) == 0)
+                return false;
+            SaveRemoteUrls(urls);
+            return true;
+        }
+
+        internal static async Task<string> DownloadRuleTextAsync(string url, CancellationToken cancellationToken)
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "YKYToolkit-PackageSecurityRules");
+            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                .ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            if (response.Content.Headers.ContentLength.HasValue &&
+                response.Content.Headers.ContentLength.Value > MaxRuleFileBytes)
+                throw new InvalidOperationException("Rule file is too large.");
+            using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            using var memory = new MemoryStream();
+            var buffer = new byte[8192];
+            var total = 0;
+            while (true)
+            {
+                var read = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false);
+                if (read <= 0) break;
+                total += read;
+                if (total > MaxRuleFileBytes) throw new InvalidOperationException("Rule file is too large.");
+                memory.Write(buffer, 0, read);
+            }
+            var text = Encoding.UTF8.GetString(memory.ToArray());
+            if (text.Length > 0 && text[0] == '\uFEFF') text = text.Substring(1);
+            return text;
+        }
+
+        // ---------- per-project install metadata ----------
+
+        [Serializable]
+        internal sealed class InstalledRuleRecord
+        {
+            public string url = string.Empty;
+            public string fileName = string.Empty;
+            public string ruleId = string.Empty;
+            public string installedAt = string.Empty;
+        }
+
+        [Serializable]
+        private sealed class InstalledRuleFile
+        {
+            public InstalledRuleRecord[] rules = Array.Empty<InstalledRuleRecord>();
+        }
+
+        private static List<InstalledRuleRecord> LoadInstalledRecords(string? projectRoot)
+        {
+            var result = new List<InstalledRuleRecord>();
+            try
+            {
+                var path = Path.Combine(ResolveProjectRoot(projectRoot), InstalledRulesRelativePath);
+                if (!File.Exists(path)) return result;
+                var text = File.ReadAllText(path, Encoding.UTF8);
+                if (string.IsNullOrWhiteSpace(text)) return result;
+                var file = JsonUtility.FromJson<InstalledRuleFile>(text);
+                if (file?.rules == null) return result;
+                foreach (var record in file.rules)
+                {
+                    if (record == null || string.IsNullOrWhiteSpace(record.url) ||
+                        string.IsNullOrWhiteSpace(record.fileName)) continue;
+                    record.url = NormalizeUrl(record.url);
+                    if (record.url.Length > 0) result.Add(record);
                 }
             }
             catch (Exception)
             {
-                // A missing or broken custom rule file must never block package import scanning.
+                // Metadata is advisory; broken metadata must not break local rule loading.
             }
-
             return result;
         }
 
-        [Serializable]
-        private sealed class CustomRuleFile
+        private static void SaveInstalledRecords(string? projectRoot, List<InstalledRuleRecord> records)
         {
-            public CustomRule[] rules = Array.Empty<CustomRule>();
+            var root = ResolveProjectRoot(projectRoot);
+            var path = Path.Combine(root, InstalledRulesRelativePath);
+            var directory = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+            var file = new InstalledRuleFile
+            {
+                rules = records.Where(r => r != null && !string.IsNullOrWhiteSpace(r.url) &&
+                                           !string.IsNullOrWhiteSpace(r.fileName)).ToArray()
+            };
+            WriteFileAtomic(path, JsonUtility.ToJson(file, true));
+        }
+
+        internal static bool IsRemoteUrlInstalled(string url, string? projectRoot, out string fileName)
+        {
+            fileName = string.Empty;
+            var normalized = NormalizeUrl(url);
+            if (normalized.Length == 0) return false;
+            foreach (var record in LoadInstalledRecords(projectRoot))
+            {
+                if (!string.Equals(record.url, normalized, StringComparison.Ordinal)) continue;
+                var path = Path.Combine(GetProjectRulesDirectory(projectRoot), record.fileName);
+                if (!File.Exists(path)) return false;
+                fileName = record.fileName;
+                return true;
+            }
+            return false;
+        }
+
+        internal static string GetProjectRulesDirectory(string? projectRoot = null) =>
+            Path.Combine(ResolveProjectRoot(projectRoot), ProjectRulesRelativeDirectory);
+
+        internal static void EnsureProjectRulesDirectory(string? projectRoot = null)
+        {
+            var directory = GetProjectRulesDirectory(projectRoot);
+            Directory.CreateDirectory(directory);
+        }
+
+        internal static bool TryInstallRuleText(string? projectRoot, string url, string jsonText, out string ruleId,
+            out string fileName, out string error)
+        {
+            ruleId = string.Empty;
+            fileName = string.Empty;
+            error = string.Empty;
+            var normalized = NormalizeUrl(url);
+            if (!IsHttpUrl(normalized))
+            {
+                error = "label.package_security_rules.status_invalid_url";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(jsonText))
+            {
+                error = "Rule file is empty.";
+                return false;
+            }
+            if (Encoding.UTF8.GetByteCount(jsonText) > MaxRuleFileBytes)
+            {
+                error = "Rule file is too large.";
+                return false;
+            }
+            var parsed = ParseRuleJson(jsonText, normalized, PackageSecurityRuleOrigin.Network, out error);
+            if (parsed == null) return false;
+            ruleId = parsed.Id;
+
+            var directory = GetProjectRulesDirectory(projectRoot);
+            EnsureProjectRulesDirectory(projectRoot);
+            var records = LoadInstalledRecords(projectRoot);
+            var existing = records.FirstOrDefault(r => string.Equals(r.url, normalized, StringComparison.Ordinal));
+            var candidate = existing != null && !string.IsNullOrWhiteSpace(existing.fileName)
+                ? existing.fileName
+                : SanitizeFileName(ruleId) + ".json";
+            if (string.IsNullOrWhiteSpace(candidate)) candidate = "rule.json";
+
+            var usedByOther = new HashSet<string>(
+                records.Where(r => r != null && !string.Equals(r.url, normalized, StringComparison.Ordinal) &&
+                                   !string.IsNullOrWhiteSpace(r.fileName))
+                    .Select(r => r.fileName), StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrWhiteSpace(candidate) && usedByOther.Contains(candidate) ||
+                (File.Exists(Path.Combine(directory, candidate)) &&
+                 (existing == null || !string.Equals(existing.fileName, candidate, StringComparison.OrdinalIgnoreCase))))
+            {
+                var stem = Path.GetFileNameWithoutExtension(candidate);
+                var index = 2;
+                do
+                {
+                    candidate = stem + "-" + index + ".json";
+                    index++;
+                } while (File.Exists(Path.Combine(directory, candidate)) || usedByOther.Contains(candidate));
+            }
+
+            try
+            {
+                WriteFileAtomic(Path.Combine(directory, candidate), jsonText.TrimEnd() + "\n");
+            }
+            catch (Exception exception)
+            {
+                error = exception.Message;
+                return false;
+            }
+
+            if (existing == null)
+            {
+                existing = new InstalledRuleRecord { url = normalized };
+                records.Add(existing);
+            }
+            existing.ruleId = ruleId;
+            existing.fileName = candidate;
+            existing.installedAt = DateTime.UtcNow.ToString("o", System.Globalization.CultureInfo.InvariantCulture);
+            SaveInstalledRecords(projectRoot, records);
+            fileName = candidate;
+            return true;
+        }
+
+        internal static bool TryUninstallRemoteRule(string? projectRoot, string url, out string error)
+        {
+            error = string.Empty;
+            var normalized = NormalizeUrl(url);
+            if (normalized.Length == 0)
+            {
+                error = "label.package_security_rules.status_invalid_url";
+                return false;
+            }
+            var records = LoadInstalledRecords(projectRoot);
+            var record = records.FirstOrDefault(r => string.Equals(r.url, normalized, StringComparison.Ordinal));
+            if (record == null) return true;
+            try
+            {
+                var path = Path.Combine(GetProjectRulesDirectory(projectRoot), record.fileName);
+                if (File.Exists(path)) File.Delete(path);
+            }
+            catch (Exception exception)
+            {
+                error = exception.Message;
+                return false;
+            }
+            records.Remove(record);
+            SaveInstalledRecords(projectRoot, records);
+            return true;
+        }
+
+        // ---------- built-in rules ----------
+
+        private static IReadOnlyList<PackageSecurityRule> GetBuiltinRules(string? projectRoot)
+        {
+            lock (BuiltinLock)
+            {
+                if (_builtinRules != null) return _builtinRules;
+                var rules = new List<PackageSecurityRule>();
+                var directory = ResolveBuiltinDirectory(projectRoot);
+                _builtinDirectory = directory;
+                if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
+                {
+                    var files = Directory.GetFiles(directory, "*.json", SearchOption.TopDirectoryOnly)
+                        .OrderBy(file => Path.GetFileName(file), StringComparer.Ordinal);
+                    foreach (var file in files)
+                    {
+                        try
+                        {
+                            if (new FileInfo(file).Length > MaxRuleFileBytes) continue;
+                            var json = File.ReadAllText(file, Encoding.UTF8);
+                            var rule = ParseRuleJson(json, "builtin://" + Path.GetFileName(file),
+                                PackageSecurityRuleOrigin.Builtin, out var error);
+                            if (rule == null)
+                            {
+                                Debug.LogWarning($"Invalid built-in security rule '{Path.GetFileName(file)}': {error}");
+                                continue;
+                            }
+                            rule.SourcePath = file;
+                            rules.Add(rule);
+                        }
+                        catch (Exception exception)
+                        {
+                            Debug.LogWarning($"Could not load built-in security rule '{Path.GetFileName(file)}': {exception.Message}");
+                        }
+                    }
+                }
+                _builtinRules = rules;
+                return _builtinRules;
+            }
+        }
+
+        private static string ResolveBuiltinDirectory(string? projectRoot)
+        {
+            if (!string.IsNullOrEmpty(_builtinDirectory) && Directory.Exists(_builtinDirectory))
+                return _builtinDirectory;
+            try
+            {
+                var packageInfo = UnityEditor.PackageManager.PackageInfo.FindForAssembly(
+                    typeof(PackageSecurityRules).Assembly);
+                if (packageInfo != null && !string.IsNullOrEmpty(packageInfo.resolvedPath))
+                {
+                    var directory = Path.Combine(packageInfo.resolvedPath, "Editor", "SecurityRules", "Builtin");
+                    if (Directory.Exists(directory)) return directory;
+                }
+            }
+            catch (Exception)
+            {
+                // Fall through to known project package locations.
+            }
+
+            var root = ResolveProjectRoot(projectRoot);
+            if (root.Length > 0)
+            {
+                var embedded = Path.Combine(root, "Packages", "io.github.ykysnk.yky-toolkit", "Editor",
+                    "SecurityRules", "Builtin");
+                if (Directory.Exists(embedded)) return embedded;
+                var cacheRoot = Path.Combine(root, "Library", "PackageCache");
+                if (Directory.Exists(cacheRoot))
+                {
+                    foreach (var directory in Directory.GetDirectories(cacheRoot,
+                                 "io.github.ykysnk.yky-toolkit@*"))
+                    {
+                        var candidate = Path.Combine(directory, "Editor", "SecurityRules", "Builtin");
+                        if (Directory.Exists(candidate)) return candidate;
+                    }
+                }
+            }
+            return string.Empty;
+        }
+
+        // ---------- project local/legacy rules ----------
+
+        private static List<PackageSecurityRule> LoadProjectRules(string? projectRoot,
+            List<PackageProjectRuleStatus>? statuses)
+        {
+            var result = new List<PackageSecurityRule>();
+            var records = statuses != null ? LoadInstalledRecords(projectRoot) : new List<InstalledRuleRecord>();
+            var knownUrls = statuses != null
+                ? new HashSet<string>(GetRemoteUrls(), StringComparer.Ordinal)
+                : new HashSet<string>(StringComparer.Ordinal);
+            var rulesDirectory = GetProjectRulesDirectory(projectRoot);
+
+            // Load legacy combined rules first so newer per-file rules can override them by id.
+            var legacyPath = Path.Combine(ResolveProjectRoot(projectRoot), LegacyRulesRelativePath);
+            if (File.Exists(legacyPath))
+            {
+                try
+                {
+                    if (new FileInfo(legacyPath).Length <= MaxRuleFileBytes)
+                    {
+                        var legacy = ParseLegacyRules(File.ReadAllText(legacyPath, Encoding.UTF8), legacyPath);
+                        foreach (var rule in legacy)
+                        {
+                            result.Add(rule);
+                            statuses?.Add(ToStatus(rule, Path.GetFileName(legacyPath), rule.SourceUrl, rule.Origin,
+                                string.Empty));
+                        }
+                    }
+                    else
+                    {
+                        statuses?.Add(new PackageProjectRuleStatus
+                        {
+                            FileName = Path.GetFileName(legacyPath),
+                            Title = Path.GetFileName(legacyPath),
+                            Origin = PackageSecurityRuleOrigin.Legacy,
+                            Error = "Rule file is too large."
+                        });
+                    }
+                }
+                catch (Exception exception)
+                {
+                    statuses?.Add(new PackageProjectRuleStatus
+                    {
+                        FileName = Path.GetFileName(legacyPath),
+                        Title = Path.GetFileName(legacyPath),
+                        Origin = PackageSecurityRuleOrigin.Legacy,
+                        Error = exception.Message
+                    });
+                }
+            }
+
+            if (!Directory.Exists(rulesDirectory)) return result;
+            string[] files;
+            try
+            {
+                files = Directory.GetFiles(rulesDirectory, "*.json", SearchOption.TopDirectoryOnly)
+                    .OrderBy(file => Path.GetFileName(file), StringComparer.Ordinal).ToArray();
+            }
+            catch (Exception)
+            {
+                return result;
+            }
+
+            foreach (var file in files)
+            {
+                var fileName = Path.GetFileName(file);
+                InstalledRuleRecord? record = null;
+                foreach (var item in records)
+                {
+                    if (!string.Equals(item.fileName, fileName, StringComparison.OrdinalIgnoreCase)) continue;
+                    record = item;
+                    break;
+                }
+
+                var origin = record != null && knownUrls.Contains(record.url)
+                    ? PackageSecurityRuleOrigin.Network
+                    : PackageSecurityRuleOrigin.Local;
+                var sourceUrl = record != null && origin == PackageSecurityRuleOrigin.Network
+                    ? record.url
+                    : string.Empty;
+                try
+                {
+                    if (new FileInfo(file).Length > MaxRuleFileBytes)
+                    {
+                        statuses?.Add(new PackageProjectRuleStatus
+                        {
+                            FileName = fileName,
+                            Title = fileName,
+                            Origin = origin,
+                            SourceUrl = sourceUrl,
+                            Error = "Rule file is too large."
+                        });
+                        continue;
+                    }
+                    var json = File.ReadAllText(file, Encoding.UTF8);
+                    var rule = ParseRuleJson(json, sourceUrl, origin, out var error);
+                    if (rule == null)
+                    {
+                        statuses?.Add(new PackageProjectRuleStatus
+                        {
+                            FileName = fileName,
+                            Title = fileName,
+                            Origin = origin,
+                            SourceUrl = sourceUrl,
+                            Error = error
+                        });
+                        continue;
+                    }
+                    rule.SourcePath = file;
+                    rule.SourceUrl = sourceUrl;
+                    result.Add(rule);
+                    statuses?.Add(ToStatus(rule, fileName, sourceUrl, origin, string.Empty));
+                }
+                catch (Exception exception)
+                {
+                    statuses?.Add(new PackageProjectRuleStatus
+                    {
+                        FileName = fileName,
+                        Title = fileName,
+                        Origin = origin,
+                        SourceUrl = sourceUrl,
+                        Error = exception.Message
+                    });
+                }
+            }
+            return result;
+        }
+
+        private static PackageProjectRuleStatus ToStatus(PackageSecurityRule rule, string fileName, string sourceUrl,
+            PackageSecurityRuleOrigin origin, string error) => new()
+        {
+            FileName = fileName,
+            RuleId = rule.Id,
+            Category = rule.Category,
+            Title = rule.Title,
+            SourceUrl = sourceUrl,
+            Severity = rule.Severity,
+            Origin = origin,
+            Error = error
+        };
+
+        private static List<PackageSecurityRule> ParseLegacyRules(string json, string sourcePath)
+        {
+            var result = new List<PackageSecurityRule>();
+            LegacyRuleFile? file;
+            try
+            {
+                file = JsonUtility.FromJson<LegacyRuleFile>(json);
+            }
+            catch (Exception)
+            {
+                return result;
+            }
+            if (file?.rules == null) return result;
+            foreach (var legacy in file.rules)
+            {
+                if (legacy == null || string.IsNullOrWhiteSpace(legacy.pattern)) continue;
+                var id = string.IsNullOrWhiteSpace(legacy.id)
+                    ? Path.GetFileNameWithoutExtension(sourcePath)
+                    : legacy.id.Trim();
+                var severity = Enum.TryParse<PackageSecuritySeverity>(legacy.severity ?? string.Empty, true, out var parsed)
+                    ? parsed
+                    : PackageSecuritySeverity.Warning;
+                var extensions = NormalizeExtensions(legacy.extensions);
+                var isBinary = extensions.Any(e => e == ".dll" || e == ".exe" || e == ".scr" || e == ".com" ||
+                                                   e == ".msi" || e == ".pyd" || e == ".so" || e == ".dylib");
+                if (extensions.Length == 0)
+                    extensions = isBinary ? DefaultLegacyBinaryExtensions : DefaultLegacyScriptExtensions;
+                Regex regex;
+                try
+                {
+                    var options = RegexOptions.CultureInvariant;
+                    if (legacy.ignoreCase) options |= RegexOptions.IgnoreCase;
+                    regex = new Regex(legacy.pattern, options, RegexTimeout);
+                }
+                catch (ArgumentException)
+                {
+                    continue;
+                }
+                var rule = new PackageSecurityRule
+                {
+                    Id = id,
+                    Category = string.IsNullOrWhiteSpace(legacy.category) ? "Custom" : legacy.category,
+                    Title = string.IsNullOrWhiteSpace(legacy.title) ? id : legacy.title,
+                    Description = legacy.description ?? string.Empty,
+                    Severity = severity,
+                    Origin = PackageSecurityRuleOrigin.Legacy,
+                    SourcePath = sourcePath,
+                    SourceUrl = string.Empty,
+                    Match = new PackageRuleMatch { Extensions = extensions }
+                };
+                rule.Match.Conditions.Add(new PackageRuleContentCondition
+                {
+                    Type = "regex",
+                    Scope = isBinary ? "strings" : "text",
+                    Pattern = legacy.pattern,
+                    Regex = regex,
+                    StripComments = !isBinary
+                });
+                result.Add(rule);
+            }
+            return result;
+        }
+
+        private static readonly string[] DefaultLegacyScriptExtensions =
+        {
+            ".cs", ".csx", ".ps1", ".psm1", ".psd1", ".bat", ".cmd", ".vbs", ".vbe", ".wsf", ".wsh", ".hta",
+            ".js", ".jse", ".sh", ".bash", ".zsh", ".command", ".applescript", ".py", ".boo"
+        };
+
+        private static readonly string[] DefaultLegacyBinaryExtensions =
+        {
+            ".dll", ".exe", ".scr", ".com", ".msi", ".pyd", ".so", ".dylib"
+        };
+
+        [Serializable]
+        private sealed class LegacyRuleFile
+        {
+            public LegacyRule[] rules = Array.Empty<LegacyRule>();
         }
 
         [Serializable]
-        private sealed class CustomRule
+        private sealed class LegacyRule
         {
             public string id = string.Empty;
             public string category = "Custom";
@@ -353,6 +785,314 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             public string pattern = string.Empty;
             public string[] extensions = Array.Empty<string>();
             public bool ignoreCase = true;
+        }
+
+        // ---------- JSON schema v1 parsing ----------
+
+        [Serializable]
+        private sealed class RuleJson
+        {
+            public int schema = SupportedSchemaVersion;
+            public string id = string.Empty;
+            public string category = string.Empty;
+            public string severity = "Warning";
+            public string title = string.Empty;
+            public string description = string.Empty;
+            public string titleKey = string.Empty;
+            public string descriptionKey = string.Empty;
+            public bool disabled;
+            public RuleMatchJson? match = new();
+        }
+
+        [Serializable]
+        private sealed class RuleMatchJson
+        {
+            public string[]? extensions;
+            public string[]? notExtensions;
+            public string pathRegex = string.Empty;
+            public string fileNameRegex = string.Empty;
+            public long minBytes;
+            public long maxBytes;
+            public RuleConditionJson[]? conditions;
+        }
+
+        [Serializable]
+        private sealed class RuleConditionJson
+        {
+            public string type = "regex";
+            public string scope = "text";
+            public string pattern = string.Empty;
+            public string hex = string.Empty;
+            public int offset;
+            public bool anywhere;
+            public bool negate;
+            public bool ignoreCase;
+            public bool multiline;
+            public bool dotAll;
+            public bool stripComments;
+            public bool wholeText;
+        }
+
+        private static PackageSecurityRule? ParseRuleJson(string json, string sourceUrl,
+            PackageSecurityRuleOrigin origin, out string error)
+        {
+            error = string.Empty;
+            RuleJson? parsed;
+            try
+            {
+                parsed = JsonUtility.FromJson<RuleJson>(json);
+            }
+            catch (Exception exception)
+            {
+                error = "Invalid JSON: " + exception.Message;
+                return null;
+            }
+            if (parsed == null)
+            {
+                error = "Invalid JSON.";
+                return null;
+            }
+            if (parsed.schema != 0 && parsed.schema != SupportedSchemaVersion)
+            {
+                error = $"Unsupported rule schema {parsed.schema}.";
+                return null;
+            }
+            var id = (parsed.id ?? string.Empty).Trim();
+            if (id.Length == 0) id = "custom.rule";
+            var matchJson = parsed.match;
+            if (matchJson == null)
+            {
+                error = "Missing match section.";
+                return null;
+            }
+
+            var match = new PackageRuleMatch
+            {
+                Extensions = NormalizeExtensions(matchJson.extensions),
+                NotExtensions = NormalizeExtensions(matchJson.notExtensions),
+                MinBytes = matchJson.minBytes,
+                MaxBytes = matchJson.maxBytes
+            };
+            if (!string.IsNullOrWhiteSpace(matchJson.pathRegex))
+            {
+                if (!TryCompileRegex(matchJson.pathRegex, RegexOptions.CultureInvariant, out match.PathRegex,
+                        out error))
+                    return null;
+            }
+            if (!string.IsNullOrWhiteSpace(matchJson.fileNameRegex))
+            {
+                if (!TryCompileRegex(matchJson.fileNameRegex, RegexOptions.CultureInvariant, out match.FileNameRegex,
+                        out error))
+                    return null;
+            }
+
+            if (matchJson.conditions != null)
+            {
+                foreach (var conditionJson in matchJson.conditions)
+                {
+                    if (conditionJson == null) continue;
+                    var type = string.IsNullOrWhiteSpace(conditionJson.type)
+                        ? "regex"
+                        : conditionJson.type.Trim().ToLowerInvariant();
+                    if (type == "regex")
+                    {
+                        var scope = string.IsNullOrWhiteSpace(conditionJson.scope)
+                            ? "text"
+                            : conditionJson.scope.Trim().ToLowerInvariant();
+                        if (scope != "text" && scope != "strings")
+                        {
+                            error = $"Unsupported regex scope '{scope}'.";
+                            return null;
+                        }
+                        if (string.IsNullOrWhiteSpace(conditionJson.pattern))
+                        {
+                            error = "Regex condition is missing pattern.";
+                            return null;
+                        }
+                        var options = RegexOptions.CultureInvariant;
+                        if (conditionJson.ignoreCase) options |= RegexOptions.IgnoreCase;
+                        if (conditionJson.multiline) options |= RegexOptions.Multiline;
+                        if (conditionJson.dotAll) options |= RegexOptions.Singleline;
+                        if (!TryCompileRegex(conditionJson.pattern, options, out var regex, out error)) return null;
+                        match.Conditions.Add(new PackageRuleContentCondition
+                        {
+                            Type = "regex",
+                            Scope = scope,
+                            Pattern = conditionJson.pattern,
+                            Regex = regex,
+                            StripComments = conditionJson.stripComments,
+                            WholeText = conditionJson.wholeText
+                        });
+                    }
+                    else if (type == "hex")
+                    {
+                        if (!TryParseHex(conditionJson.hex, out var bytes))
+                        {
+                            error = "Hex condition has an invalid hex pattern.";
+                            return null;
+                        }
+                        if (conditionJson.offset < 0)
+                        {
+                            error = "Hex offset cannot be negative.";
+                            return null;
+                        }
+                        match.Conditions.Add(new PackageRuleContentCondition
+                        {
+                            Type = "hex",
+                            Scope = "bytes",
+                            Hex = conditionJson.hex,
+                            Bytes = bytes,
+                            Offset = conditionJson.offset,
+                            Anywhere = conditionJson.anywhere,
+                            Negate = conditionJson.negate
+                        });
+                    }
+                    else
+                    {
+                        error = $"Unsupported condition type '{type}'.";
+                        return null;
+                    }
+                }
+            }
+
+            var title = !string.IsNullOrWhiteSpace(parsed.titleKey)
+                ? parsed.titleKey.Trim()
+                : !string.IsNullOrWhiteSpace(parsed.title) ? parsed.title.Trim() : id;
+            var description = !string.IsNullOrWhiteSpace(parsed.descriptionKey)
+                ? parsed.descriptionKey.Trim()
+                : parsed.description ?? string.Empty;
+            var severity = Enum.TryParse<PackageSecuritySeverity>(parsed.severity ?? string.Empty, true, out var parsedSeverity)
+                ? parsedSeverity
+                : PackageSecuritySeverity.Warning;
+            return new PackageSecurityRule
+            {
+                Id = id,
+                Category = string.IsNullOrWhiteSpace(parsed.category) ? "Custom" : parsed.category.Trim(),
+                Title = title,
+                Description = description,
+                Severity = severity,
+                Origin = origin,
+                SourceUrl = sourceUrl ?? string.Empty,
+                Disabled = parsed.disabled,
+                Match = match
+            };
+        }
+
+        private static bool TryCompileRegex(string pattern, RegexOptions options, out Regex? regex, out string error)
+        {
+            error = string.Empty;
+            try
+            {
+                regex = new Regex(pattern, options, RegexTimeout);
+                return true;
+            }
+            catch (ArgumentException exception)
+            {
+                regex = null;
+                error = "Invalid regex: " + exception.Message;
+                return false;
+            }
+        }
+
+        private static string[] NormalizeExtensions(string[]? extensions)
+        {
+            if (extensions == null || extensions.Length == 0) return Array.Empty<string>();
+            var result = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var raw in extensions)
+            {
+                if (string.IsNullOrWhiteSpace(raw)) continue;
+                var value = raw.Trim().ToLowerInvariant();
+                if (value != "*" && !value.StartsWith(".", StringComparison.Ordinal)) value = "." + value;
+                if (seen.Add(value)) result.Add(value);
+            }
+            return result.ToArray();
+        }
+
+        private static bool TryParseHex(string? text, out byte[] bytes)
+        {
+            bytes = Array.Empty<byte>();
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            var builder = new StringBuilder();
+            foreach (var ch in text!)
+            {
+                if (char.IsWhiteSpace(ch) || ch == ':' || ch == '-' || ch == '_') continue;
+                builder.Append(ch);
+            }
+            var hex = builder.ToString();
+            if (hex.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) hex = hex.Substring(2);
+            if (hex.Length == 0 || hex.Length % 2 != 0 || hex.Length > 2048) return false;
+            var result = new byte[hex.Length / 2];
+            for (var i = 0; i < result.Length; i++)
+            {
+                var hi = HexValue(hex[i * 2]);
+                var lo = HexValue(hex[i * 2 + 1]);
+                if (hi < 0 || lo < 0) return false;
+                result[i] = (byte)((hi << 4) | lo);
+            }
+            bytes = result;
+            return true;
+        }
+
+        private static int HexValue(char c)
+        {
+            if (c >= '0' && c <= '9') return c - '0';
+            if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+            if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+            return -1;
+        }
+
+        // ---------- paths and helpers ----------
+
+        private static string ResolveProjectRoot(string? projectRoot)
+        {
+            if (!string.IsNullOrEmpty(projectRoot)) return projectRoot!;
+            try
+            {
+                return Path.GetDirectoryName(Application.dataPath) ?? string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+
+        private static string NormalizeUrl(string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return string.Empty;
+            return url!.Trim();
+        }
+
+        private static bool IsHttpUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return false;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+            return uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps;
+        }
+
+        private static string SanitizeFileName(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return "rule";
+            var builder = new StringBuilder();
+            foreach (var ch in value.Trim())
+            {
+                if (char.IsLetterOrDigit(ch) || ch == '.' || ch == '_' || ch == '-') builder.Append(ch);
+                else builder.Append('_');
+            }
+            var result = builder.ToString().Trim('.', ' ');
+            if (result.Length == 0) result = "rule";
+            if (result.Length > 100) result = result.Substring(0, 100);
+            return result;
+        }
+
+        private static void WriteFileAtomic(string path, string contents)
+        {
+            var directory = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+            var temp = path + ".tmp";
+            File.WriteAllText(temp, contents, new UTF8Encoding(false));
+            if (File.Exists(path)) File.Delete(path);
+            File.Move(temp, path);
         }
     }
 }

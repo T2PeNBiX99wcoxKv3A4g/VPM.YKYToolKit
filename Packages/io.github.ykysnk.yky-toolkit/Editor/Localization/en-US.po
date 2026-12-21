@@ -2919,3 +2919,129 @@ msgstr "No readable mesh data was found in this MESH file."
 msgid "label.package_preview.material_texture_unavailable"
 msgstr "Material texture could not be read before import; showing an untextured preview."
 
+msgid "label.package_import_security.rule.cs_network_listener.title"
+msgstr "Network listener"
+
+msgid "label.package_import_security.rule.cs_network_listener.desc"
+msgstr "Code opens a local network listener or WebSocket endpoint."
+
+msgid "label.package_import_security.rule.cs_native_export.title"
+msgstr "Native export from managed code"
+
+msgid "label.package_import_security.rule.cs_native_export.desc"
+msgstr "Code exports a managed method as a native entry point (DllExport / UnmanagedCallersOnly)."
+
+msgid "label.package_import_security.rule.cs_anti_debugging.title"
+msgstr "Anti-debugging check"
+
+msgid "label.package_import_security.rule.cs_anti_debugging.desc"
+msgstr "Code checks for an attached debugger."
+
+msgid "label.package_import_security.rule.script_powershell_download.title"
+msgstr "PowerShell download or bypass"
+
+msgid "label.package_import_security.rule.script_powershell_download.desc"
+msgstr "Script contains PowerShell download, invocation or execution-policy bypass patterns."
+
+msgid "label.package_import_security.rule.file_git_hook.title"
+msgstr "Git hook inside package"
+
+msgid "label.package_import_security.rule.file_git_hook.desc"
+msgstr "The package contains files under .git/hooks, which can run code on git operations."
+
+msgid "label.package_import_security.rule.file_office_macro.title"
+msgstr "Macro-enabled Office document included"
+
+msgid "label.package_import_security.rule.file_office_macro.desc"
+msgstr "The package contains a macro-enabled Office document (.docm, .xlsm, .pptm, etc.)."
+
+msgid "label.package_security_rules.title"
+msgstr "Package Security Rules"
+
+msgid "label.package_security_rules.summary"
+msgstr "Built-in rules: {0}  •  Project rules: {1}  •  Remote links: {2}"
+
+msgid "label.package_security_rules.builtin_hint"
+msgstr "Built-in rules are always active and do not require a network connection."
+
+msgid "label.package_security_rules.remote_title"
+msgstr "Remote Rule Links"
+
+msgid "label.package_security_rules.remote_hint"
+msgstr "Links are saved across projects. Installing downloads the rule into this project only."
+
+msgid "label.package_security_rules.url_placeholder"
+msgstr "https://example.com/rule.json"
+
+msgid "label.package_security_rules.add_link"
+msgstr "Add Link"
+
+msgid "label.package_security_rules.install"
+msgstr "Install / Update"
+
+msgid "label.package_security_rules.remove_link"
+msgstr "Remove Link"
+
+msgid "label.package_security_rules.uninstall"
+msgstr "Uninstall"
+
+msgid "label.package_security_rules.status_installed"
+msgstr "Installed"
+
+msgid "label.package_security_rules.status_not_installed"
+msgstr "Not installed"
+
+msgid "label.package_security_rules.status_downloading"
+msgstr "Downloading..."
+
+msgid "label.package_security_rules.project_rules_title"
+msgstr "Project Rules"
+
+msgid "label.package_security_rules.project_rules_hint"
+msgstr "All JSON files in UserSettings/YKYToolkit/SecurityRules are loaded. Files not registered as remote downloads are treated as local rules."
+
+msgid "label.package_security_rules.open_folder"
+msgstr "Open Rules Folder"
+
+msgid "label.package_security_rules.refresh"
+msgstr "Refresh"
+
+msgid "label.package_security_rules.origin_builtin"
+msgstr "Built-in"
+
+msgid "label.package_security_rules.origin_network"
+msgstr "Network"
+
+msgid "label.package_security_rules.origin_local"
+msgstr "Local"
+
+msgid "label.package_security_rules.origin_legacy"
+msgstr "Legacy local"
+
+msgid "label.package_security_rules.status_invalid_url"
+msgstr "Enter a valid http/https URL."
+
+msgid "label.package_security_rules.status_duplicate_url"
+msgstr "This link is already in the global list."
+
+msgid "label.package_security_rules.status_link_added"
+msgstr "Link added."
+
+msgid "label.package_security_rules.status_download_failed"
+msgstr "Download failed: {0}"
+
+msgid "label.package_security_rules.status_install_failed"
+msgstr "Install failed: {0}"
+
+msgid "label.package_security_rules.status_rule_installed"
+msgstr "Installed rule '{0}'."
+
+msgid "label.package_security_rules.status_uninstalled"
+msgstr "Uninstalled rule."
+
+msgid "label.package_security_rules.status_no_project_rules"
+msgstr "No project rules installed yet."
+
+msgid "label.package_security_rules.rule_invalid"
+msgstr "Invalid rule file"
+

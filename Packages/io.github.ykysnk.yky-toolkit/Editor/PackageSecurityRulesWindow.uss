@@ -1,0 +1,234 @@
+.yky-security-rules {
+    flex-grow: 1;
+    padding: 10px 12px 10px 12px;
+}
+
+.yky-security-rules__header {
+    flex-shrink: 0;
+    flex-direction: column;
+    margin-bottom: 4px;
+}
+
+.yky-security-rules__title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    margin-bottom: 2px;
+}
+
+.yky-security-rules__summary {
+    font-size: 11px;
+    color: rgba(205, 205, 205, 0.95);
+    white-space: normal;
+    margin-bottom: 3px;
+}
+
+.yky-security-rules__card {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-shrink: 1;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.yky-security-rules__add-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 4px 0 4px 0;
+}
+
+.yky-security-rules__url-field {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0 6px 0 0;
+}
+
+.yky-security-rules__add-button {
+    flex-shrink: 0;
+    min-width: 78px;
+    margin: 0;
+}
+
+.yky-security-rules__toolbar {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 0 4px 0;
+}
+
+.yky-security-rules__toolbar-button {
+    margin: 0 6px 0 0;
+}
+
+.yky-security-rules__status {
+    flex-shrink: 0;
+    font-size: 10px;
+    white-space: normal;
+    color: rgba(190, 195, 205, 0.95);
+    margin: 0 0 4px 0;
+}
+
+.yky-security-rules__status--error {
+    color: rgb(247, 130, 130);
+}
+
+.yky-security-rules__list {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 40px;
+    margin: 0;
+}
+
+/* ---------- dynamic rows ---------- */
+
+.yky-security-rules__row {
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 5px 4px 5px 4px;
+    margin: 2px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.14);
+}
+
+.yky-security-rules__row:hover {
+    background-color: rgba(128, 128, 128, 0.08);
+}
+
+.yky-security-rules__row-main {
+    flex-direction: row;
+    align-items: center;
+}
+
+.yky-security-rules__row-info {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    flex-direction: column;
+    margin-right: 6px;
+}
+
+.yky-security-rules__url {
+    font-size: 11px;
+    white-space: normal;
+    color: rgba(225, 225, 225, 0.95);
+}
+
+.yky-security-rules__row-status {
+    font-size: 10px;
+    margin-top: 2px;
+    white-space: normal;
+    color: rgba(155, 163, 175, 0.95);
+}
+
+.yky-security-rules__row-status--installed {
+    color: rgb(102, 209, 133);
+}
+
+.yky-security-rules__row-status--downloading {
+    color: rgb(240, 179, 51);
+}
+
+.yky-security-rules__row-status--message {
+    color: rgba(205, 210, 220, 0.95);
+}
+
+.yky-security-rules__row-buttons {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.yky-security-rules__row-buttons .yky-button--small {
+    margin: 0 0 0 4px;
+}
+
+/* ---------- project rules ---------- */
+
+.yky-security-rules__project-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.yky-security-rules__badge {
+    flex-shrink: 0;
+    margin-right: 4px;
+    padding: 0 5px;
+    font-size: 9px;
+    -unity-font-style: bold;
+    color: rgba(235, 235, 235, 0.95);
+    background-color: rgba(128, 128, 128, 0.28);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+.yky-security-rules__badge--builtin {
+    background-color: rgba(76, 141, 255, 0.32);
+}
+
+.yky-security-rules__badge--network {
+    background-color: rgba(90, 190, 150, 0.34);
+}
+
+.yky-security-rules__badge--local {
+    background-color: rgba(180, 150, 90, 0.34);
+}
+
+.yky-security-rules__badge--legacy {
+    background-color: rgba(160, 130, 200, 0.34);
+}
+
+.yky-security-rules__severity {
+    flex-shrink: 0;
+    margin-right: 6px;
+    padding: 0 5px;
+    font-size: 9px;
+    -unity-font-style: bold;
+    color: rgb(30, 30, 30);
+    background-color: rgba(180, 180, 180, 0.9);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+.yky-security-rules__severity--info {
+    background-color: rgba(150, 180, 210, 0.9);
+}
+
+.yky-security-rules__severity--warning {
+    background-color: rgb(240, 179, 51);
+}
+
+.yky-security-rules__severity--high {
+    background-color: rgb(240, 125, 72);
+}
+
+.yky-security-rules__severity--critical {
+    background-color: rgb(247, 92, 92);
+}
+
+.yky-security-rules__project-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 11px;
+    -unity-font-style: bold;
+    white-space: normal;
+    color: rgba(225, 225, 225, 0.95);
+}
+
+.yky-security-rules__project-meta {
+    font-size: 10px;
+    white-space: normal;
+    color: rgba(155, 163, 175, 0.95);
+    margin-top: 2px;
+}
+
+.yky-security-rules__project-error {
+    font-size: 10px;
+    white-space: normal;
+    color: rgb(247, 130, 130);
+    margin-top: 2px;
+}

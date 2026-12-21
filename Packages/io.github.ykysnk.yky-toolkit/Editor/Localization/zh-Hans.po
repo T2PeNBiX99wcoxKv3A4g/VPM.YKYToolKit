@@ -2919,3 +2919,129 @@ msgstr "此 MESH 文件中未找到可读取的网格数据。"
 msgid "label.package_preview.material_texture_unavailable"
 msgstr "导入前无法读取材质贴图；当前显示无贴图预览。"
 
+msgid "label.package_import_security.rule.cs_network_listener.title"
+msgstr "网络监听器"
+
+msgid "label.package_import_security.rule.cs_network_listener.desc"
+msgstr "代码会打开本地网络监听器或 WebSocket 端点。"
+
+msgid "label.package_import_security.rule.cs_native_export.title"
+msgstr "从托管代码导出本机方法"
+
+msgid "label.package_import_security.rule.cs_native_export.desc"
+msgstr "代码将托管方法导出为本机入口点（DllExport / UnmanagedCallersOnly）。"
+
+msgid "label.package_import_security.rule.cs_anti_debugging.title"
+msgstr "反调试检查"
+
+msgid "label.package_import_security.rule.cs_anti_debugging.desc"
+msgstr "代码检查是否附加了调试器。"
+
+msgid "label.package_import_security.rule.script_powershell_download.title"
+msgstr "PowerShell 下载或绕过"
+
+msgid "label.package_import_security.rule.script_powershell_download.desc"
+msgstr "脚本包含 PowerShell 下载、调用或执行策略绕过模式。"
+
+msgid "label.package_import_security.rule.file_git_hook.title"
+msgstr "包内包含 Git 钩子"
+
+msgid "label.package_import_security.rule.file_git_hook.desc"
+msgstr "包在 .git/hooks 下包含文件，这些文件可在 Git 操作时运行代码。"
+
+msgid "label.package_import_security.rule.file_office_macro.title"
+msgstr "包含启用宏的 Office 文档"
+
+msgid "label.package_import_security.rule.file_office_macro.desc"
+msgstr "包中包含启用宏的 Office 文档（.docm、.xlsm、.pptm 等）。"
+
+msgid "label.package_security_rules.title"
+msgstr "包安全规则"
+
+msgid "label.package_security_rules.summary"
+msgstr "内置规则：{0}  •  项目规则：{1}  •  远程链接：{2}"
+
+msgid "label.package_security_rules.builtin_hint"
+msgstr "内置规则始终启用，无需网络连接。"
+
+msgid "label.package_security_rules.remote_title"
+msgstr "远程规则链接"
+
+msgid "label.package_security_rules.remote_hint"
+msgstr "链接会在各项目之间保存。安装时只会将规则下载到当前项目。"
+
+msgid "label.package_security_rules.url_placeholder"
+msgstr "https://example.com/rule.json"
+
+msgid "label.package_security_rules.add_link"
+msgstr "添加链接"
+
+msgid "label.package_security_rules.install"
+msgstr "安装 / 更新"
+
+msgid "label.package_security_rules.remove_link"
+msgstr "移除链接"
+
+msgid "label.package_security_rules.uninstall"
+msgstr "卸载"
+
+msgid "label.package_security_rules.status_installed"
+msgstr "已安装"
+
+msgid "label.package_security_rules.status_not_installed"
+msgstr "未安装"
+
+msgid "label.package_security_rules.status_downloading"
+msgstr "正在下载..."
+
+msgid "label.package_security_rules.project_rules_title"
+msgstr "项目规则"
+
+msgid "label.package_security_rules.project_rules_hint"
+msgstr "会加载 UserSettings/YKYToolkit/SecurityRules 中的所有 JSON 文件。未登记为远程下载的文件将视为本地规则。"
+
+msgid "label.package_security_rules.open_folder"
+msgstr "打开规则文件夹"
+
+msgid "label.package_security_rules.refresh"
+msgstr "刷新"
+
+msgid "label.package_security_rules.origin_builtin"
+msgstr "内置"
+
+msgid "label.package_security_rules.origin_network"
+msgstr "网络"
+
+msgid "label.package_security_rules.origin_local"
+msgstr "本地"
+
+msgid "label.package_security_rules.origin_legacy"
+msgstr "旧版本地"
+
+msgid "label.package_security_rules.status_invalid_url"
+msgstr "请输入有效的 http/https URL。"
+
+msgid "label.package_security_rules.status_duplicate_url"
+msgstr "此链接已在全局列表中。"
+
+msgid "label.package_security_rules.status_link_added"
+msgstr "已添加链接。"
+
+msgid "label.package_security_rules.status_download_failed"
+msgstr "下载失败：{0}"
+
+msgid "label.package_security_rules.status_install_failed"
+msgstr "安装失败：{0}"
+
+msgid "label.package_security_rules.status_rule_installed"
+msgstr "已安装规则“{0}”。"
+
+msgid "label.package_security_rules.status_uninstalled"
+msgstr "已卸载规则。"
+
+msgid "label.package_security_rules.status_no_project_rules"
+msgstr "尚未安装任何项目规则。"
+
+msgid "label.package_security_rules.rule_invalid"
+msgstr "无效的规则文件"
+

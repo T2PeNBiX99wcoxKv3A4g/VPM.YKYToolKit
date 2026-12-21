@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "script.powershell-download",
+  "category": "Execution",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.script_powershell_download.title",
+  "descriptionKey": "label.package_import_security.rule.script_powershell_download.desc",
+  "match": {
+    "extensions": [
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:Invoke-Expression|iex)\\b|\\bDownloadString\\s*\\(|\\bDownloadFile\\s*\\(|\\bNet\\.WebClient\\b|\\bExecutionPolicy\\s+(?:Bypass|Unrestricted)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "cs.editor-auto-run",
+  "category": "Auto execution",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.rule.cs_editor_auto_run.title",
+  "descriptionKey": "label.package_import_security.rule.cs_editor_auto_run.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\[\\s*(?:InitializeOnLoad|InitializeOnLoadMethod|DidReloadScripts|InitializeOnEnterPlayMode)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

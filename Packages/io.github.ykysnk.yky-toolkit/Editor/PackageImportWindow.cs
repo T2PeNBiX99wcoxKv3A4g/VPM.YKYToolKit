@@ -624,6 +624,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _findingsByPath.Clear();
 
             var projectRoot = Path.GetDirectoryName(Application.dataPath);
+            PackageSecurityRules.Prepare(projectRoot);
             var cancellation = new CancellationTokenSource();
             _scanCancellation = cancellation;
             var token = cancellation.Token;

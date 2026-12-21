@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "cs.obfuscated-bytes",
+  "category": "Obfuscation",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.cs_obfuscated_bytes.title",
+  "descriptionKey": "label.package_import_security.rule.cs_obfuscated_bytes.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "(?:\\\\x[0-9a-fA-F]{2}){12,}|(?:0x[0-9a-fA-F]{2}\\s*,\\s*){20,}",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

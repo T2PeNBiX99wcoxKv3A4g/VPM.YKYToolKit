@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cs.long-base64-string",
+  "category": "Obfuscation",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.rule.cs_long_base64_string.title",
+  "descriptionKey": "label.package_import_security.rule.cs_long_base64_string.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "[A-Za-z0-9+/]{120,}={0,2}",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

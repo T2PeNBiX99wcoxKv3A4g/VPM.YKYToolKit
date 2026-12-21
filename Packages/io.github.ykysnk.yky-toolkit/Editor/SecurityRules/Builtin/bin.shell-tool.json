@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "bin.shell-tool",
+  "category": "Execution",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.bin_shell_tool.title",
+  "descriptionKey": "label.package_import_security.rule.bin_shell_tool.desc",
+  "match": {
+    "extensions": [
+      ".dll",
+      ".exe",
+      ".scr",
+      ".com",
+      ".msi",
+      ".pyd",
+      ".so",
+      ".dylib"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "strings",
+        "pattern": "\\b(?:powershell(?:\\.exe)?|pwsh(?:\\.exe)?|cmd\\.exe|/bin/(?:ba)?sh|osascript|mshta|certutil|bitsadmin|rundll32|regsvr32)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

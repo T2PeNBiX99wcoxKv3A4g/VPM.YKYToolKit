@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cs.network-listener",
+  "category": "Network",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.rule.cs_network_listener.title",
+  "descriptionKey": "label.package_import_security.rule.cs_network_listener.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:HttpListener|TcpListener|WebSocket|ClientWebSocket)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

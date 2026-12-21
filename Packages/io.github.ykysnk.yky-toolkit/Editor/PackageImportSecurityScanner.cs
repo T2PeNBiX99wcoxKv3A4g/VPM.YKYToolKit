@@ -87,9 +87,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     }
 
     /// <summary>
-    ///     Static, non-executing security check for a .unitypackage before import. It reads the package archive as a
-    ///     tar.gz stream, inspects file types, C#/script text and binary strings against the rule set, and never loads or
-    ///     executes any file from the package.
+    ///     Static, non-executing security check for a .unitypackage before import. Rules come from the shared JSON
+    ///     rule store; the scanner only provides bounded decoding, file metadata and rule evaluation primitives.
     /// </summary>
     internal static class PackageImportSecurityScanner
     {
@@ -98,14 +97,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const int MaxFindingsPerRulePerFile = 12;
         private const int MaxEvidenceLength = 180;
 
+        private sealed class LineMatch
+        {
+            internal int Line;
+            internal string Evidence = string.Empty;
+        }
+
         internal static PackageSecurityScanResult Scan(string? packagePath, IReadOnlyList<string> itemPaths,
             CancellationToken cancellationToken = default, string? projectRoot = null)
         {
             var result = new PackageSecurityScanResult();
             if (string.IsNullOrEmpty(projectRoot))
                 projectRoot = Path.GetDirectoryName(UnityEngine.Application.dataPath);
-            var textRules = PackageSecurityRules.GetTextRules(projectRoot);
-            var binaryRules = PackageSecurityRules.GetBinaryRules(projectRoot);
+            var rules = PackageSecurityRules.GetRules(projectRoot);
 
             try
             {
@@ -116,21 +120,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         if (cancellationToken.IsCancellationRequested) throw new OperationCanceledException();
                         var normalized = NormalizePath(entry.Path);
                         if (normalized.Length > 0) seen.Add(normalized);
-                        ScanEntry(entry.Path, entry.Asset, entry.AssetTooLarge, textRules, binaryRules, result,
-                            cancellationToken);
+                        ScanEntry(entry.Path, entry.Asset, entry.AssetTooLarge, rules, result, cancellationToken);
                         return true;
                     }, cancellationToken, out var readError);
 
                 if (read && seen.Count > 0)
                 {
                     result.ContentRead = true;
-                    // Include any item paths Unity extracted but whose archive entry was not matched, so file-type rules
-                    // still run for them.
                     foreach (var itemPath in itemPaths)
                     {
                         var normalized = NormalizePath(itemPath);
                         if (normalized.Length == 0 || seen.Contains(normalized)) continue;
-                        ScanEntry(normalized, null, false, textRules, binaryRules, result, cancellationToken);
+                        ScanEntry(normalized, null, false, rules, result, cancellationToken);
                     }
                 }
                 else
@@ -160,7 +161,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             return result;
                         }
 
-                        ScanEntry(itemPath, null, false, textRules, binaryRules, result, cancellationToken);
+                        ScanEntry(itemPath, null, false, rules, result, cancellationToken);
                     }
                 }
             }
@@ -186,210 +187,307 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return result;
         }
 
-        private static void ScanEntry(string rawPath, byte[]? asset, bool tooLarge,
-            IReadOnlyList<PackageSecurityRule> textRules, IReadOnlyList<PackageSecurityRule> binaryRules,
-            PackageSecurityScanResult result, CancellationToken cancellationToken)
+        private static void ScanEntry(string rawPath, byte[]? asset, bool assetTooLarge,
+            IReadOnlyList<PackageSecurityRule> rules, PackageSecurityScanResult result,
+            CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested) throw new OperationCanceledException();
             var path = NormalizePath(rawPath);
             if (path.Length == 0) return;
             result.ScannedFileCount++;
 
-            if (IsUnsafePath(path))
-            {
-                result.Findings.Add(new PackageSecurityFinding(
-                    PackageSecuritySeverity.Critical,
-                    "path.traversal",
-                    "File path",
-                    "label.package_import_security.path_traversal_title",
-                    "label.package_import_security.path_traversal_desc",
-                    path));
-                return;
-            }
-
             var extension = PackagePreviewFileTypes.GetExtension(path);
-            ApplyFileTypeRules(path, extension, result);
+            var fileName = GetFileName(path);
+            string? plainText = null;
+            string? strippedText = null;
+            string? binaryStrings = null;
+            bool countedText = false;
+            bool countedBinary = false;
+            bool reportedTextLimit = false;
+            bool reportedBinaryLimit = false;
 
-            if (PackageSecurityRules.IsTextScript(extension))
-            {
-                result.ScannedTextCount++;
-                if (tooLarge)
-                {
-                    AddFinding(result, PackageSecuritySeverity.High, "scan.file-too-large", "Scanner",
-                        "label.package_import_security.script_too_large_title",
-                        "label.package_import_security.script_too_large_desc", path);
-                    return;
-                }
-
-                if (asset == null) return;
-                ScanText(path, extension, asset, textRules, result, cancellationToken);
-                return;
-            }
-
-            if (PackageSecurityRules.IsBinaryToInspect(extension))
-            {
-                result.ScannedBinaryCount++;
-                if (tooLarge)
-                {
-                    AddFinding(result, PackageSecuritySeverity.High, "scan.file-too-large", "Scanner",
-                        "label.package_import_security.binary_too_large_title",
-                        "label.package_import_security.binary_too_large_desc", path);
-                    return;
-                }
-
-                if (asset == null) return;
-                InspectBinaryHeader(path, extension, asset, result);
-                ScanBinaryStrings(path, extension, asset, binaryRules, result, cancellationToken);
-            }
-        }
-
-        private static void ApplyFileTypeRules(string path, string extension, PackageSecurityScanResult result)
-        {
-            if (string.Equals(extension, ".dll", StringComparison.OrdinalIgnoreCase))
-            {
-                AddFinding(result, PackageSecuritySeverity.High, "file.dll-import", "File type",
-                    "label.package_import_security.file_dll_title",
-                    "label.package_import_security.file_dll_desc", path);
-                return;
-            }
-
-            if (PackageSecurityRules.IsCriticalExtension(extension))
-            {
-                AddFinding(result, PackageSecuritySeverity.Critical, "file.executable-import", "File type",
-                    "label.package_import_security.file_executable_title",
-                    "label.package_import_security.file_executable_desc", path);
-                return;
-            }
-
-            if (PackageSecurityRules.IsHighRiskExtension(extension))
-            {
-                var isNestedPackage = string.Equals(extension, ".unitypackage", StringComparison.OrdinalIgnoreCase);
-                AddFinding(result, PackageSecuritySeverity.High, "file.high-risk-type", "File type",
-                    isNestedPackage
-                        ? "label.package_import_security.file_nested_package_title"
-                        : "label.package_import_security.file_high_risk_title",
-                    isNestedPackage
-                        ? "label.package_import_security.file_nested_package_desc"
-                        : "label.package_import_security.file_high_risk_desc",
-                    path);
-            }
-        }
-
-        private static bool IsUnsafePath(string path)
-        {
-            if (path.StartsWith("/", StringComparison.Ordinal) || path.StartsWith("\\", StringComparison.Ordinal))
-                return true;
-            if (path.Length >= 2 && char.IsLetter(path[0]) && path[1] == ':') return true;
-            var parts = path.Split('/');
-            foreach (var part in parts)
-                if (part == "..") return true;
-            return false;
-        }
-
-        private static void ScanText(string path, string extension, byte[] asset,
-            IReadOnlyList<PackageSecurityRule> rules, PackageSecurityScanResult result,
-            CancellationToken cancellationToken)
-        {
-            var text = DecodeText(asset);
-            if (extension == ".cs" || extension == ".csx")
-                text = StripCSharpComments(text);
-
-            var lines = text.Split('\n');
-            var hitsByRule = new Dictionary<string, int>(StringComparer.Ordinal);
-            for (var i = 0; i < lines.Length; i++)
-            {
-                if ((i & 63) == 0 && cancellationToken.IsCancellationRequested)
-                    throw new OperationCanceledException();
-                var line = lines[i].TrimEnd('\r');
-                if (line.Length == 0) continue;
-
-                foreach (var rule in rules)
-                {
-                    if (!rule.AppliesTo(extension)) continue;
-                    hitsByRule.TryGetValue(rule.Id, out var count);
-                    if (count >= MaxFindingsPerRulePerFile) continue;
-
-                    Match match;
-                    try { match = rule.Regex.Match(line); }
-                    catch (RegexMatchTimeoutException) { continue; }
-                    if (!match.Success) continue;
-
-                    hitsByRule[rule.Id] = count + 1;
-                    var evidence = RedactEvidence(line.Trim());
-                    result.Findings.Add(new PackageSecurityFinding(
-                        rule.Severity, rule.Id, rule.Category, rule.Title, rule.Description,
-                        path, i + 1, evidence));
-                }
-            }
-        }
-
-        private static void InspectBinaryHeader(string path, string extension, byte[] asset,
-            PackageSecurityScanResult result)
-        {
-            var startsWithMz = asset.Length >= 2 && asset[0] == 0x4D && asset[1] == 0x5A;
-            if (extension == ".dll" || extension == ".exe" || extension == ".scr" || extension == ".com")
-            {
-                if (!startsWithMz)
-                {
-                    AddFinding(result, PackageSecuritySeverity.High, "file.invalid-pe", "Binary",
-                        "label.package_import_security.file_invalid_pe_title",
-                        "label.package_import_security.file_invalid_pe_desc", path);
-                }
-                return;
-            }
-
-            if (extension == ".so")
-            {
-                var elf = asset.Length >= 4 && asset[0] == 0x7F && asset[1] == (byte)'E' &&
-                          asset[2] == (byte)'L' && asset[3] == (byte)'F';
-                if (!elf)
-                    AddFinding(result, PackageSecuritySeverity.Warning, "file.invalid-elf", "Binary",
-                        "label.package_import_security.file_invalid_elf_title",
-                        "label.package_import_security.file_invalid_elf_desc", path);
-                return;
-            }
-
-            if (extension == ".dylib")
-            {
-                var machO = asset.Length >= 4 &&
-                            ((asset[0] == 0xFE && asset[1] == 0xED && asset[2] == 0xFA && asset[3] == 0xCE) ||
-                             (asset[0] == 0xCF && asset[1] == 0xFA && asset[2] == 0xED && asset[3] == 0xFE) ||
-                             (asset[0] == 0xCA && asset[1] == 0xFE && asset[2] == 0xBA && asset[3] == 0xBE));
-                if (!machO)
-                    AddFinding(result, PackageSecuritySeverity.Warning, "file.invalid-macho", "Binary",
-                        "label.package_import_security.file_invalid_macho_title",
-                        "label.package_import_security.file_invalid_macho_desc", path);
-                return;
-            }
-
-            if (extension == ".msi" && !startsWithMz)
-            {
-                var ole = asset.Length >= 8 && asset[0] == 0xD0 && asset[1] == 0xCF &&
-                          asset[2] == 0x11 && asset[3] == 0xE0;
-                if (!ole)
-                    AddFinding(result, PackageSecuritySeverity.Warning, "file.invalid-msi", "Binary",
-                        "label.package_import_security.file_invalid_msi_title",
-                        "label.package_import_security.file_invalid_msi_desc", path);
-            }
-        }
-
-        private static void ScanBinaryStrings(string path, string extension, byte[] asset,
-            IReadOnlyList<PackageSecurityRule> rules, PackageSecurityScanResult result,
-            CancellationToken cancellationToken)
-        {
-            var strings = ExtractStrings(asset);
             foreach (var rule in rules)
             {
                 if (cancellationToken.IsCancellationRequested) throw new OperationCanceledException();
-                if (!rule.AppliesTo(extension)) continue;
-                Match match;
-                try { match = rule.Regex.Match(strings); }
-                catch (RegexMatchTimeoutException) { continue; }
-                if (!match.Success) continue;
-                result.Findings.Add(new PackageSecurityFinding(
-                    rule.Severity, rule.Id, rule.Category, rule.Title, rule.Description,
-                    path, 0, RedactEvidence(match.Value)));
+                if (rule.Disabled) continue;
+                if (!rule.Match.MatchesMetadata(path, fileName, extension, asset?.Length)) continue;
+
+                if (!rule.Match.HasContentConditions)
+                {
+                    AddRuleFinding(result, rule, path, 0, string.Empty);
+                    continue;
+                }
+
+                var needsText = false;
+                var needsBinary = false;
+                foreach (var condition in rule.Match.Conditions)
+                {
+                    if (condition.IsHex || condition.Scope == "strings") needsBinary = true;
+                    else needsText = true;
+                }
+
+                if (needsText && !countedText)
+                {
+                    result.ScannedTextCount++;
+                    countedText = true;
+                }
+                if (needsBinary && !countedBinary)
+                {
+                    result.ScannedBinaryCount++;
+                    countedBinary = true;
+                }
+
+                if (asset == null)
+                {
+                    if (assetTooLarge)
+                    {
+                        if (needsText && !reportedTextLimit)
+                        {
+                            AddFinding(result, PackageSecuritySeverity.High, "scan.file-too-large", "Scanner",
+                                "label.package_import_security.script_too_large_title",
+                                "label.package_import_security.script_too_large_desc", path);
+                            reportedTextLimit = true;
+                        }
+                        if (needsBinary && !reportedBinaryLimit)
+                        {
+                            AddFinding(result, PackageSecuritySeverity.High, "scan.file-too-large", "Scanner",
+                                "label.package_import_security.binary_too_large_title",
+                                "label.package_import_security.binary_too_large_desc", path);
+                            reportedBinaryLimit = true;
+                        }
+                    }
+                    continue;
+                }
+
+                if (needsText && asset.Length > MaxTextBytes)
+                {
+                    if (!reportedTextLimit)
+                    {
+                        AddFinding(result, PackageSecuritySeverity.High, "scan.file-too-large", "Scanner",
+                            "label.package_import_security.script_too_large_title",
+                            "label.package_import_security.script_too_large_desc", path);
+                        reportedTextLimit = true;
+                    }
+                    continue;
+                }
+                if (needsBinary && asset.Length > MaxBinaryBytes)
+                {
+                    if (!reportedBinaryLimit)
+                    {
+                        AddFinding(result, PackageSecuritySeverity.High, "scan.file-too-large", "Scanner",
+                            "label.package_import_security.binary_too_large_title",
+                            "label.package_import_security.binary_too_large_desc", path);
+                        reportedBinaryLimit = true;
+                    }
+                    continue;
+                }
+
+                var allPassed = true;
+                List<LineMatch>? primaryLines = null;
+                string? stringEvidence = null;
+                byte[]? hexEvidence = null;
+                foreach (var condition in rule.Match.Conditions)
+                {
+                    if (condition.IsHex)
+                    {
+                        var found = condition.Anywhere
+                            ? ContainsBytes(asset, condition.Bytes)
+                            : MatchesAt(asset, condition.Bytes, condition.Offset);
+                        var passed = condition.Negate ? !found : found;
+                        if (!passed)
+                        {
+                            allPassed = false;
+                            break;
+                        }
+                        if (found && hexEvidence == null) hexEvidence = condition.Bytes;
+                        continue;
+                    }
+
+                    var regex = condition.Regex;
+                    if (regex == null)
+                    {
+                        allPassed = false;
+                        break;
+                    }
+
+                    if (condition.Scope == "strings")
+                    {
+                        binaryStrings ??= ExtractStrings(asset);
+                        Match match;
+                        try
+                        {
+                            match = regex.Match(binaryStrings);
+                        }
+                        catch (RegexMatchTimeoutException)
+                        {
+                            allPassed = false;
+                            break;
+                        }
+                        var found = match.Success;
+                        var passed = condition.Negate ? !found : found;
+                        if (!passed)
+                        {
+                            allPassed = false;
+                            break;
+                        }
+                        if (found && stringEvidence == null) stringEvidence = match.Value;
+                        continue;
+                    }
+
+                    plainText ??= DecodeText(asset);
+                    var strip = condition.StripComments &&
+                                (string.Equals(extension, ".cs", StringComparison.OrdinalIgnoreCase) ||
+                                 string.Equals(extension, ".csx", StringComparison.OrdinalIgnoreCase));
+                    var text = plainText;
+                    if (strip)
+                    {
+                        strippedText ??= StripCSharpComments(plainText!);
+                        text = strippedText;
+                    }
+
+                    var wholeText = condition.WholeText ||
+                                    (regex.Options & (RegexOptions.Multiline | RegexOptions.Singleline)) != 0 ||
+                                    condition.Pattern.IndexOf('\n') >= 0 || condition.Pattern.IndexOf('\r') >= 0;
+                    if (!wholeText)
+                    {
+                        var matches = new List<LineMatch>();
+                        var lines = text.Split('\n');
+                        for (var i = 0; i < lines.Length; i++)
+                        {
+                            if ((i & 63) == 0 && cancellationToken.IsCancellationRequested)
+                                throw new OperationCanceledException();
+                            var line = lines[i].TrimEnd('\r');
+                            if (line.Length == 0) continue;
+                            Match lineMatch;
+                            try
+                            {
+                                lineMatch = regex.Match(line);
+                            }
+                            catch (RegexMatchTimeoutException)
+                            {
+                                continue;
+                            }
+                            if (!lineMatch.Success) continue;
+                            matches.Add(new LineMatch
+                            {
+                                Line = i + 1,
+                                Evidence = RedactEvidence(line.Trim())
+                            });
+                            if (condition.Negate) break;
+                            if (matches.Count >= MaxFindingsPerRulePerFile) break;
+                        }
+                        var found = matches.Count > 0;
+                        var passed = condition.Negate ? !found : found;
+                        if (!passed)
+                        {
+                            allPassed = false;
+                            break;
+                        }
+                        if (!condition.Negate && primaryLines == null && matches.Count > 0)
+                            primaryLines = matches;
+                    }
+                    else
+                    {
+                        Match match;
+                        try
+                        {
+                            match = regex.Match(text);
+                        }
+                        catch (RegexMatchTimeoutException)
+                        {
+                            allPassed = false;
+                            break;
+                        }
+                        var found = match.Success;
+                        var passed = condition.Negate ? !found : found;
+                        if (!passed)
+                        {
+                            allPassed = false;
+                            break;
+                        }
+                        if (found && !condition.Negate && primaryLines == null)
+                        {
+                            var lineNumber = 1;
+                            for (var i = 0; i < match.Index && i < text.Length; i++)
+                                if (text[i] == '\n') lineNumber++;
+                            var lineStart = text.LastIndexOf('\n', Math.Max(0, match.Index - 1)) + 1;
+                            var lineEnd = text.IndexOf('\n', Math.Min(match.Index, text.Length - 1));
+                            if (lineEnd < lineStart) lineEnd = text.Length;
+                            var line = text.Substring(lineStart, Math.Max(0, lineEnd - lineStart)).Trim();
+                            primaryLines = new List<LineMatch>
+                            {
+                                new()
+                                {
+                                    Line = lineNumber,
+                                    Evidence = RedactEvidence(line.Length > 0 ? line : match.Value)
+                                }
+                            };
+                        }
+                    }
+                }
+
+                if (!allPassed) continue;
+                if (primaryLines != null && primaryLines.Count > 0)
+                {
+                    var added = 0;
+                    foreach (var match in primaryLines)
+                    {
+                        if (added++ >= MaxFindingsPerRulePerFile) break;
+                        AddRuleFinding(result, rule, path, match.Line, match.Evidence);
+                    }
+                }
+                else
+                {
+                    var evidence = stringEvidence != null
+                        ? RedactEvidence(stringEvidence)
+                        : hexEvidence != null ? FormatHex(hexEvidence) : string.Empty;
+                    AddRuleFinding(result, rule, path, 0, evidence);
+                }
             }
+        }
+
+        private static void AddRuleFinding(PackageSecurityScanResult result, PackageSecurityRule rule, string path,
+            int lineNumber, string evidence)
+        {
+            result.Findings.Add(new PackageSecurityFinding(
+                rule.Severity, rule.Id, rule.Category, rule.Title, rule.Description,
+                path, lineNumber, evidence));
+        }
+
+        private static bool MatchesAt(byte[] data, byte[] pattern, int offset)
+        {
+            if (pattern.Length == 0 || offset < 0 || offset + pattern.Length > data.Length) return false;
+            for (var i = 0; i < pattern.Length; i++)
+                if (data[offset + i] != pattern[i]) return false;
+            return true;
+        }
+
+        private static bool ContainsBytes(byte[] data, byte[] pattern)
+        {
+            if (pattern.Length == 0 || pattern.Length > data.Length) return false;
+            var last = data.Length - pattern.Length;
+            for (var i = 0; i <= last; i++)
+            {
+                if (data[i] != pattern[0]) continue;
+                var match = true;
+                for (var j = 1; j < pattern.Length; j++)
+                {
+                    if (data[i + j] == pattern[j]) continue;
+                    match = false;
+                    break;
+                }
+                if (match) return true;
+            }
+            return false;
+        }
+
+        private static string FormatHex(byte[] bytes)
+        {
+            if (bytes.Length == 0) return string.Empty;
+            var builder = new StringBuilder(bytes.Length * 2 + 2);
+            builder.Append("0x");
+            foreach (var b in bytes) builder.Append(b.ToString("X2"));
+            return builder.ToString();
         }
 
         private static string ExtractStrings(byte[] data)
@@ -459,6 +557,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 normalized = normalized.Substring(2);
             if (normalized.Length > 0 && normalized[0] == '\uFEFF') normalized = normalized.Substring(1);
             return normalized.TrimEnd('\r', '\n');
+        }
+
+        private static string GetFileName(string path)
+        {
+            var slash = path.LastIndexOf('/');
+            return slash >= 0 ? path.Substring(slash + 1) : path;
         }
 
         private static void AddFinding(PackageSecurityScanResult result, PackageSecuritySeverity severity,

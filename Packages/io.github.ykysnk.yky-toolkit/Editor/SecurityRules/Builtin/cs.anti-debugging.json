@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cs.anti-debugging",
+  "category": "Defense evasion",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.rule.cs_anti_debugging.title",
+  "descriptionKey": "label.package_import_security.rule.cs_anti_debugging.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\bDebugger\\s*\\.\\s*(?:IsAttached|Launch)\\b|\\bIsDebuggerPresent\\b|\\bCheckRemoteDebuggerPresent\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

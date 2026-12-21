@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cs.network-client",
+  "category": "Network",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.rule.cs_network_client.title",
+  "descriptionKey": "label.package_import_security.rule.cs_network_client.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:HttpClient|WebClient|WebRequest|HttpWebRequest|TcpClient|UdpClient|Socket)\\b|\\bUnityWebRequest\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

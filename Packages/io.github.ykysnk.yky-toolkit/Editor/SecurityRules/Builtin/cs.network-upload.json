@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cs.network-upload",
+  "category": "Network",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.cs_network_upload.title",
+  "descriptionKey": "label.package_import_security.rule.cs_network_upload.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:UploadFile|UploadData|UploadString|UploadValues|PutAsync|PostAsync|SendAsync|DownloadString|DownloadData|DownloadFile)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

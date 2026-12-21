@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "path.traversal",
+  "category": "File path",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.path_traversal_title",
+  "descriptionKey": "label.package_import_security.path_traversal_desc",
+  "match": {
+    "pathRegex": "(?i)(?:^/|^[a-z]:|(?:^|/)\\.\\.(?:/|$))"
+  }
+}

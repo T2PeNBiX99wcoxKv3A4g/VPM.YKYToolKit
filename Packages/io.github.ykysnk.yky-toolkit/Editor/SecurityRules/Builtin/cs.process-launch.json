@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "cs.process-launch",
+  "category": "Execution",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.cs_process_launch.title",
+  "descriptionKey": "label.package_import_security.rule.cs_process_launch.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:Process\\s*\\.\\s*Start\\s*\\(|ProcessStartInfo\\b|new\\s+Process\\s*\\()",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "cs.dangerous-native-api",
+  "category": "Native code",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.cs_dangerous_native_api.title",
+  "descriptionKey": "label.package_import_security.rule.cs_dangerous_native_api.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:CreateProcess|ShellExecute|WinExec|LoadLibrary|GetProcAddress|VirtualAlloc|VirtualProtect|WriteProcessMemory|CreateRemoteThread|OpenProcess|SetWindowsHookEx|GetAsyncKeyState|keybd_event|SendInput|NtCreateThreadEx|RtlCreateUserThread)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

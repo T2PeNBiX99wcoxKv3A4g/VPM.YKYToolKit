@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "cs.dynamic-assembly-load",
+  "category": "Code loading",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.cs_dynamic_assembly_load.title",
+  "descriptionKey": "label.package_import_security.rule.cs_dynamic_assembly_load.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\bAssembly\\s*\\.\\s*(?:Load|LoadFile|LoadFrom|UnsafeLoadFrom)\\b|\\bAppDomain\\s*\\.\\s*CurrentDomain\\s*\\.\\s*Load\\b|\\bAssemblyLoadContext\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}

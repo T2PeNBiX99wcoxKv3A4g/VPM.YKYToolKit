@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "bin.dangerous-native-api",
+  "category": "Native code",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.bin_dangerous_native_api.title",
+  "descriptionKey": "label.package_import_security.rule.bin_dangerous_native_api.desc",
+  "match": {
+    "extensions": [
+      ".dll",
+      ".exe",
+      ".scr",
+      ".com",
+      ".msi",
+      ".pyd",
+      ".so",
+      ".dylib"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "strings",
+        "pattern": "\\b(?:WriteProcessMemory|CreateRemoteThread|VirtualAllocEx|LoadLibraryA|LoadLibraryW|GetProcAddress|SetWindowsHookEx|GetAsyncKeyState|NtCreateThreadEx|RtlCreateUserThread)\\b",
+        "ignoreCase": true,
+        "stripComments": true
+      }
+    ]
+  }
+}
