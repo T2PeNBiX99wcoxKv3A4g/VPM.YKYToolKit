@@ -968,7 +968,7 @@
   "label.package_preview.archive_not_found": "The package archive file does not exist.",
   "label.package_preview.archive_no_entries": "No package entries were found in the archive.",
   "label.package_preview.prefab_class_fallback": "Class {0}",
-  "label.package_import_window.material_preview_hint": "Drag to preview lighting • double-click to reset.",
+  "label.package_import_window.material_preview_hint": "Drag to rotate • Shift for faster rotation • double-click to reset.",
   "label.package_preview.mesh_no_mesh": "No readable mesh data was found in this MESH file.",
   "label.package_preview.material_texture_unavailable": "Material texture could not be read before import; showing an untextured preview."
 }

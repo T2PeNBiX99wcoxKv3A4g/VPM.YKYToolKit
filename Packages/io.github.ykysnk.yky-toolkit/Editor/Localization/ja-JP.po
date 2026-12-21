@@ -2911,7 +2911,7 @@ msgid "label.package_preview.prefab_class_fallback"
 msgstr "クラス {0}"
 
 msgid "label.package_import_window.material_preview_hint"
-msgstr "ドラッグで光の当たり具合をプレビュー • ダブルクリックでリセット"
+msgstr "ドラッグで回転 • Shift で高速回転 • ダブルクリックでリセット"
 
 msgid "label.package_preview.mesh_no_mesh"
 msgstr "この MESH ファイルに読み取り可能なメッシュデータが見つかりませんでした。"

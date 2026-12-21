@@ -324,10 +324,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var sy = Mathf.Sin(yaw);
             var cp = Mathf.Cos(pitch);
             var sp = Mathf.Sin(pitch);
-            var keyLight = Rotate(BaseKeyLight, cy, sy, cp, sp);
-            var fillLight = Rotate(BaseFillLight, cy, sy, cp, sp);
-            var softboxA = Rotate(BaseSoftboxA, cy, sy, cp, sp);
-            var softboxB = Rotate(BaseSoftboxB, cy, sy, cp, sp);
+            // Studio lighting stays fixed in view space like Unity's material preview; dragging rotates the
+            // material (textures) under those lights.
+            var keyLight = BaseKeyLight;
+            var fillLight = BaseFillLight;
+            var softboxA = BaseSoftboxA;
+            var softboxB = BaseSoftboxB;
             var halfKey = (keyLight + Vector3.forward).normalized;
             var view = Vector3.forward;
 
@@ -368,8 +370,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var emissionB = emissionColor.b;
                 if (_baseTexture != null || _emissionTexture != null)
                 {
-                    var u = 0.5f + Mathf.Atan2(normal.x, normal.z) / (2f * Mathf.PI);
-                    var v = 0.5f + Mathf.Asin(Mathf.Clamp(normal.y, -1f, 1f)) / Mathf.PI;
+                    var textureNormal = RotateInverse(normal, cy, sy, cp, sp);
+                    var u = 0.5f + Mathf.Atan2(textureNormal.x, textureNormal.z) / (2f * Mathf.PI);
+                    var v = 0.5f + Mathf.Asin(Mathf.Clamp(textureNormal.y, -1f, 1f)) / Mathf.PI;
                     if (_baseTexture != null)
                     {
                         var sample = _baseTexture.Sample(u, v);
@@ -434,13 +437,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _texture.Apply(false, false);
         }
 
-        private static Vector3 Rotate(Vector3 v, float cy, float sy, float cp, float sp)
+        private static Vector3 RotateInverse(Vector3 v, float cy, float sy, float cp, float sp)
         {
-            var x1 = v.x * cy + v.z * sy;
-            var z1 = -v.x * sy + v.z * cy;
-            var y2 = v.y * cp - z1 * sp;
-            var z2 = v.y * sp + z1 * cp;
-            return new Vector3(x1, y2, z2);
+            // Inverse of Rx(pitch) * Ry(yaw): first Rx(-pitch), then Ry(-yaw).
+            var y1 = v.y * cp + v.z * sp;
+            var z1 = -v.y * sp + v.z * cp;
+            var x2 = v.x * cy - z1 * sy;
+            var z2 = v.x * sy + z1 * cy;
+            return new Vector3(x2, y1, z2);
         }
     }
 }

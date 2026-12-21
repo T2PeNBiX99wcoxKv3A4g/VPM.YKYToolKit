@@ -2911,7 +2911,7 @@ msgid "label.package_preview.prefab_class_fallback"
 msgstr "类 {0}"
 
 msgid "label.package_import_window.material_preview_hint"
-msgstr "拖动预览光照效果 • 双击重置"
+msgstr "拖动旋转 • 按住 Shift 加速旋转 • 双击重置"
 
 msgid "label.package_preview.mesh_no_mesh"
 msgstr "此 MESH 文件中未找到可读取的网格数据。"

@@ -2911,7 +2911,7 @@ msgid "label.package_preview.prefab_class_fallback"
 msgstr "Class {0}"
 
 msgid "label.package_import_window.material_preview_hint"
-msgstr "Drag to preview lighting • double-click to reset."
+msgstr "Drag to rotate • Shift for faster rotation • double-click to reset."
 
 msgid "label.package_preview.mesh_no_mesh"
 msgstr "No readable mesh data was found in this MESH file."

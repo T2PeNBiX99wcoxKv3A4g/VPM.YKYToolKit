@@ -4867,7 +4867,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.package_import_window.material_preview_hint
-    translate: "\u62D6\u66F3\u9810\u89BD\u5149\u7167\u6548\u679C \u2022 \u6309\u5169\u4E0B\u91CD\u8A2D"
+    translate: "\u62D6\u66F3\u65CB\u8F49 \u2022 \u6309\u4F4F Shift \u52A0\u901F\u65CB\u8F49 \u2022 \u6309\u5169\u4E0B\u91CD\u8A2D"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
