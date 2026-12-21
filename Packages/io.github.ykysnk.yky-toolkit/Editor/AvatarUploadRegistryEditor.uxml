@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/AvatarUploadRegistryEditor.uss?fileID=7433441132597879392&amp;guid=14107d2adefc488db4403a6f98747668&amp;type=3#AvatarUploadRegistryEditor"/>
+    <ui:VisualElement class="root yky-upload-registry">
+        <ui:VisualElement class="yky-card yky-upload-registry__card">
+            <ui:VisualElement class="yky-upload-registry__title-row">
+                <ui:Label name="titleLabel" text="label.avatar_upload_registry.title"
+                          class="yky-upload-registry__title"/>
+                <ui:Button name="refreshButton" text="label.avatar_upload_registry.refresh"
+                           tooltip="label.avatar_upload_registry.refresh_tooltip"
+                           class="yky-upload-registry__action-button localize-tooltip"/>
+            </ui:VisualElement>
+            <ui:Label name="summaryLabel" class="yky-upload-registry__summary"/>
+            <ui:Label text="label.avatar_upload_registry.hint" class="yky-hint yky-upload-registry__hint"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card yky-upload-registry__card">
+            <ui:Label name="tagsTitleLabel" class="yky-section yky-upload-registry__section"/>
+            <ui:VisualElement name="tagsList" class="yky-upload-registry__list"/>
+            <ui:VisualElement class="yky-upload-registry__input-row">
+                <ui:TextField name="newTagField" class="yky-upload-registry__tag-input"/>
+                <ui:Button name="addTagButton" text="label.avatar_uploader.tag.add"
+                           class="yky-upload-registry__action-button"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card yky-upload-registry__card">
+            <ui:Label name="entriesTitleLabel" class="yky-section yky-upload-registry__section"/>
+            <ui:VisualElement name="entriesList" class="yky-upload-registry__list"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

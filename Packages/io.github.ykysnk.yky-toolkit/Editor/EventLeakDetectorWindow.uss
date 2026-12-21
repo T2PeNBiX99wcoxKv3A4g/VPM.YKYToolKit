@@ -1,0 +1,125 @@
+/* Event Leak Detector window; the shared theme in YkyToolkitTheme.uss carries the base look. */
+
+.event-leak {
+    flex-grow: 1;
+}
+
+.event-leak__scope-title {
+    margin-top: 0;
+}
+
+.event-leak__scope-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.event-leak__scope-toggle {
+    margin-right: 16px;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.event-leak__scope-hint {
+    margin-top: 4px;
+    white-space: normal;
+}
+
+.event-leak__actions {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.event-leak__scan-button {
+    min-width: 86px;
+}
+
+.event-leak__summary {
+    margin-bottom: 2px;
+}
+
+.event-leak__summary-label {
+    font-size: 11px;
+    -unity-font-style: bold;
+    margin-bottom: 2px;
+    margin-left: 2px;
+}
+
+.event-leak__filter-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.event-leak__filter {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.event-leak__list-container {
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 140px;
+}
+
+.event-leak__list {
+    flex-grow: 1;
+    min-height: 140px;
+}
+
+.event-leak__empty {
+    white-space: normal;
+}
+
+.event-leak__status {
+    margin-top: 4px;
+}
+
+.event-leak__help-body {
+    margin-top: 4px;
+    white-space: normal;
+}
+
+/* ---------- finding rows ---------- */
+
+.event-leak-row {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 6px 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.22);
+}
+
+.event-leak-row__badge {
+    min-width: 52px;
+    height: 18px;
+    margin-right: 8px;
+    margin-top: 1px;
+    font-size: 9px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.event-leak-row__content {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.event-leak-row__description {
+    font-size: 11px;
+    white-space: normal;
+    margin-bottom: 2px;
+}
+
+.event-leak-row__location {
+    font-size: 10px;
+    color: rgb(158, 173, 199);
+    margin-bottom: 1px;
+    white-space: normal;
+}
+
+.event-leak-row__detail {
+    font-size: 10px;
+    color: rgb(148, 158, 179);
+    white-space: normal;
+}

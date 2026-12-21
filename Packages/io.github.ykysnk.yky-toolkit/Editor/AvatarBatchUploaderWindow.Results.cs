@@ -17,139 +17,45 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         // ---------- results ----------
 
-        private VisualElement CreateResultsCard()
+        private void WireResultsCard(VisualElement tree)
         {
-            var card = new VisualElement();
-            card.AddToClassList("yky-card");
-            card.style.flexDirection = FlexDirection.Column;
-            card.style.flexShrink = 0f;
-            card.style.height = 140f;
-            card.style.marginTop = 0f;
-            card.style.marginBottom = 0f;
-            card.style.paddingTop = 6f;
-            card.style.paddingBottom = 6f;
-            card.style.paddingLeft = 8f;
-            card.style.paddingRight = 8f;
+            _resultsSummaryLabel = tree.Q<Label>("resultsSummary");
 
-            var header = new VisualElement();
-            header.style.flexDirection = FlexDirection.Row;
-            header.style.alignItems = Align.Center;
-            header.style.flexShrink = 0f;
-            header.style.marginBottom = 2f;
+            _copyLogButton = tree.Q<Button>("copyLogButton");
+            if (_copyLogButton != null) _copyLogButton.clicked += CopyLog;
 
-            _resultsSummaryLabel = new Label();
-            _resultsSummaryLabel.style.fontSize = 11f;
-            _resultsSummaryLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _resultsSummaryLabel.style.flexGrow = 1f;
-            _resultsSummaryLabel.style.flexShrink = 1f;
-            _resultsSummaryLabel.style.minWidth = 0f;
-            _resultsSummaryLabel.style.whiteSpace = WhiteSpace.NoWrap;
-            _resultsSummaryLabel.style.overflow = Overflow.Hidden;
-            _resultsSummaryLabel.style.textOverflow = TextOverflow.Ellipsis;
-            _resultsSummaryLabel.style.marginTop = 0f;
-            _resultsSummaryLabel.style.marginBottom = 0f;
-            _resultsSummaryLabel.style.marginLeft = 0f;
-            _resultsSummaryLabel.style.marginRight = 6f;
-            header.Add(_resultsSummaryLabel);
-
-            _copyLogButton = new Button(CopyLog)
+            _resultsListView = tree.Q<ListView>("resultsListView");
+            if (_resultsListView != null)
             {
-                text = AvatarUploaderText.L("label.avatar_uploader.results.copy", "Copy Log")
-            };
-            _copyLogButton.AddToClassList("yky-button--small");
-            _copyLogButton.tooltip = AvatarUploaderText.L("label.avatar_uploader.results.copy_tooltip",
-                "Copy the upload results to the clipboard");
-            _copyLogButton.style.flexShrink = 0f;
-            header.Add(_copyLogButton);
-            card.Add(header);
+                _resultsListView.itemsSource = _displayedResults;
+                _resultsListView.fixedItemHeight = ResultRowHeight;
+                _resultsListView.virtualizationMethod = CollectionVirtualizationMethod.FixedHeight;
+                _resultsListView.showAlternatingRowBackgrounds = AlternatingRowBackground.None;
+                _resultsListView.makeItem = CreateResultRow;
+                _resultsListView.bindItem = BindResultRow;
+            }
 
-            var body = new VisualElement();
-            body.style.flexDirection = FlexDirection.Column;
-            body.style.flexGrow = 1f;
-            body.style.flexShrink = 1f;
-            body.style.minHeight = 0f;
-
-            _resultsListView = new ListView
-            {
-                itemsSource = _displayedResults,
-                fixedItemHeight = ResultRowHeight,
-                virtualizationMethod = CollectionVirtualizationMethod.FixedHeight,
-                showAlternatingRowBackgrounds = AlternatingRowBackground.None,
-                makeItem = CreateResultRow,
-                bindItem = BindResultRow
-            };
-            _resultsListView.AddToClassList("yky-list");
-            _resultsListView.style.flexGrow = 1f;
-            _resultsListView.style.flexShrink = 1f;
-            _resultsListView.style.minHeight = 0f;
-            _resultsListView.style.marginTop = 0f;
-            _resultsListView.style.marginBottom = 0f;
-            body.Add(_resultsListView);
-
-            _resultsEmptyLabel = new Label(AvatarUploaderText.L("label.avatar_uploader.results.empty",
-                "Upload results will appear here."));
-            _resultsEmptyLabel.AddToClassList("yky-list-empty");
-            _resultsEmptyLabel.style.whiteSpace = WhiteSpace.Normal;
-            body.Add(_resultsEmptyLabel);
-
-            card.Add(body);
-            return card;
+            _resultsEmptyLabel = tree.Q<Label>("resultsEmpty");
         }
 
         private static VisualElement CreateResultRow()
         {
             var row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.Center;
-            row.style.height = ResultRowHeight;
-            row.style.paddingLeft = 8f;
-            row.style.paddingRight = 8f;
-            row.style.borderBottomWidth = 1f;
-            row.style.borderBottomColor = RowDividerColor;
+            row.AddToClassList("abu-result-row");
 
             var badge = new Label { name = "status" };
-            badge.style.minWidth = 62f;
-            badge.style.height = 18f;
-            badge.style.flexShrink = 0f;
-            badge.style.marginTop = 0f;
-            badge.style.marginBottom = 0f;
-            badge.style.marginLeft = 0f;
-            badge.style.marginRight = 8f;
-            badge.style.fontSize = 9f;
-            badge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            badge.style.unityTextAlign = TextAnchor.MiddleCenter;
-            SetCornerRadius(badge, 3f);
+            badge.AddToClassList("abu-result-status");
             row.Add(badge);
 
             var content = new VisualElement { name = "content" };
-            content.style.flexDirection = FlexDirection.Column;
-            content.style.justifyContent = Justify.Center;
-            content.style.flexGrow = 1f;
-            content.style.flexShrink = 1f;
-            content.style.minWidth = 0f;
+            content.AddToClassList("abu-result-content");
 
             var title = new Label { name = "title" };
-            title.style.fontSize = 11f;
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.whiteSpace = WhiteSpace.NoWrap;
-            title.style.overflow = Overflow.Hidden;
-            title.style.textOverflow = TextOverflow.Ellipsis;
-            title.style.marginTop = 0f;
-            title.style.marginBottom = 0f;
-            title.style.marginLeft = 0f;
-            title.style.marginRight = 0f;
+            title.AddToClassList("abu-result-title");
             content.Add(title);
 
             var detail = new Label { name = "detail" };
-            detail.style.fontSize = 10f;
-            detail.style.color = MutedColor;
-            detail.style.whiteSpace = WhiteSpace.NoWrap;
-            detail.style.overflow = Overflow.Hidden;
-            detail.style.textOverflow = TextOverflow.Ellipsis;
-            detail.style.marginTop = 0f;
-            detail.style.marginBottom = 0f;
-            detail.style.marginLeft = 0f;
-            detail.style.marginRight = 0f;
+            detail.AddToClassList("abu-result-detail");
             content.Add(detail);
             row.Add(content);
 

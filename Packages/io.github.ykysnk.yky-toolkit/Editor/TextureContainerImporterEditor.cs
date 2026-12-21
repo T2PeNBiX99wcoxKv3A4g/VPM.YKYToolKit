@@ -19,14 +19,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     [CustomEditor(typeof(TextureContainerImporter))]
     internal sealed class TextureContainerImporterEditor : TextureContainerImporterEditorBase
     {
-        private const string UxmlPath =
-            "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerInspector.uxml";
-        private const string LayerRowUxmlPath =
-            "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerLayerRow.uxml";
         private const string TextureDropClass = "texture-layer__texture-field--drag";
 
+        [SerializeField] private VisualTreeAsset? uxml;
+        [SerializeField] private VisualTreeAsset? layerRowTemplate;
+
         private TextureContainerData? _data;
-        private VisualTreeAsset? _layerRowTemplate;
         private ListView? _layerList;
         private Label? _layerCount;
 
@@ -35,14 +33,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public override VisualElement CreateInspectorGUI()
         {
             var root = new VisualElement();
-            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
             if (uxml == null)
             {
-                root.Add(new Label(UxmlPath));
+                root.Add(new Label("TextureContainerInspector.uxml"));
                 return root;
             }
-
-            _layerRowTemplate = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(LayerRowUxmlPath);
 
             var tree = uxml.CloneTree();
             tree.style.flexGrow = 1;
@@ -76,9 +71,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private VisualElement CreateLayerRow()
         {
-            if (_layerRowTemplate == null) return new Label(LayerRowUxmlPath);
+            if (layerRowTemplate == null) return new Label("TextureContainerLayerRow.uxml");
 
-            var row = _layerRowTemplate.CloneTree();
+            var row = layerRowTemplate.CloneTree();
             row.style.flexGrow = 1;
             row.UILocalize(false);
             row.AddManipulator(new ContextualMenuManipulator(evt => PopulateLayerContextMenu(evt, row)));

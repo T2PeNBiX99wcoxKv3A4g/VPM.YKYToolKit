@@ -1,0 +1,84 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/ScriptBrowserWindow.uss?fileID=7433441132597879392&amp;guid=ee66c866c6a548938dff28585bc7e48d&amp;type=3#ScriptBrowserWindow"/>
+    <ui:VisualElement class="root script-browser">
+        <ui:VisualElement class="script-browser__header">
+            <ui:VisualElement class="script-browser__header-top">
+                <ui:VisualElement class="yky-spacer"/>
+                <ui:Button name="refresh" text="label.script_browser.action.refresh"
+                           tooltip="label.script_browser.action.refresh_tooltip"
+                           class="yky-button--primary script-browser__refresh-button localize-tooltip"/>
+            </ui:VisualElement>
+            <ui:Label name="counts" class="script-browser__counts"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="script-browser__scope-row">
+            <ui:Label text="label.script_browser.scope.label" class="script-browser__scope-label"/>
+            <ui:VisualElement name="scopePopupHost" class="script-browser__scope-popup-host"/>
+            <ui:Label text="label.script_browser.scope.hint" class="yky-hint script-browser__scope-hint"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="script-browser__search-row">
+            <uie:ToolbarSearchField name="searchField" class="script-browser__search-field localize-skip"/>
+            <ui:Button name="clearSearch" text="label.script_browser.action.clear_search"
+                       tooltip="label.script_browser.action.clear_search_tooltip"
+                       class="script-browser__clear-search localize-tooltip"/>
+            <ui:Label name="resultCount" class="script-browser__result-count"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-columns script-browser__main">
+            <ui:VisualElement class="script-browser__left">
+                <ui:Label text="label.script_browser.folder.section" class="yky-section script-browser__section"/>
+                <ui:ListView name="folderList" class="yky-list script-browser__folder-list"
+                             virtualization-method="FixedHeight"
+                             show-alternating-row-backgrounds="None"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="script-browser__right">
+                <ui:Label text="label.script_browser.scripts.section" class="yky-section script-browser__section"/>
+                <ui:VisualElement class="script-browser__list-wrap">
+                    <ui:ListView name="scriptList" class="yky-list script-browser__script-list"
+                                 virtualization-method="FixedHeight"
+                                 show-alternating-row-backgrounds="None"/>
+                    <ui:Label name="emptyListLabel" text="label.script_browser.empty.initial"
+                              class="yky-list-empty script-browser__empty-list"/>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="yky-card script-browser__detail-card">
+                    <ui:VisualElement class="script-browser__detail-header">
+                        <ui:Label text="label.script_browser.details.section"
+                                  class="yky-section script-browser__detail-section"/>
+                        <ui:VisualElement class="yky-spacer"/>
+                        <ui:Button name="ping" text="label.script_browser.action.ping"
+                                   tooltip="label.script_browser.action.ping_tooltip"
+                                   class="yky-button--small script-browser__small-button localize-tooltip"/>
+                        <ui:Button name="open" text="label.script_browser.action.open"
+                                   tooltip="label.script_browser.action.open_tooltip"
+                                   class="yky-button--small script-browser__small-button localize-tooltip"/>
+                        <ui:Button name="copyPath" text="label.script_browser.action.copy_path"
+                                   tooltip="label.script_browser.action.copy_path_tooltip"
+                                   class="yky-button--small script-browser__small-button localize-tooltip"/>
+                        <ui:Button name="copySummary" text="label.script_browser.action.copy_summary"
+                                   tooltip="label.script_browser.action.copy_summary_tooltip"
+                                   class="yky-button--small script-browser__small-button localize-tooltip"/>
+                    </ui:VisualElement>
+                    <ui:ScrollView name="detailScroll" class="yky-scroll script-browser__detail-scroll">
+                        <ui:VisualElement name="detailContent" class="script-browser__detail-content"/>
+                    </ui:ScrollView>
+                    <ui:Label name="detailEmptyLabel" text="label.script_browser.detail.placeholder"
+                              class="yky-list-empty script-browser__detail-empty"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="progressRow" class="script-browser__progress-row">
+            <ui:Label name="progressLabel" class="script-browser__progress-label"/>
+            <ui:VisualElement class="script-browser__progress-track">
+                <ui:VisualElement name="progressFill" class="script-browser__progress-fill"/>
+            </ui:VisualElement>
+            <ui:Button name="cancelScan" text="label.cancel" class="script-browser__cancel-scan"/>
+        </ui:VisualElement>
+
+        <ui:Label name="status" class="yky-hint script-browser__status"/>
+    </ui:VisualElement>
+</ui:UXML>

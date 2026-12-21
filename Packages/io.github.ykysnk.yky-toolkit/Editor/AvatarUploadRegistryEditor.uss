@@ -1,0 +1,120 @@
+/* Avatar Upload Registry inspector; the shared theme in YkyToolkitTheme.uss carries the base look. */
+
+.yky-upload-registry__tree {
+    flex-grow: 1;
+}
+
+.yky-upload-registry {
+    padding: 8px;
+}
+
+.yky-upload-registry__card {
+    margin: 4px 0;
+    padding: 8px 10px;
+    flex-direction: column;
+}
+
+.yky-upload-registry__title-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 2px;
+}
+
+.yky-upload-registry__title {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--yky-accent, rgb(76, 141, 255));
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.yky-upload-registry__action-button {
+    margin: 0 0 0 2px;
+    flex-shrink: 0;
+}
+
+.yky-upload-registry__summary {
+    font-size: 10px;
+    color: rgb(166, 176, 191);
+    margin: 0 0 2px 0;
+}
+
+.yky-hint.yky-upload-registry__hint {
+    margin-left: 0;
+    margin-bottom: 0;
+}
+
+.yky-section.yky-upload-registry__section {
+    margin: 0 0 4px 0;
+    padding: 0 0 3px 0;
+    border-bottom-width: 0;
+}
+
+.yky-upload-registry__list {
+    flex-direction: column;
+}
+
+.yky-upload-registry__input-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.yky-upload-registry__tag-input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 6px 0 0;
+}
+
+/* ---------- dynamic tag rows ---------- */
+
+.yky-inspector-list-row__meta.yky-upload-registry__tag-count {
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-left: 6px;
+    margin-right: 6px;
+}
+
+.yky-button--small.yky-upload-registry__tag-delete {
+    min-width: 56px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.yky-hint.yky-upload-registry__empty-hint {
+    margin-left: 0;
+}
+
+/* ---------- dynamic entry rows ---------- */
+
+.yky-upload-registry__entry-image {
+    width: 100%;
+    height: 100%;
+}
+
+.yky-upload-registry__thumb-placeholder {
+    -unity-text-align: middle-center;
+    color: rgb(166, 176, 191);
+    font-size: 14px;
+}
+
+.yky-inspector-list-row__title.yky-upload-registry__entry-name {
+    font-size: 11px;
+    margin-bottom: 1px;
+}
+
+.yky-inspector-list-row__meta.yky-upload-registry__entry-meta {
+    margin-bottom: 1px;
+}
+
+.yky-button--small.yky-upload-registry__ping-button {
+    min-width: 54px;
+    margin: 0 0 0 6px;
+    flex-shrink: 0;
+}
+
+.yky-upload-registry__empty-box {
+    margin-left: 0;
+    margin-right: 0;
+}

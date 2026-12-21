@@ -119,36 +119,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var captured = tag;
                 var row = new VisualElement();
-                row.style.flexDirection = FlexDirection.Row;
-                row.style.alignItems = Align.Center;
-                row.style.marginTop = 2f;
-                row.style.marginBottom = 2f;
-                row.style.paddingLeft = 2f;
-                row.style.paddingRight = 2f;
+                row.AddToClassList("abu-tag-row-item");
 
                 var tagLabel = new Label(tag);
-                tagLabel.style.fontSize = 11f;
-                tagLabel.style.flexGrow = 1f;
-                tagLabel.style.flexShrink = 1f;
-                tagLabel.style.minWidth = 0f;
-                tagLabel.style.whiteSpace = WhiteSpace.NoWrap;
-                tagLabel.style.overflow = Overflow.Hidden;
-                tagLabel.style.textOverflow = TextOverflow.Ellipsis;
-                tagLabel.style.marginTop = 0f;
-                tagLabel.style.marginBottom = 0f;
-                tagLabel.style.marginLeft = 0f;
-                tagLabel.style.marginRight = 6f;
+                tagLabel.AddToClassList("abu-tag-row-label");
                 row.Add(tagLabel);
 
                 var countLabel = new Label(AvatarUploaderText.Lf("label.avatar_uploader.tag.manager_count",
                     "{0} avatars", CountEntriesWithTag(tag)));
-                countLabel.style.fontSize = 10f;
-                countLabel.style.color = MutedColor;
-                countLabel.style.flexShrink = 0f;
-                countLabel.style.marginTop = 0f;
-                countLabel.style.marginBottom = 0f;
-                countLabel.style.marginLeft = 0f;
-                countLabel.style.marginRight = 6f;
+                countLabel.AddToClassList("abu-tag-row-count");
                 row.Add(countLabel);
 
                 var deleteButton = new Button(() => DeleteProjectTag(captured))
@@ -156,14 +135,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     text = AvatarUploaderText.L("label.avatar_uploader.tag.delete", "Delete")
                 };
                 deleteButton.AddToClassList("yky-button--small");
+                deleteButton.AddToClassList("abu-tag-delete-button");
                 deleteButton.tooltip = AvatarUploaderText.Lf("label.avatar_uploader.tag.delete_tooltip",
                     "Remove project tag '{0}' from the registry and from all avatar upload settings in project scenes.",
                     tag);
-                deleteButton.style.flexShrink = 0f;
-                deleteButton.style.marginTop = 0f;
-                deleteButton.style.marginBottom = 0f;
-                deleteButton.style.marginLeft = 0f;
-                deleteButton.style.marginRight = 0f;
                 _tagDeleteButtons.Add(deleteButton);
                 row.Add(deleteButton);
 

@@ -23,9 +23,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// </summary>
     internal sealed partial class ScriptBrowserWindow : EditorWindow
     {
-        private const string ThemePath = "Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss";
         private const string TitleKey = "label.script_browser.window.title";
         private const string TitleFallback = "Script Browser";
+
+        [SerializeField] private VisualTreeAsset? uxml;
 
         private readonly List<ScriptBrowserEntry> _allEntries = new();
         private readonly List<ScriptBrowserEntry> _visibleEntries = new();

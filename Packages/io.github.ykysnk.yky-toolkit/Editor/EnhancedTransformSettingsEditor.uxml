@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/EnhancedTransformSettingsEditor.uss?fileID=7433441132597879392&amp;guid=c74533f3763f45419cb943f4142afe18&amp;type=3#EnhancedTransformSettingsEditor"/>
+    <ui:VisualElement class="enhanced-transform-settings">
+        <ui:Label text="label.enhanced_transform_settings.info" class="yky-hint"/>
+    </ui:VisualElement>
+</ui:UXML>

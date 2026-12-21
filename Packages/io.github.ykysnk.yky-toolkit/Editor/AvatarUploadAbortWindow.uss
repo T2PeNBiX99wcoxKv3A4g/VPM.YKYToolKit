@@ -1,0 +1,36 @@
+/* Avatar Upload Abort window; the shared theme in YkyToolkitTheme.uss carries the base look. */
+
+.avatar-upload-abort {
+    flex-direction: column;
+    padding: 10px 10px 8px 10px;
+}
+
+.avatar-upload-abort__status {
+    margin: 0 0 6px 0;
+    white-space: normal;
+}
+
+.avatar-upload-abort__buttons {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 0;
+}
+
+.avatar-upload-abort__button {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-shrink: 1;
+    height: 26px;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.avatar-upload-abort__button--first {
+    margin-left: 0;
+    margin-right: 3px;
+}
+
+.avatar-upload-abort__button--second {
+    margin-left: 3px;
+    margin-right: 0;
+}

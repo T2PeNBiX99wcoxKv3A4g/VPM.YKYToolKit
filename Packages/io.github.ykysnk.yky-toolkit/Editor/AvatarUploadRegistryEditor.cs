@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
@@ -16,8 +17,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     [CustomEditor(typeof(AvatarUploadRegistry))]
     public sealed class AvatarUploadRegistryEditor : UnityEditor.Editor
     {
-        private const string ThemePath = "Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss";
-        private const float EntryThumbnailSize = 40f;
+        [SerializeField] private VisualTreeAsset? uxml;
 
         private AvatarUploadRegistry? _registry;
         private VisualElement? _root;
@@ -61,139 +61,54 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _built = false;
 
             var root = new VisualElement();
-            _root = root;
-            var theme = AssetDatabase.LoadAssetAtPath<StyleSheet>(ThemePath);
-            if (theme != null) root.styleSheets.Add(theme);
-            root.AddToClassList("root");
-            root.style.paddingTop = 8f;
-            root.style.paddingBottom = 8f;
-            root.style.paddingLeft = 8f;
-            root.style.paddingRight = 8f;
-            YkyTheme.Apply(root);
+            if (uxml == null)
+            {
+                root.Add(new Label("AvatarUploadRegistryEditor.uxml"));
+                return root;
+            }
+
+            var tree = uxml!.CloneTree();
+            tree.AddToClassList("yky-upload-registry__tree");
+            _root = tree;
+            tree.UILocalize(false);
+            YkyTheme.Apply(tree);
+            root.Add(tree);
 
             if (_registry == null) return root;
 
             serializedObject.Update();
 
-            root.Add(CreateHeaderCard());
-            root.Add(CreateTagsCard());
-            root.Add(CreateEntriesCard());
+            var title = tree.Q<Label>("titleLabel");
+            if (title != null) title.style.color = YkyTheme.Accent;
+
+            var refreshButton = tree.Q<Button>("refreshButton");
+            if (refreshButton != null) refreshButton.clicked += RescanProject;
+
+            _summaryLabel = tree.Q<Label>("summaryLabel");
+            _tagsTitleLabel = tree.Q<Label>("tagsTitleLabel");
+            _tagsList = tree.Q<VisualElement>("tagsList");
+            _newTagField = tree.Q<TextField>("newTagField");
+            if (_newTagField != null)
+            {
+                _newTagField.RegisterCallback<KeyDownEvent>(evt =>
+                {
+                    if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter) return;
+                    evt.StopPropagation();
+                    AddTagFromInput();
+                });
+            }
+
+            var addTagButton = tree.Q<Button>("addTagButton");
+            if (addTagButton != null) addTagButton.clicked += AddTagFromInput;
+
+            _entriesTitleLabel = tree.Q<Label>("entriesTitleLabel");
+            _entriesList = tree.Q<VisualElement>("entriesList");
 
             _built = true;
             RefreshUi();
-            root.AddToClassList("yky-inspector");
-            YkyStyles.StyleHelpBoxes(root);
+            tree.AddToClassList("yky-inspector");
+            YkyStyles.StyleHelpBoxes(tree);
             return root;
-        }
-
-        // ---------- cards ----------
-
-        private VisualElement CreateHeaderCard()
-        {
-            var card = CreateCard();
-
-            var titleRow = new VisualElement();
-            titleRow.style.flexDirection = FlexDirection.Row;
-            titleRow.style.alignItems = Align.Center;
-            titleRow.style.marginBottom = 2f;
-
-            var title = new Label(L("label.avatar_upload_registry.title", "Avatar Upload Registry"));
-            title.style.fontSize = 13f;
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.color = YkyTheme.Accent;
-            title.style.flexGrow = 1f;
-            title.style.flexShrink = 1f;
-            title.style.minWidth = 0f;
-            titleRow.Add(title);
-
-            var refresh = new Button(RescanProject)
-            {
-                text = L("label.avatar_upload_registry.refresh", "Rescan Project")
-            };
-            refresh.tooltip = L("label.avatar_upload_registry.refresh_tooltip",
-                "Scan all saved scenes in the project and refresh the registry");
-            refresh.style.marginTop = 0f;
-            refresh.style.marginBottom = 0f;
-            refresh.style.marginRight = 0f;
-            refresh.style.flexShrink = 0f;
-            titleRow.Add(refresh);
-            card.Add(titleRow);
-
-            _summaryLabel = new Label();
-            _summaryLabel.style.fontSize = 10f;
-            _summaryLabel.style.color = new Color(0.65f, 0.69f, 0.75f, 1f);
-            _summaryLabel.style.marginTop = 0f;
-            _summaryLabel.style.marginBottom = 2f;
-            card.Add(_summaryLabel);
-
-            var hint = new Label(L("label.avatar_upload_registry.hint",
-                "Adding or editing Avatar Upload Settings on a scene GameObject registers it here automatically."));
-            hint.AddToClassList("yky-hint");
-            hint.style.marginLeft = 0f;
-            hint.style.marginBottom = 0f;
-            card.Add(hint);
-
-            return card;
-        }
-
-        private VisualElement CreateTagsCard()
-        {
-            var card = CreateCard();
-
-            _tagsTitleLabel = CreateSectionLabel();
-            card.Add(_tagsTitleLabel);
-
-            _tagsList = new VisualElement();
-            _tagsList.style.flexDirection = FlexDirection.Column;
-            card.Add(_tagsList);
-
-            var inputRow = new VisualElement();
-            inputRow.style.flexDirection = FlexDirection.Row;
-            inputRow.style.alignItems = Align.Center;
-            inputRow.style.marginTop = 4f;
-
-            _newTagField = new TextField();
-            _newTagField.style.flexGrow = 1f;
-            _newTagField.style.flexShrink = 1f;
-            _newTagField.style.marginTop = 0f;
-            _newTagField.style.marginBottom = 0f;
-            _newTagField.style.marginLeft = 0f;
-            _newTagField.style.marginRight = 6f;
-            _newTagField.RegisterCallback<KeyDownEvent>(evt =>
-            {
-                if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter) return;
-                evt.StopPropagation();
-                AddTagFromInput();
-            });
-            inputRow.Add(_newTagField);
-
-            var addButton = new Button(AddTagFromInput)
-            {
-                text = L("label.avatar_uploader.tag.add", "Add Tag")
-            };
-            addButton.style.marginTop = 0f;
-            addButton.style.marginBottom = 0f;
-            addButton.style.marginRight = 0f;
-            addButton.style.flexShrink = 0f;
-            inputRow.Add(addButton);
-            card.Add(inputRow);
-
-            return card;
-        }
-
-        private VisualElement CreateEntriesCard()
-        {
-            var card = CreateCard();
-
-            _entriesTitleLabel = CreateSectionLabel();
-            _entriesTitleLabel.style.marginBottom = 4f;
-            card.Add(_entriesTitleLabel);
-
-            _entriesList = new VisualElement();
-            _entriesList.style.flexDirection = FlexDirection.Column;
-            card.Add(_entriesList);
-
-            return card;
         }
 
         // ---------- actions ----------
@@ -343,10 +258,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 var countLabel = new Label(Lf("label.avatar_uploader.tag.manager_count", "{0} avatars", count));
                 countLabel.AddToClassList("yky-inspector-list-row__meta");
-                countLabel.style.flexGrow = 0f;
-                countLabel.style.flexShrink = 0f;
-                countLabel.style.marginLeft = 6f;
-                countLabel.style.marginRight = 6f;
+                countLabel.AddToClassList("yky-upload-registry__tag-count");
                 row.Add(countLabel);
 
                 var capturedTag = tag;
@@ -355,14 +267,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     text = L("label.avatar_uploader.tag.delete", "Delete")
                 };
                 button.AddToClassList("yky-button--small");
+                button.AddToClassList("yky-upload-registry__tag-delete");
                 button.tooltip = Lf("label.avatar_uploader.tag.delete_tooltip",
                     "Remove project tag '{0}' from the registry and from all avatar upload settings in project scenes.",
                     tag);
-                button.style.minWidth = 56f;
-                button.style.marginTop = 0f;
-                button.style.marginBottom = 0f;
-                button.style.marginRight = 0f;
-                button.style.flexShrink = 0f;
                 row.Add(button);
                 _tagsList.Add(row);
             }
@@ -374,7 +282,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var empty = new Label(L("label.avatar_upload_registry.tags_empty", "No project tags yet."));
                 empty.AddToClassList("yky-hint");
-                empty.style.marginLeft = 0f;
+                empty.AddToClassList("yky-upload-registry__empty-hint");
                 _tagsList.Add(empty);
             }
         }
@@ -401,8 +309,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     L("label.avatar_upload_registry.entries_empty",
                         "No scene avatars registered. Add Avatar Upload Settings to a scene GameObject with a VRCAvatarDescriptor."),
                     HelpBoxMessageType.Info);
-                empty.style.marginLeft = 0f;
-                empty.style.marginRight = 0f;
+                empty.AddToClassList("yky-upload-registry__empty-box");
                 _entriesList.Add(empty);
             }
         }
@@ -414,8 +321,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var thumbBox = new VisualElement();
             thumbBox.AddToClassList("yky-inspector-entry-row__thumb");
-            thumbBox.style.width = EntryThumbnailSize;
-            thumbBox.style.height = EntryThumbnailSize;
 
             Texture2D? thumbnail = null;
             if (!string.IsNullOrEmpty(entry.cachedThumbnailPath))
@@ -427,16 +332,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (thumbnail != null)
             {
                 var image = new Image { image = thumbnail, scaleMode = ScaleMode.ScaleToFit };
-                image.style.width = Length.Percent(100f);
-                image.style.height = Length.Percent(100f);
+                image.AddToClassList("yky-upload-registry__entry-image");
                 thumbBox.Add(image);
             }
             else
             {
                 var placeholder = new Label("?");
-                placeholder.style.unityTextAlign = TextAnchor.MiddleCenter;
-                placeholder.style.color = new Color(0.65f, 0.69f, 0.75f, 1f);
-                placeholder.style.fontSize = 14f;
+                placeholder.AddToClassList("yky-upload-registry__thumb-placeholder");
                 thumbBox.Add(placeholder);
             }
             row.Add(thumbBox);
@@ -451,8 +353,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     : L("label.avatar_uploader.row.unnamed", "Unnamed Avatar");
             var nameLabel = new Label(displayName);
             nameLabel.AddToClassList("yky-inspector-list-row__title");
-            nameLabel.style.fontSize = 11f;
-            nameLabel.style.marginBottom = 1f;
+            nameLabel.AddToClassList("yky-upload-registry__entry-name");
             info.Add(nameLabel);
 
             var scenePath = string.IsNullOrEmpty(entry.assetPath)
@@ -463,7 +364,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 : Lf("label.avatar_uploader.row.scene_path", "{0} · {1}", scenePath, entry.hierarchyPath);
             var metaLabel = new Label(location);
             metaLabel.AddToClassList("yky-inspector-list-row__meta");
-            metaLabel.style.marginBottom = 1f;
+            metaLabel.AddToClassList("yky-upload-registry__entry-meta");
             info.Add(metaLabel);
 
             if (entry.cachedProjectTags != null && entry.cachedProjectTags.Count > 0)
@@ -489,47 +390,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 text = L("label.avatar_uploader.detail.ping", "Ping")
             };
             ping.AddToClassList("yky-button--small");
+            ping.AddToClassList("yky-upload-registry__ping-button");
             ping.tooltip = L("label.avatar_uploader.detail.ping_tooltip",
                 "Select and reveal the avatar asset in the Project window");
-            ping.style.minWidth = 54f;
-            ping.style.marginTop = 0f;
-            ping.style.marginBottom = 0f;
-            ping.style.marginLeft = 6f;
-            ping.style.marginRight = 0f;
-            ping.style.flexShrink = 0f;
             row.Add(ping);
 
             return row;
         }
 
         // ---------- helpers ----------
-
-        private static VisualElement CreateCard()
-        {
-            var card = new VisualElement();
-            card.AddToClassList("yky-card");
-            card.style.marginTop = 4f;
-            card.style.marginBottom = 4f;
-            card.style.marginLeft = 0f;
-            card.style.marginRight = 0f;
-            card.style.paddingTop = 8f;
-            card.style.paddingBottom = 8f;
-            card.style.paddingLeft = 10f;
-            card.style.paddingRight = 10f;
-            card.style.flexDirection = FlexDirection.Column;
-            return card;
-        }
-
-        private static Label CreateSectionLabel()
-        {
-            var label = new Label();
-            label.AddToClassList("yky-section");
-            label.style.marginTop = 0f;
-            label.style.marginBottom = 4f;
-            label.style.paddingBottom = 3f;
-            label.style.borderBottomWidth = 0f;
-            return label;
-        }
 
         private static string NormalizeAssetPath(string path)
         {

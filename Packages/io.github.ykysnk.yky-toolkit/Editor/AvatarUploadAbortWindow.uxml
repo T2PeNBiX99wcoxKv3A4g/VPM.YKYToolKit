@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/AvatarUploadAbortWindow.uss?fileID=7433441132597879392&amp;guid=ad9ec3730d5e4d7ea9b4fd3e2359f73d&amp;type=3#AvatarUploadAbortWindow"/>
+    <ui:VisualElement class="root avatar-upload-abort">
+        <ui:Label name="statusLabel" class="yky-hint avatar-upload-abort__status"/>
+        <ui:VisualElement class="avatar-upload-abort__buttons">
+            <ui:Button name="abortAfterCurrentButton" text="label.avatar_uploader.action.abort_after_current"
+                       tooltip="label.avatar_uploader.action.abort_after_current_tooltip"
+                       class="avatar-upload-abort__button avatar-upload-abort__button--first localize-tooltip"/>
+            <ui:Button name="abortImmediateButton" text="label.avatar_uploader.action.abort_immediate"
+                       tooltip="label.avatar_uploader.action.abort_immediate_tooltip"
+                       class="avatar-upload-abort__button avatar-upload-abort__button--second localize-tooltip"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

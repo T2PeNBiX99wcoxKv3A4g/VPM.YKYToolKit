@@ -21,7 +21,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// </summary>
     internal sealed partial class PerformanceDiagnosticsWindow : EditorWindow
     {
-        private const string ThemePath = "Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss";
+        [SerializeField] private VisualTreeAsset? uxml;
+
         private const string TitleKey = "label.performance.window.title";
         private const string TitleFallback = "Performance Diagnostics";
         private const long Megabyte = 1024L * 1024L;

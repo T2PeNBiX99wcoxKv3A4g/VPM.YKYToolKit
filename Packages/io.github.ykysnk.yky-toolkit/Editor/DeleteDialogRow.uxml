@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/DeleteDialogContent.uss?fileID=7433441132597879392&amp;guid=81592d133068ab94193349c4d4c0972d&amp;type=3#DeleteDialogContent"/>
+    <ui:VisualElement class="delete-dialog__row">
+        <uie:ObjectField name="object" class="delete-dialog__object"/>
+        <ui:TextField name="path" readonly="true" class="delete-dialog__path"/>
+    </ui:VisualElement>
+</ui:UXML>

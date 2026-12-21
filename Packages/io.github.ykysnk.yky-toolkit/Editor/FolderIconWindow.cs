@@ -12,8 +12,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal sealed class FolderIconWindow : EditorWindow
     {
         private const string Title = "Folder Icon";
-        private const string UxmlPath = "Packages/io.github.ykysnk.yky-toolkit/Editor/FolderIconWindow.uxml";
 
+        [SerializeField] private VisualTreeAsset? uxml;
         [SerializeField] private string folderPath = "";
         [SerializeField] private DefaultAsset? folder;
         [SerializeField] private Texture2D? icon;
@@ -25,14 +25,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void CreateGUI()
         {
-            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
-            if (uxml == null)
-            {
-                rootVisualElement.Add(new Label(UxmlPath));
-                return;
-            }
-
-            var tree = uxml.CloneTree();
+            var tree = uxml!.CloneTree();
             tree.style.flexGrow = 1;
             tree.UILocalize(false);
             YkyTheme.Apply(tree);

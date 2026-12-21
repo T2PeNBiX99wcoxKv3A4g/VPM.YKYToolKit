@@ -1,0 +1,240 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/PerformanceDiagnosticsWindow.uss?fileID=7433441132597879392&amp;guid=e50cc7dd7bf94f57b7766d1c01bcd524&amp;type=3#PerformanceDiagnosticsWindow"/>
+    <ui:VisualElement class="root">
+        <ui:VisualElement name="tabBar" class="yky-toolbar pdw-tab-bar">
+            <ui:Button name="overviewTab" text="label.performance.tab.overview" class="pdw-tab-button"/>
+            <ui:Button name="scenesTab" text="label.performance.tab.scenes" class="pdw-tab-button"/>
+            <ui:Button name="projectsTab" text="label.performance.tab.projects" class="pdw-tab-button"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="tabContent" class="pdw-tab-content">
+            <ui:ScrollView name="overviewPage" class="yky-scroll pdw-page-scroll">
+                <ui:VisualElement class="yky-card">
+                    <ui:Label text="label.performance.live.title" class="yky-section pdw-section-first"/>
+                    <ui:Label text="label.performance.live.hint" class="yky-hint pdw-hint-spaced"/>
+                    <ui:VisualElement name="cpuMetric" class="pdw-metric localize-tooltip"
+                                      tooltip="label.performance.live.metric.cpu.tip">
+                        <ui:VisualElement class="pdw-metric__head">
+                            <ui:Label text="label.performance.live.metric.cpu" class="pdw-metric__name"/>
+                            <ui:Label name="value" text="-" class="pdw-metric__value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="meter" class="pdw-metric__meter">
+                            <ui:VisualElement name="fill" class="pdw-metric__fill"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="workingSetMetric" class="pdw-metric localize-tooltip"
+                                      tooltip="label.performance.live.metric.working_set.tip">
+                        <ui:VisualElement class="pdw-metric__head">
+                            <ui:Label text="label.performance.live.metric.working_set" class="pdw-metric__name"/>
+                            <ui:Label name="value" text="-" class="pdw-metric__value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="meter" class="pdw-metric__meter">
+                            <ui:VisualElement name="fill" class="pdw-metric__fill"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="privateMetric" class="pdw-metric localize-tooltip"
+                                      tooltip="label.performance.live.metric.private_memory.tip">
+                        <ui:VisualElement class="pdw-metric__head">
+                            <ui:Label text="label.performance.live.metric.private_memory" class="pdw-metric__name"/>
+                            <ui:Label name="value" text="-" class="pdw-metric__value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="meter" class="pdw-metric__meter">
+                            <ui:VisualElement name="fill" class="pdw-metric__fill"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="monoMetric" class="pdw-metric localize-tooltip"
+                                      tooltip="label.performance.live.metric.mono.tip">
+                        <ui:VisualElement class="pdw-metric__head">
+                            <ui:Label text="label.performance.live.metric.mono" class="pdw-metric__name"/>
+                            <ui:Label name="value" text="-" class="pdw-metric__value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="meter" class="pdw-metric__meter">
+                            <ui:VisualElement name="fill" class="pdw-metric__fill"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="reservedMetric" class="pdw-metric localize-tooltip"
+                                      tooltip="label.performance.live.metric.reserved.tip">
+                        <ui:VisualElement class="pdw-metric__head">
+                            <ui:Label text="label.performance.live.metric.reserved" class="pdw-metric__name"/>
+                            <ui:Label name="value" text="-" class="pdw-metric__value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="meter" class="pdw-metric__meter">
+                            <ui:VisualElement name="fill" class="pdw-metric__fill"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="allocatedMetric" class="pdw-metric localize-tooltip"
+                                      tooltip="label.performance.live.metric.allocated.tip">
+                        <ui:VisualElement class="pdw-metric__head">
+                            <ui:Label text="label.performance.live.metric.allocated" class="pdw-metric__name"/>
+                            <ui:Label name="value" text="-" class="pdw-metric__value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="meter" class="pdw-metric__meter">
+                            <ui:VisualElement name="fill" class="pdw-metric__fill"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="gcMetric" class="pdw-metric localize-tooltip"
+                                      tooltip="label.performance.live.metric.gc.tip">
+                        <ui:VisualElement class="pdw-metric__head">
+                            <ui:Label text="label.performance.live.metric.gc" class="pdw-metric__name"/>
+                            <ui:Label name="value" text="-" class="pdw-metric__value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="meter" class="pdw-metric__meter">
+                            <ui:VisualElement name="fill" class="pdw-metric__fill"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="stateMetric" class="pdw-metric localize-tooltip"
+                                      tooltip="label.performance.live.metric.state.tip">
+                        <ui:VisualElement class="pdw-metric__head">
+                            <ui:Label text="label.performance.live.metric.state" class="pdw-metric__name"/>
+                            <ui:Label name="value" text="-" class="pdw-metric__value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="meter" class="pdw-metric__meter">
+                            <ui:VisualElement name="fill" class="pdw-metric__fill"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="sceneMetric" class="pdw-metric localize-tooltip"
+                                      tooltip="label.performance.live.metric.scene.tip">
+                        <ui:VisualElement class="pdw-metric__head">
+                            <ui:Label text="label.performance.live.metric.scene" class="pdw-metric__name"/>
+                            <ui:Label name="value" text="-" class="pdw-metric__value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="meter" class="pdw-metric__meter">
+                            <ui:VisualElement name="fill" class="pdw-metric__fill"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="yky-card">
+                    <ui:Label text="label.performance.stall.title" class="yky-section pdw-section-first"/>
+                    <ui:Label text="label.performance.stall.hint" class="yky-hint pdw-hint-spaced pdw-wrap"/>
+                    <ui:VisualElement class="yky-toolbar">
+                        <ui:Toggle name="stallToggle" text="label.performance.stall.toggle"
+                                   class="pdw-stall-toggle"/>
+                        <ui:VisualElement name="stallThresholdHost"/>
+                        <ui:Button name="stallClearButton" text="label.performance.stall.clear"/>
+                    </ui:VisualElement>
+                    <ui:Label name="stallStatusLabel" class="pdw-stall-status"/>
+                    <ui:Label name="stallStatsLabel" class="yky-hint pdw-hint-spaced"/>
+                    <ui:Label text="label.performance.stall.recent" class="pdw-stall-recent"/>
+                    <ui:ScrollView name="stallScroll" class="pdw-stall-scroll"/>
+                    <ui:Label name="stallEmptyLabel" text="label.performance.stall.empty"
+                              class="yky-list-empty pdw-wrap"/>
+                </ui:VisualElement>
+
+                <ui:Foldout name="helpFoldout" text="label.performance.help.title" value="false">
+                    <ui:VisualElement class="pdw-help-body">
+                        <ui:Label text="label.performance.help.intro"
+                                  class="yky-hint pdw-help-paragraph"/>
+                        <ui:Label text="label.performance.help.overview"
+                                  class="yky-hint pdw-help-paragraph"/>
+                        <ui:Label text="label.performance.help.stalls"
+                                  class="yky-hint pdw-help-paragraph"/>
+                        <ui:Label text="label.performance.help.scenes"
+                                  class="yky-hint pdw-help-paragraph"/>
+                        <ui:Label text="label.performance.help.project"
+                                  class="yky-hint pdw-help-paragraph"/>
+                        <ui:Label text="label.performance.help.vrchat"
+                                  class="yky-hint pdw-help-paragraph"/>
+                        <ui:Label text="label.performance.help.limits"
+                                  class="yky-hint pdw-help-paragraph"/>
+                    </ui:VisualElement>
+                </ui:Foldout>
+            </ui:ScrollView>
+
+            <ui:VisualElement name="scenePage" class="pdw-tab-page">
+                <ui:VisualElement class="yky-toolbar">
+                    <ui:VisualElement name="sceneScopeHost"/>
+                    <ui:Button name="sceneScanButton" text="label.performance.scene.action.scan"
+                               class="yky-button--primary"/>
+                    <ui:Button name="sceneCopyButton" text="label.performance.action.copy_report"
+                               class="yky-button--icon yky-button--copy"/>
+                    <ui:Button name="sceneClearButton" text="label.performance.action.clear"/>
+                </ui:VisualElement>
+                <ui:Label name="sceneStatusLabel" class="yky-hint pdw-status-label"/>
+                <ui:VisualElement class="yky-columns pdw-columns">
+                    <ui:VisualElement class="yky-column pdw-column-left">
+                        <ui:ScrollView class="yky-scroll">
+                            <ui:VisualElement class="yky-card">
+                                <ui:Label text="label.performance.scene.summary.title"
+                                          class="yky-section pdw-section-first"/>
+                                <ui:Label name="sceneSummaryLabel" class="pdw-summary-label"/>
+                                <ui:Label text="label.performance.scene.advice.score_hint"
+                                          class="yky-hint pdw-wrap"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement class="yky-card">
+                                <ui:Label text="label.performance.scene.advice.title"
+                                          class="yky-section pdw-section-first"/>
+                                <ui:VisualElement name="sceneAdviceContainer"/>
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="yky-column pdw-column-right">
+                        <ui:VisualElement class="yky-toolbar">
+                            <ui:Button name="sceneRootsTab" text="label.performance.scene.tab.roots"
+                                       class="pdw-list-tab-button"/>
+                            <ui:Button name="sceneObjectsTab" text="label.performance.scene.tab.objects"
+                                       class="pdw-list-tab-button"/>
+                            <ui:Button name="sceneSubtreesTab" text="label.performance.scene.tab.subtrees"
+                                       class="pdw-list-tab-button"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="pdw-list-container">
+                            <ui:ListView name="sceneListView" class="yky-list pdw-list-view localize-tooltip"
+                                         tooltip="label.performance.scene.list.hint"
+                                         virtualization-method="DynamicHeight"
+                                         show-alternating-row-backgrounds="None"/>
+                            <ui:Label name="sceneListEmptyLabel" class="yky-list-empty pdw-wrap"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="projectPage" class="pdw-tab-page">
+                <ui:VisualElement class="yky-toolbar">
+                    <ui:Button name="projectScanButton" text="label.performance.project.action.scan"
+                               class="yky-button--primary"/>
+                    <ui:Button name="projectCopyButton" text="label.performance.action.copy_report"
+                               class="yky-button--icon yky-button--copy"/>
+                    <ui:Button name="projectClearButton" text="label.performance.action.clear"/>
+                </ui:VisualElement>
+                <ui:Label name="projectStatusLabel" class="yky-hint pdw-status-label"/>
+                <ui:VisualElement class="yky-columns pdw-columns">
+                    <ui:VisualElement class="yky-column pdw-column-left">
+                        <ui:ScrollView class="yky-scroll">
+                            <ui:VisualElement class="yky-card">
+                                <ui:Label text="label.performance.project.summary.title"
+                                          class="yky-section pdw-section-first"/>
+                                <ui:Label name="projectSummaryLabel" class="pdw-summary-label"/>
+                                <ui:Label text="label.performance.project.summary.note"
+                                          class="yky-hint pdw-wrap"/>
+                            </ui:VisualElement>
+                        </ui:ScrollView>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="yky-column pdw-column-right">
+                        <ui:VisualElement class="yky-toolbar">
+                            <ui:Button name="projectAssetFilesTab"
+                                       text="label.performance.project.tab.asset_files"
+                                       class="pdw-list-tab-button"/>
+                            <ui:Button name="projectAssetFoldersTab"
+                                       text="label.performance.project.tab.asset_folders"
+                                       class="pdw-list-tab-button"/>
+                            <ui:Button name="projectPackageFilesTab"
+                                       text="label.performance.project.tab.package_files"
+                                       class="pdw-list-tab-button"/>
+                            <ui:Button name="projectPackageFoldersTab"
+                                       text="label.performance.project.tab.package_folders"
+                                       class="pdw-list-tab-button"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="pdw-list-container">
+                            <ui:ListView name="projectListView" class="yky-list pdw-list-view localize-tooltip"
+                                         tooltip="label.performance.project.list.hint"
+                                         virtualization-method="DynamicHeight"
+                                         show-alternating-row-backgrounds="None"/>
+                            <ui:Label name="projectListEmptyLabel" class="yky-list-empty pdw-wrap"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

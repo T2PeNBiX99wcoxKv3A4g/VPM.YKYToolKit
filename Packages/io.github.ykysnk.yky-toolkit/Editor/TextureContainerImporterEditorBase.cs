@@ -16,8 +16,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// </summary>
     internal abstract class TextureContainerImporterEditorBase : ScriptedImporterEditor
     {
-        private const string OptionsUxmlPath =
-            "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureContainerOptions.uxml";
+        [SerializeField] private VisualTreeAsset? optionsUxml;
 
         protected VisualElement? Root;
         protected Label? Status;
@@ -53,7 +52,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_revertButton != null) _revertButton.clicked += RevertChanges;
 
             var host = tree.Q<VisualElement>("optionsHost");
-            var optionsUxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(OptionsUxmlPath);
             if (host != null && optionsUxml != null)
             {
                 var optionsTree = optionsUxml.CloneTree();

@@ -18,135 +18,47 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         // ------------------------------------------------------------------ project tab
 
-        private VisualElement BuildProjectTab()
+        private void BindProjectTab(VisualElement tree)
         {
-            var tab = new VisualElement();
-            tab.style.flexGrow = 1f;
-            tab.style.minHeight = 0f;
-            tab.style.flexDirection = FlexDirection.Column;
+            var scanButton = tree.Q<Button>("projectScanButton");
+            if (scanButton != null) scanButton.clicked += RunProjectScan;
 
-            var toolbar = new VisualElement();
-            toolbar.AddToClassList("yky-toolbar");
+            var copyButton = tree.Q<Button>("projectCopyButton");
+            if (copyButton != null) copyButton.clicked += CopyProjectReport;
 
-            var scanButton = new Button(RunProjectScan)
+            var clearButton = tree.Q<Button>("projectClearButton");
+            if (clearButton != null) clearButton.clicked += ClearProjectResults;
+
+            _projectStatusLabel = tree.Q<Label>("projectStatusLabel");
+            _projectSummaryLabel = tree.Q<Label>("projectSummaryLabel");
+            if (_projectSummaryLabel != null)
+                _projectSummaryLabel.text = PerformanceText.L("label.performance.project.summary.initial",
+                    "No project asset scan yet. Press Scan Project Assets.");
+
+            BindProjectListTabButton(tree.Q<Button>("projectAssetFilesTab"), 0);
+            BindProjectListTabButton(tree.Q<Button>("projectAssetFoldersTab"), 1);
+            BindProjectListTabButton(tree.Q<Button>("projectPackageFilesTab"), 2);
+            BindProjectListTabButton(tree.Q<Button>("projectPackageFoldersTab"), 3);
+
+            _projectListView = tree.Q<ListView>("projectListView");
+            if (_projectListView != null)
             {
-                text = PerformanceText.L("label.performance.project.action.scan", "Scan Project Assets")
-            };
-            scanButton.AddToClassList("yky-button--primary");
-            toolbar.Add(scanButton);
+                _projectListView.makeItem = MakeProjectRow;
+                _projectListView.bindItem = BindProjectRow;
+                _projectListView.itemsSource = _visibleProjectRows;
+            }
 
-            var copyButton = new Button(CopyProjectReport)
-            {
-                text = PerformanceText.L("label.performance.action.copy_report", "Copy Report")
-            };
-            copyButton.AddToClassList("yky-button--icon");
-            copyButton.AddToClassList("yky-button--copy");
-            toolbar.Add(copyButton);
+            _projectListEmptyLabel = tree.Q<Label>("projectListEmptyLabel");
 
-            var clearButton = new Button(ClearProjectResults)
-            {
-                text = PerformanceText.L("label.performance.action.clear", "Clear")
-            };
-            toolbar.Add(clearButton);
-            tab.Add(toolbar);
-
-            _projectStatusLabel = new Label(string.Empty);
-            _projectStatusLabel.AddToClassList("yky-hint");
-            _projectStatusLabel.style.marginLeft = 2f;
-            _projectStatusLabel.style.marginBottom = 4f;
-            tab.Add(_projectStatusLabel);
-
-            var columns = new VisualElement();
-            columns.AddToClassList("yky-columns");
-            columns.style.flexGrow = 1f;
-            columns.style.minHeight = 0f;
-
-            var left = new VisualElement();
-            left.AddToClassList("yky-column");
-            left.style.flexGrow = 42f;
-            left.style.marginLeft = 0f;
-
-            var leftScroll = new ScrollView();
-            leftScroll.AddToClassList("yky-scroll");
-
-            var summaryCard = new VisualElement();
-            summaryCard.AddToClassList("yky-card");
-            var summaryTitle = new Label(PerformanceText.L("label.performance.project.summary.title",
-                "Project Assets Summary"));
-            summaryTitle.AddToClassList("yky-section");
-            summaryTitle.style.marginTop = 0f;
-            summaryCard.Add(summaryTitle);
-            _projectSummaryLabel = new Label(PerformanceText.L("label.performance.project.summary.initial",
-                "No project asset scan yet. Press Scan Project Assets."));
-            _projectSummaryLabel.style.fontSize = 11f;
-            _projectSummaryLabel.style.whiteSpace = WhiteSpace.Normal;
-            _projectSummaryLabel.style.marginBottom = 6f;
-            summaryCard.Add(_projectSummaryLabel);
-            var note = new Label(PerformanceText.L("label.performance.project.summary.note",
-                "Sizes are read from disk and exclude .meta files. Assets/ and Packages/ are measured separately; folder sizes include all subfolders."));
-            note.AddToClassList("yky-hint");
-            note.style.whiteSpace = WhiteSpace.Normal;
-            summaryCard.Add(note);
-            leftScroll.Add(summaryCard);
-            left.Add(leftScroll);
-            columns.Add(left);
-
-            var right = new VisualElement();
-            right.AddToClassList("yky-column");
-            right.style.flexGrow = 58f;
-            right.style.marginRight = 0f;
-
-            var listTabs = new VisualElement();
-            listTabs.AddToClassList("yky-toolbar");
-            AddProjectListTabButton(listTabs, 0, "label.performance.project.tab.asset_files", "Assets Files (20)");
-            AddProjectListTabButton(listTabs, 1, "label.performance.project.tab.asset_folders", "Assets Folders (15)");
-            AddProjectListTabButton(listTabs, 2, "label.performance.project.tab.package_files", "Packages Files (20)");
-            AddProjectListTabButton(listTabs, 3, "label.performance.project.tab.package_folders", "Packages Folders (15)");
-            right.Add(listTabs);
-
-            var listContainer = new VisualElement();
-            listContainer.style.flexGrow = 1f;
-            listContainer.style.minHeight = 0f;
-            listContainer.style.flexDirection = FlexDirection.Column;
-
-            _projectListView = new ListView
-            {
-                itemsSource = _visibleProjectRows,
-                virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight,
-                showAlternatingRowBackgrounds = AlternatingRowBackground.None,
-                makeItem = MakeProjectRow,
-                bindItem = BindProjectRow
-            };
-            _projectListView.AddToClassList("yky-list");
-            _projectListView.style.flexGrow = 1f;
-            _projectListView.style.minHeight = 120f;
-            _projectListView.tooltip = PerformanceText.L("label.performance.project.list.hint",
-                "Click a row to select and ping the asset or folder.");
-            listContainer.Add(_projectListView);
-
-            _projectListEmptyLabel = new Label(PerformanceText.L("label.performance.project.empty.initial",
-                "Run a project asset scan to list the largest files and folders."));
-            _projectListEmptyLabel.AddToClassList("yky-list-empty");
-            _projectListEmptyLabel.style.whiteSpace = WhiteSpace.Normal;
-            listContainer.Add(_projectListEmptyLabel);
-            right.Add(listContainer);
-            columns.Add(right);
-
-            tab.Add(columns);
             SyncProjectListTabButtons();
             UpdateProjectEmptyState();
-            return tab;
         }
 
-        private void AddProjectListTabButton(VisualElement parent, int index, string key, string fallback)
+        private void BindProjectListTabButton(Button? button, int index)
         {
-            var button = new Button(() => SelectProjectListTab(index))
-            {
-                text = PerformanceText.L(key, fallback)
-            };
-            button.style.marginRight = 4f;
+            if (button == null) return;
+            button.clicked += () => SelectProjectListTab(index);
             _projectListTabButtons.Add(button);
-            parent.Add(button);
         }
 
         private void SelectProjectListTab(int index)
@@ -220,42 +132,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private VisualElement MakeProjectRow()
         {
             var row = new VisualElement();
+            row.AddToClassList("pdw-project-row");
             row.pickingMode = PickingMode.Position;
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.Center;
-            row.style.paddingLeft = 8f;
-            row.style.paddingRight = 8f;
-            row.style.paddingTop = 5f;
-            row.style.paddingBottom = 5f;
-            row.style.borderBottomWidth = 1f;
-            row.style.borderBottomColor = RowBorderColor;
 
             var sizeBadge = new Label { name = "size" };
-            sizeBadge.style.minWidth = 64f;
-            sizeBadge.style.height = 18f;
-            sizeBadge.style.marginRight = 8f;
-            sizeBadge.style.fontSize = 10f;
-            sizeBadge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            sizeBadge.style.unityTextAlign = TextAnchor.MiddleRight;
-            sizeBadge.style.color = InfoColor;
+            sizeBadge.AddToClassList("pdw-project-row__size");
             row.Add(sizeBadge);
 
             var content = new VisualElement { name = "content" };
-            content.style.flexGrow = 1f;
-            content.style.flexShrink = 1f;
-            content.style.minWidth = 0f;
+            content.AddToClassList("pdw-row-content");
             row.Add(content);
 
             var title = new Label { name = "title" };
-            title.style.fontSize = 11f;
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.whiteSpace = WhiteSpace.Normal;
+            title.AddToClassList("pdw-row-title");
             content.Add(title);
 
             var detail = new Label { name = "detail" };
-            detail.style.fontSize = 10f;
-            detail.style.color = DetailTextColor;
-            detail.style.whiteSpace = WhiteSpace.Normal;
+            detail.AddToClassList("pdw-row-detail");
             content.Add(detail);
 
             row.RegisterCallback<ClickEvent>(_ =>

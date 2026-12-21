@@ -31,42 +31,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (entry == null) return;
 
             var titleRow = new VisualElement();
-            titleRow.style.flexDirection = FlexDirection.Row;
-            titleRow.style.alignItems = Align.Center;
-            titleRow.style.marginBottom = 4f;
+            titleRow.AddToClassList("script-browser-detail__title-row");
 
             var nameLabel = new Label(entry.FileName);
-            nameLabel.style.fontSize = 12f;
-            nameLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            nameLabel.style.flexShrink = 1f;
-            nameLabel.style.minWidth = 0f;
-            nameLabel.style.overflow = Overflow.Hidden;
-            nameLabel.style.whiteSpace = WhiteSpace.NoWrap;
+            nameLabel.AddToClassList("script-browser-detail__name");
             titleRow.Add(nameLabel);
 
             var badge = new Label(entry.KindBadge);
-            badge.style.marginLeft = 8f;
-            badge.style.height = 18f;
-            badge.style.paddingLeft = 4f;
-            badge.style.paddingRight = 4f;
-            badge.style.fontSize = 9f;
-            badge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            badge.style.unityTextAlign = TextAnchor.MiddleCenter;
-            badge.style.flexShrink = 0f;
+            badge.AddToClassList("script-browser-detail__badge");
             var badgeColor = KindColor(entry.Kind);
             badge.style.color = badgeColor;
             badge.style.backgroundColor = new Color(badgeColor.r, badgeColor.g, badgeColor.b, 0.18f);
             titleRow.Add(badge);
 
             var sourceBadge = new Label(SourceLabel(entry.Source));
-            sourceBadge.style.marginLeft = 6f;
-            sourceBadge.style.height = 18f;
-            sourceBadge.style.paddingLeft = 4f;
-            sourceBadge.style.paddingRight = 4f;
-            sourceBadge.style.fontSize = 9f;
-            sourceBadge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            sourceBadge.style.unityTextAlign = TextAnchor.MiddleCenter;
-            sourceBadge.style.flexShrink = 0f;
+            sourceBadge.AddToClassList("script-browser-detail__badge");
+            sourceBadge.AddToClassList("script-browser-detail__badge--source");
             var sourceColor = SourceColor(entry.Source);
             sourceBadge.style.color = sourceColor;
             sourceBadge.style.backgroundColor = new Color(sourceColor.r, sourceColor.g, sourceColor.b, 0.18f);
@@ -157,25 +137,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static void AddDetailRow(VisualElement parent, string caption, string value)
         {
             var row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.FlexStart;
-            row.style.marginBottom = 3f;
+            row.AddToClassList("script-browser-detail-row");
 
             var captionLabel = new Label(caption);
-            captionLabel.style.minWidth = 96f;
-            captionLabel.style.marginRight = 8f;
-            captionLabel.style.fontSize = 10f;
-            captionLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            captionLabel.style.color = new Color(0.62f, 0.68f, 0.78f, 1f);
-            captionLabel.style.flexShrink = 0f;
+            captionLabel.AddToClassList("script-browser-detail-row__caption");
             row.Add(captionLabel);
 
             var valueLabel = new Label(value);
-            valueLabel.style.flexGrow = 1f;
-            valueLabel.style.flexShrink = 1f;
-            valueLabel.style.minWidth = 0f;
-            valueLabel.style.fontSize = 11f;
-            valueLabel.style.whiteSpace = WhiteSpace.Normal;
+            valueLabel.AddToClassList("script-browser-detail-row__value");
             row.Add(valueLabel);
             parent.Add(row);
         }

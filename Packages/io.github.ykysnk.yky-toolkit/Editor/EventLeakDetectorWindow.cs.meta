@@ -3,7 +3,9 @@ guid: 6e426c18b2434ccb8a2698bab3b0b494
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - m_ViewDataDictionary: {instanceID: 0}
+  - uxml: {fileID: 9197481963319205126, guid: 02e75514da1f4e2195a3f408081c46bf, type: 3}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

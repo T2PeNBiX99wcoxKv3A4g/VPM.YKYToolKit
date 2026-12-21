@@ -267,14 +267,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _actionStatusLabel.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
-        private static void SetCornerRadius(VisualElement element, float radius)
-        {
-            element.style.borderTopLeftRadius = radius;
-            element.style.borderTopRightRadius = radius;
-            element.style.borderBottomLeftRadius = radius;
-            element.style.borderBottomRightRadius = radius;
-        }
-
         [MenuItem("Tools/YKYToolkit/Avatar Batch Uploader", false, Util.Three)]
         private static void ShowWindow()
         {

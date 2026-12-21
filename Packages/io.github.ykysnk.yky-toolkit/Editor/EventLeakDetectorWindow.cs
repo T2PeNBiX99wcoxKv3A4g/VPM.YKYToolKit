@@ -16,12 +16,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// </summary>
     internal sealed class EventLeakDetectorWindow : EditorWindow
     {
-        private const string ThemePath = "Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss";
         private const string TitleKey = "label.event_leak.window.title";
         private const string TitleFallback = "Event Leak Detector";
 
-        private const string HelpFallback =
-            "Scans serialized UnityEvent persistent call lists (m_PersistentCalls.m_Calls) on scene components, selected assets and prefab assets. Checks: missing or unassigned targets; methods that no longer exist on a live target (including inherited and non-public methods, with argument-mode checks); recorded target types that cannot be resolved; and duplicate identical enabled listeners on the same event. Limitations: runtime-added C# delegates (for example button.onClick.AddListener in code), UdonSharp or other custom event systems that do not use UnityEvent persistent calls, and duplicates across different event fields or between prefab variants/instances are not visible to this scan. Disabled persistent calls (Call State = Off) are ignored. A clean scan is not a guarantee that no runtime event leak exists.";
+        [SerializeField] private VisualTreeAsset? uxml;
 
         private readonly List<EventLeakFinding> _allFindings = new();
         private readonly List<EventLeakFinding> _visibleFindings = new();
@@ -44,160 +42,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             rootVisualElement.Clear();
             titleContent = ToolkitIcons.Content(EventLeakText.L(TitleKey, TitleFallback), "event-leak");
-            // Make sure the localization assets are loaded before the C#-built labels ask for their strings.
-            rootVisualElement.UILocalize(false);
 
-            var root = new VisualElement();
-            root.AddToClassList("root");
-            var theme = AssetDatabase.LoadAssetAtPath<StyleSheet>(ThemePath);
-            if (theme != null) root.styleSheets.Add(theme);
-            YkyTheme.Apply(root);
-            rootVisualElement.Add(root);
+            var tree = uxml!.CloneTree();
+            tree.UILocalize(false);
+            tree.style.flexGrow = 1f;
+            YkyTheme.Apply(tree);
+            rootVisualElement.Add(tree);
 
-            root.Add(CreateScopeCard());
-            root.Add(CreateActionRow());
-            root.Add(CreateSummaryAndFilter());
+            _openScenesToggle = tree.Q<Toggle>("openScenesToggle");
+            _selectedAssetsToggle = tree.Q<Toggle>("selectedAssetsToggle");
+            _allPrefabsToggle = tree.Q<Toggle>("allPrefabsToggle");
+            _summaryLabel = tree.Q<Label>("summaryLabel");
+            _statusLabel = tree.Q<Label>("statusLabel");
+            _emptyLabel = tree.Q<Label>("emptyLabel");
 
-            var listContainer = new VisualElement();
-            listContainer.style.flexDirection = FlexDirection.Column;
-            listContainer.style.flexGrow = 1f;
-            listContainer.style.minHeight = 140f;
-
-            _listView = new ListView
-            {
-                itemsSource = _visibleFindings,
-                virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight,
-                showAlternatingRowBackgrounds = AlternatingRowBackground.None,
-                makeItem = CreateFindingRow,
-                bindItem = BindFindingRow
-            };
-            _listView.AddToClassList("yky-list");
-            _listView.style.flexGrow = 1f;
-            _listView.style.minHeight = 140f;
+            _listView = tree.Q<ListView>("listView");
+            _listView.itemsSource = _visibleFindings;
+            _listView.makeItem = CreateFindingRow;
+            _listView.bindItem = BindFindingRow;
             _listView.selectionChanged += _ => OnSelectionChanged();
-            listContainer.Add(_listView);
-
-            _emptyLabel = new Label(EventLeakText.L("label.event_leak.empty.initial",
-                "Run a scan to inspect UnityEvent persistent listeners in scenes and assets."));
-            _emptyLabel.AddToClassList("yky-list-empty");
-            _emptyLabel.style.whiteSpace = WhiteSpace.Normal;
-            listContainer.Add(_emptyLabel);
-            root.Add(listContainer);
-
-            _statusLabel = new Label(string.Empty);
-            _statusLabel.AddToClassList("yky-hint");
-            _statusLabel.style.marginTop = 4f;
-            root.Add(_statusLabel);
-
-            var help = new Foldout
-            {
-                text = EventLeakText.L("label.event_leak.help.title", "How it works & limitations"),
-                value = false
-            };
-            var helpBody = new Label(EventLeakText.L("label.event_leak.help.body", HelpFallback));
-            helpBody.AddToClassList("yky-hint");
-            helpBody.style.whiteSpace = WhiteSpace.Normal;
-            helpBody.style.marginTop = 4f;
-            help.Add(helpBody);
-            root.Add(help);
-
-            UpdateSummary();
-            UpdateEmptyState();
-        }
-
-        private VisualElement CreateScopeCard()
-        {
-            var card = new VisualElement();
-            card.AddToClassList("yky-card");
-
-            var title = new Label(EventLeakText.L("label.event_leak.scope.title", "Scan Scope"));
-            title.AddToClassList("yky-section");
-            title.style.marginTop = 0f;
-            card.Add(title);
-
-            var row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.Center;
-
-            var openScenesToggle = new Toggle(EventLeakText.L("label.event_leak.scope.open_scenes", "Open scenes"))
-            {
-                value = true
-            };
-            var selectedAssetsToggle = new Toggle(EventLeakText.L("label.event_leak.scope.selected_assets",
-                "Selected assets and folders"));
-            var allPrefabsToggle = new Toggle(EventLeakText.L("label.event_leak.scope.all_prefabs",
-                "All prefabs in Assets/"));
-            _openScenesToggle = openScenesToggle;
-            _selectedAssetsToggle = selectedAssetsToggle;
-            _allPrefabsToggle = allPrefabsToggle;
-
-            foreach (var toggle in new[] { openScenesToggle, selectedAssetsToggle, allPrefabsToggle })
-            {
-                toggle.style.marginRight = 16f;
-                toggle.style.marginTop = 2f;
-                toggle.style.marginBottom = 2f;
-                row.Add(toggle);
-            }
-
-            card.Add(row);
-
-            var hint = new Label(EventLeakText.L("label.event_leak.scope.hint",
-                "Detects broken, duplicate and stale UnityEvent persistent listeners in serialized objects. Runtime-added C# delegates are not visible to the editor and are not scanned."));
-            hint.AddToClassList("yky-hint");
-            hint.style.whiteSpace = WhiteSpace.Normal;
-            hint.style.marginTop = 4f;
-            card.Add(hint);
-
-            return card;
-        }
-
-        private VisualElement CreateActionRow()
-        {
-            var actions = new VisualElement();
-            actions.style.flexDirection = FlexDirection.Row;
-            actions.style.alignItems = Align.Center;
-            actions.style.marginBottom = 6f;
-
-            var scanButton = new Button(RunScan)
-            {
-                text = EventLeakText.L("label.event_leak.action.scan", "Scan")
-            };
-            scanButton.AddToClassList("yky-button--primary");
-            scanButton.style.minWidth = 86f;
-
-            var copyButton = new Button(CopyReport)
-            {
-                text = EventLeakText.L("label.event_leak.action.copy_report", "Copy Report")
-            };
-            copyButton.AddToClassList("yky-button--icon");
-            copyButton.AddToClassList("yky-button--copy");
-
-            var clearButton = new Button(ClearResults)
-            {
-                text = EventLeakText.L("label.event_leak.action.clear", "Clear")
-            };
-
-            actions.Add(scanButton);
-            actions.Add(copyButton);
-            actions.Add(clearButton);
-            return actions;
-        }
-
-        private VisualElement CreateSummaryAndFilter()
-        {
-            var container = new VisualElement();
-            container.style.marginBottom = 2f;
-
-            _summaryLabel = new Label(EventLeakText.L("label.event_leak.summary.initial", "No scan yet."));
-            _summaryLabel.style.fontSize = 11f;
-            _summaryLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
-            _summaryLabel.style.marginBottom = 2f;
-            _summaryLabel.style.marginLeft = 2f;
-            container.Add(_summaryLabel);
-
-            var filterRow = new VisualElement();
-            filterRow.style.flexDirection = FlexDirection.Row;
-            filterRow.style.alignItems = Align.Center;
 
             _severityFilterChoices = new List<string>
             {
@@ -209,60 +72,41 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _severityFilter = new PopupField<string>(
                 EventLeakText.L("label.event_leak.filter.label", "Severity filter"),
                 _severityFilterChoices, 0);
-            _severityFilter.style.marginTop = 0f;
-            _severityFilter.style.marginBottom = 0f;
+            _severityFilter.AddToClassList("event-leak__filter");
             _severityFilter.RegisterValueChangedCallback(evt => OnSeverityFilterChanged(evt.newValue));
-            filterRow.Add(_severityFilter);
-            container.Add(filterRow);
+            tree.Q<VisualElement>("severityFilterHost")?.Add(_severityFilter);
 
-            return container;
+            tree.Q<Button>("scanButton").clicked += RunScan;
+            tree.Q<Button>("copyButton").clicked += CopyReport;
+            tree.Q<Button>("clearButton").clicked += ClearResults;
+
+            UpdateSummary();
+            UpdateEmptyState();
         }
 
         private static VisualElement CreateFindingRow()
         {
             var row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.FlexStart;
-            row.style.paddingLeft = 8f;
-            row.style.paddingRight = 8f;
-            row.style.paddingTop = 6f;
-            row.style.paddingBottom = 6f;
-            row.style.borderBottomWidth = 1f;
-            row.style.borderBottomColor = new Color(128f / 255f, 128f / 255f, 128f / 255f, 0.22f);
+            row.AddToClassList("event-leak-row");
 
             var badge = new Label { name = "severity" };
-            badge.style.minWidth = 52f;
-            badge.style.height = 18f;
-            badge.style.marginRight = 8f;
-            badge.style.marginTop = 1f;
-            badge.style.fontSize = 9f;
-            badge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            badge.style.unityTextAlign = TextAnchor.MiddleCenter;
+            badge.AddToClassList("event-leak-row__badge");
             row.Add(badge);
 
             var content = new VisualElement { name = "content" };
-            content.style.flexGrow = 1f;
-            content.style.flexShrink = 1f;
-            content.style.minWidth = 0f;
+            content.AddToClassList("event-leak-row__content");
             row.Add(content);
 
             var description = new Label { name = "description" };
-            description.style.fontSize = 11f;
-            description.style.whiteSpace = WhiteSpace.Normal;
-            description.style.marginBottom = 2f;
+            description.AddToClassList("event-leak-row__description");
             content.Add(description);
 
             var location = new Label { name = "location" };
-            location.style.fontSize = 10f;
-            location.style.color = new Color(0.62f, 0.68f, 0.78f, 1f);
-            location.style.marginBottom = 1f;
-            location.style.whiteSpace = WhiteSpace.Normal;
+            location.AddToClassList("event-leak-row__location");
             content.Add(location);
 
             var detail = new Label { name = "detail" };
-            detail.style.fontSize = 10f;
-            detail.style.color = new Color(0.58f, 0.62f, 0.70f, 1f);
-            detail.style.whiteSpace = WhiteSpace.Normal;
+            detail.AddToClassList("event-leak-row__detail");
             content.Add(detail);
 
             return row;

@@ -257,13 +257,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     spike.Time.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture),
                     spike.DurationMs.ToString("0", CultureInfo.InvariantCulture),
                     string.Join(", ", tags)));
-                row.style.fontSize = 10f;
-                row.style.paddingLeft = 6f;
-                row.style.paddingRight = 6f;
-                row.style.paddingTop = 3f;
-                row.style.paddingBottom = 3f;
-                row.style.borderBottomWidth = 1f;
-                row.style.borderBottomColor = RowBorderColor;
+                row.AddToClassList("pdw-stall-row");
                 row.style.color = spike.DurationMs >= 500.0 ? CriticalColor
                     : spike.DurationMs >= 250.0 ? WarningColor : InfoColor;
                 _stallScroll.Add(row);

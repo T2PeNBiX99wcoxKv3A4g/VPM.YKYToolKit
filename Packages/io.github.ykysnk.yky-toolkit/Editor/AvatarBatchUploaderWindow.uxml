@@ -1,0 +1,134 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/AvatarBatchUploaderWindow.uss?fileID=7433441132597879392&amp;guid=a6abceced537400d9814f709eeb4252c&amp;type=3#AvatarBatchUploaderWindow"/>
+    <ui:VisualElement class="root abu-window">
+        <ui:VisualElement name="header" class="abu-header">
+            <ui:VisualElement class="abu-title-row">
+                <ui:VisualElement class="yky-spacer"/>
+                <ui:Button name="addSettings" text="label.avatar_uploader.header.add_settings"
+                           tooltip="label.avatar_uploader.header.add_settings_tooltip"
+                           class="abu-add-settings-button localize-tooltip"/>
+                <ui:Button name="refresh" text="label.avatar_uploader.header.refresh"
+                           tooltip="label.avatar_uploader.header.refresh_tooltip"
+                           class="abu-refresh-button localize-tooltip"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="abu-hints">
+                <ui:Label name="loginLabel" class="abu-hint-label"/>
+                <ui:Label name="buildTargetLabel" class="abu-hint-label"/>
+                <ui:Label name="controlPanelLabel" class="abu-hint-label"/>
+            </ui:VisualElement>
+            <ui:Label name="warningLabel" class="yky-hint abu-warning-label"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card abu-filter-card">
+            <ui:VisualElement name="filterRow" class="abu-filter-row"/>
+            <ui:VisualElement class="abu-tag-row">
+                <ui:TextField name="newTagField" class="abu-new-tag-field"/>
+                <ui:Button name="addTag" text="label.avatar_uploader.tag.add"
+                           tooltip="label.avatar_uploader.tag.add_tooltip"
+                           class="abu-add-tag-button localize-tooltip"/>
+            </ui:VisualElement>
+            <ui:Foldout name="tagManagerFoldout" value="false" class="yky-foldout-card abu-tag-manager-foldout">
+                <ui:VisualElement name="tagManagerList" class="abu-tag-manager-list"/>
+                <ui:Label name="tagManagerEmpty" text="label.avatar_uploader.tag.manager_empty"
+                          class="yky-hint abu-tag-manager-empty"/>
+            </ui:Foldout>
+            <ui:Label name="actionStatus" class="yky-hint abu-action-status"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="abu-main-area">
+            <ui:VisualElement class="abu-list-column">
+                <ui:Label name="listSummary" class="abu-list-summary"/>
+                <ui:VisualElement class="abu-list-body">
+                    <ui:ListView name="entryList" class="yky-list abu-list-view"/>
+                    <ui:Label name="emptyLabel" class="yky-list-empty abu-empty-label"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="yky-card abu-detail-card">
+                    <ui:VisualElement class="abu-detail-thumb">
+                        <ui:Image name="detailThumbImage" class="abu-detail-thumb-image"/>
+                        <ui:Label name="detailThumbPlaceholder" text="?" class="abu-detail-thumb-placeholder"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="abu-detail-info">
+                        <ui:Label name="detailName" class="abu-detail-name"/>
+                        <ui:Label name="detailMeta" class="abu-detail-meta"/>
+                        <ui:Label name="detailTags" class="abu-detail-tags"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="abu-detail-actions">
+                        <ui:Button name="pingButton" text="label.avatar_uploader.detail.ping"
+                                   tooltip="label.avatar_uploader.detail.ping_tooltip"
+                                   class="yky-button--small abu-ping-button localize-tooltip"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="abu-upload-column">
+                <ui:VisualElement class="yky-card abu-upload-card">
+                    <ui:Label name="targetsTitle" text="label.avatar_uploader.targets.title"
+                              class="yky-section abu-card-title abu-card-title--first"/>
+                    <ui:VisualElement name="platformRow" class="abu-platform-row"/>
+                    <ui:Label name="platformSummary" class="abu-platform-summary"/>
+                    <ui:Label name="platformHint" text="label.avatar_uploader.targets.hint"
+                              class="yky-hint abu-platform-hint"/>
+
+                    <ui:Label name="optionsTitle" text="label.avatar_uploader.options.title"
+                              class="yky-section abu-card-title"/>
+
+                    <ui:Toggle name="continueOnErrorToggle" text="label.avatar_uploader.options.continue_on_error"
+                               tooltip="label.avatar_uploader.options.continue_on_error_tooltip"
+                               value="true" class="abu-option-toggle localize-tooltip"/>
+                    <ui:Toggle name="rollbackToggle" text="label.avatar_uploader.options.rollback_platform"
+                               tooltip="label.avatar_uploader.options.rollback_platform_tooltip"
+                               value="true" class="abu-option-toggle localize-tooltip"/>
+
+                    <ui:VisualElement name="fieldsRow" class="abu-fields-row">
+                        <ui:Label name="retryLabel" text="label.avatar_uploader.options.retry"
+                                  class="abu-field-caption"/>
+                        <ui:IntegerField name="retryField" value="2" class="abu-retry-field"/>
+                        <ui:Label name="delayLabel" text="label.avatar_uploader.options.delay"
+                                  class="abu-field-caption"/>
+                        <ui:FloatField name="delayField" value="1" class="abu-delay-field"/>
+                    </ui:VisualElement>
+
+                    <ui:Toggle name="deferRetriesToggle" text="label.avatar_uploader.options.defer_retries"
+                               tooltip="label.avatar_uploader.options.defer_retries_tooltip"
+                               value="true" class="abu-option-toggle abu-option-toggle--spaced localize-tooltip"/>
+                    <ui:Toggle name="autoCaptureToggle" text="label.avatar_uploader.options.auto_capture_thumbnail"
+                               tooltip="label.avatar_uploader.options.auto_capture_thumbnail_tooltip"
+                               value="true" class="abu-option-toggle localize-tooltip"/>
+
+                    <ui:Button name="startButton" class="yky-button--primary abu-start-button"/>
+                    <ui:VisualElement name="progressTrack" class="abu-progress-track">
+                        <ui:VisualElement name="progressFill" class="abu-progress-fill"/>
+                    </ui:VisualElement>
+                    <ui:Label name="progressMessage" class="abu-progress-message"/>
+                    <ui:Label name="progressDetail" class="yky-hint abu-progress-detail"/>
+                    <ui:VisualElement class="abu-progress-footer">
+                        <ui:Label name="progressCount" class="abu-progress-count"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="abortButtonsRow" class="abu-abort-row">
+                        <ui:Button name="abortAfterCurrent" text="label.avatar_uploader.action.abort_after_current"
+                                   tooltip="label.avatar_uploader.action.abort_after_current_tooltip"
+                                   class="yky-button--small abu-abort-button abu-abort-button--first localize-tooltip"/>
+                        <ui:Button name="abortImmediate" text="label.avatar_uploader.action.abort_immediate"
+                                   tooltip="label.avatar_uploader.action.abort_immediate_tooltip"
+                                   class="yky-button--small abu-abort-button abu-abort-button--last localize-tooltip"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card abu-results-card">
+            <ui:VisualElement class="abu-results-header">
+                <ui:Label name="resultsSummary" class="abu-results-summary"/>
+                <ui:Button name="copyLogButton" text="label.avatar_uploader.results.copy"
+                           tooltip="label.avatar_uploader.results.copy_tooltip"
+                           class="yky-button--small abu-copy-log-button localize-tooltip"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="abu-results-body">
+                <ui:ListView name="resultsListView" class="yky-list abu-list-view"/>
+                <ui:Label name="resultsEmpty" text="label.avatar_uploader.results.empty"
+                          class="yky-list-empty abu-empty-label"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

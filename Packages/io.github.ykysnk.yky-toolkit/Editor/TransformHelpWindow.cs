@@ -12,8 +12,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal class TransformHelpWindow : EditorWindow
     {
         private const string Title = "Transform Expression Help";
-        private const string UxmlPath = "Packages/io.github.ykysnk.yky-toolkit/Editor/TransformHelpWindow.uxml";
         private const string CopiedKey = "label.enhanced_transform_inspector.help_copied";
+
+        [SerializeField] private VisualTreeAsset? uxml;
 
         private readonly List<GroupSection> _sections = new();
         private Label? _empty;
@@ -22,14 +23,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             _sections.Clear();
 
-            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
-            if (uxml == null)
-            {
-                rootVisualElement.Add(new Label(UxmlPath));
-                return;
-            }
-
-            var tree = uxml.CloneTree();
+            var tree = uxml!.CloneTree();
             tree.style.flexGrow = 1;
             YkyTheme.Apply(tree);
             rootVisualElement.Add(tree);

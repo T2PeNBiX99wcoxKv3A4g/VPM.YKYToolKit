@@ -20,9 +20,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         private const float WindowWidth = 460f;
         private const float WindowHeight = 128f;
-        private const string ThemePath = "Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss";
         private const string TitleKey = "label.avatar_uploader.abort_window.title";
         private const string TitleFallback = "Avatar Upload Running";
+
+        [SerializeField] private VisualTreeAsset? uxml;
 
         private static readonly MethodInfo? RepaintImmediatelyMethod = typeof(EditorWindow).GetMethod(
             "RepaintImmediately", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
@@ -179,68 +180,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void CreateGUI()
         {
             rootVisualElement.Clear();
-            rootVisualElement.UILocalize(false);
 
-            var root = new VisualElement();
-            root.AddToClassList("root");
-            root.style.flexDirection = FlexDirection.Column;
-            root.style.paddingTop = 10f;
-            root.style.paddingBottom = 8f;
-            root.style.paddingLeft = 10f;
-            root.style.paddingRight = 10f;
-            var theme = AssetDatabase.LoadAssetAtPath<StyleSheet>(ThemePath);
-            if (theme != null) root.styleSheets.Add(theme);
-            YkyTheme.Apply(root);
-            rootVisualElement.Add(root);
+            var tree = uxml!.CloneTree();
+            tree.UILocalize(false);
+            tree.style.flexGrow = 1f;
+            YkyTheme.Apply(tree);
+            rootVisualElement.Add(tree);
 
-            _statusLabel = new Label();
-            _statusLabel.AddToClassList("yky-hint");
-            _statusLabel.style.whiteSpace = WhiteSpace.Normal;
-            _statusLabel.style.marginLeft = 0f;
-            _statusLabel.style.marginBottom = 6f;
-            root.Add(_statusLabel);
+            _statusLabel = tree.Q<Label>("statusLabel");
+            _abortAfterCurrentButton = tree.Q<Button>("abortAfterCurrentButton");
+            _abortImmediateButton = tree.Q<Button>("abortImmediateButton");
 
-            var buttonRow = new VisualElement();
-            buttonRow.style.flexDirection = FlexDirection.Row;
-            buttonRow.style.alignItems = Align.Center;
-            buttonRow.style.marginTop = 0f;
-
-            _abortAfterCurrentButton = new Button(RequestAbortAfterCurrent)
-            {
-                text = AvatarUploaderText.L("label.avatar_uploader.action.abort_after_current",
-                    "Abort After Current")
-            };
-            _abortAfterCurrentButton.tooltip = AvatarUploaderText.L(
-                "label.avatar_uploader.action.abort_after_current_tooltip",
-                "Finish the current upload and stop before the next avatar");
-            _abortAfterCurrentButton.style.flexGrow = 1f;
-            _abortAfterCurrentButton.style.flexBasis = 0f;
-            _abortAfterCurrentButton.style.flexShrink = 1f;
-            _abortAfterCurrentButton.style.height = 26f;
-            _abortAfterCurrentButton.style.marginTop = 0f;
-            _abortAfterCurrentButton.style.marginBottom = 0f;
-            _abortAfterCurrentButton.style.marginLeft = 0f;
-            _abortAfterCurrentButton.style.marginRight = 3f;
-            buttonRow.Add(_abortAfterCurrentButton);
-
-            _abortImmediateButton = new Button(RequestAbortImmediate)
-            {
-                text = AvatarUploaderText.L("label.avatar_uploader.action.abort_immediate", "Abort Immediately")
-            };
-            _abortImmediateButton.tooltip = AvatarUploaderText.L(
-                "label.avatar_uploader.action.abort_immediate_tooltip",
-                "Stop at the next safe checkpoint without starting the next avatar");
-            _abortImmediateButton.style.flexGrow = 1f;
-            _abortImmediateButton.style.flexBasis = 0f;
-            _abortImmediateButton.style.flexShrink = 1f;
-            _abortImmediateButton.style.height = 26f;
-            _abortImmediateButton.style.marginTop = 0f;
-            _abortImmediateButton.style.marginBottom = 0f;
-            _abortImmediateButton.style.marginLeft = 3f;
-            _abortImmediateButton.style.marginRight = 0f;
-            buttonRow.Add(_abortImmediateButton);
-
-            root.Add(buttonRow);
+            if (_abortAfterCurrentButton != null)
+                _abortAfterCurrentButton.clicked += RequestAbortAfterCurrent;
+            if (_abortImmediateButton != null)
+                _abortImmediateButton.clicked += RequestAbortImmediate;
 
             _uiBuilt = true;
             UpdateUiState();

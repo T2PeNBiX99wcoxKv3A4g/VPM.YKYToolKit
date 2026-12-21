@@ -1,0 +1,5 @@
+/* Enhanced Transform Settings inspector; the shared theme carries the base look. */
+
+.enhanced-transform-settings {
+    flex-direction: column;
+}

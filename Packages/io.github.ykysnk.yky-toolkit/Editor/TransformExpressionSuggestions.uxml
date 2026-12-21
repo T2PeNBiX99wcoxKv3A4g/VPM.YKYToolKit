@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/EnhancedTransformInspector.uss?fileID=7433441132597879392&amp;guid=f73a8c4781e128b4180a465abad72513&amp;type=3#EnhancedTransformInspector"/>
+    <ui:VisualElement name="suggestionBody">
+        <ui:VisualElement name="suggestionList" class="transform-suggest__list"/>
+        <ui:Label text="label.enhanced_transform_inspector.help_suggest" class="transform-suggest__footer"/>
+    </ui:VisualElement>
+</ui:UXML>

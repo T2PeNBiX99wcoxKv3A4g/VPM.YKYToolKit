@@ -22,7 +22,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal sealed class AnimatorParameterWindow : EditorWindow
     {
         private const string Title = "Animator Parameter Curves";
-        private const string UxmlPath = "Packages/io.github.ykysnk.yky-toolkit/Editor/AnimatorParameterWindow.uxml";
         private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         private static readonly Type? AnimationWindowType = ReflectionUtils.FindType("UnityEditor.AnimationWindow");
@@ -36,6 +35,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static readonly PropertyInfo? AnimationWindowAnimEditorProperty =
             AnimationWindowType?.GetProperty("animEditor", InstanceAny);
 
+        [SerializeField] private VisualTreeAsset? uxml;
         [SerializeField] private AnimationClip? clip;
         [SerializeField] private AnimatorController? controller;
 
@@ -87,14 +87,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void CreateGUI()
         {
-            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
             if (uxml == null)
             {
-                rootVisualElement.Add(new Label(UxmlPath));
+                rootVisualElement.Add(new Label("AnimatorParameterWindow.uxml"));
                 return;
             }
 
-            var tree = uxml.CloneTree();
+            var tree = uxml!.CloneTree();
             tree.style.flexGrow = 1;
             tree.UILocalize(false);
             YkyTheme.Apply(tree);

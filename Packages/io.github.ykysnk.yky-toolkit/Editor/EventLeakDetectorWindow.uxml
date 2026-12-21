@@ -1,0 +1,46 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/EventLeakDetectorWindow.uss?fileID=7433441132597879392&amp;guid=14ebf44bf8d94f9eaf05c9984682b0a1&amp;type=3#EventLeakDetectorWindow"/>
+    <ui:VisualElement class="root event-leak">
+        <ui:VisualElement class="yky-card">
+            <ui:Label text="label.event_leak.scope.title" class="yky-section event-leak__scope-title"/>
+            <ui:VisualElement class="event-leak__scope-row">
+                <ui:Toggle name="openScenesToggle" text="label.event_leak.scope.open_scenes" value="true"
+                           class="event-leak__scope-toggle"/>
+                <ui:Toggle name="selectedAssetsToggle" text="label.event_leak.scope.selected_assets"
+                           class="event-leak__scope-toggle"/>
+                <ui:Toggle name="allPrefabsToggle" text="label.event_leak.scope.all_prefabs"
+                           class="event-leak__scope-toggle"/>
+            </ui:VisualElement>
+            <ui:Label text="label.event_leak.scope.hint" class="yky-hint event-leak__scope-hint"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="event-leak__actions">
+            <ui:Button name="scanButton" text="label.event_leak.action.scan"
+                       class="yky-button--primary event-leak__scan-button"/>
+            <ui:Button name="copyButton" text="label.event_leak.action.copy_report"
+                       class="yky-button--icon yky-button--copy"/>
+            <ui:Button name="clearButton" text="label.event_leak.action.clear"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="event-leak__summary">
+            <ui:Label name="summaryLabel" text="label.event_leak.summary.initial"
+                      class="event-leak__summary-label"/>
+            <ui:VisualElement class="event-leak__filter-row">
+                <ui:VisualElement name="severityFilterHost"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="event-leak__list-container">
+            <ui:ListView name="listView" virtualization-method="DynamicHeight"
+                         show-alternating-row-backgrounds="None" class="yky-list event-leak__list"/>
+            <ui:Label name="emptyLabel" text="label.event_leak.empty.initial"
+                      class="yky-list-empty event-leak__empty"/>
+        </ui:VisualElement>
+
+        <ui:Label name="statusLabel" class="yky-hint event-leak__status"/>
+        <ui:Foldout name="helpFoldout" text="label.event_leak.help.title" value="false">
+            <ui:Label text="label.event_leak.help.body" class="yky-hint event-leak__help-body"/>
+        </ui:Foldout>
+    </ui:VisualElement>
+</ui:UXML>

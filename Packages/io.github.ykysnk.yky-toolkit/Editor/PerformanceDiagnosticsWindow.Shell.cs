@@ -20,8 +20,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             rootVisualElement.Clear();
             titleContent = ToolkitIcons.Content(PerformanceText.L(TitleKey, TitleFallback), "resource-monitor");
-            // Make sure the localization assets are loaded before the C#-built labels ask for their strings.
-            rootVisualElement.UILocalize(false);
+
+            var tree = uxml!.CloneTree();
+            tree.UILocalize(false);
+            YkyTheme.Apply(tree);
+            rootVisualElement.Add(tree);
+            // The template wrapper is not a flex child of the window root by default, so the page would only be as
+            // tall as its content instead of filling the window.
+            tree.style.flexGrow = 1f;
 
             DisposeProcess();
             try
@@ -47,33 +53,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _stallLastVersion = -1;
             _scanning = false;
 
-            var root = new VisualElement();
-            root.AddToClassList("root");
-            var theme = AssetDatabase.LoadAssetAtPath<StyleSheet>(ThemePath);
-            if (theme != null) root.styleSheets.Add(theme);
-            YkyTheme.Apply(root);
-            rootVisualElement.Add(root);
+            BindTabButton(tree.Q<Button>("overviewTab"), 0);
+            BindTabButton(tree.Q<Button>("scenesTab"), 1);
+            BindTabButton(tree.Q<Button>("projectsTab"), 2);
 
-            var tabBar = new VisualElement();
-            tabBar.AddToClassList("yky-toolbar");
-            tabBar.style.marginBottom = 4f;
-            AddTabButton(tabBar, 0, "label.performance.tab.overview", "Overview");
-            AddTabButton(tabBar, 1, "label.performance.tab.scenes", "Scene Complexity");
-            AddTabButton(tabBar, 2, "label.performance.tab.projects", "Project Assets");
-            root.Add(tabBar);
+            _tabPages.Add(tree.Q<VisualElement>("overviewPage")!);
+            _tabPages.Add(tree.Q<VisualElement>("scenePage")!);
+            _tabPages.Add(tree.Q<VisualElement>("projectPage")!);
 
-            var tabContent = new VisualElement();
-            tabContent.style.flexGrow = 1f;
-            tabContent.style.minHeight = 0f;
-            root.Add(tabContent);
-
-            var overview = BuildOverviewTab();
-            var scenes = BuildSceneTab();
-            var projects = BuildProjectTab();
-            _tabPages.Add(overview);
-            _tabPages.Add(scenes);
-            _tabPages.Add(projects);
-            foreach (var page in _tabPages) tabContent.Add(page);
+            BindOverviewTab(tree);
+            BindSceneTab(tree);
+            BindProjectTab(tree);
             SelectTab(0);
 
             ResetLiveSamples();
@@ -100,16 +90,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _process = null;
         }
 
-        private void AddTabButton(VisualElement parent, int index, string key, string fallback)
+        private void BindTabButton(Button? button, int index)
         {
-            var button = new Button(() => SelectTab(index))
-            {
-                text = PerformanceText.L(key, fallback)
-            };
-            button.style.minWidth = 110f;
-            button.style.marginRight = 4f;
+            if (button == null) return;
+            button.clicked += () => SelectTab(index);
             _tabButtons.Add(button);
-            parent.Add(button);
         }
 
         private void SelectTab(int index)

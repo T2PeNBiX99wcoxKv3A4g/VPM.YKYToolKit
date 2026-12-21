@@ -11,8 +11,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     [CustomEditor(typeof(FolderIconData))]
     internal sealed class FolderIconDataEditor : UnityEditor.Editor
     {
-        private const string UxmlPath =
-            "Packages/io.github.ykysnk.yky-toolkit/Editor/FolderIconDataInspector.uxml";
+        [SerializeField] private VisualTreeAsset? uxml;
 
         private FolderIconData Data => (FolderIconData)target;
         private ObjectField? _iconField;
@@ -24,10 +23,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public override VisualElement CreateInspectorGUI()
         {
             var root = new VisualElement();
-            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
             if (uxml == null)
             {
-                root.Add(new Label(UxmlPath));
+                root.Add(new Label("FolderIconDataInspector.uxml"));
                 return root;
             }
 

@@ -21,34 +21,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static VisualElement CreateFolderRow()
         {
             var row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.Center;
-            row.style.height = 24f;
-            row.style.paddingRight = 6f;
+            row.AddToClassList("script-browser-folder-row");
 
             var name = new Label { name = "folder-name" };
-            name.style.flexGrow = 1f;
-            name.style.flexShrink = 1f;
-            name.style.minWidth = 0f;
-            name.style.fontSize = 11f;
-            name.style.overflow = Overflow.Hidden;
-            name.style.whiteSpace = WhiteSpace.NoWrap;
+            name.AddToClassList("script-browser-folder-row__name");
             row.Add(name);
 
             var count = new Label { name = "folder-count" };
-            count.style.minWidth = 32f;
-            count.style.fontSize = 10f;
-            count.style.unityTextAlign = TextAnchor.MiddleRight;
-            count.style.color = new Color(0.62f, 0.68f, 0.78f, 1f);
-            count.style.flexShrink = 0f;
+            count.AddToClassList("script-browser-folder-row__count");
             row.Add(count);
 
             var lines = new Label { name = "folder-lines" };
-            lines.style.minWidth = 54f;
-            lines.style.fontSize = 10f;
-            lines.style.unityTextAlign = TextAnchor.MiddleRight;
-            lines.style.color = new Color(0.58f, 0.62f, 0.70f, 1f);
-            lines.style.flexShrink = 0f;
+            lines.AddToClassList("script-browser-folder-row__lines");
             row.Add(lines);
             return row;
         }
@@ -95,79 +79,36 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private VisualElement CreateScriptRow()
         {
             var row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Column;
-            row.style.justifyContent = Justify.Center;
-            row.style.height = 48f;
-            row.style.paddingLeft = 8f;
-            row.style.paddingRight = 8f;
-            row.style.paddingTop = 3f;
-            row.style.paddingBottom = 3f;
-            row.style.borderBottomWidth = 1f;
-            row.style.borderBottomColor = new Color(128f / 255f, 128f / 255f, 128f / 255f, 0.22f);
+            row.AddToClassList("script-browser-script-row");
 
             var top = new VisualElement();
-            top.style.flexDirection = FlexDirection.Row;
-            top.style.alignItems = Align.Center;
+            top.AddToClassList("script-browser-script-row__top");
 
             var fileName = new Label { name = "file-name" };
-            fileName.style.fontSize = 11f;
-            fileName.style.unityFontStyleAndWeight = FontStyle.Bold;
-            fileName.style.flexShrink = 1f;
-            fileName.style.minWidth = 0f;
-            fileName.style.overflow = Overflow.Hidden;
-            fileName.style.whiteSpace = WhiteSpace.NoWrap;
-            fileName.style.marginRight = 6f;
+            fileName.AddToClassList("script-browser-script-row__name");
             top.Add(fileName);
 
             var badge = new Label { name = "kind" };
-            badge.style.height = 18f;
-            badge.style.minWidth = 84f;
-            badge.style.paddingLeft = 4f;
-            badge.style.paddingRight = 4f;
-            badge.style.marginRight = 6f;
-            badge.style.fontSize = 9f;
-            badge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            badge.style.unityTextAlign = TextAnchor.MiddleCenter;
-            badge.style.flexShrink = 0f;
+            badge.AddToClassList("script-browser-script-row__badge");
+            badge.AddToClassList("script-browser-script-row__badge--kind");
             top.Add(badge);
 
             var sourceBadge = new Label { name = "source" };
-            sourceBadge.style.height = 18f;
-            sourceBadge.style.minWidth = 52f;
-            sourceBadge.style.paddingLeft = 4f;
-            sourceBadge.style.paddingRight = 4f;
-            sourceBadge.style.marginRight = 6f;
-            sourceBadge.style.fontSize = 9f;
-            sourceBadge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            sourceBadge.style.unityTextAlign = TextAnchor.MiddleCenter;
-            sourceBadge.style.flexShrink = 0f;
+            sourceBadge.AddToClassList("script-browser-script-row__badge");
+            sourceBadge.AddToClassList("script-browser-script-row__badge--source");
             top.Add(sourceBadge);
 
             var folder = new Label { name = "folder" };
-            folder.style.fontSize = 10f;
-            folder.style.color = new Color(0.62f, 0.68f, 0.78f, 1f);
-            folder.style.flexGrow = 1f;
-            folder.style.flexShrink = 1f;
-            folder.style.minWidth = 0f;
-            folder.style.overflow = Overflow.Hidden;
-            folder.style.whiteSpace = WhiteSpace.NoWrap;
+            folder.AddToClassList("script-browser-script-row__folder");
             top.Add(folder);
 
             var lineCount = new Label { name = "lines" };
-            lineCount.style.fontSize = 10f;
-            lineCount.style.color = new Color(0.58f, 0.62f, 0.70f, 1f);
-            lineCount.style.minWidth = 52f;
-            lineCount.style.unityTextAlign = TextAnchor.MiddleRight;
-            lineCount.style.flexShrink = 0f;
+            lineCount.AddToClassList("script-browser-script-row__lines");
             top.Add(lineCount);
             row.Add(top);
 
             var summary = new Label { name = "summary" };
-            summary.style.fontSize = 10f;
-            summary.style.color = new Color(0.68f, 0.68f, 0.68f, 1f);
-            summary.style.whiteSpace = WhiteSpace.NoWrap;
-            summary.style.overflow = Overflow.Hidden;
-            summary.style.marginTop = 2f;
+            summary.AddToClassList("script-browser-script-row__summary");
             row.Add(summary);
 
             row.RegisterCallback<MouseDownEvent>(evt =>

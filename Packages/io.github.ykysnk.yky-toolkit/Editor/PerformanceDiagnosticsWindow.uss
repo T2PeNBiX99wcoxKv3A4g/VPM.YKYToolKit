@@ -1,0 +1,289 @@
+/* Performance Diagnostics window; the shared theme in YkyToolkitTheme.uss carries the base look. */
+
+.pdw-tab-bar {
+    margin-bottom: 4px;
+}
+
+.pdw-tab-button {
+    min-width: 110px;
+    margin-right: 4px;
+}
+
+.pdw-tab-content {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.pdw-tab-page {
+    flex-grow: 1;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.pdw-page-scroll {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.pdw-section-first {
+    margin-top: 0;
+}
+
+.pdw-hint-spaced {
+    margin-bottom: 6px;
+}
+
+.pdw-wrap {
+    white-space: normal;
+}
+
+.pdw-small-hint {
+    font-size: 10px;
+}
+
+/* ---------- live overview ---------- */
+
+.pdw-metric {
+    margin: 2px 0 6px 0;
+}
+
+.pdw-metric__head {
+    flex-direction: row;
+    align-items: center;
+}
+
+.pdw-metric__name {
+    font-size: 11px;
+    color: rgb(171, 181, 194);
+    flex-grow: 1;
+}
+
+.pdw-metric__value {
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+}
+
+.pdw-metric__meter {
+    height: 5px;
+    margin-top: 4px;
+    background-color: rgba(128, 128, 128, 0.22);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+.pdw-metric__fill {
+    height: 100%;
+    width: 0%;
+    background-color: rgb(87, 199, 122);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+/* ---------- stall monitor ---------- */
+
+.pdw-stall-toggle {
+    margin-right: 14px;
+}
+
+.pdw-threshold-popup {
+    margin: 0 10px 0 4px;
+    min-width: 250px;
+}
+
+.pdw-stall-status {
+    font-size: 11px;
+    -unity-font-style: bold;
+    margin-top: 4px;
+    margin-bottom: 2px;
+}
+
+.pdw-stall-recent {
+    font-size: 10px;
+    -unity-font-style: bold;
+    margin-bottom: 3px;
+}
+
+.pdw-stall-scroll {
+    height: 180px;
+    min-height: 100px;
+    background-color: rgba(128, 128, 128, 0.06);
+    border-width: 1px;
+    border-color: rgba(128, 128, 128, 0.22);
+}
+
+.pdw-stall-row {
+    font-size: 10px;
+    padding: 3px 6px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.22);
+}
+
+/* ---------- help foldout ---------- */
+
+.pdw-help-body {
+    margin-top: 4px;
+}
+
+.pdw-help-paragraph {
+    white-space: normal;
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+
+/* ---------- shared tab pages ---------- */
+
+.pdw-status-label {
+    margin-left: 2px;
+    margin-bottom: 4px;
+}
+
+.pdw-columns {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.pdw-column-left {
+    flex-grow: 42;
+    margin-left: 0;
+}
+
+.pdw-column-right {
+    flex-grow: 58;
+    margin-right: 0;
+}
+
+.pdw-summary-label {
+    font-size: 11px;
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.pdw-scope-popup {
+    margin: 0 8px 0 0;
+    min-width: 170px;
+}
+
+.pdw-list-tab-button {
+    margin-right: 4px;
+}
+
+.pdw-list-container {
+    flex-grow: 1;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.pdw-list-view {
+    flex-grow: 1;
+    min-height: 120px;
+}
+
+.pdw-row-content {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+/* ---------- project rows ---------- */
+
+.pdw-project-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.22);
+}
+
+.pdw-project-row__size {
+    min-width: 64px;
+    height: 18px;
+    margin-right: 8px;
+    font-size: 10px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    color: rgb(184, 199, 219);
+}
+
+.pdw-row-title {
+    font-size: 11px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.pdw-row-detail {
+    font-size: 10px;
+    color: rgb(184, 194, 209);
+    white-space: normal;
+}
+
+/* ---------- scene rows ---------- */
+
+.pdw-scene-row {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 6px 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.22);
+}
+
+.pdw-scene-row__badge {
+    min-width: 46px;
+    height: 18px;
+    margin-right: 8px;
+    margin-top: 1px;
+    font-size: 9px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.pdw-scene-row__title {
+    font-size: 11px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-bottom: 2px;
+}
+
+.pdw-scene-row__detail {
+    font-size: 10px;
+    color: rgb(184, 194, 209);
+    white-space: normal;
+    margin-bottom: 1px;
+}
+
+.pdw-scene-row__path {
+    font-size: 9px;
+    color: rgb(148, 158, 179);
+    white-space: normal;
+}
+
+/* ---------- scene advice ---------- */
+
+.pdw-advice-row {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: 4px;
+}
+
+.pdw-advice-row__badge {
+    min-width: 44px;
+    height: 16px;
+    margin-right: 6px;
+    margin-top: 1px;
+    font-size: 9px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.pdw-advice-row__label {
+    font-size: 10px;
+    color: rgb(204, 209, 219);
+    white-space: normal;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}

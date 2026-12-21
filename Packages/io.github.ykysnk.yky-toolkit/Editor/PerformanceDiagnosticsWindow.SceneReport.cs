@@ -142,38 +142,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             container.Clear();
             var hint = new Label(text);
             hint.AddToClassList("yky-hint");
-            hint.style.whiteSpace = WhiteSpace.Normal;
-            hint.style.fontSize = 10f;
+            hint.AddToClassList("pdw-wrap");
+            hint.AddToClassList("pdw-small-hint");
             container.Add(hint);
         }
 
         private static void AddAdviceRow(VisualElement parent, PerformanceSeverity severity, string text)
         {
             var row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.FlexStart;
-            row.style.marginBottom = 4f;
+            row.AddToClassList("pdw-advice-row");
 
             var badge = new Label(SeverityLabel(severity));
+            badge.AddToClassList("pdw-advice-row__badge");
             var color = SeverityColor(severity);
-            badge.style.minWidth = 44f;
-            badge.style.height = 16f;
-            badge.style.marginRight = 6f;
-            badge.style.marginTop = 1f;
-            badge.style.fontSize = 9f;
-            badge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            badge.style.unityTextAlign = TextAnchor.MiddleCenter;
             badge.style.color = color;
             badge.style.backgroundColor = new Color(color.r, color.g, color.b, 0.18f);
             row.Add(badge);
 
             var label = new Label(text);
-            label.style.fontSize = 10f;
-            label.style.color = BodyTextColor;
-            label.style.whiteSpace = WhiteSpace.Normal;
-            label.style.flexGrow = 1f;
-            label.style.flexShrink = 1f;
-            label.style.minWidth = 0f;
+            label.AddToClassList("pdw-advice-row__label");
             row.Add(label);
             parent.Add(row);
         }

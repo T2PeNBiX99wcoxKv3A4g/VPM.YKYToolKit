@@ -1,5 +1,6 @@
 using io.github.ykysnk.Localization.Editor;
 using UnityEditor;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -11,15 +12,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     [CustomEditor(typeof(EnhancedTransformSettings))]
     public class EnhancedTransformSettingsEditor : UnityEditor.Editor
     {
+        [SerializeField] private VisualTreeAsset? uxml;
+
         public override VisualElement CreateInspectorGUI()
         {
             var root = new VisualElement();
+            if (uxml == null) return root;
 
-            var hint = new Label("label.enhanced_transform_settings.info");
-            hint.AddToClassList("yky-hint");
-            root.Add(hint);
-
-            root.UILocalize(false);
+            var tree = uxml.CloneTree();
+            tree.UILocalize(false);
+            YkyTheme.Apply(tree);
+            root.Add(tree);
             return root;
         }
     }

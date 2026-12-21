@@ -28,6 +28,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const string CompactLayoutClass = "transform-editor--compact";
 
         [SerializeField] private VisualTreeAsset? uxml;
+        [SerializeField] private VisualTreeAsset? suggestionUxml;
 
         private UnityEditor.Editor? _defaultEditor;
         private SerializedObject? _prefabTargetSerializedObject;

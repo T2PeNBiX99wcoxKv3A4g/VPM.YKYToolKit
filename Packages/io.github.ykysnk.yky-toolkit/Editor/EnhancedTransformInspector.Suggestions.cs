@@ -14,9 +14,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const int MaxSuggestions = 7;
         private const float SuggestionWidth = 252f;
 
-        private const string StyleSheetPath =
-            "Packages/io.github.ykysnk.yky-toolkit/Editor/EnhancedTransformInspector.uss";
-
         private readonly List<TransformExpressionHelp.Entry> _suggestionEntries = new();
         private FloatField? _suggestionField;
         private int _suggestionIndex = -1;
@@ -177,21 +174,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 };
                 _suggestionPopup.AddToClassList("transform-suggest");
 
-                // The popup lives on the window root rather than inside the cloned inspector tree, so it does not
-                // inherit the UXML's style sheet; attach the same sheet explicitly.
-                var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(StyleSheetPath);
-                if (sheet != null)
-                    _suggestionPopup.styleSheets.Add(sheet);
-
+                // The popup lives on the window root rather than inside the cloned inspector tree, so the template
+                // carries the style sheets it needs.
+                suggestionUxml!.CloneTree(_suggestionPopup);
                 YkyTheme.Apply(_suggestionPopup);
 
-                _suggestionList = new VisualElement();
-                _suggestionList.AddToClassList("transform-suggest__list");
-                _suggestionPopup.Add(_suggestionList);
-
-                var footer = new Label("label.enhanced_transform_inspector.help_suggest");
-                footer.AddToClassList("transform-suggest__footer");
-                _suggestionPopup.Add(footer);
+                _suggestionList = _suggestionPopup.Q<VisualElement>("suggestionList");
                 _suggestionPopup.UILocalize(false);
             }
 

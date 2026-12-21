@@ -18,158 +18,60 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         // ------------------------------------------------------------------ scene tab
 
-        private VisualElement BuildSceneTab()
+        private void BindSceneTab(VisualElement tree)
         {
-            var tab = new VisualElement();
-            tab.style.flexGrow = 1f;
-            tab.style.minHeight = 0f;
-            tab.style.flexDirection = FlexDirection.Column;
-
-            var toolbar = new VisualElement();
-            toolbar.AddToClassList("yky-toolbar");
-
             _sceneScopeChoices = new List<string>
             {
                 PerformanceText.L("label.performance.scene.scope.active", "Active scene"),
                 PerformanceText.L("label.performance.scene.scope.all", "All open scenes")
             };
             _sceneScopePopup = new PopupField<string>(string.Empty, _sceneScopeChoices, 0);
-            _sceneScopePopup.style.marginTop = 0f;
-            _sceneScopePopup.style.marginBottom = 0f;
-            _sceneScopePopup.style.marginLeft = 0f;
-            _sceneScopePopup.style.marginRight = 8f;
-            _sceneScopePopup.style.minWidth = 170f;
-            toolbar.Add(_sceneScopePopup);
+            _sceneScopePopup.AddToClassList("pdw-scope-popup");
+            tree.Q<VisualElement>("sceneScopeHost")?.Add(_sceneScopePopup);
 
-            var scanButton = new Button(RunSceneScan)
+            var scanButton = tree.Q<Button>("sceneScanButton");
+            if (scanButton != null) scanButton.clicked += RunSceneScan;
+
+            var copyButton = tree.Q<Button>("sceneCopyButton");
+            if (copyButton != null) copyButton.clicked += CopySceneReport;
+
+            var clearButton = tree.Q<Button>("sceneClearButton");
+            if (clearButton != null) clearButton.clicked += ClearSceneResults;
+
+            _sceneStatusLabel = tree.Q<Label>("sceneStatusLabel");
+
+            _sceneSummaryLabel = tree.Q<Label>("sceneSummaryLabel");
+            if (_sceneSummaryLabel != null)
+                _sceneSummaryLabel.text = PerformanceText.L("label.performance.scene.summary.initial",
+                    "No scene scan yet. Choose a scope and press Scan Open Scenes.");
+            _sceneAdviceContainer = tree.Q<VisualElement>("sceneAdviceContainer");
+            if (_sceneAdviceContainer != null)
+                SetContainerHint(_sceneAdviceContainer,
+                    PerformanceText.L("label.performance.scene.advice.initial", "Threshold hints appear after a scan."));
+
+            BindSceneListTabButton(tree.Q<Button>("sceneRootsTab"), 0);
+            BindSceneListTabButton(tree.Q<Button>("sceneObjectsTab"), 1);
+            BindSceneListTabButton(tree.Q<Button>("sceneSubtreesTab"), 2);
+
+            _sceneListView = tree.Q<ListView>("sceneListView");
+            if (_sceneListView != null)
             {
-                text = PerformanceText.L("label.performance.scene.action.scan", "Scan Open Scenes")
-            };
-            scanButton.AddToClassList("yky-button--primary");
-            toolbar.Add(scanButton);
+                _sceneListView.makeItem = MakeSceneRow;
+                _sceneListView.bindItem = BindSceneRow;
+                _sceneListView.itemsSource = _visibleSceneRows;
+            }
 
-            var copyButton = new Button(CopySceneReport)
-            {
-                text = PerformanceText.L("label.performance.action.copy_report", "Copy Report")
-            };
-            copyButton.AddToClassList("yky-button--icon");
-            copyButton.AddToClassList("yky-button--copy");
-            toolbar.Add(copyButton);
+            _sceneListEmptyLabel = tree.Q<Label>("sceneListEmptyLabel");
 
-            var clearButton = new Button(ClearSceneResults)
-            {
-                text = PerformanceText.L("label.performance.action.clear", "Clear")
-            };
-            toolbar.Add(clearButton);
-            tab.Add(toolbar);
-
-            _sceneStatusLabel = new Label(string.Empty);
-            _sceneStatusLabel.AddToClassList("yky-hint");
-            _sceneStatusLabel.style.marginLeft = 2f;
-            _sceneStatusLabel.style.marginBottom = 4f;
-            tab.Add(_sceneStatusLabel);
-
-            var columns = new VisualElement();
-            columns.AddToClassList("yky-columns");
-            columns.style.flexGrow = 1f;
-            columns.style.minHeight = 0f;
-
-            var left = new VisualElement();
-            left.AddToClassList("yky-column");
-            left.style.flexGrow = 42f;
-            left.style.marginLeft = 0f;
-
-            var leftScroll = new ScrollView();
-            leftScroll.AddToClassList("yky-scroll");
-
-            var summaryCard = new VisualElement();
-            summaryCard.AddToClassList("yky-card");
-            var summaryTitle = new Label(PerformanceText.L("label.performance.scene.summary.title", "Scene Summary"));
-            summaryTitle.AddToClassList("yky-section");
-            summaryTitle.style.marginTop = 0f;
-            summaryCard.Add(summaryTitle);
-            _sceneSummaryLabel = new Label(PerformanceText.L("label.performance.scene.summary.initial",
-                "No scene scan yet. Choose a scope and press Scan Open Scenes."));
-            _sceneSummaryLabel.style.fontSize = 11f;
-            _sceneSummaryLabel.style.whiteSpace = WhiteSpace.Normal;
-            _sceneSummaryLabel.style.marginBottom = 6f;
-            summaryCard.Add(_sceneSummaryLabel);
-            var scoreHint = new Label(PerformanceText.L("label.performance.scene.advice.score_hint",
-                "Score = objects + components + renderers x5 + skinned x10 + triangles/1000 (roots add materials x2). Higher is heavier."));
-            scoreHint.AddToClassList("yky-hint");
-            scoreHint.style.whiteSpace = WhiteSpace.Normal;
-            summaryCard.Add(scoreHint);
-            leftScroll.Add(summaryCard);
-
-            var adviceCard = new VisualElement();
-            adviceCard.AddToClassList("yky-card");
-            var adviceTitle = new Label(PerformanceText.L("label.performance.scene.advice.title", "Hints & Thresholds"));
-            adviceTitle.AddToClassList("yky-section");
-            adviceTitle.style.marginTop = 0f;
-            adviceCard.Add(adviceTitle);
-            _sceneAdviceContainer = new VisualElement();
-            adviceCard.Add(_sceneAdviceContainer);
-            SetContainerHint(_sceneAdviceContainer,
-                PerformanceText.L("label.performance.scene.advice.initial", "Threshold hints appear after a scan."));
-            leftScroll.Add(adviceCard);
-            left.Add(leftScroll);
-            columns.Add(left);
-
-            var right = new VisualElement();
-            right.AddToClassList("yky-column");
-            right.style.flexGrow = 58f;
-            right.style.marginRight = 0f;
-
-            var listTabs = new VisualElement();
-            listTabs.AddToClassList("yky-toolbar");
-            AddSceneListTabButton(listTabs, 0, "label.performance.scene.tab.roots", "Heaviest Roots");
-            AddSceneListTabButton(listTabs, 1, "label.performance.scene.tab.objects", "Heaviest GameObjects");
-            AddSceneListTabButton(listTabs, 2, "label.performance.scene.tab.subtrees", "Heaviest Subtrees");
-            right.Add(listTabs);
-
-            var listContainer = new VisualElement();
-            listContainer.style.flexGrow = 1f;
-            listContainer.style.minHeight = 0f;
-            listContainer.style.flexDirection = FlexDirection.Column;
-
-            _sceneListView = new ListView
-            {
-                itemsSource = _visibleSceneRows,
-                virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight,
-                showAlternatingRowBackgrounds = AlternatingRowBackground.None,
-                makeItem = MakeSceneRow,
-                bindItem = BindSceneRow
-            };
-            _sceneListView.AddToClassList("yky-list");
-            _sceneListView.style.flexGrow = 1f;
-            _sceneListView.style.minHeight = 120f;
-            _sceneListView.tooltip = PerformanceText.L("label.performance.scene.list.hint",
-                "Click a row to select and ping the object in the scene.");
-            listContainer.Add(_sceneListView);
-
-            _sceneListEmptyLabel = new Label(PerformanceText.L("label.performance.scene.empty.initial",
-                "Run a scene scan to rank the heaviest roots, GameObjects and subtrees."));
-            _sceneListEmptyLabel.AddToClassList("yky-list-empty");
-            _sceneListEmptyLabel.style.whiteSpace = WhiteSpace.Normal;
-            listContainer.Add(_sceneListEmptyLabel);
-            right.Add(listContainer);
-            columns.Add(right);
-
-            tab.Add(columns);
             SyncSceneListTabButtons();
             UpdateSceneEmptyState();
-            return tab;
         }
 
-        private void AddSceneListTabButton(VisualElement parent, int index, string key, string fallback)
+        private void BindSceneListTabButton(Button? button, int index)
         {
-            var button = new Button(() => SelectSceneListTab(index))
-            {
-                text = PerformanceText.L(key, fallback)
-            };
-            button.style.marginRight = 4f;
+            if (button == null) return;
+            button.clicked += () => SelectSceneListTab(index);
             _sceneListTabButtons.Add(button);
-            parent.Add(button);
         }
 
         private void SelectSceneListTab(int index)
@@ -224,50 +126,27 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private VisualElement MakeSceneRow()
         {
             var row = new VisualElement();
+            row.AddToClassList("pdw-scene-row");
             row.pickingMode = PickingMode.Position;
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.alignItems = Align.FlexStart;
-            row.style.paddingLeft = 8f;
-            row.style.paddingRight = 8f;
-            row.style.paddingTop = 6f;
-            row.style.paddingBottom = 6f;
-            row.style.borderBottomWidth = 1f;
-            row.style.borderBottomColor = RowBorderColor;
 
             var badge = new Label { name = "badge" };
-            badge.style.minWidth = 46f;
-            badge.style.height = 18f;
-            badge.style.marginRight = 8f;
-            badge.style.marginTop = 1f;
-            badge.style.fontSize = 9f;
-            badge.style.unityFontStyleAndWeight = FontStyle.Bold;
-            badge.style.unityTextAlign = TextAnchor.MiddleCenter;
+            badge.AddToClassList("pdw-scene-row__badge");
             row.Add(badge);
 
             var content = new VisualElement { name = "content" };
-            content.style.flexGrow = 1f;
-            content.style.flexShrink = 1f;
-            content.style.minWidth = 0f;
+            content.AddToClassList("pdw-row-content");
             row.Add(content);
 
             var title = new Label { name = "title" };
-            title.style.fontSize = 11f;
-            title.style.unityFontStyleAndWeight = FontStyle.Bold;
-            title.style.whiteSpace = WhiteSpace.Normal;
-            title.style.marginBottom = 2f;
+            title.AddToClassList("pdw-scene-row__title");
             content.Add(title);
 
             var detail = new Label { name = "detail" };
-            detail.style.fontSize = 10f;
-            detail.style.color = DetailTextColor;
-            detail.style.whiteSpace = WhiteSpace.Normal;
-            detail.style.marginBottom = 1f;
+            detail.AddToClassList("pdw-scene-row__detail");
             content.Add(detail);
 
             var path = new Label { name = "path" };
-            path.style.fontSize = 9f;
-            path.style.color = PathTextColor;
-            path.style.whiteSpace = WhiteSpace.Normal;
+            path.AddToClassList("pdw-scene-row__path");
             content.Add(path);
 
             row.RegisterCallback<ClickEvent>(_ =>

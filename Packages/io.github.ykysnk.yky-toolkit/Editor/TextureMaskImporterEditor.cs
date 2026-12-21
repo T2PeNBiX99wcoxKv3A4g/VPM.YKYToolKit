@@ -18,9 +18,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     [CustomEditor(typeof(TextureMaskImporter))]
     internal sealed class TextureMaskImporterEditor : TextureContainerImporterEditorBase
     {
-        private const string UxmlPath = "Packages/io.github.ykysnk.yky-toolkit/Editor/TextureMaskInspector.uxml";
         private static readonly string[] MaskFieldNames = { "rMask", "gMask", "bMask", "aMask" };
         private static readonly string[] InvertFieldNames = { "rInvert", "gInvert", "bInvert", "aInvert" };
+
+        [SerializeField] private VisualTreeAsset? uxml;
 
         private TextureMaskData? _data;
         private readonly ObjectField?[] _maskFields = new ObjectField?[4];
@@ -31,10 +32,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public override VisualElement CreateInspectorGUI()
         {
             var root = new VisualElement();
-            var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(UxmlPath);
             if (uxml == null)
             {
-                root.Add(new Label(UxmlPath));
+                root.Add(new Label("TextureMaskInspector.uxml"));
                 return root;
             }
 
