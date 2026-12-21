@@ -10,3 +10,4 @@ using io.github.ykysnk.ykyToolkit.Editor.Patches;
 [assembly: ExportsPatchLoader(typeof(FolderIconPatches))]
 [assembly: ExportsPatchLoader(typeof(AnimationWindowParameterPatches))]
 [assembly: ExportsPatchLoader(typeof(ComponentIconPatches))]
+[assembly: ExportsPatchLoader(typeof(PackageImportPatches))]

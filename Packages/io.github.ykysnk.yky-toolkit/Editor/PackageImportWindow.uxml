@@ -1,0 +1,42 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/PackageImportWindow.uss?fileID=7433441132597879392&amp;guid=c02196733bc949bf86f9a59c3e392e42&amp;type=3#PackageImportWindow"/>
+    <ui:VisualElement class="yky-package-import">
+        <ui:VisualElement class="yky-package-import__header">
+            <ui:Image name="packageIcon" class="yky-package-import__icon"/>
+            <ui:VisualElement class="yky-package-import__title-block">
+                <ui:Label name="packageName" class="yky-package-import__title"/>
+                <ui:Label name="stepSubtitle" class="yky-package-import__subtitle" style="display: none;"/>
+                <ui:Label name="stepLabel" class="yky-package-import__step" style="display: none;"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="importContent" class="yky-package-import__content">
+            <ui:VisualElement class="yky-package-import__toolbar">
+                <ui:Button name="allButton" text="All" class="yky-button--small"/>
+                <ui:Button name="noneButton" text="None" class="yky-button--small"/>
+                <ui:VisualElement class="yky-spacer"/>
+            </ui:VisualElement>
+            <ui:ListView name="treeList" class="yky-package-import__tree"
+                         selection-type="None" show-alternating-row-backgrounds="None"
+                         show-bound-collection-size="false"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="nothingPanel" class="yky-package-import__nothing" style="display: none;">
+            <ui:Label name="nothingTitle" text="Nothing to import!" class="yky-package-import__nothing-title"/>
+            <ui:Label name="nothingMessage"
+                      text="All assets from this package are already in your project."
+                      class="yky-package-import__nothing-message"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-package-import__footer">
+            <ui:Button name="cancelButton" text="Cancel" class="yky-package-import__button"/>
+            <ui:Button name="backButton" text="Back" class="yky-package-import__button"
+                       style="display: none;"/>
+            <ui:Button name="importButton" text="Import"
+                       class="yky-package-import__button yky-button--primary"/>
+            <ui:Button name="okButton" text="OK"
+                       class="yky-package-import__button yky-button--primary" style="display: none;"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
