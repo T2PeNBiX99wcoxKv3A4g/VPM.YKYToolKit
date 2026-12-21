@@ -1012,5 +1012,7 @@
   "label.package_security_rules.status_rule_installed": "ルール「{0}」をインストールしました。",
   "label.package_security_rules.status_uninstalled": "ルールをアンインストールしました。",
   "label.package_security_rules.status_no_project_rules": "プロジェクトルールはまだインストールされていません。",
-  "label.package_security_rules.rule_invalid": "無効なルールファイル"
+  "label.package_security_rules.rule_invalid": "無効なルールファイル",
+  "label.preferences_page.package_security_rules_hint": "Package Security Rules ウィンドウを開き、リモートルールリンクの管理と、このプロジェクトで有効なルールの確認を行います。",
+  "label.preferences_page.open_package_security_rules": "ルールウィンドウを開く"
 }

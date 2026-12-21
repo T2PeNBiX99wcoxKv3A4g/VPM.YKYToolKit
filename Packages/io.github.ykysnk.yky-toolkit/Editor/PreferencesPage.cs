@@ -185,6 +185,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     packageImportWindowToggle.RegisterValueChangedCallback(evt =>
                         PackageImportPatches.UseUiToolkitWindow = evt.newValue);
 
+                    var openPackageSecurityRulesButton = tree.Q<Button>("openPackageSecurityRules");
+                    openPackageSecurityRulesButton.clicked += PackageSecurityRulesWindow.Open;
+
                     var componentIconOverrides = new List<ComponentIconOverride>(ComponentIconOverrides.List);
                     var componentIconCount = tree.Q<Label>("componentIconCount");
                     var componentIconList = tree.Q<ListView>("componentIconOverrides");

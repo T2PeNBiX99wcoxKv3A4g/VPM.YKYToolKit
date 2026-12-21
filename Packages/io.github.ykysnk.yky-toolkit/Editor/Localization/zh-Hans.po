@@ -3045,3 +3045,9 @@ msgstr "尚未安装任何项目规则。"
 msgid "label.package_security_rules.rule_invalid"
 msgstr "无效的规则文件"
 
+msgid "label.preferences_page.package_security_rules_hint"
+msgstr "打开 Package Security Rules 窗口，管理远程规则链接并查看当前项目启用的规则。"
+
+msgid "label.preferences_page.open_package_security_rules"
+msgstr "打开规则窗口"
+

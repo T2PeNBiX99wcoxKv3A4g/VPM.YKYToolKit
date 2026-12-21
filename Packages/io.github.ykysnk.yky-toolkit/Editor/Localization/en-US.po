@@ -3045,3 +3045,9 @@ msgstr "No project rules installed yet."
 msgid "label.package_security_rules.rule_invalid"
 msgstr "Invalid rule file"
 
+msgid "label.preferences_page.package_security_rules_hint"
+msgstr "Open the Package Security Rules window to manage remote rule links and see the rules active in this project."
+
+msgid "label.preferences_page.open_package_security_rules"
+msgstr "Open Rules Window"
+

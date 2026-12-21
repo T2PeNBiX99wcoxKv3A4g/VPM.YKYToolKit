@@ -1012,5 +1012,7 @@
   "label.package_security_rules.status_rule_installed": "Installed rule '{0}'.",
   "label.package_security_rules.status_uninstalled": "Uninstalled rule.",
   "label.package_security_rules.status_no_project_rules": "No project rules installed yet.",
-  "label.package_security_rules.rule_invalid": "Invalid rule file"
+  "label.package_security_rules.rule_invalid": "Invalid rule file",
+  "label.preferences_page.package_security_rules_hint": "Open the Package Security Rules window to manage remote rule links and see the rules active in this project.",
+  "label.preferences_page.open_package_security_rules": "Open Rules Window"
 }

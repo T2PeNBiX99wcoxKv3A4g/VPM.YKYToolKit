@@ -1012,5 +1012,7 @@
   "label.package_security_rules.status_rule_installed": "已安裝規則「{0}」。",
   "label.package_security_rules.status_uninstalled": "已解除安裝規則。",
   "label.package_security_rules.status_no_project_rules": "尚未安裝任何專案規則。",
-  "label.package_security_rules.rule_invalid": "無效的規則檔案"
+  "label.package_security_rules.rule_invalid": "無效的規則檔案",
+  "label.preferences_page.package_security_rules_hint": "開啟 Package Security Rules 視窗，管理遠端規則連結並查看目前專案啟用的規則。",
+  "label.preferences_page.open_package_security_rules": "開啟規則視窗"
 }

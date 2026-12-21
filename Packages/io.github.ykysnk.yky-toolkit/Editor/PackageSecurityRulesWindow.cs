@@ -45,7 +45,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        [MenuItem("Tools/YKYToolkit/Package Security Rules")]
+        [MenuItem("Tools/YKYToolkit/Package Security Rules", false, Util.Three)]
         internal static void Open()
         {
             if (_instance != null)

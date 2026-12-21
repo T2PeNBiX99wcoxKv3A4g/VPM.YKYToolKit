@@ -3045,3 +3045,9 @@ msgstr "プロジェクトルールはまだインストールされていませ
 msgid "label.package_security_rules.rule_invalid"
 msgstr "無効なルールファイル"
 
+msgid "label.preferences_page.package_security_rules_hint"
+msgstr "Package Security Rules ウィンドウを開き、リモートルールリンクの管理と、このプロジェクトで有効なルールの確認を行います。"
+
+msgid "label.preferences_page.open_package_security_rules"
+msgstr "ルールウィンドウを開く"
+

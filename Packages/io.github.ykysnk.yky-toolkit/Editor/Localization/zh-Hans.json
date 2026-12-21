@@ -1012,5 +1012,7 @@
   "label.package_security_rules.status_rule_installed": "已安装规则“{0}”。",
   "label.package_security_rules.status_uninstalled": "已卸载规则。",
   "label.package_security_rules.status_no_project_rules": "尚未安装任何项目规则。",
-  "label.package_security_rules.rule_invalid": "无效的规则文件"
+  "label.package_security_rules.rule_invalid": "无效的规则文件",
+  "label.preferences_page.package_security_rules_hint": "打开 Package Security Rules 窗口，管理远程规则链接并查看当前项目启用的规则。",
+  "label.preferences_page.open_package_security_rules": "打开规则窗口"
 }

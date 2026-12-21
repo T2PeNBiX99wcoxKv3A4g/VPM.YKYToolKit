@@ -5091,5 +5091,15 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences_page.package_security_rules_hint
+    translate: "\u6253\u5F00 Package Security Rules \u7A97\u53E3\uFF0C\u7BA1\u7406\u8FDC\u7A0B\u89C4\u5219\u94FE\u63A5\u5E76\u67E5\u770B\u5F53\u524D\u9879\u76EE\u542F\u7528\u7684\u89C4\u5219\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.open_package_security_rules
+    translate: "\u6253\u5F00\u89C4\u5219\u7A97\u53E3"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

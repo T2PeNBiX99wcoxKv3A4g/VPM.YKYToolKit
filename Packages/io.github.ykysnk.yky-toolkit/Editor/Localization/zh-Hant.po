@@ -3045,3 +3045,9 @@ msgstr "尚未安裝任何專案規則。"
 msgid "label.package_security_rules.rule_invalid"
 msgstr "無效的規則檔案"
 
+msgid "label.preferences_page.package_security_rules_hint"
+msgstr "開啟 Package Security Rules 視窗，管理遠端規則連結並查看目前專案啟用的規則。"
+
+msgid "label.preferences_page.open_package_security_rules"
+msgstr "開啟規則視窗"
+
