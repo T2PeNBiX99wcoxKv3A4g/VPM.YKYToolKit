@@ -4016,5 +4016,855 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_import_window.title
+    translate: "\u5BFC\u5165 Unity \u5305"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.all
+    translate: "\u5168\u90E8"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.none
+    translate: "\u65E0"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.cancel
+    translate: "\u53D6\u6D88"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.back
+    translate: "\u4E0A\u4E00\u6B65"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.import
+    translate: "\u5BFC\u5165"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.next
+    translate: "\u4E0B\u4E00\u6B65"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.ok
+    translate: "\u786E\u5B9A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.security_title
+    translate: "\u5B89\u5168\u68C0\u67E5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.preview_title
+    translate: "\u9884\u89C8"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.preview_placeholder
+    translate: "\u9009\u62E9\u8981\u9884\u89C8\u7684\u6587\u4EF6\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.unsafe_override
+    translate: "\u4ECD\u7136\u5BFC\u5165\uFF08\u4E0D\u63A8\u8350\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.nothing_title
+    translate: "\u6CA1\u6709\u53EF\u5BFC\u5165\u7684\u5185\u5BB9\uFF01"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.nothing_message
+    translate: "\u6B64\u5305\u4E2D\u7684\u6240\u6709\u8D44\u6E90\u90FD\u5DF2\u5B58\u5728\u4E8E\u60A8\u7684\u9879\u76EE\u4E2D\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.import_content
+    translate: "\u5BFC\u5165\u5185\u5BB9"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.import_settings_overrides
+    translate: "\u5BFC\u5165\u8BBE\u7F6E\u8986\u76D6\u9879"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.step_1_of_2
+    translate: "\u7B2C 1 \u6B65\uFF0C\u5171 2 \u6B65"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.step_2_of_2
+    translate: "\u7B2C 2 \u6B65\uFF0C\u5171 2 \u6B65"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.folder
+    translate: "\u6587\u4EF6\u5939"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.file
+    translate: "\u6587\u4EF6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.folder_preview
+    translate: "{0}\n\n\u5305\u542B {1} \u4E2A\u76F4\u63A5\u9879\u76EE\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.archive_path_unavailable
+    translate: "\u65E0\u6CD5\u83B7\u53D6\u5305\u5F52\u6863\u6587\u4EF6\u8DEF\u5F84\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.loading_preview
+    translate: "\u6B63\u5728\u52A0\u8F7D\u9884\u89C8..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.preview_not_found
+    translate: "\u5305\u4E2D\u672A\u627E\u5230\u9884\u89C8\u6570\u636E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.meta_preview_size
+    translate: "\u9884\u89C8 {0} \u00D7 {1}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.meta_truncated
+    translate: "\u5DF2\u622A\u65AD"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_new
+    translate: "\u65B0\u589E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_new_tooltip
+    translate: "\u8FD9\u662F\u65B0\u8D44\u6E90\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_override
+    translate: "\u8986\u76D6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_override_tooltip
+    translate: "\u6B64\u9879\u76EE\u8BBE\u7F6E\u5C06\u88AB\u8986\u76D6\uFF01"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_changed
+    translate: "\u5DF2\u66F4\u6539"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_changed_tooltip
+    translate: "\u6B64\u8D44\u6E90\u662F\u65B0\u589E\u6216\u5DF2\u66F4\u6539\u7684\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_path_conflict_tooltip
+    translate: "\u8B66\u544A\uFF1A\u9879\u76EE\u4E2D\u5B58\u5728 GUID \u4E0D\u540C\u7684\u540C\u540D\u6587\u4EF6\u3002\u5C06\u8986\u76D6\u73B0\u6709\u8D44\u6E90\uFF0C\u8FD9\u53EF\u80FD\u4E0D\u662F\u60A8\u60F3\u8981\u7684\u7ED3\u679C\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_same_guid_tooltip
+    translate: "\u8B66\u544A\uFF1A\u9879\u76EE\u4E2D\u5DF2\u5B58\u5728\u76F8\u540C GUID \u7684\u6587\u4EF6\u3002\u6B63\u5728\u5BFC\u5165\u7684\u8D44\u6E90\u5C06\u88AB\u5206\u914D\u65B0\u7684 GUID\u3002\u5176\u4ED6\u5BFC\u5165\u8D44\u6E90\u4E2D\u5BF9\u6B64\u8D44\u6E90\u7684\u5F15\u7528\u5C06\u88AB\u66FF\u6362\u4E3A\u5BF9\u4EE5\u4E0B\u8D44\u6E90\u7684\u5F15\u7528\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_risk
+    translate: "\u98CE\u9669"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_warn
+    translate: "\u8B66\u544A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_risk_tooltip
+    translate: "\u6B64\u9879\u76EE\u5B58\u5728\u9AD8\u6216\u4E25\u91CD\u7EA7\u522B\u7684\u5B89\u5168\u95EE\u9898\u3002\u8BF7\u67E5\u770B\u5B89\u5168\u68C0\u67E5\u9762\u677F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.badge_warn_tooltip
+    translate: "\u6B64\u9879\u76EE\u5B58\u5728\u5B89\u5168\u8B66\u544A\u3002\u8BF7\u67E5\u770B\u5B89\u5168\u68C0\u67E5\u9762\u677F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.image_too_large
+    translate: "\u56FE\u50CF\u8FC7\u5927\uFF0C\u65E0\u6CD5\u9884\u89C8\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.image_unavailable
+    translate: "\u56FE\u50CF\u5185\u5BB9\u4E0D\u53EF\u7528\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.image_decode_failed
+    translate: "\u65E0\u6CD5\u89E3\u7801\u56FE\u50CF\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.bundled_image_unavailable
+    translate: "\u5305\u5185\u9644\u5E26\u7684\u9884\u89C8\uFF08\u5B8C\u6574\u56FE\u50CF\u4E0D\u53EF\u7528\u6216\u8FC7\u5927\uFF0C\u65E0\u6CD5\u663E\u793A\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.bundled_image_undecodable
+    translate: "\u5305\u5185\u9644\u5E26\u7684\u9884\u89C8\uFF08\u65E0\u6CD5\u89E3\u7801\u5B8C\u6574\u56FE\u50CF\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.bundled_model_preview_too_large
+    translate: "\u5305\u5185\u9644\u5E26\u7684\u6A21\u578B\u9884\u89C8\u56FE\uFF08\u6A21\u578B\u6587\u4EF6\u8FC7\u5927\uFF0C\u65E0\u6CD5\u89E3\u6790\u4EE5\u8FDB\u884C\u65CB\u8F6C\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.model_too_large
+    translate: "\u6A21\u578B\u6587\u4EF6\u8FC7\u5927\uFF0C\u65E0\u6CD5\u9884\u89C8\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.bundled_model_preview
+    translate: "\u5305\u5185\u9644\u5E26\u7684\u6A21\u578B\u9884\u89C8\u56FE\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.bundled_model_preview_with_reason
+    translate: "\u5305\u5185\u9644\u5E26\u7684\u6A21\u578B\u9884\u89C8\u56FE\u3002{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.model_unavailable
+    translate: "\u6A21\u578B\u5185\u5BB9\u4E0D\u53EF\u7528\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.model_no_preview
+    translate: "\u6B64\u6A21\u578B\u6CA1\u6709\u53EF\u7528\u7684\u9884\u89C8\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.material_preview_image
+    translate: "\u6750\u8D28\u9884\u89C8\u56FE\u50CF"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.material_no_preview
+    translate: "\u6CA1\u6709\u53EF\u7528\u7684\u6750\u8D28\u9884\u89C8\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.prefab_unavailable
+    translate: "\u9884\u5236\u4F53\u6570\u636E\u4E0D\u53EF\u7528\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.text_too_large
+    translate: "\u6587\u672C\u6587\u4EF6\u8FC7\u5927\uFF0C\u65E0\u6CD5\u9884\u89C8\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.text_unavailable
+    translate: "\u6587\u672C\u5185\u5BB9\u4E0D\u53EF\u7528\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.text_binary
+    translate: "\u6B64\u6587\u4EF6\u5305\u542B\u4E8C\u8FDB\u5236\u6570\u636E\uFF0C\u65E0\u6CD5\u4F5C\u4E3A\u6587\u672C\u663E\u793A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.asset_preview_image
+    translate: "\u8D44\u6E90\u9884\u89C8\u56FE\u50CF"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.no_preview_for_type
+    translate: "\u6B64\u6587\u4EF6\u7C7B\u578B\u6CA1\u6709\u53EF\u7528\u7684\u9884\u89C8\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.rotate_hint
+    translate: "\u62D6\u52A8\u65CB\u8F6C \u2022 \u53CC\u51FB\u91CD\u7F6E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.model_mesh_summary
+    translate: "{0} \u7F51\u683C \u2022 {1} \u4E2A\u4E09\u89D2\u5F62\uFF0C{2} \u4E2A\u9876\u70B9"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.model_mesh_truncated
+    translate: "\uFF08\u9884\u89C8\u4EC5\u663E\u793A\u7F51\u683C\u7684\u524D\u4E00\u90E8\u5206\uFF09"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.model_no_data
+    translate: "\u6CA1\u6709\u53EF\u7528\u7684\u6A21\u578B\u6570\u636E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.model_rotation_unsupported
+    translate: "\u4EC5 OBJ \u548C FBX \u7F51\u683C\u652F\u6301\u4EA4\u4E92\u65CB\u8F6C\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.obj_binary
+    translate: "OBJ \u6587\u4EF6\u5305\u542B\u4E8C\u8FDB\u5236\u6570\u636E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.obj_no_faces
+    translate: "OBJ \u6587\u4EF6\u4E2D\u672A\u627E\u5230\u53EF\u8BFB\u53D6\u7684\u9762\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.fbx_no_mesh
+    translate: "\u6B64 FBX \u6587\u4EF6\u4E2D\u672A\u627E\u5230\u53EF\u8BFB\u53D6\u7684\u7F51\u683C\u6570\u636E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.fbx_no_faces
+    translate: "\u6B64 FBX \u6587\u4EF6\u4E2D\u672A\u627E\u5230\u53EF\u8BFB\u53D6\u7684\u9762\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.fbx_truncated
+    translate: "FBX \u6587\u4EF6\u4E0D\u5B8C\u6574\uFF08\u5DF2\u88AB\u622A\u65AD\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.image_empty
+    translate: "\u56FE\u50CF\u6570\u636E\u4E3A\u7A7A\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.image_invalid_header
+    translate: "\u4E0D\u652F\u6301\u6216\u65E0\u6548\u7684\u56FE\u50CF\u6587\u4EF6\u5934\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.image_dimensions_limit
+    translate: "\u56FE\u50CF\u5C3A\u5BF8 {0}x{1} \u8D85\u51FA\u9884\u89C8\u4E0A\u9650\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.image_unity_decode
+    translate: "Unity \u65E0\u6CD5\u89E3\u7801\u8BE5\u56FE\u50CF\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.image_decoded_limit
+    translate: "\u89E3\u7801\u540E\u7684\u56FE\u50CF\u8D85\u51FA\u9884\u89C8\u4E0A\u9650\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.image_pixels_unreadable
+    translate: "\u65E0\u6CD5\u8BFB\u53D6\u56FE\u50CF\u50CF\u7D20\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.material_preview
+    translate: "\u6750\u8D28\u9884\u89C8"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.material_title
+    translate: "\u6750\u8D28"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.material_shader_guid
+    translate: "\u7740\u8272\u5668 GUID\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.material_static_note
+    translate: "\u9759\u6001\u9884\u89C8\uFF1B\u672A\u5BFC\u5165\u6216\u52A0\u8F7D\u8BE5\u6750\u8D28\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.prefab_unreadable
+    translate: "\u65E0\u6CD5\u8BFB\u53D6\u9884\u5236\u4F53\u6570\u636E\u4EE5\u751F\u6210\u6458\u8981\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.prefab_summary
+    translate: "\u9884\u5236\u4F53\u6458\u8981"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.prefab_components
+    translate: "\u7EC4\u4EF6\uFF1A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.prefab_no_components
+    translate: " \u672A\u68C0\u6D4B\u5230"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.prefab_script_refs
+    translate: "\u811A\u672C\u5F15\u7528\uFF1A{0}\uFF08\u9884\u89C8\u4E0D\u4F1A\u52A0\u8F7D\u6216\u6267\u884C\u811A\u672C\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.prefab_not_instantiated
+    translate: "\u9884\u89C8\u65F6\u672A\u5B9E\u4F8B\u5316\u6216\u5BFC\u5165\u8BE5\u9884\u5236\u4F53\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.summary_truncated
+    translate: "\u6458\u8981\u5DF2\u622A\u65AD\u81F3\u9884\u89C8\u4E0A\u9650\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.summary_scanning
+    translate: "\u6B63\u5728\u68C0\u67E5\u5305..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.summary_scanning_detail
+    translate: "\u9759\u6001\u68C0\u67E5\u5305\u4E2D\u7684\u811A\u672C\u3001DLL \u548C\u53EF\u6267\u884C\u6587\u4EF6\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.summary_waiting
+    translate: "\u7B49\u5F85\u68C0\u67E5\u5305..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.summary_safe
+    translate: "\u672A\u68C0\u6D4B\u5230\u53EF\u7591\u6A21\u5F0F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.detail_safe
+    translate: "\u5DF2\u68C0\u67E5 {0} \u4E2A\u6587\u4EF6\uFF08{1} \u4E2A\u811A\u672C\uFF0C{2} \u4E2A\u4E8C\u8FDB\u5236\u6587\u4EF6\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.summary_counts
+    translate: "\u4E25\u91CD {0}  \u9AD8 {1}  \u8B66\u544A {2}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.detail_found
+    translate: "\u9759\u6001\u5206\u6790\u5728 {1} \u4E2A\u6587\u4EF6\u4E2D\u53D1\u73B0 {0} \u4E2A\u95EE\u9898\u3002\u5BFC\u5165\u524D\u8BF7\u5148\u67E5\u770B\u68C0\u67E5\u7ED3\u679C\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.detail_not_fully_read
+    translate: "\u65E0\u6CD5\u5B8C\u6574\u8BFB\u53D6\u5305\u5F52\u6863\u5185\u5BB9\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.severity_critical
+    translate: "\u4E25\u91CD"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.severity_high
+    translate: "\u9AD8"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.severity_warning
+    translate: "\u8B66\u544A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.severity_info
+    translate: "\u4FE1\u606F"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.scan_failed_title
+    translate: "\u5B89\u5168\u68C0\u67E5\u5931\u8D25"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.scan_failed_desc
+    translate: "\u5B89\u5168\u68C0\u67E5\u7A0B\u5E8F\u65E0\u6CD5\u5B8C\u6210\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.scan_archive_unavailable_title
+    translate: "\u65E0\u6CD5\u8BFB\u53D6\u5305\u5185\u5BB9"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.scan_archive_unavailable_desc
+    translate: "\u65E0\u6CD5\u8BFB\u53D6\u5305\u5F52\u6863\u6587\u4EF6\u4EE5\u68C0\u67E5\u5185\u5BB9\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.scan_no_archive_path_desc
+    translate: "\u672A\u63D0\u4F9B\u5305\u5F52\u6863\u6587\u4EF6\u8DEF\u5F84\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.path_traversal_title
+    translate: "\u5305\u5185\u5B58\u5728\u4E0D\u5B89\u5168\u7684\u8DEF\u5F84"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.path_traversal_desc
+    translate: "\u5305\u5185\u6761\u76EE\u6307\u5411\u9879\u76EE\u5916\u90E8\uFF0C\u6216\u5305\u542B\u8DEF\u5F84\u904D\u5386\u7247\u6BB5\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.script_too_large_title
+    translate: "\u811A\u672C\u8FC7\u5927\uFF0C\u65E0\u6CD5\u68C0\u67E5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.script_too_large_desc
+    translate: "\u811A\u672C\u8D85\u51FA\u68C0\u67E5\u7A0B\u5E8F\u7684\u5927\u5C0F\u4E0A\u9650\uFF0C\u672A\u88AB\u68C0\u67E5\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.binary_too_large_title
+    translate: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u8FC7\u5927\uFF0C\u65E0\u6CD5\u68C0\u67E5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.binary_too_large_desc
+    translate: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u8D85\u51FA\u68C0\u67E5\u7A0B\u5E8F\u7684\u5927\u5C0F\u4E0A\u9650\uFF0C\u672A\u88AB\u68C0\u67E5\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_dll_title
+    translate: "\u5305\u542B DLL \u6587\u4EF6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_dll_desc
+    translate: "DLL \u6587\u4EF6\u4F1A\u8FD0\u884C\u672C\u673A\u6216\u6258\u7BA1\u4EE3\u7801\uFF0C\u672A\u7ECF\u68C0\u67E5\u65E0\u6CD5\u786E\u8BA4\u5176\u5B89\u5168\u3002\u5BFC\u5165\u524D\u8BF7\u68C0\u67E5\u8BE5\u6587\u4EF6\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_executable_title
+    translate: "\u5305\u542B\u53EF\u6267\u884C\u6587\u4EF6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_executable_desc
+    translate: "\u5305\u4E2D\u5305\u542B\u53EF\u6267\u884C\u6587\u4EF6\u6216\u5B89\u88C5\u7A0B\u5E8F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_nested_package_title
+    translate: "\u5305\u542B\u5D4C\u5957\u5305"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_nested_package_desc
+    translate: "\u5D4C\u5957\u5305\u53EF\u80FD\u9690\u85CF\u6B64\u68C0\u67E5\u65E0\u6CD5\u770B\u5230\u7684\u5176\u4ED6\u6587\u4EF6\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_high_risk_title
+    translate: "\u5305\u542B\u811A\u672C\u6216\u5FEB\u6377\u65B9\u5F0F\u6587\u4EF6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_high_risk_desc
+    translate: "\u5305\u4E2D\u5305\u542B\u5E38\u7528\u4E8E\u8FD0\u884C\u4EE3\u7801\u6216\u4F20\u9012\u6587\u4EF6\u7684\u811A\u672C\u3001\u5FEB\u6377\u65B9\u5F0F\u6216\u538B\u7F29\u5305\u7C7B\u578B\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_invalid_pe_title
+    translate: "\u53EF\u6267\u884C\u6587\u4EF6\u5934\u65E0\u6548"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_invalid_pe_desc
+    translate: "\u6587\u4EF6\u88AB\u6807\u8BB0\u4E3A Windows DLL \u6216\u53EF\u6267\u884C\u6587\u4EF6\uFF0C\u4F46\u5F00\u5934\u4E0D\u662F\u6709\u6548\u7684 MZ \u6587\u4EF6\u5934\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_invalid_elf_title
+    translate: "\u610F\u5916\u7684\u5171\u4EAB\u5E93\u6587\u4EF6\u5934"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_invalid_elf_desc
+    translate: ".so \u6587\u4EF6\u5F00\u5934\u4E0D\u662F ELF \u6587\u4EF6\u5934\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_invalid_macho_title
+    translate: "\u610F\u5916\u7684\u52A8\u6001\u5E93\u6587\u4EF6\u5934"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_invalid_macho_desc
+    translate: ".dylib \u6587\u4EF6\u5F00\u5934\u4E0D\u662F Mach-O \u6587\u4EF6\u5934\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_invalid_msi_title
+    translate: "\u610F\u5916\u7684\u5B89\u88C5\u7A0B\u5E8F\u6587\u4EF6\u5934"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.file_invalid_msi_desc
+    translate: ".msi \u6587\u4EF6\u5F00\u5934\u4E0D\u662F OLE \u6216 PE \u6587\u4EF6\u5934\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_process_launch.title
+    translate: "\u542F\u52A8\u8FDB\u7A0B"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_process_launch.desc
+    translate: "\u4EE3\u7801\u542F\u52A8\u5916\u90E8\u8FDB\u7A0B\uFF08Process.Start / ProcessStartInfo\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.shell_tool.title
+    translate: "Shell \u6216\u7CFB\u7EDF\u81EA\u5E26\u5DE5\u5177\u6EE5\u7528"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.shell_tool.desc
+    translate: "\u811A\u672C\u5185\u5BB9\u4E2D\u51FA\u73B0 Shell \u547D\u4EE4\u6216\u5DF2\u77E5\u7684 LOLBin \u5DE5\u5177\u540D\u79F0\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_dynamic_assembly_load.title
+    translate: "\u52A8\u6001\u52A0\u8F7D\u7A0B\u5E8F\u96C6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_dynamic_assembly_load.desc
+    translate: "\u4EE3\u7801\u4ECE\u6587\u4EF6\u6216\u5B57\u8282\u6570\u7EC4\u52A8\u6001\u52A0\u8F7D\u7A0B\u5E8F\u96C6\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_reflection_emit.title
+    translate: "\u8FD0\u884C\u65F6\u7F16\u8BD1 / \u751F\u6210\u4EE3\u7801"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_reflection_emit.desc
+    translate: "\u4EE3\u7801\u5728\u8FD0\u884C\u65F6\u7F16\u8BD1\u6216\u751F\u6210 IL\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_native_import.title
+    translate: "P/Invoke \u5BFC\u5165"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_native_import.desc
+    translate: "\u4EE3\u7801\u58F0\u660E\u4E86\u672C\u673A P/Invoke \u5BFC\u5165\u3002\u8BF7\u68C0\u67E5\u6240\u5BFC\u5165\u7684\u672C\u673A\u5E93\u548C API\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_dangerous_native_api.title
+    translate: "\u5371\u9669\u7684\u672C\u673A API"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_dangerous_native_api.desc
+    translate: "\u4EE3\u7801\u5F15\u7528\u4E86\u5E38\u7528\u4E8E\u8FDB\u7A0B\u6CE8\u5165\u3001\u5185\u5B58\u4FEE\u6539\u6216\u51ED\u636E/\u5BC6\u94A5\u7A83\u53D6\u7684 API\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.persistence_command.title
+    translate: "\u6301\u4E45\u5316\u547D\u4EE4\u6216\u6CE8\u518C\u8868 Run \u952E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.persistence_command.desc
+    translate: "\u4EE3\u7801\u5305\u542B\u6301\u4E45\u5316\u673A\u5236\uFF08\u6CE8\u518C\u8868 Run \u952E\u3001\u8BA1\u5212\u4EFB\u52A1\u3001\u670D\u52A1\u6216\u542F\u52A8\u6587\u4EF6\u5939\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_registry_access.title
+    translate: "\u76F4\u63A5\u8BBF\u95EE\u6CE8\u518C\u8868"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_registry_access.desc
+    translate: "\u4EE3\u7801\u76F4\u63A5\u8BBF\u95EE Windows \u6CE8\u518C\u8868\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_base64_decode.title
+    translate: "Base64 \u89E3\u7801"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_base64_decode.desc
+    translate: "\u4EE3\u7801\u89E3\u7801 Base64 \u6570\u636E\uFF0C\u5E38\u7528\u4E8E\u9690\u85CF\u8F7D\u8377\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_obfuscated_bytes.title
+    translate: "\u6DF7\u6DC6\u7684\u5B57\u8282\u6570\u7EC4"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_obfuscated_bytes.desc
+    translate: "\u4EE3\u7801\u5305\u542B\u8F83\u957F\u7684\u8F6C\u4E49\u6216\u6570\u5B57\u5B57\u8282\u5E8F\u5217\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_client.title
+    translate: "\u4F7F\u7528\u7F51\u7EDC\u5BA2\u6237\u7AEF"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_client.desc
+    translate: "\u4EE3\u7801\u53EF\u53D1\u8D77\u5BF9\u5916\u7F51\u7EDC\u8FDE\u63A5\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_upload.title
+    translate: "\u7F51\u7EDC\u4E0A\u4F20\u6216 POST"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_upload.desc
+    translate: "\u4EE3\u7801\u901A\u8FC7\u7F51\u7EDC\u4E0A\u4F20\u6216\u53D1\u9001\u6570\u636E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_credential_access.title
+    translate: "\u8BBF\u95EE\u51ED\u636E\u6216\u5BC6\u94A5"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_credential_access.desc
+    translate: "\u4EE3\u7801\u5F15\u7528\u4E86\u6D4F\u89C8\u5668\u51ED\u636E\u3001\u4EE4\u724C\u3001\u79C1\u94A5\u6216\u94B1\u5305\u6587\u4EF6\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_anti_security.title
+    translate: "\u7BE1\u6539\u5B89\u5168\u5DE5\u5177"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_anti_security.desc
+    translate: "\u4EE3\u7801\u5F15\u7528\u4E86 AMSI\u3001Windows Defender \u6216\u4E8B\u4EF6\u8DDF\u8E2A\u7BE1\u6539\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_editor_auto_run.title
+    translate: "\u5728\u7F16\u8F91\u5668\u4E2D\u81EA\u52A8\u8FD0\u884C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_editor_auto_run.desc
+    translate: "\u4EE3\u7801\u4F1A\u5728\u7F16\u8F91\u5668\u52A0\u8F7D\u6216\u811A\u672C\u91CD\u8F7D\u3001\u9884\u5236\u4F53\u3001\u64AD\u653E\u6A21\u5F0F\u53D8\u5316\u65F6\u81EA\u52A8\u8FD0\u884C\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_long_base64_string.title
+    translate: "\u8F83\u957F\u7684\u7F16\u7801\u5B57\u7B26\u4E32"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_long_base64_string.desc
+    translate: "\u811A\u672C\u5305\u542B\u8F83\u957F\u7684\u7C7B Base64 \u5B57\u9762\u91CF\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_shell_tool.title
+    translate: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u4E2D\u7684 Shell \u547D\u4EE4"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_shell_tool.desc
+    translate: "\u5DF2\u7F16\u8BD1\u6587\u4EF6\u5305\u542B Shell \u6216 LOLBin \u547D\u4EE4\u5B57\u7B26\u4E32\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_dangerous_native_api.title
+    translate: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u4E2D\u7684\u5371\u9669\u672C\u673A API"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_dangerous_native_api.desc
+    translate: "\u5DF2\u7F16\u8BD1\u6587\u4EF6\u5F15\u7528\u4E86\u8FDB\u7A0B\u6CE8\u5165\u3001\u5185\u5B58\u4FEE\u6539\u6216\u6309\u952E\u6355\u83B7 API\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_anti_security.title
+    translate: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u4E2D\u7684\u5B89\u5168\u5DE5\u5177\u7BE1\u6539"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_anti_security.desc
+    translate: "\u5DF2\u7F16\u8BD1\u6587\u4EF6\u5F15\u7528\u4E86 AMSI \u6216\u5B89\u5168\u5DE5\u5177\u5185\u90E8\u4FE1\u606F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_persistence.title
+    translate: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u4E2D\u7684\u6301\u4E45\u5316\u5B57\u7B26\u4E32"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_persistence.desc
+    translate: "\u5DF2\u7F16\u8BD1\u6587\u4EF6\u5305\u542B\u6CE8\u518C\u8868 Run \u952E\u6216\u8BA1\u5212\u4EFB\u52A1\u547D\u4EE4\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_dynamic_assembly.title
+    translate: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u4E2D\u7684\u52A8\u6001\u4EE3\u7801\u52A0\u8F7D"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_dynamic_assembly.desc
+    translate: "\u5DF2\u7F16\u8BD1\u6587\u4EF6\u5F15\u7528\u4E86\u52A8\u6001\u7A0B\u5E8F\u96C6\u52A0\u8F7D\u6216 Base64 \u89E3\u7801\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_network_upload.title
+    translate: "\u4E8C\u8FDB\u5236\u6587\u4EF6\u4E2D\u7684\u7F51\u7EDC\u4E0A\u4F20"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_network_upload.desc
+    translate: "\u5DF2\u7F16\u8BD1\u6587\u4EF6\u5305\u542B\u7F51\u7EDC\u4E0A\u4F20\u6216\u4E0B\u8F7D API\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.archive_not_found
+    translate: "\u5305\u5F52\u6863\u6587\u4EF6\u4E0D\u5B58\u5728\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.archive_no_entries
+    translate: "\u5F52\u6863\u4E2D\u672A\u627E\u5230\u5305\u6761\u76EE\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.prefab_class_fallback
+    translate: "\u7C7B {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

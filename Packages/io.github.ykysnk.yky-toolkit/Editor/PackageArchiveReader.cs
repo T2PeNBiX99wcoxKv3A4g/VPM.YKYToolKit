@@ -39,7 +39,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             error = string.Empty;
             if (string.IsNullOrEmpty(packagePath) || !File.Exists(packagePath))
             {
-                error = "The package archive file does not exist.";
+                error = "label.package_preview.archive_not_found";
                 return false;
             }
 
@@ -149,7 +149,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
 
                 if (!FlushCurrent()) return true;
-                if (count == 0) error = "No package entries were found in the archive.";
+                if (count == 0) error = "label.package_preview.archive_no_entries";
                 return true;
             }
             catch (OperationCanceledException)

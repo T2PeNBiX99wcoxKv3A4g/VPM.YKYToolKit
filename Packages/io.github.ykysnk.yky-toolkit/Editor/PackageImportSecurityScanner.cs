@@ -135,18 +135,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
                 else
                 {
+                    var missingPath = string.IsNullOrEmpty(packagePath);
                     result.Error = !string.IsNullOrEmpty(readError)
                         ? readError
-                        : string.IsNullOrEmpty(packagePath)
-                            ? "No package archive path was provided."
-                            : "The package archive could not be read for content scanning.";
+                        : missingPath
+                            ? "label.package_import_security.scan_no_archive_path_desc"
+                            : "label.package_import_security.scan_archive_unavailable_desc";
                     result.Findings.Add(new PackageSecurityFinding(
                         PackageSecuritySeverity.Warning,
                         "scan.archive-unavailable",
                         "Scanner",
-                        "Package contents could not be read",
-                        result.Error,
-                        packagePath ?? string.Empty));
+                        "label.package_import_security.scan_archive_unavailable_title",
+                        missingPath
+                            ? "label.package_import_security.scan_no_archive_path_desc"
+                            : "label.package_import_security.scan_archive_unavailable_desc",
+                        packagePath ?? string.Empty,
+                        0,
+                        string.IsNullOrEmpty(readError) ? string.Empty : readError));
                     foreach (var itemPath in itemPaths)
                     {
                         if (cancellationToken.IsCancellationRequested)
@@ -165,14 +170,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception exception)
             {
-                result.Error = $"Security scan failed: {exception.Message}";
+                result.Error = exception.Message;
                 result.Findings.Add(new PackageSecurityFinding(
                     PackageSecuritySeverity.Warning,
                     "scan.failed",
                     "Scanner",
-                    "Security scan failed",
-                    exception.Message,
-                    packagePath ?? string.Empty));
+                    "label.package_import_security.scan_failed_title",
+                    "label.package_import_security.scan_failed_desc",
+                    packagePath ?? string.Empty,
+                    0,
+                    exception.Message));
             }
 
             result.Findings.Sort(PackageSecurityFinding.Compare);
@@ -194,8 +201,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     PackageSecuritySeverity.Critical,
                     "path.traversal",
                     "File path",
-                    "Unsafe path inside package",
-                    "The package entry points outside the project or contains a traversal segment.",
+                    "label.package_import_security.path_traversal_title",
+                    "label.package_import_security.path_traversal_desc",
                     path));
                 return;
             }
@@ -209,8 +216,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (tooLarge)
                 {
                     AddFinding(result, PackageSecuritySeverity.High, "scan.file-too-large", "Scanner",
-                        "Script is too large to scan", "The script exceeds the scanner size limit and was not inspected.",
-                        path);
+                        "label.package_import_security.script_too_large_title",
+                        "label.package_import_security.script_too_large_desc", path);
                     return;
                 }
 
@@ -225,8 +232,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (tooLarge)
                 {
                     AddFinding(result, PackageSecuritySeverity.High, "scan.file-too-large", "Scanner",
-                        "Binary is too large to scan", "The binary exceeds the scanner size limit and was not inspected.",
-                        path);
+                        "label.package_import_security.binary_too_large_title",
+                        "label.package_import_security.binary_too_large_desc", path);
                     return;
                 }
 
@@ -241,18 +248,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (string.Equals(extension, ".dll", StringComparison.OrdinalIgnoreCase))
             {
                 AddFinding(result, PackageSecuritySeverity.High, "file.dll-import", "File type",
-                    "DLL file included",
-                    "DLL files run native or managed code and cannot be verified as safe without inspection. Inspect the file before importing.",
-                    path);
+                    "label.package_import_security.file_dll_title",
+                    "label.package_import_security.file_dll_desc", path);
                 return;
             }
 
             if (PackageSecurityRules.IsCriticalExtension(extension))
             {
                 AddFinding(result, PackageSecuritySeverity.Critical, "file.executable-import", "File type",
-                    "Executable file included",
-                    "The package contains an executable or installer file.",
-                    path);
+                    "label.package_import_security.file_executable_title",
+                    "label.package_import_security.file_executable_desc", path);
                 return;
             }
 
@@ -260,10 +265,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var isNestedPackage = string.Equals(extension, ".unitypackage", StringComparison.OrdinalIgnoreCase);
                 AddFinding(result, PackageSecuritySeverity.High, "file.high-risk-type", "File type",
-                    isNestedPackage ? "Nested package included" : "Script or link file included",
                     isNestedPackage
-                        ? "Nested packages can hide additional files from this scan."
-                        : "The package contains a script, shortcut or archive type commonly used to run code or deliver files.",
+                        ? "label.package_import_security.file_nested_package_title"
+                        : "label.package_import_security.file_high_risk_title",
+                    isNestedPackage
+                        ? "label.package_import_security.file_nested_package_desc"
+                        : "label.package_import_security.file_high_risk_desc",
                     path);
             }
         }
@@ -325,9 +332,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (!startsWithMz)
                 {
                     AddFinding(result, PackageSecuritySeverity.High, "file.invalid-pe", "Binary",
-                        "Invalid executable header",
-                        "The file is labelled as a Windows DLL/executable but does not start with a valid MZ header.",
-                        path);
+                        "label.package_import_security.file_invalid_pe_title",
+                        "label.package_import_security.file_invalid_pe_desc", path);
                 }
                 return;
             }
@@ -338,8 +344,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                           asset[2] == (byte)'L' && asset[3] == (byte)'F';
                 if (!elf)
                     AddFinding(result, PackageSecuritySeverity.Warning, "file.invalid-elf", "Binary",
-                        "Unexpected shared library header",
-                        "The .so file does not start with an ELF header.", path);
+                        "label.package_import_security.file_invalid_elf_title",
+                        "label.package_import_security.file_invalid_elf_desc", path);
                 return;
             }
 
@@ -351,8 +357,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                              (asset[0] == 0xCA && asset[1] == 0xFE && asset[2] == 0xBA && asset[3] == 0xBE));
                 if (!machO)
                     AddFinding(result, PackageSecuritySeverity.Warning, "file.invalid-macho", "Binary",
-                        "Unexpected dynamic library header",
-                        "The .dylib file does not start with a Mach-O header.", path);
+                        "label.package_import_security.file_invalid_macho_title",
+                        "label.package_import_security.file_invalid_macho_desc", path);
                 return;
             }
 
@@ -362,8 +368,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                           asset[2] == 0x11 && asset[3] == 0xE0;
                 if (!ole)
                     AddFinding(result, PackageSecuritySeverity.Warning, "file.invalid-msi", "Binary",
-                        "Unexpected installer header",
-                        "The .msi file does not start with an OLE or PE header.", path);
+                        "label.package_import_security.file_invalid_msi_title",
+                        "label.package_import_security.file_invalid_msi_desc", path);
             }
         }
 

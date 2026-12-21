@@ -15,8 +15,8 @@
             <ui:VisualElement class="yky-package-import__left">
                 <ui:VisualElement name="importContent" class="yky-package-import__content">
                     <ui:VisualElement class="yky-package-import__toolbar">
-                        <ui:Button name="allButton" text="All" class="yky-button--small"/>
-                        <ui:Button name="noneButton" text="None" class="yky-button--small"/>
+                        <ui:Button name="allButton" text="label.package_import_window.all" class="yky-button--small"/>
+                        <ui:Button name="noneButton" text="label.package_import_window.none" class="yky-button--small"/>
                         <ui:VisualElement class="yky-spacer"/>
                     </ui:VisualElement>
                     <ui:ListView name="treeList" class="yky-package-import__tree"
@@ -25,9 +25,9 @@
                 </ui:VisualElement>
 
                 <ui:VisualElement name="nothingPanel" class="yky-package-import__nothing" style="display: none;">
-                    <ui:Label name="nothingTitle" text="Nothing to import!" class="yky-package-import__nothing-title"/>
+                    <ui:Label name="nothingTitle" text="label.package_import_window.nothing_title" class="yky-package-import__nothing-title"/>
                     <ui:Label name="nothingMessage"
-                              text="All assets from this package are already in your project."
+                              text="label.package_import_window.nothing_message"
                               class="yky-package-import__nothing-message"/>
                 </ui:VisualElement>
             </ui:VisualElement>
@@ -35,24 +35,24 @@
             <ui:VisualElement class="yky-package-import__right">
                 <ui:VisualElement class="yky-card yky-package-import__preview-card">
                     <ui:VisualElement class="yky-card__title">
-                        <ui:Label name="previewTitle" text="Preview" class="yky-section"/>
+                        <ui:Label name="previewTitle" class="yky-section"/>
                         <ui:VisualElement class="yky-spacer"/>
                         <ui:Label name="previewMeta" class="yky-package-import__preview-meta"/>
                     </ui:VisualElement>
                     <ui:VisualElement name="previewHost" class="yky-package-import__preview-host">
-                        <ui:Label name="previewPlaceholder" text="Select a file to preview."
+                        <ui:Label name="previewPlaceholder" text="label.package_import_window.preview_placeholder"
                                   class="yky-hint yky-package-import__preview-placeholder"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
 
                 <ui:VisualElement class="yky-card yky-package-import__security-card">
                     <ui:VisualElement class="yky-card__title">
-                        <ui:Label name="securityTitle" text="Security Check" class="yky-section"/>
+                        <ui:Label name="securityTitle" text="label.package_import_window.security_title" class="yky-section"/>
                         <ui:VisualElement class="yky-spacer"/>
                         <ui:Label name="securitySummary" class="yky-package-import__security-summary"/>
                     </ui:VisualElement>
                     <ui:Label name="securityDetail" class="yky-hint yky-package-import__security-detail"/>
-                    <ui:Toggle name="unsafeOverrideToggle" text="Import anyway (not recommended)"
+                    <ui:Toggle name="unsafeOverrideToggle" text="label.package_import_window.unsafe_override"
                                class="yky-package-import__override" style="display: none;"/>
                     <ui:ListView name="securityList" class="yky-package-import__security-list"
                                  selection-type="None" show-alternating-row-backgrounds="None"
@@ -62,12 +62,12 @@
         </ui:VisualElement>
 
         <ui:VisualElement class="yky-package-import__footer">
-            <ui:Button name="cancelButton" text="Cancel" class="yky-package-import__button"/>
-            <ui:Button name="backButton" text="Back" class="yky-package-import__button"
+            <ui:Button name="cancelButton" text="label.package_import_window.cancel" class="yky-package-import__button"/>
+            <ui:Button name="backButton" text="label.package_import_window.back" class="yky-package-import__button"
                        style="display: none;"/>
-            <ui:Button name="importButton" text="Import"
+            <ui:Button name="importButton" text="label.package_import_window.import"
                        class="yky-package-import__button yky-button--primary"/>
-            <ui:Button name="okButton" text="OK"
+            <ui:Button name="okButton" text="label.package_import_window.ok"
                        class="yky-package-import__button yky-button--primary" style="display: none;"/>
         </ui:VisualElement>
     </ui:VisualElement>

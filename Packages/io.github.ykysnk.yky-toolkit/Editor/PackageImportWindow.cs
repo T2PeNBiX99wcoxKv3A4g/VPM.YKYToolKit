@@ -110,7 +110,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             window._wizard = wizard;
             window._items = items;
             _instance = window;
-            window.titleContent = EditorGUIUtility.TrTextContent("Import Unity Package");
+            window.titleContent = new GUIContent("label.package_import_window.title".S());
             window.minSize = new Vector2(760f, 500f);
             window.maxSize = new Vector2(1600f, 1000f);
             window.position = CenteredPosition(1020f, 660f);
@@ -206,7 +206,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 result = new PackageSecurityScanResult { Error = exception.Message };
                 result.Findings.Add(new PackageSecurityFinding(
                     PackageSecuritySeverity.Warning, "scan.failed", "Scanner",
-                    "Security scan failed", exception.Message, string.Empty));
+                    "label.package_import_security.scan_failed_title",
+                    "label.package_import_security.scan_failed_desc", string.Empty, 0, exception.Message));
             }
 
             ApplySecurityResult(result);
@@ -279,16 +280,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     PackageArchiveReader.NormalizePath(result.Path), StringComparison.OrdinalIgnoreCase))
                 return;
 
+            var readError = string.IsNullOrEmpty(result.Error) ? string.Empty : result.Error.S();
             if (!result.Found || result.Entry == null)
             {
-                ShowMessagePreview(string.IsNullOrEmpty(result.Error)
-                    ? "The preview data was not found in the package."
-                    : result.Error, GetFallbackIcon(selected.DestinationPath));
+                ShowMessagePreview(string.IsNullOrEmpty(readError)
+                    ? "label.package_import_window.preview_not_found".S()
+                    : readError, GetFallbackIcon(selected.DestinationPath));
                 return;
             }
 
             ShowPreview(selected, result.Entry.Asset, result.Entry.Preview, result.Entry.AssetTooLarge,
-                result.Error);
+                readError);
         }
 
         private void CreateGUI()
@@ -371,36 +373,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _okButton = tree.Q<Button>("okButton");
             if (_okButton != null) _okButton.clicked += CloseWithoutImport;
 
-            ApplyBuiltInTexts(tree);
             _built = true;
             RefreshFromWizard();
-        }
-
-        private static void ApplyBuiltInTexts(VisualElement tree)
-        {
-            SetText(tree, "allButton", "All");
-            SetText(tree, "noneButton", "None");
-            SetText(tree, "cancelButton", "Cancel");
-            SetText(tree, "backButton", "Back");
-            SetText(tree, "importButton", "Import");
-            SetText(tree, "okButton", "OK");
-            SetText(tree, "securityTitle", "Security Check");
-            SetText(tree, "previewTitle", "Preview");
-            SetText(tree, "previewPlaceholder", "Select a file to preview.");
-            var overrideToggle = tree.Q<Toggle>("unsafeOverrideToggle");
-            if (overrideToggle != null)
-                overrideToggle.text = EditorGUIUtility.TrTextContent("Import anyway (not recommended)").text;
-            SetText(tree, "nothingTitle", "Nothing to import!");
-            SetText(tree, "nothingMessage", "All assets from this package are already in your project.");
-        }
-
-        private static void SetText(VisualElement tree, string name, string text)
-        {
-            var element = tree.Q(name);
-            if (element == null) return;
-            var translated = EditorGUIUtility.TrTextContent(text).text;
-            if (element is Button button) button.text = translated;
-            else if (element is Label label) label.text = translated;
         }
 
         private bool IsMultiStep => PackageImportBridge.GetWizardBool(_wizard, "m_IsMultiStepWizard");
@@ -435,14 +409,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_stepSubtitleLabel != null)
             {
                 _stepSubtitleLabel.text = multi
-                    ? EditorGUIUtility.TrTextContent(projectStep ? "Import Settings Overrides" : "Import Content").text
+                    ? (projectStep
+                        ? "label.package_import_window.import_settings_overrides".S()
+                        : "label.package_import_window.import_content".S())
                     : string.Empty;
                 _stepSubtitleLabel.style.display = multi ? DisplayStyle.Flex : DisplayStyle.None;
             }
             if (_stepLabel != null)
             {
                 _stepLabel.text = multi
-                    ? EditorGUIUtility.TrTextContent(projectStep ? "Step 2 of 2" : "Step 1 of 2").text
+                    ? (projectStep
+                        ? "label.package_import_window.step_2_of_2".S()
+                        : "label.package_import_window.step_1_of_2".S())
                     : string.Empty;
                 _stepLabel.style.display = multi ? DisplayStyle.Flex : DisplayStyle.None;
             }
@@ -477,7 +455,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_importButton != null)
             {
                 _importButton.style.display = DisplayStyle.Flex;
-                _importButton.text = EditorGUIUtility.TrTextContent(multi && !projectStep ? "Next" : "Import").text;
+                _importButton.text = (multi && !projectStep
+                    ? "label.package_import_window.next"
+                    : "label.package_import_window.import").S();
             }
 
             BuildTree();
@@ -678,10 +658,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (_scanTask != null)
             {
-                _securitySummary.text = "Scanning package...";
+                _securitySummary.text = "label.package_import_security.summary_scanning".S();
                 _securitySummary.AddToClassList("yky-package-import__security-summary--warning");
                 if (_securityDetail != null)
-                    _securityDetail.text = "Static scan of package scripts, DLLs and executable files.";
+                    _securityDetail.text = "label.package_import_security.summary_scanning_detail".S();
                 SetSecurityListVisible(false);
                 SetOverrideVisible(false);
                 UpdateImportButtons();
@@ -690,7 +670,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (_scanResult == null)
             {
-                _securitySummary.text = "Waiting for package scan...";
+                _securitySummary.text = "label.package_import_security.summary_waiting".S();
                 if (_securityDetail != null) _securityDetail.text = string.Empty;
                 SetSecurityListVisible(false);
                 SetOverrideVisible(false);
@@ -704,18 +684,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var warning = result.CountOf(PackageSecuritySeverity.Warning);
             if (!result.HasFindings)
             {
-                _securitySummary.text = "No suspicious patterns detected";
+                _securitySummary.text = "label.package_import_security.summary_safe".S();
                 _securitySummary.AddToClassList("yky-package-import__security-summary--safe");
                 if (_securityDetail != null)
-                    _securityDetail.text =
-                        $"Scanned {result.ScannedFileCount} file(s) ({result.ScannedTextCount} script(s), {result.ScannedBinaryCount} binary file(s)).";
+                    _securityDetail.text = "label.package_import_security.detail_safe".Sf(
+                        result.ScannedFileCount, result.ScannedTextCount, result.ScannedBinaryCount);
                 SetSecurityListVisible(false);
                 SetOverrideVisible(false);
                 UpdateImportButtons();
                 return;
             }
 
-            _securitySummary.text = $"Critical {critical}  High {high}  Warning {warning}";
+            _securitySummary.text = "label.package_import_security.summary_counts".Sf(critical, high, warning);
             _securitySummary.AddToClassList(result.HighestSeverity >= PackageSecuritySeverity.Critical
                 ? "yky-package-import__security-summary--critical"
                 : result.HighestSeverity >= PackageSecuritySeverity.High
@@ -726,8 +706,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var finding in result.Findings)
                     if (!string.IsNullOrEmpty(finding.FilePath)) files.Add(finding.FilePath);
-                var detail = $"Static analysis found {result.Findings.Count} issue(s) in {files.Count} file(s). Review the findings before importing.";
-                if (!result.ContentRead) detail += " Package archive contents could not be fully read.";
+                var detail = "label.package_import_security.detail_found".Sf(result.Findings.Count, files.Count);
+                if (!result.ContentRead)
+                    detail += " " + "label.package_import_security.detail_not_fully_read".S();
                 _securityDetail.text = detail;
             }
             SetSecurityListVisible(true);
@@ -773,7 +754,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var top = new VisualElement();
             top.AddToClassList("yky-package-import__security-row-top");
-            var severity = new Label(finding.SeverityLabel)
+            var severity = new Label(finding.SeverityLabel.S())
             {
                 enableRichText = false
             };
@@ -786,7 +767,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 severity.AddToClassList("yky-package-import__severity--warning");
             top.Add(severity);
 
-            var rule = new Label(finding.Title)
+            var rule = new Label(finding.Title.S())
             {
                 enableRichText = false
             };
@@ -801,8 +782,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             top.Add(location);
             element.Add(top);
 
-            var detail = finding.Description;
-            if (!string.IsNullOrEmpty(finding.Evidence)) detail += "  |  " + finding.Evidence;
+            var detail = finding.Description.S();
+            if (!string.IsNullOrEmpty(finding.Evidence))
+            {
+                var evidence = finding.Evidence;
+                if (finding.RuleId == "scan.archive-unavailable" || finding.RuleId == "scan.failed")
+                    evidence = evidence.S();
+                detail += "  |  " + evidence;
+            }
             var detailLabel = new Label(detail)
             {
                 enableRichText = false
@@ -1086,11 +1073,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (!node.Risk.HasValue || node.Risk.Value < PackageSecuritySeverity.Warning) return;
             var high = node.Risk.Value >= PackageSecuritySeverity.High;
-            var badge = new Label(high ? "RISK" : "WARN")
+            var badge = new Label((high
+                    ? "label.package_import_window.badge_risk"
+                    : "label.package_import_window.badge_warn").S())
             {
-                tooltip = high
-                    ? "High or critical security findings in this item. Review the Security Check panel."
-                    : "Security warnings in this item. Review the Security Check panel."
+                tooltip = (high
+                    ? "label.package_import_window.badge_risk_tooltip"
+                    : "label.package_import_window.badge_warn_tooltip").S()
             };
             badge.AddToClassList("yky-package-import__badge");
             badge.AddToClassList(high ? "yky-package-import__badge--risk" : "yky-package-import__badge--warning");
@@ -1103,26 +1092,29 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (node.PathConflict)
             {
-                AddBadge(row, "!", "Warning: File exists in project, but with different GUID. Will override existing asset which may be undesired.", "warning");
+                AddBadge(row, "!", "label.package_import_window.badge_path_conflict_tooltip".S(), "warning");
             }
             else if (!string.IsNullOrEmpty(node.ExistingAssetPath) &&
                      !string.Equals(node.ExistingAssetPath, node.DestinationPath, StringComparison.Ordinal))
             {
                 AddBadge(row, "!",
-                    "Warning: A file exists in this project with the same GUID. This Asset being imported will be assigned a new GUID. References to the asset being imported in other imported Assets will be replaced with a reference to: " + node.ExistingAssetPath,
+                    "label.package_import_window.badge_same_guid_tooltip".Sf(node.ExistingAssetPath),
                     "warning");
             }
 
             if (!node.Exists && !node.PathConflict)
             {
-                AddBadge(row, "New", "This is a new asset.", "new");
+                AddBadge(row, "label.package_import_window.badge_new".S(),
+                    "label.package_import_window.badge_new_tooltip".S(), "new");
             }
             else if ((node.Exists || node.PathConflict) && node.AssetChanged)
             {
                 if (IsProjectSettingStep)
-                    AddBadge(row, "Override", "This project setting will be overridden!", "override");
+                    AddBadge(row, "label.package_import_window.badge_override".S(),
+                        "label.package_import_window.badge_override_tooltip".S(), "override");
                 else
-                    AddBadge(row, "Changed", "This asset is new or has changed.", "changed");
+                    AddBadge(row, "label.package_import_window.badge_changed".S(),
+                        "label.package_import_window.badge_changed_tooltip".S(), "changed");
             }
         }
 
@@ -1247,11 +1239,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             CancelPreviewRead();
             _selectedNode = null;
             ClearPreviewTexture();
-            if (_previewTitle != null) _previewTitle.text = EditorGUIUtility.TrTextContent("Preview").text;
+            if (_previewTitle != null) _previewTitle.text = "label.package_import_window.preview_title".S();
             if (_previewMeta != null) _previewMeta.text = string.Empty;
             if (_previewHost == null) return;
             _previewHost.Clear();
-            var placeholder = new Label(EditorGUIUtility.TrTextContent("Select a file to preview.").text);
+            var placeholder = new Label("label.package_import_window.preview_placeholder".S());
             placeholder.AddToClassList("yky-hint");
             placeholder.AddToClassList("yky-package-import__preview-placeholder");
             _previewHost.Add(placeholder);
@@ -1274,15 +1266,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (node.IsFolder)
             {
-                if (_previewMeta != null) _previewMeta.text = "Folder";
-                ShowMessagePreview($"{node.DestinationPath}\n\nContains {node.Children.Count} direct item(s).",
-                    GetNamedIcon("Folder Icon"));
+                if (_previewMeta != null) _previewMeta.text = "label.package_import_window.folder".S();
+                ShowMessagePreview("label.package_import_window.folder_preview".Sf(
+                    node.DestinationPath, node.Children.Count), GetNamedIcon("Folder Icon"));
                 return;
             }
 
             var path = node.DestinationPath;
             var extension = PackagePreviewFileTypes.GetExtension(path);
-            if (_previewMeta != null) _previewMeta.text = string.IsNullOrEmpty(extension) ? "File" : extension;
+            if (_previewMeta != null)
+                _previewMeta.text = string.IsNullOrEmpty(extension)
+                    ? "label.package_import_window.file".S()
+                    : extension;
 
             var asset = _previewIndex?.FindAsset(path);
             var preview = _previewIndex?.FindPreview(path);
@@ -1295,12 +1290,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var packagePath = PackageImportBridge.GetWizardString(_wizard, "m_PackagePath");
             if (string.IsNullOrEmpty(packagePath))
             {
-                ShowMessagePreview("Package archive path is unavailable.", GetFallbackIcon(path));
+                ShowMessagePreview("label.package_import_window.archive_path_unavailable".S(), GetFallbackIcon(path));
                 return;
             }
 
             _previewHost.Clear();
-            var loading = new Label("Loading preview...");
+            var loading = new Label("label.package_import_window.loading_preview".S());
             loading.AddToClassList("yky-hint");
             loading.AddToClassList("yky-package-import__preview-placeholder");
             _previewHost.Add(loading);
@@ -1337,7 +1332,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_previewMeta != null)
             {
                 var size = asset?.Length ?? preview?.Length ?? 0;
-                _previewMeta.text = (extension.Length > 0 ? extension : "file") +
+                _previewMeta.text = (extension.Length > 0
+                                        ? extension
+                                        : "label.package_import_window.file".S()) +
                                     (size > 0 ? " • " + PackagePreviewText.FormatBytes(size) : string.Empty);
             }
 
@@ -1360,28 +1357,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     PackageImageLoader.TryDecode(preview, out var bundledTexture, out var previewWidth,
                         out var previewHeight, out _) && bundledTexture != null)
                 {
-                    if (_previewMeta != null) _previewMeta.text += $" • preview {previewWidth} × {previewHeight}";
+                    if (_previewMeta != null)
+                        _previewMeta.text += " • " +
+                                             "label.package_import_window.meta_preview_size".Sf(previewWidth,
+                                                 previewHeight);
                     ShowTexturePreview(bundledTexture,
-                        assetTooLarge || asset == null
-                            ? "Bundled package preview (the full image is unavailable or too large to display)."
-                            : "Bundled package preview (the full image could not be decoded).");
+                        (assetTooLarge || asset == null
+                            ? "label.package_import_window.bundled_image_unavailable"
+                            : "label.package_import_window.bundled_image_undecodable").S());
                     return;
                 }
 
                 if (assetTooLarge)
                 {
-                    ShowMessagePreview("Image is too large to preview.", GetFallbackIcon(path));
+                    ShowMessagePreview("label.package_import_window.image_too_large".S(), GetFallbackIcon(path));
                     return;
                 }
                 if (asset == null)
                 {
-                    ShowMessagePreview(string.IsNullOrEmpty(error) ? "Image content is not available." : error!,
+                    ShowMessagePreview(string.IsNullOrEmpty(error)
+                            ? "label.package_import_window.image_unavailable".S()
+                            : error!,
                         GetFallbackIcon(path));
                     return;
                 }
                 var imageFailure = !string.IsNullOrEmpty(imageError)
                     ? imageError
-                    : "Unable to decode the image.";
+                    : "label.package_import_window.image_decode_failed".S();
                 ShowMessagePreview(imageFailure, GetFallbackIcon(path));
                 return;
             }
@@ -1391,9 +1393,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (assetTooLarge)
                 {
                     if (TryShowBundledPreview(preview,
-                            "Bundled model preview image (the model file is too large to parse for rotation)."))
+                            "label.package_import_window.bundled_model_preview_too_large".S()))
                         return;
-                    ShowMessagePreview("Model file is too large to preview.", GetFallbackIcon(path));
+                    ShowMessagePreview("label.package_import_window.model_too_large".S(), GetFallbackIcon(path));
                     return;
                 }
 
@@ -1408,17 +1410,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (asset != null)
                 {
                     var fallbackNote = string.IsNullOrEmpty(modelError)
-                        ? "Bundled model preview image."
-                        : "Bundled model preview image. " + modelError;
+                        ? "label.package_import_window.bundled_model_preview".S()
+                        : "label.package_import_window.bundled_model_preview_with_reason".Sf(modelError);
                     if (TryShowBundledPreview(preview, fallbackNote)) return;
                     ShowMessagePreview(string.IsNullOrEmpty(modelError)
-                        ? "No preview is available for this model."
+                        ? "label.package_import_window.model_no_preview".S()
                         : modelError, GetFallbackIcon(path));
                     return;
                 }
 
-                if (TryShowBundledPreview(preview, "Bundled model preview image.")) return;
-                ShowMessagePreview(string.IsNullOrEmpty(error) ? "Model content is not available." : error!,
+                if (TryShowBundledPreview(preview, "label.package_import_window.bundled_model_preview".S()))
+                    return;
+                ShowMessagePreview(string.IsNullOrEmpty(error)
+                        ? "label.package_import_window.model_unavailable".S()
+                        : error!,
                     GetFallbackIcon(path));
                 return;
             }
@@ -1429,7 +1434,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     PackageImageLoader.TryDecode(preview, out var previewTexture, out _, out _, out _) &&
                     previewTexture != null)
                 {
-                    ShowTexturePreview(previewTexture, "Material preview image");
+                    ShowTexturePreview(previewTexture, "label.package_import_window.material_preview_image".S());
                     return;
                 }
                 if (asset != null &&
@@ -1439,7 +1444,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     ShowTexturePreview(materialTexture, materialSummary);
                     return;
                 }
-                ShowMessagePreview(string.IsNullOrEmpty(error) ? "No material preview is available." : error!,
+                ShowMessagePreview(string.IsNullOrEmpty(error)
+                        ? "label.package_import_window.material_no_preview".S()
+                        : error!,
                     GetFallbackIcon(path));
                 return;
             }
@@ -1448,7 +1455,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var summary = asset != null
                     ? PackagePreviewRenderers.SummarizePrefab(asset)
-                    : string.IsNullOrEmpty(error) ? "Prefab data is not available." : error!;
+                    : string.IsNullOrEmpty(error) ? "label.package_import_window.prefab_unavailable".S() : error!;
                 if (preview != null &&
                     PackageImageLoader.TryDecode(preview, out var previewTexture, out _, out _, out _) &&
                     previewTexture != null)
@@ -1464,12 +1471,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 if (assetTooLarge)
                 {
-                    ShowMessagePreview("Text file is too large to preview.", GetFallbackIcon(path));
+                    ShowMessagePreview("label.package_import_window.text_too_large".S(), GetFallbackIcon(path));
                     return;
                 }
                 if (asset == null)
                 {
-                    ShowMessagePreview(string.IsNullOrEmpty(error) ? "Text content is not available." : error!,
+                    ShowMessagePreview(string.IsNullOrEmpty(error)
+                            ? "label.package_import_window.text_unavailable".S()
+                            : error!,
                         GetFallbackIcon(path));
                     return;
                 }
@@ -1477,11 +1486,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     out var binary);
                 if (binary)
                 {
-                    ShowMessagePreview("This file contains binary data and cannot be shown as text.",
-                        GetFallbackIcon(path));
+                    ShowMessagePreview("label.package_import_window.text_binary".S(), GetFallbackIcon(path));
                     return;
                 }
-                if (truncated && _previewMeta != null) _previewMeta.text += " • truncated";
+                if (truncated && _previewMeta != null)
+                    _previewMeta.text += " • " + "label.package_import_window.meta_truncated".S();
                 ShowTextPreview(text);
                 return;
             }
@@ -1490,7 +1499,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 PackageImageLoader.TryDecode(preview, out var fallbackTexture, out _, out _, out _) &&
                 fallbackTexture != null)
             {
-                ShowTexturePreview(fallbackTexture, "Asset preview image");
+                ShowTexturePreview(fallbackTexture, "label.package_import_window.asset_preview_image".S());
                 return;
             }
             if (asset != null)
@@ -1498,13 +1507,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var text = PackagePreviewText.DecodeSafe(asset, 20_000, out var truncated, out var binary);
                 if (!binary && !string.IsNullOrWhiteSpace(text))
                 {
-                    if (truncated && _previewMeta != null) _previewMeta.text += " • truncated";
+                    if (truncated && _previewMeta != null)
+                    _previewMeta.text += " • " + "label.package_import_window.meta_truncated".S();
                     ShowTextPreview(text);
                     return;
                 }
             }
 
-            ShowMessagePreview("No preview is available for this file type.", GetFallbackIcon(path));
+            ShowMessagePreview("label.package_import_window.no_preview_for_type".S(), GetFallbackIcon(path));
         }
 
         private bool TryShowBundledPreview(byte[]? preview, string info)
@@ -1512,7 +1522,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (preview == null) return false;
             if (!PackageImageLoader.TryDecode(preview, out var texture, out var width, out var height, out _) ||
                 texture == null) return false;
-            if (_previewMeta != null) _previewMeta.text += $" • preview {width} × {height}";
+            if (_previewMeta != null)
+                _previewMeta.text += " • " + "label.package_import_window.meta_preview_size".Sf(width, height);
             ShowTexturePreview(texture, info);
             return true;
         }
@@ -1587,7 +1598,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (container.HasPointerCapture(evt.pointerId)) container.ReleasePointer(evt.pointerId);
             });
 
-            AddPreviewInfo(mesh.BuildSummary() + "\nDrag to rotate • double-click to reset.");
+            AddPreviewInfo(mesh.BuildSummary() + "\n" + "label.package_import_window.rotate_hint".S());
         }
 
         private void AddPreviewInfo(string info)

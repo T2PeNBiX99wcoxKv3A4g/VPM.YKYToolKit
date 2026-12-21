@@ -6,6 +6,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
+using io.github.ykysnk.Localization.Editor;
 using UnityEngine;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -27,8 +28,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         internal string BuildSummary()
         {
-            var summary = $"{Format} mesh • {TriangleCount} triangles, {VertexCount} vertices";
-            if (Truncated) summary += " (preview limited to the first part of the mesh)";
+            var summary = "label.package_preview.model_mesh_summary".Sf(Format, TriangleCount, VertexCount);
+            if (Truncated)
+                summary += " " + "label.package_preview.model_mesh_truncated".S();
             return summary;
         }
     }
@@ -343,7 +345,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             error = string.Empty;
             if (data == null || data.Length == 0)
             {
-                error = "No model data is available.";
+                error = "label.package_preview.model_no_data".S();
                 return false;
             }
 
@@ -355,7 +357,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     if (IsBinaryFbx(data)) return TryParseBinaryFbx(data, out mesh, out error);
                     return TryParseAsciiFbx(data, out mesh, out error);
                 default:
-                    error = "Interactive rotation is only available for OBJ and FBX meshes.";
+                    error = "label.package_preview.model_rotation_unsupported".S();
                     return false;
             }
         }
@@ -377,7 +379,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var text = PackagePreviewText.DecodeSafe(data, 4_000_000, out _, out var binary);
             if (binary)
             {
-                error = "The OBJ file contains binary data.";
+                error = "label.package_preview.obj_binary".S();
                 return false;
             }
 
@@ -427,7 +429,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             mesh = builder.Build();
             if (mesh != null) return true;
-            error = "No readable faces were found in the OBJ file.";
+            error = "label.package_preview.obj_no_faces".S();
             return false;
         }
 
@@ -440,7 +442,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var text = PackagePreviewText.DecodeSafe(data, 4_000_000, out _, out var binary);
             if (binary || text.IndexOf("Vertices:", StringComparison.Ordinal) < 0)
             {
-                error = "No readable mesh data was found in this FBX file.";
+                error = "label.package_preview.fbx_no_mesh".S();
                 return false;
             }
 
@@ -452,7 +454,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 RegexOptions.CultureInvariant | RegexOptions.Singleline);
             if (!verticesMatch.Success || !indicesMatch.Success)
             {
-                error = "No readable mesh data was found in this FBX file.";
+                error = "label.package_preview.fbx_no_mesh".S();
                 return false;
             }
 
@@ -463,7 +465,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var vertexCount = Math.Min(vertexValues.Count / 3, PackageModelBuilder.MaxVertices);
             if (vertexCount < 3 || indexValues.Count < 3)
             {
-                error = "No readable mesh data was found in this FBX file.";
+                error = "label.package_preview.fbx_no_mesh".S();
                 return false;
             }
 
@@ -475,7 +477,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             builder.AppendGeometry(vertices, vertexCount, indexValues.ToArray(), indexValues.Count);
             mesh = builder.Build();
             if (mesh != null) return true;
-            error = "No readable faces were found in this FBX file.";
+            error = "label.package_preview.fbx_no_faces".S();
             return false;
         }
 
@@ -523,7 +525,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             error = string.Empty;
             if (data.Length < 27)
             {
-                error = "The FBX file is truncated.";
+                error = "label.package_preview.fbx_truncated".S();
                 return false;
             }
 
@@ -549,13 +551,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (!foundObjects)
             {
-                error = "No readable mesh data was found in this FBX file.";
+                error = "label.package_preview.fbx_no_mesh".S();
                 return false;
             }
 
             mesh = builder.Build();
             if (mesh != null) return true;
-            error = "No readable mesh data was found in this FBX file.";
+            error = "label.package_preview.fbx_no_mesh".S();
             return false;
         }
 

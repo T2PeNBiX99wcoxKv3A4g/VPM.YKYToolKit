@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading;
+using io.github.ykysnk.Localization.Editor;
 using UnityEngine;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -167,23 +168,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             error = string.Empty;
             if (data == null || data.Length == 0)
             {
-                error = "Image data is empty.";
+                error = "label.package_preview.image_empty".S();
                 return false;
             }
             if (data.Length > MaxImageBytes)
             {
-                error = "Image is too large to preview.";
+                error = "label.package_import_window.image_too_large".S();
                 return false;
             }
             if (!TryReadDimensions(data, out width, out height))
             {
-                error = "Unsupported or invalid image header.";
+                error = "label.package_preview.image_invalid_header".S();
                 return false;
             }
             if (width <= 0 || height <= 0 || width > MaxDimension || height > MaxDimension ||
                 (long)width * height > MaxPixels)
             {
-                error = $"Image dimensions {width}x{height} exceed the preview limit.";
+                error = "label.package_preview.image_dimensions_limit".Sf(width, height);
                 return false;
             }
 
@@ -193,7 +194,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (!candidate.LoadImage(data, false))
                 {
                     UnityEngine.Object.DestroyImmediate(candidate);
-                    error = "Unity could not decode the image.";
+                    error = "label.package_preview.image_unity_decode".S();
                     return false;
                 }
                 if (candidate.width <= 0 || candidate.height <= 0 ||
@@ -201,7 +202,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     (long)candidate.width * candidate.height > MaxPixels)
                 {
                     UnityEngine.Object.DestroyImmediate(candidate);
-                    error = "Decoded image exceeds the preview limit.";
+                    error = "label.package_preview.image_decoded_limit".S();
                     return false;
                 }
 
@@ -230,7 +231,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var source = full.GetPixels32();
                 if (source == null || source.Length < sourceWidth * sourceHeight)
                 {
-                    error = "Image pixels are not readable.";
+                    error = "label.package_preview.image_pixels_unreadable".S();
                     return false;
                 }
 

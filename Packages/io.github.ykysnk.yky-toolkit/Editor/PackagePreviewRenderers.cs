@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using io.github.ykysnk.Localization.Editor;
 using UnityEngine;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -20,7 +21,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static bool TryRenderMaterial(byte[]? data, out Texture2D? texture, out string summary)
         {
             texture = null;
-            summary = "Material preview";
+            summary = "label.package_preview.material_preview".S();
             var text = PackagePreviewText.DecodeSafe(data, 512_000, out _, out var binary);
             if (binary || string.IsNullOrEmpty(text)) return false;
 
@@ -46,11 +47,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             texture = BuildMaterialSwatch(color);
             var builder = new StringBuilder();
-            builder.Append("Material");
+            builder.Append("label.package_preview.material_title".S());
             if (!string.IsNullOrEmpty(name)) builder.Append(" • ").Append(name);
-            if (!string.IsNullOrEmpty(shaderGuid)) builder.Append("\nShader GUID: ").Append(shaderGuid);
+            if (!string.IsNullOrEmpty(shaderGuid)) builder.Append("\n").Append("label.package_preview.material_shader_guid".Sf(shaderGuid));
             if (colorLines.Count > 0) builder.Append("\n").Append(string.Join("\n", colorLines));
-            builder.Append("\nStatic preview; the material was not imported or loaded.");
+            builder.Append("\n").Append("label.package_preview.material_static_note".S());
             summary = builder.ToString();
             return true;
         }
@@ -59,7 +60,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             var text = PackagePreviewText.DecodeSafe(data, 512_000, out var truncated, out var binary);
             if (binary || string.IsNullOrEmpty(text))
-                return "Prefab data could not be read for a summary.";
+                return "label.package_preview.prefab_unreadable".S();
 
             var classNames = new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -82,7 +83,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var id = line.Substring(7, end - 7);
                     inGameObject = id == "1";
                     if (id.Length == 0) continue;
-                    var name = classNames.TryGetValue(id, out var mapped) ? mapped : $"Class {id}";
+                    var name = classNames.TryGetValue(id, out var mapped) ? mapped : "label.package_preview.prefab_class_fallback".Sf(id);
                     counts.TryGetValue(name, out var count);
                     counts[name] = count + 1;
                     continue;
@@ -100,12 +101,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var scriptReferences = Regex.Matches(text, @"m_Script:\s*\{fileID:\s*11500000,\s*guid:\s*[0-9a-fA-F]{32}",
                 RegexOptions.CultureInvariant).Count;
             var builder = new StringBuilder();
-            builder.Append("Prefab summary");
+            builder.Append("label.package_preview.prefab_summary".S());
             if (names.Count > 0) builder.Append(" • ").Append(string.Join(", ", names));
-            builder.Append("\nComponents:");
+            builder.Append("\n").Append("label.package_preview.prefab_components".S());
             if (counts.Count == 0)
             {
-                builder.Append(" none detected");
+                builder.Append("label.package_preview.prefab_no_components".S());
             }
             else
             {
@@ -113,10 +114,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     builder.Append("\n  ").Append(pair.Key).Append(": ").Append(pair.Value);
             }
             if (scriptReferences > 0)
-                builder.Append("\nScript references: ").Append(scriptReferences)
-                    .Append(" (scripts are not loaded or executed for preview).");
-            builder.Append("\nThe prefab was not instantiated or imported for preview.");
-            if (truncated) builder.Append("\nSummary truncated to the preview limit.");
+                builder.Append("\n").Append("label.package_preview.prefab_script_refs".Sf(scriptReferences));
+            builder.Append("\n").Append("label.package_preview.prefab_not_instantiated".S());
+            if (truncated) builder.Append("\n").Append("label.package_preview.summary_truncated".S());
             return builder.ToString();
         }
 

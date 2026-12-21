@@ -2400,3 +2400,513 @@ msgstr "（缺失）"
 msgid "label.avatar_uploader.abort_window.title"
 msgstr "虚拟形象上传进行中"
 
+msgid "label.package_import_window.title"
+msgstr "导入 Unity 包"
+
+msgid "label.package_import_window.all"
+msgstr "全部"
+
+msgid "label.package_import_window.none"
+msgstr "无"
+
+msgid "label.package_import_window.cancel"
+msgstr "取消"
+
+msgid "label.package_import_window.back"
+msgstr "上一步"
+
+msgid "label.package_import_window.import"
+msgstr "导入"
+
+msgid "label.package_import_window.next"
+msgstr "下一步"
+
+msgid "label.package_import_window.ok"
+msgstr "确定"
+
+msgid "label.package_import_window.security_title"
+msgstr "安全检查"
+
+msgid "label.package_import_window.preview_title"
+msgstr "预览"
+
+msgid "label.package_import_window.preview_placeholder"
+msgstr "选择要预览的文件。"
+
+msgid "label.package_import_window.unsafe_override"
+msgstr "仍然导入（不推荐）"
+
+msgid "label.package_import_window.nothing_title"
+msgstr "没有可导入的内容！"
+
+msgid "label.package_import_window.nothing_message"
+msgstr "此包中的所有资源都已存在于您的项目中。"
+
+msgid "label.package_import_window.import_content"
+msgstr "导入内容"
+
+msgid "label.package_import_window.import_settings_overrides"
+msgstr "导入设置覆盖项"
+
+msgid "label.package_import_window.step_1_of_2"
+msgstr "第 1 步，共 2 步"
+
+msgid "label.package_import_window.step_2_of_2"
+msgstr "第 2 步，共 2 步"
+
+msgid "label.package_import_window.folder"
+msgstr "文件夹"
+
+msgid "label.package_import_window.file"
+msgstr "文件"
+
+msgid "label.package_import_window.folder_preview"
+msgstr "{0}\n\n包含 {1} 个直接项目。"
+
+msgid "label.package_import_window.archive_path_unavailable"
+msgstr "无法获取包归档文件路径。"
+
+msgid "label.package_import_window.loading_preview"
+msgstr "正在加载预览..."
+
+msgid "label.package_import_window.preview_not_found"
+msgstr "包中未找到预览数据。"
+
+msgid "label.package_import_window.meta_preview_size"
+msgstr "预览 {0} × {1}"
+
+msgid "label.package_import_window.meta_truncated"
+msgstr "已截断"
+
+msgid "label.package_import_window.badge_new"
+msgstr "新增"
+
+msgid "label.package_import_window.badge_new_tooltip"
+msgstr "这是新资源。"
+
+msgid "label.package_import_window.badge_override"
+msgstr "覆盖"
+
+msgid "label.package_import_window.badge_override_tooltip"
+msgstr "此项目设置将被覆盖！"
+
+msgid "label.package_import_window.badge_changed"
+msgstr "已更改"
+
+msgid "label.package_import_window.badge_changed_tooltip"
+msgstr "此资源是新增或已更改的。"
+
+msgid "label.package_import_window.badge_path_conflict_tooltip"
+msgstr "警告：项目中存在 GUID 不同的同名文件。将覆盖现有资源，这可能不是您想要的结果。"
+
+msgid "label.package_import_window.badge_same_guid_tooltip"
+msgstr "警告：项目中已存在相同 GUID 的文件。正在导入的资源将被分配新的 GUID。其他导入资源中对此资源的引用将被替换为对以下资源的引用：{0}"
+
+msgid "label.package_import_window.badge_risk"
+msgstr "风险"
+
+msgid "label.package_import_window.badge_warn"
+msgstr "警告"
+
+msgid "label.package_import_window.badge_risk_tooltip"
+msgstr "此项目存在高或严重级别的安全问题。请查看安全检查面板。"
+
+msgid "label.package_import_window.badge_warn_tooltip"
+msgstr "此项目存在安全警告。请查看安全检查面板。"
+
+msgid "label.package_import_window.image_too_large"
+msgstr "图像过大，无法预览。"
+
+msgid "label.package_import_window.image_unavailable"
+msgstr "图像内容不可用。"
+
+msgid "label.package_import_window.image_decode_failed"
+msgstr "无法解码图像。"
+
+msgid "label.package_import_window.bundled_image_unavailable"
+msgstr "包内附带的预览（完整图像不可用或过大，无法显示）。"
+
+msgid "label.package_import_window.bundled_image_undecodable"
+msgstr "包内附带的预览（无法解码完整图像）。"
+
+msgid "label.package_import_window.bundled_model_preview_too_large"
+msgstr "包内附带的模型预览图（模型文件过大，无法解析以进行旋转）。"
+
+msgid "label.package_import_window.model_too_large"
+msgstr "模型文件过大，无法预览。"
+
+msgid "label.package_import_window.bundled_model_preview"
+msgstr "包内附带的模型预览图。"
+
+msgid "label.package_import_window.bundled_model_preview_with_reason"
+msgstr "包内附带的模型预览图。{0}"
+
+msgid "label.package_import_window.model_unavailable"
+msgstr "模型内容不可用。"
+
+msgid "label.package_import_window.model_no_preview"
+msgstr "此模型没有可用的预览。"
+
+msgid "label.package_import_window.material_preview_image"
+msgstr "材质预览图像"
+
+msgid "label.package_import_window.material_no_preview"
+msgstr "没有可用的材质预览。"
+
+msgid "label.package_import_window.prefab_unavailable"
+msgstr "预制体数据不可用。"
+
+msgid "label.package_import_window.text_too_large"
+msgstr "文本文件过大，无法预览。"
+
+msgid "label.package_import_window.text_unavailable"
+msgstr "文本内容不可用。"
+
+msgid "label.package_import_window.text_binary"
+msgstr "此文件包含二进制数据，无法作为文本显示。"
+
+msgid "label.package_import_window.asset_preview_image"
+msgstr "资源预览图像"
+
+msgid "label.package_import_window.no_preview_for_type"
+msgstr "此文件类型没有可用的预览。"
+
+msgid "label.package_import_window.rotate_hint"
+msgstr "拖动旋转 • 双击重置"
+
+msgid "label.package_preview.model_mesh_summary"
+msgstr "{0} 网格 • {1} 个三角形，{2} 个顶点"
+
+msgid "label.package_preview.model_mesh_truncated"
+msgstr "（预览仅显示网格的前一部分）"
+
+msgid "label.package_preview.model_no_data"
+msgstr "没有可用的模型数据。"
+
+msgid "label.package_preview.model_rotation_unsupported"
+msgstr "仅 OBJ 和 FBX 网格支持交互旋转。"
+
+msgid "label.package_preview.obj_binary"
+msgstr "OBJ 文件包含二进制数据。"
+
+msgid "label.package_preview.obj_no_faces"
+msgstr "OBJ 文件中未找到可读取的面。"
+
+msgid "label.package_preview.fbx_no_mesh"
+msgstr "此 FBX 文件中未找到可读取的网格数据。"
+
+msgid "label.package_preview.fbx_no_faces"
+msgstr "此 FBX 文件中未找到可读取的面。"
+
+msgid "label.package_preview.fbx_truncated"
+msgstr "FBX 文件不完整（已被截断）。"
+
+msgid "label.package_preview.image_empty"
+msgstr "图像数据为空。"
+
+msgid "label.package_preview.image_invalid_header"
+msgstr "不支持或无效的图像文件头。"
+
+msgid "label.package_preview.image_dimensions_limit"
+msgstr "图像尺寸 {0}x{1} 超出预览上限。"
+
+msgid "label.package_preview.image_unity_decode"
+msgstr "Unity 无法解码该图像。"
+
+msgid "label.package_preview.image_decoded_limit"
+msgstr "解码后的图像超出预览上限。"
+
+msgid "label.package_preview.image_pixels_unreadable"
+msgstr "无法读取图像像素。"
+
+msgid "label.package_preview.material_preview"
+msgstr "材质预览"
+
+msgid "label.package_preview.material_title"
+msgstr "材质"
+
+msgid "label.package_preview.material_shader_guid"
+msgstr "着色器 GUID：{0}"
+
+msgid "label.package_preview.material_static_note"
+msgstr "静态预览；未导入或加载该材质。"
+
+msgid "label.package_preview.prefab_unreadable"
+msgstr "无法读取预制体数据以生成摘要。"
+
+msgid "label.package_preview.prefab_summary"
+msgstr "预制体摘要"
+
+msgid "label.package_preview.prefab_components"
+msgstr "组件："
+
+msgid "label.package_preview.prefab_no_components"
+msgstr " 未检测到"
+
+msgid "label.package_preview.prefab_script_refs"
+msgstr "脚本引用：{0}（预览不会加载或执行脚本）。"
+
+msgid "label.package_preview.prefab_not_instantiated"
+msgstr "预览时未实例化或导入该预制体。"
+
+msgid "label.package_preview.summary_truncated"
+msgstr "摘要已截断至预览上限。"
+
+msgid "label.package_import_security.summary_scanning"
+msgstr "正在检查包..."
+
+msgid "label.package_import_security.summary_scanning_detail"
+msgstr "静态检查包中的脚本、DLL 和可执行文件。"
+
+msgid "label.package_import_security.summary_waiting"
+msgstr "等待检查包..."
+
+msgid "label.package_import_security.summary_safe"
+msgstr "未检测到可疑模式"
+
+msgid "label.package_import_security.detail_safe"
+msgstr "已检查 {0} 个文件（{1} 个脚本，{2} 个二进制文件）。"
+
+msgid "label.package_import_security.summary_counts"
+msgstr "严重 {0}  高 {1}  警告 {2}"
+
+msgid "label.package_import_security.detail_found"
+msgstr "静态分析在 {1} 个文件中发现 {0} 个问题。导入前请先查看检查结果。"
+
+msgid "label.package_import_security.detail_not_fully_read"
+msgstr "无法完整读取包归档内容。"
+
+msgid "label.package_import_security.severity_critical"
+msgstr "严重"
+
+msgid "label.package_import_security.severity_high"
+msgstr "高"
+
+msgid "label.package_import_security.severity_warning"
+msgstr "警告"
+
+msgid "label.package_import_security.severity_info"
+msgstr "信息"
+
+msgid "label.package_import_security.scan_failed_title"
+msgstr "安全检查失败"
+
+msgid "label.package_import_security.scan_failed_desc"
+msgstr "安全检查程序无法完成。"
+
+msgid "label.package_import_security.scan_archive_unavailable_title"
+msgstr "无法读取包内容"
+
+msgid "label.package_import_security.scan_archive_unavailable_desc"
+msgstr "无法读取包归档文件以检查内容。"
+
+msgid "label.package_import_security.scan_no_archive_path_desc"
+msgstr "未提供包归档文件路径。"
+
+msgid "label.package_import_security.path_traversal_title"
+msgstr "包内存在不安全的路径"
+
+msgid "label.package_import_security.path_traversal_desc"
+msgstr "包内条目指向项目外部，或包含路径遍历片段。"
+
+msgid "label.package_import_security.script_too_large_title"
+msgstr "脚本过大，无法检查"
+
+msgid "label.package_import_security.script_too_large_desc"
+msgstr "脚本超出检查程序的大小上限，未被检查。"
+
+msgid "label.package_import_security.binary_too_large_title"
+msgstr "二进制文件过大，无法检查"
+
+msgid "label.package_import_security.binary_too_large_desc"
+msgstr "二进制文件超出检查程序的大小上限，未被检查。"
+
+msgid "label.package_import_security.file_dll_title"
+msgstr "包含 DLL 文件"
+
+msgid "label.package_import_security.file_dll_desc"
+msgstr "DLL 文件会运行本机或托管代码，未经检查无法确认其安全。导入前请检查该文件。"
+
+msgid "label.package_import_security.file_executable_title"
+msgstr "包含可执行文件"
+
+msgid "label.package_import_security.file_executable_desc"
+msgstr "包中包含可执行文件或安装程序。"
+
+msgid "label.package_import_security.file_nested_package_title"
+msgstr "包含嵌套包"
+
+msgid "label.package_import_security.file_nested_package_desc"
+msgstr "嵌套包可能隐藏此检查无法看到的其他文件。"
+
+msgid "label.package_import_security.file_high_risk_title"
+msgstr "包含脚本或快捷方式文件"
+
+msgid "label.package_import_security.file_high_risk_desc"
+msgstr "包中包含常用于运行代码或传递文件的脚本、快捷方式或压缩包类型。"
+
+msgid "label.package_import_security.file_invalid_pe_title"
+msgstr "可执行文件头无效"
+
+msgid "label.package_import_security.file_invalid_pe_desc"
+msgstr "文件被标记为 Windows DLL 或可执行文件，但开头不是有效的 MZ 文件头。"
+
+msgid "label.package_import_security.file_invalid_elf_title"
+msgstr "意外的共享库文件头"
+
+msgid "label.package_import_security.file_invalid_elf_desc"
+msgstr ".so 文件开头不是 ELF 文件头。"
+
+msgid "label.package_import_security.file_invalid_macho_title"
+msgstr "意外的动态库文件头"
+
+msgid "label.package_import_security.file_invalid_macho_desc"
+msgstr ".dylib 文件开头不是 Mach-O 文件头。"
+
+msgid "label.package_import_security.file_invalid_msi_title"
+msgstr "意外的安装程序文件头"
+
+msgid "label.package_import_security.file_invalid_msi_desc"
+msgstr ".msi 文件开头不是 OLE 或 PE 文件头。"
+
+msgid "label.package_import_security.rule.cs_process_launch.title"
+msgstr "启动进程"
+
+msgid "label.package_import_security.rule.cs_process_launch.desc"
+msgstr "代码启动外部进程（Process.Start / ProcessStartInfo）。"
+
+msgid "label.package_import_security.rule.shell_tool.title"
+msgstr "Shell 或系统自带工具滥用"
+
+msgid "label.package_import_security.rule.shell_tool.desc"
+msgstr "脚本内容中出现 Shell 命令或已知的 LOLBin 工具名称。"
+
+msgid "label.package_import_security.rule.cs_dynamic_assembly_load.title"
+msgstr "动态加载程序集"
+
+msgid "label.package_import_security.rule.cs_dynamic_assembly_load.desc"
+msgstr "代码从文件或字节数组动态加载程序集。"
+
+msgid "label.package_import_security.rule.cs_reflection_emit.title"
+msgstr "运行时编译 / 生成代码"
+
+msgid "label.package_import_security.rule.cs_reflection_emit.desc"
+msgstr "代码在运行时编译或生成 IL。"
+
+msgid "label.package_import_security.rule.cs_native_import.title"
+msgstr "P/Invoke 导入"
+
+msgid "label.package_import_security.rule.cs_native_import.desc"
+msgstr "代码声明了本机 P/Invoke 导入。请检查所导入的本机库和 API。"
+
+msgid "label.package_import_security.rule.cs_dangerous_native_api.title"
+msgstr "危险的本机 API"
+
+msgid "label.package_import_security.rule.cs_dangerous_native_api.desc"
+msgstr "代码引用了常用于进程注入、内存修改或凭据/密钥窃取的 API。"
+
+msgid "label.package_import_security.rule.persistence_command.title"
+msgstr "持久化命令或注册表 Run 键"
+
+msgid "label.package_import_security.rule.persistence_command.desc"
+msgstr "代码包含持久化机制（注册表 Run 键、计划任务、服务或启动文件夹）。"
+
+msgid "label.package_import_security.rule.cs_registry_access.title"
+msgstr "直接访问注册表"
+
+msgid "label.package_import_security.rule.cs_registry_access.desc"
+msgstr "代码直接访问 Windows 注册表。"
+
+msgid "label.package_import_security.rule.cs_base64_decode.title"
+msgstr "Base64 解码"
+
+msgid "label.package_import_security.rule.cs_base64_decode.desc"
+msgstr "代码解码 Base64 数据，常用于隐藏载荷。"
+
+msgid "label.package_import_security.rule.cs_obfuscated_bytes.title"
+msgstr "混淆的字节数组"
+
+msgid "label.package_import_security.rule.cs_obfuscated_bytes.desc"
+msgstr "代码包含较长的转义或数字字节序列。"
+
+msgid "label.package_import_security.rule.cs_network_client.title"
+msgstr "使用网络客户端"
+
+msgid "label.package_import_security.rule.cs_network_client.desc"
+msgstr "代码可发起对外网络连接。"
+
+msgid "label.package_import_security.rule.cs_network_upload.title"
+msgstr "网络上传或 POST"
+
+msgid "label.package_import_security.rule.cs_network_upload.desc"
+msgstr "代码通过网络上传或发送数据。"
+
+msgid "label.package_import_security.rule.cs_credential_access.title"
+msgstr "访问凭据或密钥"
+
+msgid "label.package_import_security.rule.cs_credential_access.desc"
+msgstr "代码引用了浏览器凭据、令牌、私钥或钱包文件。"
+
+msgid "label.package_import_security.rule.cs_anti_security.title"
+msgstr "篡改安全工具"
+
+msgid "label.package_import_security.rule.cs_anti_security.desc"
+msgstr "代码引用了 AMSI、Windows Defender 或事件跟踪篡改。"
+
+msgid "label.package_import_security.rule.cs_editor_auto_run.title"
+msgstr "在编辑器中自动运行"
+
+msgid "label.package_import_security.rule.cs_editor_auto_run.desc"
+msgstr "代码会在编辑器加载或脚本重载、预制体、播放模式变化时自动运行。"
+
+msgid "label.package_import_security.rule.cs_long_base64_string.title"
+msgstr "较长的编码字符串"
+
+msgid "label.package_import_security.rule.cs_long_base64_string.desc"
+msgstr "脚本包含较长的类 Base64 字面量。"
+
+msgid "label.package_import_security.rule.bin_shell_tool.title"
+msgstr "二进制文件中的 Shell 命令"
+
+msgid "label.package_import_security.rule.bin_shell_tool.desc"
+msgstr "已编译文件包含 Shell 或 LOLBin 命令字符串。"
+
+msgid "label.package_import_security.rule.bin_dangerous_native_api.title"
+msgstr "二进制文件中的危险本机 API"
+
+msgid "label.package_import_security.rule.bin_dangerous_native_api.desc"
+msgstr "已编译文件引用了进程注入、内存修改或按键捕获 API。"
+
+msgid "label.package_import_security.rule.bin_anti_security.title"
+msgstr "二进制文件中的安全工具篡改"
+
+msgid "label.package_import_security.rule.bin_anti_security.desc"
+msgstr "已编译文件引用了 AMSI 或安全工具内部信息。"
+
+msgid "label.package_import_security.rule.bin_persistence.title"
+msgstr "二进制文件中的持久化字符串"
+
+msgid "label.package_import_security.rule.bin_persistence.desc"
+msgstr "已编译文件包含注册表 Run 键或计划任务命令。"
+
+msgid "label.package_import_security.rule.bin_dynamic_assembly.title"
+msgstr "二进制文件中的动态代码加载"
+
+msgid "label.package_import_security.rule.bin_dynamic_assembly.desc"
+msgstr "已编译文件引用了动态程序集加载或 Base64 解码。"
+
+msgid "label.package_import_security.rule.bin_network_upload.title"
+msgstr "二进制文件中的网络上传"
+
+msgid "label.package_import_security.rule.bin_network_upload.desc"
+msgstr "已编译文件包含网络上传或下载 API。"
+
+msgid "label.package_preview.archive_not_found"
+msgstr "包归档文件不存在。"
+
+msgid "label.package_preview.archive_no_entries"
+msgstr "归档中未找到包条目。"
+
+msgid "label.package_preview.prefab_class_fallback"
+msgstr "类 {0}"
+
