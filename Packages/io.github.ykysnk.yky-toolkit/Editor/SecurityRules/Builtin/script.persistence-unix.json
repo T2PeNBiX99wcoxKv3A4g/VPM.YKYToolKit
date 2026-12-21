@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "script.persistence-unix",
+  "category": "Persistence",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.script_persistence_unix.title",
+  "descriptionKey": "label.package_import_security.rule.script_persistence_unix.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:crontab\\b|/etc/cron(?:tab|\\.d)?\\b|systemctl\\s+enable\\b|/etc/systemd/system\\b|LaunchAgents\\b|LaunchDaemons\\b|launchctl\\s+load\\b|/etc/rc\\.local\\b|authorized_keys\\b|/etc/profile\\.d\\b|\\.config/autostart\\b)",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

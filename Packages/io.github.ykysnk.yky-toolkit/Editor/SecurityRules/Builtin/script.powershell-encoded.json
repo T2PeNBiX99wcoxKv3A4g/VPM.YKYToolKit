@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "script.powershell-encoded",
+  "category": "Execution",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.script_powershell_encoded.title",
+  "descriptionKey": "label.package_import_security.rule.script_powershell_encoded.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:powershell|pwsh)(?:\\.exe)?\\b[^\\r\\n]{0,160}\\s-(?:e|en|enc|encodedcommand)\\b|\\b(?:iex|Invoke-Expression)\\s*\\(?\\s*\\[(?:System\\.)?Convert\\]::FromBase64String",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

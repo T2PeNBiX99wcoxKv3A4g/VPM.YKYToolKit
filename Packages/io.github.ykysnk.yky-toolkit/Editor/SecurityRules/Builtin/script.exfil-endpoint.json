@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "script.exfil-endpoint",
+  "category": "Exfiltration",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.script_exfil_endpoint.title",
+  "descriptionKey": "label.package_import_security.rule.script_exfil_endpoint.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:discord(?:app)?\\.com/api/webhooks|api\\.telegram\\.org/bot|hooks\\.slack\\.com/services|pastebin\\.com|transfer\\.sh|webhook\\.site|pipedream\\.net|ngrok(?:-free)?\\.(?:app|io)|interact\\.sh|burpcollaborator\\.net|requestbin\\.(?:com|net))\\b",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

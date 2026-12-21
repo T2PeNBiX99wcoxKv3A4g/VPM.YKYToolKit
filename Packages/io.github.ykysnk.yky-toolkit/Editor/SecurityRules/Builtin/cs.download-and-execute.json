@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "cs.download-and-execute",
+  "category": "Execution",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.cs_download_and_execute.title",
+  "descriptionKey": "label.package_import_security.rule.cs_download_and_execute.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:DownloadString|DownloadData|DownloadFile|DownloadStringTaskAsync|DownloadDataTaskAsync|DownloadFileTaskAsync|GetStringAsync|GetByteArrayAsync|GetStreamAsync|UnityWebRequest|WebClient|HttpClient|GetResponseAsync|GetRequestStreamAsync)\\b",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      },
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:Assembly\\s*\\.\\s*Load|AssemblyLoadContext|CSharpCodeProvider|CSharpCompilation|CompileAssemblyFromSource|ProcessStartInfo|DynamicInvoke|InvokeMember)\\b|\\bProcess\\s*\\.\\s*Start\\s*\\(|\\.GetMethod\\s*\\([^)\\r\\n]*\\)\\s*\\.\\s*Invoke\\s*\\(",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

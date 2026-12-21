@@ -5101,5 +5101,155 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_fetch.title
+    translate: "\u7DB2\u8DEF\u53D6\u5F97\u6216\u4E0B\u8F09\u547C\u53EB"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_fetch.desc
+    translate: "\u7A0B\u5F0F\u78BC\u547C\u53EB HTTP \u53D6\u5F97\u3001\u4E0B\u8F09\u3001\u4E0A\u50B3\u6216\u56DE\u61C9\u65B9\u6CD5\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_dns_lookup.title
+    translate: "DNS \u67E5\u8A62"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_dns_lookup.desc
+    translate: "\u7A0B\u5F0F\u78BC\u89E3\u6790\u4E3B\u6A5F\u540D\u7A31\uFF0C\u901A\u5E38\u7528\u65BC\u9023\u7DDA\u9060\u7AEF\u4F3A\u670D\u5668\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_raw_socket.title
+    translate: "\u539F\u59CB\u901A\u8A0A\u7AEF\u6216 TCP/UDP \u7DB2\u8DEF"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_raw_socket.desc
+    translate: "\u7A0B\u5F0F\u78BC\u5EFA\u7ACB\u539F\u59CB\u901A\u8A0A\u7AEF\u6216 TCP/UDP \u7528\u6236\u7AEF\u6216\u4F3A\u670D\u5668\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_remote_endpoint.title
+    translate: "\u786C\u7DE8\u78BC\u9060\u7AEF\u7AEF\u9EDE"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_remote_endpoint.desc
+    translate: "\u7A0B\u5F0F\u78BC\u5305\u542B\u975E\u672C\u6A5F\u7684\u7DB2\u8DEF URL \u7AEF\u9EDE\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_download_and_execute.title
+    translate: "\u4E0B\u8F09\u4E26\u57F7\u884C\u9060\u7AEF\u7A0B\u5F0F\u78BC"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_download_and_execute.desc
+    translate: "\u7A0B\u5F0F\u78BC\u4E0B\u8F09\u7DB2\u8DEF\u8CC7\u6599\uFF0C\u540C\u6642\u9084\u8F09\u5165\u6216\u57F7\u884C\u7A0B\u5F0F\u78BC\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_webview_embed.title
+    translate: "\u5167\u5D4C\u7DB2\u9801\u700F\u89BD\u5668"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_webview_embed.desc
+    translate: "\u7A0B\u5F0F\u78BC\u5167\u5D4C\u53EF\u8F09\u5165\u4E26\u57F7\u884C\u9060\u7AEF\u7DB2\u9801\u5167\u5BB9\u7684\u700F\u89BD\u5668\u63A7\u5236\u9805\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_network_download.title
+    translate: "\u7DB2\u8DEF\u4E0B\u8F09\u6216\u50B3\u8F38\u5DE5\u5177"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_network_download.desc
+    translate: "\u6307\u4EE4\u78BC\u547C\u53EB\u7DB2\u8DEF\u4E0B\u8F09\u6216\u50B3\u8F38\u5DE5\u5177\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_download_and_execute.title
+    translate: "\u4E0B\u8F09\u4E26\u57F7\u884C\u9060\u7AEF\u5167\u5BB9"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_download_and_execute.desc
+    translate: "\u6307\u4EE4\u78BC\u4E0B\u8F09\u9060\u7AEF\u5167\u5BB9\u4E26\u53EB\u7528\u6216\u57F7\u884C\u5B83\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_exfil_endpoint.title
+    translate: "\u5DF2\u77E5 Webhook \u6216\u8CBC\u4E0A\u7AEF\u9EDE"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_exfil_endpoint.desc
+    translate: "\u7A0B\u5F0F\u78BC\u5F15\u7528\u5E38\u7528\u65BC\u8CC7\u6599\u5916\u6D29\u7684 Webhook\u3001\u8CBC\u4E0A\u6216\u901A\u9053\u7AEF\u9EDE\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_network_client.title
+    translate: "\u4E8C\u9032\u4F4D\u5167\u7684\u7DB2\u8DEF API \u53C3\u8003"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_network_client.desc
+    translate: "\u7DE8\u8B6F\u6A94\u6848\u53C3\u8003\u7DB2\u8DEF\u7528\u6236\u7AEF\u3001\u901A\u8A0A\u7AEF\u6216\u63A5\u807D\u7A0B\u5F0F API\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_remote_endpoint.title
+    translate: "\u4E8C\u9032\u4F4D\u5167\u7684\u9060\u7AEF\u7AEF\u9EDE"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_remote_endpoint.desc
+    translate: "\u7DE8\u8B6F\u6A94\u6848\u5305\u542B\u975E\u672C\u6A5F\u7684\u7DB2\u8DEF URL \u7AEF\u9EDE\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_persistence_unix.title
+    translate: "Unix \u6216 macOS \u555F\u52D5\u6301\u7E8C\u5316"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_persistence_unix.desc
+    translate: "\u7A0B\u5F0F\u78BC\u5F15\u7528 cron\u3001systemd\u3001LaunchAgents \u6216 shell \u8A2D\u5B9A\u6A94\u7B49\u555F\u52D5\u6301\u7E8C\u5316\u4F4D\u7F6E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_defense_evasion_command.title
+    translate: "\u9632\u79A6\u898F\u907F\u547D\u4EE4"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_defense_evasion_command.desc
+    translate: "\u7A0B\u5F0F\u78BC\u505C\u7528\u5B89\u5168\u9632\u8B77\u3001\u6E05\u9664\u4E8B\u4EF6\u8A18\u9304\u6216\u522A\u9664\u9670\u5F71\u8907\u672C\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_credential_dumping.title
+    translate: "\u8A8D\u8B49\u8CC7\u8A0A\u50BE\u5370"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_credential_dumping.desc
+    translate: "\u7A0B\u5F0F\u78BC\u5F15\u7528\u8A8D\u8B49\u8CC7\u8A0A\u50BE\u5370\u5DE5\u5177\u3001LSASS \u50BE\u5370\u6216 SAM/NTDS \u767B\u9304\u5340\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_powershell_encoded.title
+    translate: "\u7DE8\u78BC\u7684 PowerShell \u547D\u4EE4"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_powershell_encoded.desc
+    translate: "\u6307\u4EE4\u78BC\u4F7F\u7528\u7DE8\u78BC\u547D\u4EE4\u547C\u53EB PowerShell\uFF0C\u6216\u89E3\u78BC\u4E26\u57F7\u884C Base64 \u5167\u5BB9\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

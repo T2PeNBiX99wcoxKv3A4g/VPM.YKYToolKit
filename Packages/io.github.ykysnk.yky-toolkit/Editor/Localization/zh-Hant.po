@@ -3051,3 +3051,93 @@ msgstr "開啟 Package Security Rules 視窗，管理遠端規則連結並查看
 msgid "label.preferences_page.open_package_security_rules"
 msgstr "開啟規則視窗"
 
+msgid "label.package_import_security.rule.cs_network_fetch.title"
+msgstr "網路取得或下載呼叫"
+
+msgid "label.package_import_security.rule.cs_network_fetch.desc"
+msgstr "程式碼呼叫 HTTP 取得、下載、上傳或回應方法。"
+
+msgid "label.package_import_security.rule.cs_dns_lookup.title"
+msgstr "DNS 查詢"
+
+msgid "label.package_import_security.rule.cs_dns_lookup.desc"
+msgstr "程式碼解析主機名稱，通常用於連線遠端伺服器。"
+
+msgid "label.package_import_security.rule.cs_raw_socket.title"
+msgstr "原始通訊端或 TCP/UDP 網路"
+
+msgid "label.package_import_security.rule.cs_raw_socket.desc"
+msgstr "程式碼建立原始通訊端或 TCP/UDP 用戶端或伺服器。"
+
+msgid "label.package_import_security.rule.cs_remote_endpoint.title"
+msgstr "硬編碼遠端端點"
+
+msgid "label.package_import_security.rule.cs_remote_endpoint.desc"
+msgstr "程式碼包含非本機的網路 URL 端點。"
+
+msgid "label.package_import_security.rule.cs_download_and_execute.title"
+msgstr "下載並執行遠端程式碼"
+
+msgid "label.package_import_security.rule.cs_download_and_execute.desc"
+msgstr "程式碼下載網路資料，同時還載入或執行程式碼。"
+
+msgid "label.package_import_security.rule.cs_webview_embed.title"
+msgstr "內嵌網頁瀏覽器"
+
+msgid "label.package_import_security.rule.cs_webview_embed.desc"
+msgstr "程式碼內嵌可載入並執行遠端網頁內容的瀏覽器控制項。"
+
+msgid "label.package_import_security.rule.script_network_download.title"
+msgstr "網路下載或傳輸工具"
+
+msgid "label.package_import_security.rule.script_network_download.desc"
+msgstr "指令碼呼叫網路下載或傳輸工具。"
+
+msgid "label.package_import_security.rule.script_download_and_execute.title"
+msgstr "下載並執行遠端內容"
+
+msgid "label.package_import_security.rule.script_download_and_execute.desc"
+msgstr "指令碼下載遠端內容並叫用或執行它。"
+
+msgid "label.package_import_security.rule.script_exfil_endpoint.title"
+msgstr "已知 Webhook 或貼上端點"
+
+msgid "label.package_import_security.rule.script_exfil_endpoint.desc"
+msgstr "程式碼引用常用於資料外洩的 Webhook、貼上或通道端點。"
+
+msgid "label.package_import_security.rule.bin_network_client.title"
+msgstr "二進位內的網路 API 參考"
+
+msgid "label.package_import_security.rule.bin_network_client.desc"
+msgstr "編譯檔案參考網路用戶端、通訊端或接聽程式 API。"
+
+msgid "label.package_import_security.rule.bin_remote_endpoint.title"
+msgstr "二進位內的遠端端點"
+
+msgid "label.package_import_security.rule.bin_remote_endpoint.desc"
+msgstr "編譯檔案包含非本機的網路 URL 端點。"
+
+msgid "label.package_import_security.rule.script_persistence_unix.title"
+msgstr "Unix 或 macOS 啟動持續化"
+
+msgid "label.package_import_security.rule.script_persistence_unix.desc"
+msgstr "程式碼引用 cron、systemd、LaunchAgents 或 shell 設定檔等啟動持續化位置。"
+
+msgid "label.package_import_security.rule.script_defense_evasion_command.title"
+msgstr "防禦規避命令"
+
+msgid "label.package_import_security.rule.script_defense_evasion_command.desc"
+msgstr "程式碼停用安全防護、清除事件記錄或刪除陰影複本。"
+
+msgid "label.package_import_security.rule.cs_credential_dumping.title"
+msgstr "認證資訊傾印"
+
+msgid "label.package_import_security.rule.cs_credential_dumping.desc"
+msgstr "程式碼引用認證資訊傾印工具、LSASS 傾印或 SAM/NTDS 登錄區。"
+
+msgid "label.package_import_security.rule.script_powershell_encoded.title"
+msgstr "編碼的 PowerShell 命令"
+
+msgid "label.package_import_security.rule.script_powershell_encoded.desc"
+msgstr "指令碼使用編碼命令呼叫 PowerShell，或解碼並執行 Base64 內容。"
+

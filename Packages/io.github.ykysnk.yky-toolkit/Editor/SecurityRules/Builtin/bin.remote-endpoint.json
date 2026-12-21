@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "bin.remote-endpoint",
+  "category": "Network",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.rule.bin_remote_endpoint.title",
+  "descriptionKey": "label.package_import_security.rule.bin_remote_endpoint.desc",
+  "match": {
+    "extensions": [
+      ".dll",
+      ".exe",
+      ".scr",
+      ".com",
+      ".msi",
+      ".pyd",
+      ".so",
+      ".dylib"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "strings",
+        "pattern": "\\b(?:https?|wss?|ftp)://(?!(?:localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|schemas\\.microsoft\\.com|www\\.w3\\.org|ns\\.adobe\\.com)(?:[:/]|$))[^\\s\"'<>]+",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": false,
+        "wholeText": false
+      }
+    ]
+  }
+}

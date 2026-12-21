@@ -3051,3 +3051,93 @@ msgstr "Package Security Rules ウィンドウを開き、リモートルール�
 msgid "label.preferences_page.open_package_security_rules"
 msgstr "ルールウィンドウを開く"
 
+msgid "label.package_import_security.rule.cs_network_fetch.title"
+msgstr "ネットワーク取得・ダウンロード呼び出し"
+
+msgid "label.package_import_security.rule.cs_network_fetch.desc"
+msgstr "HTTP の取得、ダウンロード、アップロード、レスポンス取得メソッドを呼び出しています。"
+
+msgid "label.package_import_security.rule.cs_dns_lookup.title"
+msgstr "DNS 参照"
+
+msgid "label.package_import_security.rule.cs_dns_lookup.desc"
+msgstr "コードがホスト名を解決しています。通常はリモートサーバーへの接続を目的としています。"
+
+msgid "label.package_import_security.rule.cs_raw_socket.title"
+msgstr "生ソケットまたは TCP/UDP 通信"
+
+msgid "label.package_import_security.rule.cs_raw_socket.desc"
+msgstr "コードが生ソケット、または TCP/UDP のクライアント／サーバーを作成しています。"
+
+msgid "label.package_import_security.rule.cs_remote_endpoint.title"
+msgstr "ハードコードされたリモートエンドポイント"
+
+msgid "label.package_import_security.rule.cs_remote_endpoint.desc"
+msgstr "コードにローカル以外の URL エンドポイントが含まれています。"
+
+msgid "label.package_import_security.rule.cs_download_and_execute.title"
+msgstr "リモートコードのダウンロードと実行"
+
+msgid "label.package_import_security.rule.cs_download_and_execute.desc"
+msgstr "コードがネットワークデータをダウンロードし、さらにコードを読み込みまたは実行しています。"
+
+msgid "label.package_import_security.rule.cs_webview_embed.title"
+msgstr "埋め込み Web ブラウザー"
+
+msgid "label.package_import_security.rule.cs_webview_embed.desc"
+msgstr "コードがリモートの Web コンテンツを読み込んで実行できるブラウザー コントロールを埋め込んでいます。"
+
+msgid "label.package_import_security.rule.script_network_download.title"
+msgstr "ネットワーク ダウンロードまたは転送ツール"
+
+msgid "label.package_import_security.rule.script_network_download.desc"
+msgstr "スクリプトがネットワーク ダウンロードまたは転送ツールを呼び出しています。"
+
+msgid "label.package_import_security.rule.script_download_and_execute.title"
+msgstr "リモート コンテンツのダウンロードと実行"
+
+msgid "label.package_import_security.rule.script_download_and_execute.desc"
+msgstr "スクリプトがリモート コンテンツをダウンロードし、実行または起動しています。"
+
+msgid "label.package_import_security.rule.script_exfil_endpoint.title"
+msgstr "既知の Webhook またはペースト エンドポイント"
+
+msgid "label.package_import_security.rule.script_exfil_endpoint.desc"
+msgstr "データ持ち出しによく使われる Webhook、ペースト、トンネルのエンドポイントが参照されています。"
+
+msgid "label.package_import_security.rule.bin_network_client.title"
+msgstr "バイナリ内のネットワーク API 参照"
+
+msgid "label.package_import_security.rule.bin_network_client.desc"
+msgstr "コンパイル済みファイルがネットワーク クライアント、ソケット、リスナーの API を参照しています。"
+
+msgid "label.package_import_security.rule.bin_remote_endpoint.title"
+msgstr "バイナリ内のリモート エンドポイント"
+
+msgid "label.package_import_security.rule.bin_remote_endpoint.desc"
+msgstr "コンパイル済みファイルにローカル以外の URL エンドポイントが含まれています。"
+
+msgid "label.package_import_security.rule.script_persistence_unix.title"
+msgstr "Unix／macOS の自動起動による永続化"
+
+msgid "label.package_import_security.rule.script_persistence_unix.desc"
+msgstr "cron、systemd、LaunchAgents、シェル プロファイルなど、自動起動の永続化先が参照されています。"
+
+msgid "label.package_import_security.rule.script_defense_evasion_command.title"
+msgstr "防御回避コマンド"
+
+msgid "label.package_import_security.rule.script_defense_evasion_command.desc"
+msgstr "コードがセキュリティ機能を無効化したり、イベント ログを消去したり、シャドウ コピーを削除したりしています。"
+
+msgid "label.package_import_security.rule.cs_credential_dumping.title"
+msgstr "資格情報ダンプ"
+
+msgid "label.package_import_security.rule.cs_credential_dumping.desc"
+msgstr "資格情報ダンプ ツール、LSASS ダンプ、SAM／NTDS ハイブが参照されています。"
+
+msgid "label.package_import_security.rule.script_powershell_encoded.title"
+msgstr "エンコードされた PowerShell コマンド"
+
+msgid "label.package_import_security.rule.script_powershell_encoded.desc"
+msgstr "スクリプトがエンコード済みコマンドで PowerShell を起動するか、Base64 コンテンツをデコードして実行しています。"
+

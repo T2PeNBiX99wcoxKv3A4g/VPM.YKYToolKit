@@ -3051,3 +3051,93 @@ msgstr "打开 Package Security Rules 窗口，管理远程规则链接并查看
 msgid "label.preferences_page.open_package_security_rules"
 msgstr "打开规则窗口"
 
+msgid "label.package_import_security.rule.cs_network_fetch.title"
+msgstr "网络获取或下载调用"
+
+msgid "label.package_import_security.rule.cs_network_fetch.desc"
+msgstr "代码调用 HTTP 获取、下载、上传或响应方法。"
+
+msgid "label.package_import_security.rule.cs_dns_lookup.title"
+msgstr "DNS 查询"
+
+msgid "label.package_import_security.rule.cs_dns_lookup.desc"
+msgstr "代码解析主机名，通常用于连接远程服务器。"
+
+msgid "label.package_import_security.rule.cs_raw_socket.title"
+msgstr "原始套接字或 TCP/UDP 网络"
+
+msgid "label.package_import_security.rule.cs_raw_socket.desc"
+msgstr "代码创建原始套接字或 TCP/UDP 客户端或服务器。"
+
+msgid "label.package_import_security.rule.cs_remote_endpoint.title"
+msgstr "硬编码远程端点"
+
+msgid "label.package_import_security.rule.cs_remote_endpoint.desc"
+msgstr "代码包含非本机的网络 URL 端点。"
+
+msgid "label.package_import_security.rule.cs_download_and_execute.title"
+msgstr "下载并执行远程代码"
+
+msgid "label.package_import_security.rule.cs_download_and_execute.desc"
+msgstr "代码下载网络数据，同时还加载或执行代码。"
+
+msgid "label.package_import_security.rule.cs_webview_embed.title"
+msgstr "嵌入网页浏览器"
+
+msgid "label.package_import_security.rule.cs_webview_embed.desc"
+msgstr "代码嵌入可加载并运行远程网页内容的浏览器控件。"
+
+msgid "label.package_import_security.rule.script_network_download.title"
+msgstr "网络下载或传输工具"
+
+msgid "label.package_import_security.rule.script_network_download.desc"
+msgstr "脚本调用网络下载或传输工具。"
+
+msgid "label.package_import_security.rule.script_download_and_execute.title"
+msgstr "下载并运行远程内容"
+
+msgid "label.package_import_security.rule.script_download_and_execute.desc"
+msgstr "脚本下载远程内容并调用或执行它。"
+
+msgid "label.package_import_security.rule.script_exfil_endpoint.title"
+msgstr "已知 Webhook 或粘贴端点"
+
+msgid "label.package_import_security.rule.script_exfil_endpoint.desc"
+msgstr "代码引用常用于数据外泄的 Webhook、粘贴或隧道端点。"
+
+msgid "label.package_import_security.rule.bin_network_client.title"
+msgstr "二进制内的网络 API 引用"
+
+msgid "label.package_import_security.rule.bin_network_client.desc"
+msgstr "编译文件引用网络客户端、套接字或侦听器 API。"
+
+msgid "label.package_import_security.rule.bin_remote_endpoint.title"
+msgstr "二进制内的远程端点"
+
+msgid "label.package_import_security.rule.bin_remote_endpoint.desc"
+msgstr "编译文件包含非本机的网络 URL 端点。"
+
+msgid "label.package_import_security.rule.script_persistence_unix.title"
+msgstr "Unix 或 macOS 启动持久化"
+
+msgid "label.package_import_security.rule.script_persistence_unix.desc"
+msgstr "代码引用 cron、systemd、LaunchAgents 或 shell 配置文件等启动持久化位置。"
+
+msgid "label.package_import_security.rule.script_defense_evasion_command.title"
+msgstr "防御规避命令"
+
+msgid "label.package_import_security.rule.script_defense_evasion_command.desc"
+msgstr "代码禁用安全防护、清除事件日志或删除卷影副本。"
+
+msgid "label.package_import_security.rule.cs_credential_dumping.title"
+msgstr "凭据转储"
+
+msgid "label.package_import_security.rule.cs_credential_dumping.desc"
+msgstr "代码引用凭据转储工具、LSASS 转储或 SAM/NTDS 注册表配置单元。"
+
+msgid "label.package_import_security.rule.script_powershell_encoded.title"
+msgstr "编码的 PowerShell 命令"
+
+msgid "label.package_import_security.rule.script_powershell_encoded.desc"
+msgstr "脚本使用编码命令调用 PowerShell，或解码并运行 Base64 内容。"
+

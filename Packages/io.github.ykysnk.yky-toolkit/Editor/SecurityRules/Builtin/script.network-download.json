@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "script.network-download",
+  "category": "Network",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.script_network_download.title",
+  "descriptionKey": "label.package_import_security.rule.script_network_download.desc",
+  "match": {
+    "extensions": [
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:curl|wget|Invoke-WebRequest|iwr|Invoke-RestMethod|irm|Start-BitsTransfer|bitsadmin|certutil\\s+-urlcache|nc|ncat|netcat|telnet|tftp|ftp|sftp)\\b|/dev/tcp/",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

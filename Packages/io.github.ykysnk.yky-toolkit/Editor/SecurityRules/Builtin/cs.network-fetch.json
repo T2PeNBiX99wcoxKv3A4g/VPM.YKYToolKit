@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "cs.network-fetch",
+  "category": "Network",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.cs_network_fetch.title",
+  "descriptionKey": "label.package_import_security.rule.cs_network_fetch.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:DownloadStringTaskAsync|DownloadDataTaskAsync|DownloadFileTaskAsync|UploadStringAsync|UploadDataAsync|UploadFileAsync|UploadFileTaskAsync|GetStringAsync|GetByteArrayAsync|GetStreamAsync|GetResponseAsync|GetRequestStreamAsync)\\b",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "script.defense-evasion-command",
+  "category": "Defense evasion",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.script_defense_evasion_command.title",
+  "descriptionKey": "label.package_import_security.rule.script_defense_evasion_command.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:Add-MpPreference\\b[^\\r\\n]{0,160}-(?:Exclusion(?:Path|Process|Extension)?|DisableRealtimeMonitoring)|Set-MpPreference\\b[^\\r\\n]{0,160}-Disable|netsh\\s+advfirewall\\s+set\\s+[^\\r\\n]{0,120}\\bstate\\s+off|vssadmin\\s+(?:delete|resize)\\s+shadows|bcdedit\\b[^\\r\\n]{0,160}\\brecoveryenabled\\s+no|wevtutil\\s+cl\\b|Set-ExecutionPolicy\\s+(?:Unrestricted|Bypass)\\s+-Scope\\s+LocalMachine)\\b",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

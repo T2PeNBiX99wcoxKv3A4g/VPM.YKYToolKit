@@ -5124,5 +5124,155 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_fetch.title
+    translate: "Network fetch or download call"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_network_fetch.desc
+    translate: "Code calls an HTTP fetch, download, upload or response method."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_dns_lookup.title
+    translate: "DNS lookup"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_dns_lookup.desc
+    translate: "Code resolves a host name, usually to contact a remote server."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_raw_socket.title
+    translate: "Raw socket or TCP/UDP networking"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_raw_socket.desc
+    translate: "Code creates a raw socket or a TCP/UDP client or server."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_remote_endpoint.title
+    translate: "Hardcoded remote endpoint"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_remote_endpoint.desc
+    translate: "Code contains a non-local network URL endpoint."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_download_and_execute.title
+    translate: "Downloads and executes remote code"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_download_and_execute.desc
+    translate: "Code downloads network data and also loads or executes code."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_webview_embed.title
+    translate: "Embedded web browser"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_webview_embed.desc
+    translate: "Code embeds a browser control that can load and run remote web content."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_network_download.title
+    translate: "Network download or transfer tool"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_network_download.desc
+    translate: "Script invokes a network download or transfer tool."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_download_and_execute.title
+    translate: "Downloads and runs remote content"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_download_and_execute.desc
+    translate: "Script downloads remote content and invokes or executes it."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_exfil_endpoint.title
+    translate: "Known webhook or paste endpoint"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_exfil_endpoint.desc
+    translate: "Code references a webhook, paste or tunnel endpoint commonly used for data exfiltration."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_network_client.title
+    translate: "Network API reference inside binary"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_network_client.desc
+    translate: "Compiled file references network client, socket or listener APIs."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_remote_endpoint.title
+    translate: "Remote endpoint inside binary"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.bin_remote_endpoint.desc
+    translate: "Compiled file contains a non-local network URL endpoint."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_persistence_unix.title
+    translate: "Unix or macOS startup persistence"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_persistence_unix.desc
+    translate: "Code references startup persistence locations such as cron, systemd, LaunchAgents or shell profiles."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_defense_evasion_command.title
+    translate: "Defense evasion command"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_defense_evasion_command.desc
+    translate: "Code disables security controls, clears event logs or deletes shadow copies."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_credential_dumping.title
+    translate: "Credential dumping"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.cs_credential_dumping.desc
+    translate: "Code references credential dumping tools, LSASS dumps or SAM/NTDS hives."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_powershell_encoded.title
+    translate: "Encoded PowerShell command"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_security.rule.script_powershell_encoded.desc
+    translate: "Script invokes PowerShell with an encoded command or decodes and runs Base64 content."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 6e72198484143e7449ee76937982b4cc, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 220dc13c173d4294c93efe037715c538, type: 3}

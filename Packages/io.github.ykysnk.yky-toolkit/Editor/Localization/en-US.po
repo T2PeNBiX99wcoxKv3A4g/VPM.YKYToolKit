@@ -3051,3 +3051,93 @@ msgstr "Open the Package Security Rules window to manage remote rule links and s
 msgid "label.preferences_page.open_package_security_rules"
 msgstr "Open Rules Window"
 
+msgid "label.package_import_security.rule.cs_network_fetch.title"
+msgstr "Network fetch or download call"
+
+msgid "label.package_import_security.rule.cs_network_fetch.desc"
+msgstr "Code calls an HTTP fetch, download, upload or response method."
+
+msgid "label.package_import_security.rule.cs_dns_lookup.title"
+msgstr "DNS lookup"
+
+msgid "label.package_import_security.rule.cs_dns_lookup.desc"
+msgstr "Code resolves a host name, usually to contact a remote server."
+
+msgid "label.package_import_security.rule.cs_raw_socket.title"
+msgstr "Raw socket or TCP/UDP networking"
+
+msgid "label.package_import_security.rule.cs_raw_socket.desc"
+msgstr "Code creates a raw socket or a TCP/UDP client or server."
+
+msgid "label.package_import_security.rule.cs_remote_endpoint.title"
+msgstr "Hardcoded remote endpoint"
+
+msgid "label.package_import_security.rule.cs_remote_endpoint.desc"
+msgstr "Code contains a non-local network URL endpoint."
+
+msgid "label.package_import_security.rule.cs_download_and_execute.title"
+msgstr "Downloads and executes remote code"
+
+msgid "label.package_import_security.rule.cs_download_and_execute.desc"
+msgstr "Code downloads network data and also loads or executes code."
+
+msgid "label.package_import_security.rule.cs_webview_embed.title"
+msgstr "Embedded web browser"
+
+msgid "label.package_import_security.rule.cs_webview_embed.desc"
+msgstr "Code embeds a browser control that can load and run remote web content."
+
+msgid "label.package_import_security.rule.script_network_download.title"
+msgstr "Network download or transfer tool"
+
+msgid "label.package_import_security.rule.script_network_download.desc"
+msgstr "Script invokes a network download or transfer tool."
+
+msgid "label.package_import_security.rule.script_download_and_execute.title"
+msgstr "Downloads and runs remote content"
+
+msgid "label.package_import_security.rule.script_download_and_execute.desc"
+msgstr "Script downloads remote content and invokes or executes it."
+
+msgid "label.package_import_security.rule.script_exfil_endpoint.title"
+msgstr "Known webhook or paste endpoint"
+
+msgid "label.package_import_security.rule.script_exfil_endpoint.desc"
+msgstr "Code references a webhook, paste or tunnel endpoint commonly used for data exfiltration."
+
+msgid "label.package_import_security.rule.bin_network_client.title"
+msgstr "Network API reference inside binary"
+
+msgid "label.package_import_security.rule.bin_network_client.desc"
+msgstr "Compiled file references network client, socket or listener APIs."
+
+msgid "label.package_import_security.rule.bin_remote_endpoint.title"
+msgstr "Remote endpoint inside binary"
+
+msgid "label.package_import_security.rule.bin_remote_endpoint.desc"
+msgstr "Compiled file contains a non-local network URL endpoint."
+
+msgid "label.package_import_security.rule.script_persistence_unix.title"
+msgstr "Unix or macOS startup persistence"
+
+msgid "label.package_import_security.rule.script_persistence_unix.desc"
+msgstr "Code references startup persistence locations such as cron, systemd, LaunchAgents or shell profiles."
+
+msgid "label.package_import_security.rule.script_defense_evasion_command.title"
+msgstr "Defense evasion command"
+
+msgid "label.package_import_security.rule.script_defense_evasion_command.desc"
+msgstr "Code disables security controls, clears event logs or deletes shadow copies."
+
+msgid "label.package_import_security.rule.cs_credential_dumping.title"
+msgstr "Credential dumping"
+
+msgid "label.package_import_security.rule.cs_credential_dumping.desc"
+msgstr "Code references credential dumping tools, LSASS dumps or SAM/NTDS hives."
+
+msgid "label.package_import_security.rule.script_powershell_encoded.title"
+msgstr "Encoded PowerShell command"
+
+msgid "label.package_import_security.rule.script_powershell_encoded.desc"
+msgstr "Script invokes PowerShell with an encoded command or decodes and runs Base64 content."
+

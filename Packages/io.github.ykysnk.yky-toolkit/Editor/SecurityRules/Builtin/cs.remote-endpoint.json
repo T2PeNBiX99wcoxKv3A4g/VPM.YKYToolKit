@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "cs.remote-endpoint",
+  "category": "Network",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.rule.cs_remote_endpoint.title",
+  "descriptionKey": "label.package_import_security.rule.cs_remote_endpoint.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:https?|wss?|ftp)://(?!(?:localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0|schemas\\.microsoft\\.com|www\\.w3\\.org|ns\\.adobe\\.com)(?:[:/]|$))[^\\s\"'<>]+",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

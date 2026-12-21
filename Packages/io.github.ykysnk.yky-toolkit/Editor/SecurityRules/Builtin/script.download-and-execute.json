@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "script.download-and-execute",
+  "category": "Execution",
+  "severity": "Critical",
+  "titleKey": "label.package_import_security.rule.script_download_and_execute.title",
+  "descriptionKey": "label.package_import_security.rule.script_download_and_execute.desc",
+  "match": {
+    "extensions": [
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:curl|wget|Invoke-WebRequest|iwr|Invoke-RestMethod|irm|DownloadString|DownloadFile|WebClient|bitsadmin|certutil\\s+-urlcache)\\b|/dev/tcp/",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      },
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:iex|Invoke-Expression|Invoke-Command|bash\\s+-c|sh\\s+-c|eval|chmod\\s+\\+x|Start-Process|ExecutionPolicy\\s+(?:Bypass|Unrestricted)|base64\\s+(?:-d|--decode)|FromBase64String)\\b",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

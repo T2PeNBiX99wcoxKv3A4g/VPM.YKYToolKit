@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "cs.raw-socket",
+  "category": "Network",
+  "severity": "High",
+  "titleKey": "label.package_import_security.rule.cs_raw_socket.title",
+  "descriptionKey": "label.package_import_security.rule.cs_raw_socket.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx",
+      ".ps1",
+      ".psm1",
+      ".psd1",
+      ".bat",
+      ".cmd",
+      ".vbs",
+      ".vbe",
+      ".wsf",
+      ".wsh",
+      ".hta",
+      ".js",
+      ".jse",
+      ".sh",
+      ".bash",
+      ".zsh",
+      ".command",
+      ".applescript",
+      ".py",
+      ".boo"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\bnew\\s+(?:Socket|TcpClient|UdpClient|NetworkStream)\\s*\\(|\\bNetworkStream\\b|\\b(?:Socket|TcpClient|UdpClient)\\s*\\.\\s*(?:Connect|ConnectAsync|BeginConnect|Bind|Listen|Accept|AcceptAsync|BeginAccept|Send|SendAsync|BeginSend|Receive|ReceiveAsync|BeginReceive)\\b",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}

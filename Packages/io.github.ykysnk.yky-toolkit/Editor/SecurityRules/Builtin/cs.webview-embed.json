@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "cs.webview-embed",
+  "category": "Network",
+  "severity": "Warning",
+  "titleKey": "label.package_import_security.rule.cs_webview_embed.title",
+  "descriptionKey": "label.package_import_security.rule.cs_webview_embed.desc",
+  "match": {
+    "extensions": [
+      ".cs",
+      ".csx"
+    ],
+    "conditions": [
+      {
+        "type": "regex",
+        "scope": "text",
+        "pattern": "\\b(?:CefSharp|Microsoft\\.Web\\.WebView2|CoreWebView2|Awesomium|System\\.Windows\\.Forms\\.WebBrowser)\\b",
+        "ignoreCase": true,
+        "multiline": false,
+        "dotAll": false,
+        "stripComments": true,
+        "wholeText": false
+      }
+    ]
+  }
+}
