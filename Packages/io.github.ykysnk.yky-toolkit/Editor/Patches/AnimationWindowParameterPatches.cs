@@ -13,7 +13,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     ///     Animation window toolbar method directly fails during assembly load because its style class cannot initialize
     ///     there, so the tab menu is the reliable entry point.)
     /// </summary>
-    internal sealed class AnimationWindowParameterPatches : PatchLoader<AnimationWindowParameterPatches>
+    internal sealed class AnimationWindowParameterPatches : Patch<AnimationWindowParameterPatches>
     {
         private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const string AnimationWindowTypeName = "UnityEditor.AnimationWindow";
@@ -21,31 +21,26 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.animation-window-parameters";
         public override string DisplayName => "YKY Toolkit / Animation window parameter entry";
 
-        public override void Load(Harmony harmony) => Run(AnimationWindowEntry.Instance);
+        public override bool Enabled => ReflectionUtils.FindType(AnimationWindowTypeName) != null;
 
-        internal sealed class AnimationWindowEntry : Patch<AnimationWindowEntry>
+        protected override void Execute(Harmony harmony)
         {
-            public override bool Enabled => ReflectionUtils.FindType(AnimationWindowTypeName) != null;
+            // The nested patch method does the work.
+        }
 
-            protected override void Execute(Harmony harmony)
-            {
-                // The nested patch method does the work.
-            }
+        [UsedImplicitly]
+        private sealed class AddItemsToMenu : PatchMethod<AddItemsToMenu>
+        {
+            public override MethodInfo? TargetMethod { get; } =
+                ReflectionUtils.FindType(AnimationWindowTypeName)?
+                    .GetMethod("AddItemsToMenu", InstanceAny, null, new[] { typeof(GenericMenu) }, null);
 
             [UsedImplicitly]
-            private sealed class AddItemsToMenu : PatchMethod<AddItemsToMenu>
+            private static void Postfix(object? __instance, GenericMenu? menu)
             {
-                public override MethodInfo? TargetMethod { get; } =
-                    ReflectionUtils.FindType(AnimationWindowTypeName)?
-                        .GetMethod("AddItemsToMenu", InstanceAny, null, new[] { typeof(GenericMenu) }, null);
-
-                [UsedImplicitly]
-                private static void Postfix(object? __instance, GenericMenu? menu)
-                {
-                    if (menu == null) return;
-                    menu.AddItem(new GUIContent("YKY Toolkit/Animator Parameter Curves..."), false, () =>
-                        AnimatorParameterWindow.Open(AnimatorParameterWindow.GetClipFromAnimationWindow(__instance)));
-                }
+                if (menu == null) return;
+                menu.AddItem(new GUIContent("YKY Toolkit/Animator Parameter Curves..."), false, () =>
+                    AnimatorParameterWindow.Open(AnimatorParameterWindow.GetClipFromAnimationWindow(__instance)));
             }
         }
     }

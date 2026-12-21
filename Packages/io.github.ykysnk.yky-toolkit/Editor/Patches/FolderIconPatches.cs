@@ -17,103 +17,98 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     ///     no API for either, so the icon getters of the asset grid/list (<c>FilterResult.icon</c>) and the two asset tree
     ///     views are patched; other entries keep their original icon.
     /// </summary>
-    internal sealed class FolderIconPatches : PatchLoader<FolderIconPatches>
+    internal sealed class FolderIconPatches : Patch<FolderIconPatches>
     {
+        private const BindingFlags StaticNonPublic = BindingFlags.Static | BindingFlags.NonPublic;
+        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.folder-icons";
         public override string DisplayName => "YKY Toolkit / Folder icons";
 
-        public override void Load(Harmony harmony) => Run(FolderIcons.Instance);
+        public override bool Enabled => ReflectionUtils.FindType("UnityEditor.FilteredHierarchy") != null;
 
-        internal sealed class FolderIcons : Patch<FolderIcons>
+        protected override void Execute(Harmony harmony)
         {
-            private const BindingFlags StaticNonPublic = BindingFlags.Static | BindingFlags.NonPublic;
-            private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            // The nested patch methods do the work.
+        }
 
-            public override bool Enabled => ReflectionUtils.FindType("UnityEditor.FilteredHierarchy") != null;
+        [UsedImplicitly]
+        private sealed class FilterResultIcon : PatchMethod<FilterResultIcon>
+        {
+            private static readonly Type? ResultType =
+                ReflectionUtils.FindType("UnityEditor.FilteredHierarchy")?
+                    .GetNestedType("FilterResult", BindingFlags.Public | BindingFlags.NonPublic);
 
-            protected override void Execute(Harmony harmony)
-            {
-                // The nested patch methods do the work.
-            }
+            private static readonly PropertyInfo? GuidProperty = ResultType?.GetProperty("guid", InstanceAny);
+            private static readonly FieldInfo? InstanceIdField = ResultType?.GetField("instanceID", InstanceAny);
+
+            public override MethodInfo? TargetMethod { get; } =
+                ResultType?.GetMethod("get_icon", InstanceAny);
 
             [UsedImplicitly]
-            private sealed class FilterResultIcon : PatchMethod<FilterResultIcon>
+            private static void Postfix(object? __instance, ref Texture2D __result)
             {
-                private static readonly Type? ResultType =
-                    ReflectionUtils.FindType("UnityEditor.FilteredHierarchy")?
-                        .GetNestedType("FilterResult", BindingFlags.Public | BindingFlags.NonPublic);
+                if (__instance == null) return;
 
-                private static readonly PropertyInfo? GuidProperty = ResultType?.GetProperty("guid", InstanceAny);
-                private static readonly FieldInfo? InstanceIdField = ResultType?.GetField("instanceID", InstanceAny);
-
-                public override MethodInfo? TargetMethod { get; } =
-                    ResultType?.GetMethod("get_icon", InstanceAny);
-
-                [UsedImplicitly]
-                private static void Postfix(object? __instance, ref Texture2D __result)
+                Texture2D? icon = null;
+                string? guid = null;
+                try
                 {
-                    if (__instance == null) return;
-
-                    Texture2D? icon = null;
-                    string? guid = null;
-                    try
-                    {
-                        guid = GuidProperty?.GetValue(__instance) as string;
-                        if (!string.IsNullOrEmpty(guid)) icon = FolderIconStore.GetIcon(guid!);
-                    }
-                    catch
-                    {
-                        // Fall back to the instance id below.
-                    }
-
-                    int instanceId = 0;
-                    try
-                    {
-                        if (InstanceIdField?.GetValue(__instance) is int id) instanceId = id;
-                    }
-                    catch
-                    {
-                        // No instance id available.
-                    }
-
-                    if (icon == null && instanceId != 0) icon = FolderIconStore.GetIconForInstance(instanceId);
-                    if (icon == null && !string.IsNullOrEmpty(guid)) icon = ProjectAssetPreviews.GetPreview(guid);
-                    if (icon == null && instanceId != 0) icon = ProjectAssetPreviews.GetPreviewForInstance(instanceId);
-
-                    if (icon != null) __result = icon;
+                    guid = GuidProperty?.GetValue(__instance) as string;
+                    if (!string.IsNullOrEmpty(guid)) icon = FolderIconStore.GetIcon(guid!);
                 }
+                catch
+                {
+                    // Fall back to the instance id below.
+                }
+
+                int instanceId = 0;
+                try
+                {
+                    if (InstanceIdField?.GetValue(__instance) is int id) instanceId = id;
+                }
+                catch
+                {
+                    // No instance id available.
+                }
+
+                if (icon == null && instanceId != 0) icon = FolderIconStore.GetIconForInstance(instanceId);
+                if (icon == null && !string.IsNullOrEmpty(guid)) icon = ProjectAssetPreviews.GetPreview(guid);
+                if (icon == null && instanceId != 0) icon = ProjectAssetPreviews.GetPreviewForInstance(instanceId);
+
+                if (icon != null) __result = icon;
             }
+        }
+
+        [UsedImplicitly]
+        private sealed class AssetsTreeIcon : PatchMethod<AssetsTreeIcon>
+        {
+            public override MethodInfo? TargetMethod { get; } =
+                TreeMethod("UnityEditor.AssetsTreeViewGUI");
 
             [UsedImplicitly]
-            private sealed class AssetsTreeIcon : PatchMethod<AssetsTreeIcon>
-            {
-                public override MethodInfo? TargetMethod { get; } =
-                    TreeMethod("UnityEditor.AssetsTreeViewGUI");
+            private static void Postfix(TreeViewItem item, ref Texture __result) => Replace(item, ref __result);
+        }
 
-                [UsedImplicitly]
-                private static void Postfix(TreeViewItem item, ref Texture __result) => Replace(item, ref __result);
-            }
+        [UsedImplicitly]
+        private sealed class ProjectColumnTreeIcon : PatchMethod<ProjectColumnTreeIcon>
+        {
+            public override MethodInfo? TargetMethod { get; } =
+                TreeMethod("UnityEditor.ProjectBrowserColumnOneTreeViewGUI");
 
             [UsedImplicitly]
-            private sealed class ProjectColumnTreeIcon : PatchMethod<ProjectColumnTreeIcon>
-            {
-                public override MethodInfo? TargetMethod { get; } =
-                    TreeMethod("UnityEditor.ProjectBrowserColumnOneTreeViewGUI");
+            private static void Postfix(TreeViewItem item, ref Texture __result) => Replace(item, ref __result);
+        }
 
-                [UsedImplicitly]
-                private static void Postfix(TreeViewItem item, ref Texture __result) => Replace(item, ref __result);
-            }
+        private static MethodInfo? TreeMethod(string typeName) =>
+            ReflectionUtils.FindType(typeName)?.GetMethod("GetIconForItem", InstanceAny, null,
+                new[] { typeof(TreeViewItem) }, null);
 
-            private static MethodInfo? TreeMethod(string typeName) =>
-                ReflectionUtils.FindType(typeName)?.GetMethod("GetIconForItem", InstanceAny, null,
-                    new[] { typeof(TreeViewItem) }, null);
-
-            private static void Replace(TreeViewItem? item, ref Texture __result)
-            {
-                if (item == null) return;
-                if (FolderIconStore.GetIconForInstance(item.id) is { } icon) __result = icon;
-                else if (ProjectAssetPreviews.GetPreviewForInstance(item.id) is { } preview) __result = preview;
-            }
+        private static void Replace(TreeViewItem? item, ref Texture __result)
+        {
+            if (item == null) return;
+            if (FolderIconStore.GetIconForInstance(item.id) is { } icon) __result = icon;
+            else if (ProjectAssetPreviews.GetPreviewForInstance(item.id) is { } preview) __result = preview;
         }
     }
 }

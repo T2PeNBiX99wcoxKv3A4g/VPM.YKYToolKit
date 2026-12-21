@@ -13,50 +13,41 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     ///     are always available; the bundled VRChat icons are applied when the replacement option is enabled, and custom
     ///     entries override them.
     /// </summary>
-    internal sealed class ComponentIconPatches : PatchLoader<ComponentIconPatches>
+    internal sealed class ComponentIconPatches : Patch<ComponentIconPatches>
     {
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.component-icons";
         public override string DisplayName => "YKY Toolkit / Component icons";
 
-        public override void Load(Harmony harmony)
+        protected override void Execute(Harmony harmony)
         {
-            Run(ComponentIcons.Instance);
             VrcComponentIcons.InitializePatchGuard(harmony);
         }
 
-        internal sealed class ComponentIcons : Patch<ComponentIcons>
+        [UsedImplicitly]
+        private sealed class MiniThumbnail : PatchMethod<MiniThumbnail>
         {
-            protected override void Execute(Harmony harmony)
-            {
-                // The nested patch method does the work.
-            }
+            public override MethodInfo? TargetMethod { get; } = typeof(AssetPreview).GetMethod(
+                nameof(AssetPreview.GetMiniThumbnail), BindingFlags.Public | BindingFlags.Static, null,
+                new[]
+                {
+                    typeof(Object)
+                }, null);
 
             [UsedImplicitly]
-            private sealed class MiniThumbnail : PatchMethod<MiniThumbnail>
+            private static void Postfix(Object? obj, ref Texture2D __result)
             {
-                public override MethodInfo? TargetMethod { get; } = typeof(AssetPreview).GetMethod(
-                    nameof(AssetPreview.GetMiniThumbnail), BindingFlags.Public | BindingFlags.Static, null,
-                    new[]
-                    {
-                        typeof(Object)
-                    }, null);
+                if (obj == null) return;
 
-                [UsedImplicitly]
-                private static void Postfix(Object? obj, ref Texture2D __result)
+                var custom = ComponentIconOverrides.FindIcon(obj.GetType());
+                if (custom != null)
                 {
-                    if (obj == null) return;
-
-                    var custom = ComponentIconOverrides.FindIcon(obj.GetType());
-                    if (custom != null)
-                    {
-                        __result = custom;
-                        return;
-                    }
-
-                    if (!VrcComponentIcons.InspectorIconsEnabled) return;
-                    var builtIn = VrcComponentIcons.FindIcon(obj.GetType());
-                    if (builtIn != null) __result = builtIn;
+                    __result = custom;
+                    return;
                 }
+
+                if (!VrcComponentIcons.InspectorIconsEnabled) return;
+                var builtIn = VrcComponentIcons.FindIcon(obj.GetType());
+                if (builtIn != null) __result = builtIn;
             }
         }
     }

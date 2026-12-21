@@ -13,71 +13,66 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     ///     The package wizard keeps owning the import data and actions; only the window creation and closing are
     ///     redirected, so the actual import, multi-step flow and cancellation still run through Unity's code.
     /// </summary>
-    internal sealed class PackageImportPatches : PatchLoader<PackageImportPatches>
+    internal sealed class PackageImportPatches : Patch<PackageImportPatches>
     {
+        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.import-package-window";
         public override string DisplayName => "YKY Toolkit / Import Unity Package window";
 
-        public override void Load(Harmony harmony) => Run(PackageImportPatch.Instance);
+        public override bool Enabled => PackageImportBridge.IsSupported;
 
-        internal sealed class PackageImportPatch : Patch<PackageImportPatch>
+        protected override void Execute(Harmony harmony)
         {
-            private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            // The nested patch methods do the work.
+        }
 
-            public override bool Enabled => PackageImportBridge.IsSupported;
+        [UsedImplicitly]
+        private sealed class ShowImportWindow : PatchMethod<ShowImportWindow>
+        {
+            public override MethodInfo? TargetMethod { get; } = Resolve();
 
-            protected override void Execute(Harmony harmony)
+            private static MethodInfo? Resolve()
             {
-                // The nested patch methods do the work.
+                if (!PackageImportBridge.IsSupported) return null;
+                var itemArrayType = PackageImportBridge.ItemType!.MakeArrayType();
+                return PackageImportBridge.WizardType?.GetMethod("ShowImportWindow", InstanceAny, null,
+                    new[] { itemArrayType }, null);
             }
 
             [UsedImplicitly]
-            private sealed class ShowImportWindow : PatchMethod<ShowImportWindow>
+            private static bool Prefix(object? __0)
             {
-                public override MethodInfo? TargetMethod { get; } = Resolve();
-
-                private static MethodInfo? Resolve()
+                if (__0 == null) return true;
+                try
                 {
-                    if (!PackageImportBridge.IsSupported) return null;
-                    var itemArrayType = PackageImportBridge.ItemType!.MakeArrayType();
-                    return PackageImportBridge.WizardType?.GetMethod("ShowImportWindow", InstanceAny, null,
-                        new[] { itemArrayType }, null);
+                    PackageImportWindow.ShowForWizard(PackageImportBridge.WizardInstance, __0);
+                    return false;
                 }
-
-                [UsedImplicitly]
-                private static bool Prefix(object? __0)
+                catch (Exception exception)
                 {
-                    if (__0 == null) return true;
-                    try
-                    {
-                        PackageImportWindow.ShowForWizard(PackageImportBridge.WizardInstance, __0);
-                        return false;
-                    }
-                    catch (Exception exception)
-                    {
-                        Utils.LogWarning(nameof(ShowImportWindow),
-                            $"Could not open the UI Toolkit package import window; using Unity's window instead: {exception.Message}");
-                        return true;
-                    }
+                    Utils.LogWarning(nameof(ShowImportWindow),
+                        $"Could not open the UI Toolkit package import window; using Unity's window instead: {exception.Message}");
+                    return true;
                 }
+            }
+        }
+
+        [UsedImplicitly]
+        private sealed class CloseImportWindow : PatchMethod<CloseImportWindow>
+        {
+            public override MethodInfo? TargetMethod { get; } = Resolve();
+
+            private static MethodInfo? Resolve()
+            {
+                if (!PackageImportBridge.IsSupported) return null;
+                return PackageImportBridge.WizardType?.GetMethod("CloseImportWindow", InstanceAny);
             }
 
             [UsedImplicitly]
-            private sealed class CloseImportWindow : PatchMethod<CloseImportWindow>
+            private static bool Prefix(object? __instance)
             {
-                public override MethodInfo? TargetMethod { get; } = Resolve();
-
-                private static MethodInfo? Resolve()
-                {
-                    if (!PackageImportBridge.IsSupported) return null;
-                    return PackageImportBridge.WizardType?.GetMethod("CloseImportWindow", InstanceAny);
-                }
-
-                [UsedImplicitly]
-                private static bool Prefix(object? __instance)
-                {
-                    return !PackageImportWindow.TryCloseForWizard(__instance);
-                }
+                return !PackageImportWindow.TryCloseForWizard(__instance);
             }
         }
     }
