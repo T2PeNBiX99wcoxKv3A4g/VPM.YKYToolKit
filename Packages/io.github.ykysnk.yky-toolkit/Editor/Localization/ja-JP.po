@@ -2916,3 +2916,6 @@ msgstr "ドラッグで光の当たり具合をプレビュー • ダブルク�
 msgid "label.package_preview.mesh_no_mesh"
 msgstr "この MESH ファイルに読み取り可能なメッシュデータが見つかりませんでした。"
 
+msgid "label.package_preview.material_texture_unavailable"
+msgstr "インポート前にマテリアルのテクスチャを読み取れませんでした。テクスチャなしのプレビューを表示しています。"
+

@@ -14,6 +14,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         internal Dictionary<string, byte[]> Previews { get; } = new(StringComparer.OrdinalIgnoreCase);
         internal Dictionary<string, byte[]> SmallAssets { get; } = new(StringComparer.OrdinalIgnoreCase);
+        internal Dictionary<string, string> GuidToPaths { get; } = new(StringComparer.OrdinalIgnoreCase);
         internal string Error { get; set; } = string.Empty;
         internal bool Cancelled { get; set; }
 
@@ -22,6 +23,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         internal byte[]? FindAsset(string path) =>
             SmallAssets.TryGetValue(PackageArchiveReader.NormalizePath(path), out var bytes) ? bytes : null;
+
+        internal string? FindPathByGuid(string? guid)
+        {
+            if (string.IsNullOrEmpty(guid)) return null;
+            return GuidToPaths.TryGetValue(guid!, out var path) ? path : null;
+        }
     }
 
     /// <summary>
@@ -30,9 +37,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// </summary>
     internal static class PackagePreviewIndexLoader
     {
-        private const int MaxArchiveAssetBytes = 4 * 1024 * 1024;
+        private const int MaxArchiveAssetBytes = 8 * 1024 * 1024;
         private const int MaxArchivePreviewBytes = 1024 * 1024;
-        private const long MaxTotalAssetBytes = 48L * 1024 * 1024;
+        private const long MaxTotalAssetBytes = 64L * 1024 * 1024;
         private const long MaxTotalPreviewBytes = 16L * 1024 * 1024;
 
         internal static PackagePreviewIndex Load(string packagePath, CancellationToken cancellationToken)
@@ -48,6 +55,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         if (cancellationToken.IsCancellationRequested) throw new OperationCanceledException();
                         var path = PackageArchiveReader.NormalizePath(entry.Path);
                         if (path.Length == 0) return true;
+                        if (!string.IsNullOrEmpty(entry.Guid)) index.GuidToPaths[entry.Guid] = path;
 
                         if (entry.Preview != null && entry.Preview.Length <= MaxArchivePreviewBytes &&
                             totalPreviews + entry.Preview.Length <= MaxTotalPreviewBytes)

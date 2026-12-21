@@ -969,5 +969,6 @@
   "label.package_preview.archive_no_entries": "アーカイブにパッケージの項目が見つかりませんでした。",
   "label.package_preview.prefab_class_fallback": "クラス {0}",
   "label.package_import_window.material_preview_hint": "ドラッグで光の当たり具合をプレビュー • ダブルクリックでリセット",
-  "label.package_preview.mesh_no_mesh": "この MESH ファイルに読み取り可能なメッシュデータが見つかりませんでした。"
+  "label.package_preview.mesh_no_mesh": "この MESH ファイルに読み取り可能なメッシュデータが見つかりませんでした。",
+  "label.package_preview.material_texture_unavailable": "インポート前にマテリアルのテクスチャを読み取れませんでした。テクスチャなしのプレビューを表示しています。"
 }

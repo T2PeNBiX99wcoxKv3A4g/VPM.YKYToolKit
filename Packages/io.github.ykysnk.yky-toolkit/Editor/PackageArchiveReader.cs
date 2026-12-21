@@ -10,6 +10,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 {
     internal sealed class PackageArchiveEntry
     {
+        internal string Guid = string.Empty;
         internal string Path = string.Empty;
         internal byte[]? Asset;
         internal bool AssetTooLarge;
@@ -67,6 +68,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                     var entry = new PackageArchiveEntry
                     {
+                        Guid = currentGuid,
                         Path = currentPath,
                         Asset = currentAsset,
                         AssetTooLarge = currentAssetTooLarge,

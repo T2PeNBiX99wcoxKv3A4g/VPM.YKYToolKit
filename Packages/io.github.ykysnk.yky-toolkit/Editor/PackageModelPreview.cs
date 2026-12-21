@@ -114,7 +114,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         {
                             first = mapped;
                         }
-                        else if (previous >= 0)
+                        else if (previous < 0)
+                        {
+                            previous = mapped;
+                        }
+                        else
                         {
                             if (TriangleCount >= MaxTriangles)
                             {
@@ -124,8 +128,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             _triangles.Add(first);
                             _triangles.Add(previous);
                             _triangles.Add(mapped);
+                            previous = mapped;
                         }
-                        previous = mapped;
                     }
                 }
                 else
@@ -362,8 +366,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var meshText = PackagePreviewText.DecodeSafe(data, 4_000_000, out _, out var meshBinary);
                     if (!meshBinary && meshText.IndexOf("Vertices:", StringComparison.Ordinal) >= 0)
                         return TryParseAsciiFbx(data, out mesh, out error);
-                    if (!meshBinary && meshText.IndexOf("\nf ", StringComparison.Ordinal) >= 0 &&
-                        meshText.IndexOf("\nv ", StringComparison.Ordinal) >= 0)
+                    if (!meshBinary &&
+                        (meshText.StartsWith("f ", StringComparison.Ordinal) ||
+                         meshText.IndexOf("\nf ", StringComparison.Ordinal) >= 0) &&
+                        (meshText.StartsWith("v ", StringComparison.Ordinal) ||
+                         meshText.IndexOf("\nv ", StringComparison.Ordinal) >= 0))
                         return TryParseObj(data, out mesh, out error);
                     error = "label.package_preview.mesh_no_mesh".S();
                     return false;
@@ -457,39 +464,102 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return false;
             }
 
-            var verticesMatch = Regex.Match(text,
-                @"Vertices:\s*\*\d+\s*\{\s*a:\s*([^}]+)\}",
-                RegexOptions.CultureInvariant | RegexOptions.Singleline);
-            var indicesMatch = Regex.Match(text,
-                @"PolygonVertexIndex:\s*\*\d+\s*\{\s*a:\s*([^}]+)\}",
-                RegexOptions.CultureInvariant | RegexOptions.Singleline);
-            if (!verticesMatch.Success || !indicesMatch.Success)
+            var builder = new PackageModelBuilder { Format = "FBX" };
+            var foundGeometry = false;
+            var searchFrom = 0;
+            while (searchFrom < text.Length && !builder.IsFull)
+            {
+                var geometryIndex = text.IndexOf("Geometry:", searchFrom, StringComparison.Ordinal);
+                if (geometryIndex < 0) break;
+                var openBrace = text.IndexOf('{', geometryIndex);
+                if (openBrace < 0) break;
+                var closeBrace = FindMatchingBrace(text, openBrace);
+                if (closeBrace < 0) break;
+                var block = text.Substring(openBrace + 1, closeBrace - openBrace - 1);
+                searchFrom = closeBrace + 1;
+                if (block.IndexOf("Vertices:", StringComparison.Ordinal) < 0) continue;
+
+                var verticesMatch = Regex.Match(block,
+                    @"Vertices:\s*\*\d+\s*\{\s*a:\s*([^}]*)\}",
+                    RegexOptions.CultureInvariant | RegexOptions.Singleline);
+                var indicesMatch = Regex.Match(block,
+                    @"PolygonVertexIndex:\s*\*\d+\s*\{\s*a:\s*([^}]*)\}",
+                    RegexOptions.CultureInvariant | RegexOptions.Singleline);
+                if (!verticesMatch.Success || !indicesMatch.Success) continue;
+                if (!AppendAsciiGeometry(builder, verticesMatch.Groups[1].Value, indicesMatch.Groups[1].Value)) continue;
+                foundGeometry = true;
+            }
+
+            if (!foundGeometry)
+            {
+                var verticesMatch = Regex.Match(text,
+                    @"Vertices:\s*\*\d+\s*\{\s*a:\s*([^}]+)\}",
+                    RegexOptions.CultureInvariant | RegexOptions.Singleline);
+                var indicesMatch = Regex.Match(text,
+                    @"PolygonVertexIndex:\s*\*\d+\s*\{\s*a:\s*([^}]+)\}",
+                    RegexOptions.CultureInvariant | RegexOptions.Singleline);
+                if (verticesMatch.Success && indicesMatch.Success &&
+                    AppendAsciiGeometry(builder, verticesMatch.Groups[1].Value, indicesMatch.Groups[1].Value))
+                    foundGeometry = true;
+            }
+
+            if (!foundGeometry)
             {
                 error = "label.package_preview.fbx_no_mesh".S();
                 return false;
             }
 
-            var vertexValues = ParseFloatList(verticesMatch.Groups[1].Value,
-                PackageModelBuilder.MaxVertices * 3, out var verticesCapped);
-            var indexValues = ParseIntList(indicesMatch.Groups[1].Value,
-                Math.Min(MaxPolygonIndices, PackageModelBuilder.MaxTriangles * 6 + 64), out var indicesCapped);
-            var vertexCount = Math.Min(vertexValues.Count / 3, PackageModelBuilder.MaxVertices);
-            if (vertexCount < 3 || indexValues.Count < 3)
-            {
-                error = "label.package_preview.fbx_no_mesh".S();
-                return false;
-            }
-
-            var vertices = new Vector3[vertexCount];
-            for (var i = 0; i < vertexCount; i++)
-                vertices[i] = new Vector3(vertexValues[i * 3], vertexValues[i * 3 + 1], vertexValues[i * 3 + 2]);
-
-            var builder = new PackageModelBuilder { Format = "FBX", Truncated = verticesCapped || indicesCapped };
-            builder.AppendGeometry(vertices, vertexCount, indexValues.ToArray(), indexValues.Count);
             mesh = builder.Build();
             if (mesh != null) return true;
             error = "label.package_preview.fbx_no_faces".S();
             return false;
+        }
+
+        private static bool AppendAsciiGeometry(PackageModelBuilder builder, string verticesText, string indicesText)
+        {
+            var remainingVertices = PackageModelBuilder.MaxVertices - builder.VertexCount;
+            var remainingTriangles = PackageModelBuilder.MaxTriangles - builder.TriangleCount;
+            if (remainingVertices < 3 || remainingTriangles <= 0)
+            {
+                builder.Truncated = true;
+                return false;
+            }
+
+            var vertexValues = ParseFloatList(verticesText, remainingVertices * 3, out var verticesCapped);
+            var indexValues = ParseIntList(indicesText,
+                Math.Min(MaxPolygonIndices, Math.Max(64, remainingTriangles * 6)), out var indicesCapped);
+            var vertexCount = Math.Min(vertexValues.Count / 3, remainingVertices);
+            if (vertexCount < 3 || indexValues.Count < 3) return false;
+
+            var vertices = new Vector3[vertexCount];
+            for (var i = 0; i < vertexCount; i++)
+                vertices[i] = new Vector3(vertexValues[i * 3], vertexValues[i * 3 + 1], vertexValues[i * 3 + 2]);
+            if (verticesCapped || indicesCapped) builder.Truncated = true;
+            builder.AppendGeometry(vertices, vertexCount, indexValues.ToArray(), indexValues.Count);
+            return true;
+        }
+
+        private static int FindMatchingBrace(string text, int openBrace)
+        {
+            var depth = 0;
+            var inString = false;
+            for (var i = openBrace; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (c == '"')
+                {
+                    inString = !inString;
+                    continue;
+                }
+                if (inString) continue;
+                if (c == '{') depth++;
+                else if (c == '}')
+                {
+                    depth--;
+                    if (depth == 0) return i;
+                }
+            }
+            return -1;
         }
 
         private static List<float> ParseFloatList(string text, int maxValues, out bool capped)
@@ -787,9 +857,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (encoding == 1)
             {
-                if (compressedLength < 2 || compressedLength > MaxFbxCompressedBytes) return false;
+                if (compressedLength == 0 || compressedLength > MaxFbxCompressedBytes) return false;
                 if (compressedLength > (uint)(node.EndOffset - offset)) return false;
-                using var source = new MemoryStream(data, offset + 2, (int)compressedLength - 2, false);
+                var headerBytes = 0;
+                if (compressedLength >= 2)
+                {
+                    var cmf = data[offset];
+                    var flg = data[offset + 1];
+                    if ((cmf & 0x0F) == 8 && ((cmf << 8) | flg) % 31 == 0) headerBytes = 2;
+                }
+                var payloadLength = (int)compressedLength - headerBytes;
+                if (payloadLength <= 0) return false;
+                using var source = new MemoryStream(data, offset + headerBytes, payloadLength, false);
                 using var deflate = new DeflateStream(source, CompressionMode.Decompress);
                 var buffer = new byte[neededBytes];
                 var total = 0;

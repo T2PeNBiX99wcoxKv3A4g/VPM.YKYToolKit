@@ -969,5 +969,6 @@
   "label.package_preview.archive_no_entries": "归档中未找到包条目。",
   "label.package_preview.prefab_class_fallback": "类 {0}",
   "label.package_import_window.material_preview_hint": "拖动预览光照效果 • 双击重置",
-  "label.package_preview.mesh_no_mesh": "此 MESH 文件中未找到可读取的网格数据。"
+  "label.package_preview.mesh_no_mesh": "此 MESH 文件中未找到可读取的网格数据。",
+  "label.package_preview.material_texture_unavailable": "导入前无法读取材质贴图；当前显示无贴图预览。"
 }

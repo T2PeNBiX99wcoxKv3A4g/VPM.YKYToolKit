@@ -17,7 +17,88 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal Color EmissionColor = new Color(0f, 0f, 0f, 1f);
         internal float Metallic;
         internal float Smoothness = 0.5f;
+        internal string BaseTextureGuid = string.Empty;
+        internal string EmissionTextureGuid = string.Empty;
         internal readonly List<string> ColorLines = new();
+    }
+
+    /// <summary>
+    ///     Decoded texture pixels sampled by the lit material sphere. The source Texture2D is destroyed immediately.
+    /// </summary>
+    internal sealed class PackageMaterialTexture
+    {
+        private const int MaxSampledSize = 1024;
+
+        internal Color32[] Pixels = Array.Empty<Color32>();
+        internal int Width;
+        internal int Height;
+
+        internal static PackageMaterialTexture? Create(byte[]? data)
+        {
+            if (data == null || data.Length == 0) return null;
+            if (!PackageImageLoader.TryDecode(data, out var texture, out var width, out var height, out _) ||
+                texture == null) return null;
+            try
+            {
+                if (width <= 0 || height <= 0) return null;
+                var source = texture.GetPixels32();
+                if (source == null || source.Length < width * height) return null;
+                if (Math.Max(width, height) <= MaxSampledSize)
+                    return new PackageMaterialTexture { Pixels = source, Width = width, Height = height };
+
+                // Keep large textures bounded; the preview is only rendered at 256 px anyway.
+                var targetWidth = Math.Max(1, Mathf.Min(MaxSampledSize, width));
+                var targetHeight = Math.Max(1, Mathf.Min(MaxSampledSize, height));
+                var reduced = new Color32[targetWidth * targetHeight];
+                for (var y = 0; y < targetHeight; y++)
+                {
+                    var sy = Mathf.Clamp(Mathf.FloorToInt((y + 0.5f) * height / targetHeight), 0, height - 1);
+                    for (var x = 0; x < targetWidth; x++)
+                    {
+                        var sx = Mathf.Clamp(Mathf.FloorToInt((x + 0.5f) * width / targetWidth), 0, width - 1);
+                        reduced[y * targetWidth + x] = source[sy * width + sx];
+                    }
+                }
+                return new PackageMaterialTexture { Pixels = reduced, Width = targetWidth, Height = targetHeight };
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
+        }
+
+        internal Color32 Sample(float u, float v)
+        {
+            if (Pixels.Length == 0 || Width <= 0 || Height <= 0) return new Color32(255, 255, 255, 255);
+            var fx = Mathf.Repeat(u, 1f) * Width - 0.5f;
+            var fy = Mathf.Clamp01(v) * (Height - 1);
+            var x0 = Mathf.FloorToInt(fx);
+            var y0 = Mathf.FloorToInt(fy);
+            var tx = fx - x0;
+            var ty = fy - y0;
+            var x1 = Wrap(x0 + 1, Width);
+            x0 = Wrap(x0, Width);
+            var y1 = Mathf.Clamp(y0 + 1, 0, Height - 1);
+            y0 = Mathf.Clamp(y0, 0, Height - 1);
+            var c00 = Pixels[y0 * Width + x0];
+            var c10 = Pixels[y0 * Width + x1];
+            var c01 = Pixels[y1 * Width + x0];
+            var c11 = Pixels[y1 * Width + x1];
+            return new Color32(
+                LerpByte(c00.r, c10.r, c01.r, c11.r, tx, ty),
+                LerpByte(c00.g, c10.g, c01.g, c11.g, tx, ty),
+                LerpByte(c00.b, c10.b, c01.b, c11.b, tx, ty),
+                LerpByte(c00.a, c10.a, c01.a, c11.a, tx, ty));
+        }
+
+        private static byte LerpByte(byte a, byte b, byte c, byte d, float tx, float ty) =>
+            (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, tx), ty)), 0, 255);
+
+        private static int Wrap(int value, int size) => value >= 0 ? value % size : size - 1 - (-value - 1) % size;
     }
 
     /// <summary>
@@ -76,6 +157,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (smoothnessMatch.Success && TryFloat(smoothnessMatch.Groups[1].Value, out var smoothness))
                 parsed.Smoothness = Mathf.Clamp01(smoothness);
 
+            ParseTextureReferences(text, parsed);
+
             var builder = new StringBuilder();
             builder.Append("label.package_preview.material_title".S());
             if (!string.IsNullOrEmpty(parsed.Name)) builder.Append(" • ").Append(parsed.Name);
@@ -87,6 +170,62 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             summary = builder.ToString();
             info = parsed;
             return true;
+        }
+
+        private static void ParseTextureReferences(string text, PackageMaterialInfo info)
+        {
+            var textures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            string? currentProperty = null;
+            foreach (var rawLine in text.Split('\n'))
+            {
+                var line = rawLine.TrimEnd('\r').Trim();
+                if (line.Length == 0) continue;
+                if (line.StartsWith("- ", StringComparison.Ordinal)) line = line.Substring(2).TrimStart();
+                var colon = line.IndexOf(':');
+                if (colon <= 0) continue;
+                var key = line.Substring(0, colon).Trim();
+                var value = line.Substring(colon + 1).Trim();
+                if (key.Length == 0 || !(char.IsLetter(key[0]) || key[0] == '_')) continue;
+                if (key.StartsWith("m_", StringComparison.Ordinal))
+                {
+                    if (key == "m_Texture" && !string.IsNullOrEmpty(currentProperty))
+                    {
+                        var guid = ExtractGuid(value);
+                        if (!string.IsNullOrEmpty(guid)) textures[currentProperty!] = guid!;
+                    }
+                    continue;
+                }
+
+                currentProperty = key;
+                if (value.Length > 0 && value.IndexOf("guid:", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    var guid = ExtractGuid(value);
+                    if (!string.IsNullOrEmpty(guid)) textures[key] = guid!;
+                }
+            }
+
+            info.BaseTextureGuid = PickTextureGuid(textures, new[]
+            {
+                "_BaseMap", "_MainTex", "_BaseColorMap", "_BaseColorTexture", "_Albedo", "_AlbedoMap",
+                "_MainTexture", "_Texture", "_Tex", "_Diffuse"
+            });
+            info.EmissionTextureGuid = PickTextureGuid(textures, new[]
+            {
+                "_EmissionMap", "_EmissionTexture", "_EmissionTex"
+            });
+        }
+
+        private static string PickTextureGuid(Dictionary<string, string> textures, string[] keys)
+        {
+            foreach (var key in keys)
+                if (textures.TryGetValue(key, out var guid) && !string.IsNullOrEmpty(guid)) return guid;
+            return string.Empty;
+        }
+
+        private static string? ExtractGuid(string text)
+        {
+            var match = Regex.Match(text, @"\bguid:\s*([0-9a-fA-F]{32})", RegexOptions.CultureInvariant);
+            return match.Success ? match.Groups[1].Value : null;
         }
 
         private static Color PickBaseColor(IReadOnlyList<KeyValuePair<string, Color>> colors)
@@ -150,13 +289,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static readonly Vector3 BaseSoftboxB = new Vector3(0.55f, -0.25f, 0.80f).normalized;
 
         private readonly PackageMaterialInfo _info;
+        private readonly PackageMaterialTexture? _baseTexture;
+        private readonly PackageMaterialTexture? _emissionTexture;
         private readonly Texture2D _texture;
         private readonly Color32[] _pixels;
         private readonly int _size;
 
-        internal PackageMaterialView(PackageMaterialInfo info, int size = TextureSize)
+        internal PackageMaterialView(PackageMaterialInfo info, PackageMaterialTexture? baseTexture = null,
+            PackageMaterialTexture? emissionTexture = null, int size = TextureSize)
         {
             _info = info;
+            _baseTexture = baseTexture;
+            _emissionTexture = emissionTexture;
             _size = size;
             _pixels = new Color32[size * size];
             for (var i = 0; i < _pixels.Length; i++) _pixels[i] = BackgroundEven;
@@ -188,14 +332,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var view = Vector3.forward;
 
             var baseColor = _info.BaseColor;
-            var emission = _info.EmissionColor;
+            var emissionColor = _info.EmissionColor;
             var metallic = Mathf.Clamp01(_info.Metallic);
             var smoothness = Mathf.Clamp01(_info.Smoothness);
             var shininess = Mathf.Pow(2f, 1f + 10f * smoothness);
             var specularNorm = (shininess + 8f) / (8f * Mathf.PI);
-            var f0r = Mathf.Lerp(0.04f, baseColor.r, metallic);
-            var f0g = Mathf.Lerp(0.04f, baseColor.g, metallic);
-            var f0b = Mathf.Lerp(0.04f, baseColor.b, metallic);
             var envStrength = Mathf.Lerp(0.55f, 1.15f, smoothness);
             var center = _size * 0.5f;
             var radius = _size * 0.36f;
@@ -219,14 +360,43 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var nz = Mathf.Sqrt(Mathf.Max(0f, 1f - distanceSq));
                 var normal = new Vector3(dx, dy, nz);
 
+                var baseR = baseColor.r;
+                var baseG = baseColor.g;
+                var baseB = baseColor.b;
+                var emissionR = emissionColor.r;
+                var emissionG = emissionColor.g;
+                var emissionB = emissionColor.b;
+                if (_baseTexture != null || _emissionTexture != null)
+                {
+                    var u = 0.5f + Mathf.Atan2(normal.x, normal.z) / (2f * Mathf.PI);
+                    var v = 0.5f + Mathf.Asin(Mathf.Clamp(normal.y, -1f, 1f)) / Mathf.PI;
+                    if (_baseTexture != null)
+                    {
+                        var sample = _baseTexture.Sample(u, v);
+                        baseR *= sample.r / 255f;
+                        baseG *= sample.g / 255f;
+                        baseB *= sample.b / 255f;
+                    }
+                    if (_emissionTexture != null)
+                    {
+                        var sample = _emissionTexture.Sample(u, v);
+                        emissionR *= sample.r / 255f;
+                        emissionG *= sample.g / 255f;
+                        emissionB *= sample.b / 255f;
+                    }
+                }
+
+                var f0r = Mathf.Lerp(0.04f, baseR, metallic);
+                var f0g = Mathf.Lerp(0.04f, baseG, metallic);
+                var f0b = Mathf.Lerp(0.04f, baseB, metallic);
                 var ndlKey = Mathf.Max(0f, Vector3.Dot(normal, keyLight));
                 var ndlFill = Mathf.Max(0f, Vector3.Dot(normal, fillLight));
                 var diffuseFactor = 0.16f + ndlKey * 0.88f + ndlFill * 0.24f;
                 var diffuseScale = (1f - metallic) * diffuseFactor;
 
-                var red = baseColor.r * diffuseScale + emission.r;
-                var green = baseColor.g * diffuseScale + emission.g;
-                var blue = baseColor.b * diffuseScale + emission.b;
+                var red = baseR * diffuseScale + emissionR;
+                var green = baseG * diffuseScale + emissionG;
+                var blue = baseB * diffuseScale + emissionB;
 
                 var ndh = Mathf.Max(0f, Vector3.Dot(normal, halfKey));
                 var specStrength = specularNorm * Mathf.Pow(ndh, shininess) * ndlKey;
@@ -248,9 +418,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 blue += environment * fb * envStrength;
 
                 var rim = Mathf.Pow(1f - Mathf.Clamp01(nz), 3f) * 0.07f;
-                red += rim * (0.5f + baseColor.r * 0.5f);
-                green += rim * (0.5f + baseColor.g * 0.5f);
-                blue += rim * (0.5f + baseColor.b * 0.5f);
+                red += rim * (0.5f + baseR * 0.5f);
+                green += rim * (0.5f + baseG * 0.5f);
+                blue += rim * (0.5f + baseB * 0.5f);
 
                 var alpha = Mathf.Clamp01((1f - distance) * radius);
                 var pixel = new Color(

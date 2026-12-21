@@ -2916,3 +2916,6 @@ msgstr "Drag to preview lighting • double-click to reset."
 msgid "label.package_preview.mesh_no_mesh"
 msgstr "No readable mesh data was found in this MESH file."
 
+msgid "label.package_preview.material_texture_unavailable"
+msgstr "Material texture could not be read before import; showing an untextured preview."
+

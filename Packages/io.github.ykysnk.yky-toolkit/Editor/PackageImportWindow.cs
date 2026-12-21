@@ -1437,7 +1437,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     PackageMaterialParser.TryParse(asset, out var material, out var materialSummary) &&
                     material != null)
                 {
-                    ShowMaterialPreview(material, materialSummary);
+                    var materialBaseTexture = ResolveMaterialTexture(material.BaseTextureGuid);
+                    var materialEmissionTexture = ResolveMaterialTexture(material.EmissionTextureGuid);
+                    if (!string.IsNullOrEmpty(material.BaseTextureGuid) && materialBaseTexture == null)
+                    {
+                        if (preview != null &&
+                            PackageImageLoader.TryDecode(preview, out var fallbackPreviewTexture, out _, out _,
+                                out _) && fallbackPreviewTexture != null)
+                        {
+                            ShowTexturePreview(fallbackPreviewTexture,
+                                "label.package_import_window.material_preview_image".S());
+                            return;
+                        }
+                        materialSummary += "\n" + "label.package_preview.material_texture_unavailable".S();
+                    }
+                    ShowMaterialPreview(material, materialSummary, materialBaseTexture, materialEmissionTexture);
                     return;
                 }
                 if (preview != null &&
@@ -1611,14 +1625,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             AddPreviewInfo(mesh.BuildSummary() + "\n" + "label.package_import_window.rotate_hint".S());
         }
 
-        private void ShowMaterialPreview(PackageMaterialInfo material, string summary)
+        private PackageMaterialTexture? ResolveMaterialTexture(string? guid)
+        {
+            if (string.IsNullOrEmpty(guid) || _previewIndex == null) return null;
+            var path = _previewIndex.FindPathByGuid(guid);
+            if (string.IsNullOrEmpty(path)) return null;
+            return PackageMaterialTexture.Create(_previewIndex.FindAsset(path!));
+        }
+
+        private void ShowMaterialPreview(PackageMaterialInfo material, string summary,
+            PackageMaterialTexture? baseTexture, PackageMaterialTexture? emissionTexture)
         {
             if (_previewHost == null) return;
             _previewHost.Clear();
             _materialYaw = PackageMaterialView.DefaultYaw;
             _materialPitch = PackageMaterialView.DefaultPitch;
 
-            var view = new PackageMaterialView(material);
+            var view = new PackageMaterialView(material, baseTexture, emissionTexture);
             view.Render(_materialYaw, _materialPitch);
             _materialView = view;
             _previewTexture = view.Texture;

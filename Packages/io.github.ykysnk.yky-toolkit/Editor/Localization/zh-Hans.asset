@@ -4876,5 +4876,10 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_preview.material_texture_unavailable
+    translate: "\u5BFC\u5165\u524D\u65E0\u6CD5\u8BFB\u53D6\u6750\u8D28\u8D34\u56FE\uFF1B\u5F53\u524D\u663E\u793A\u65E0\u8D34\u56FE\u9884\u89C8\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

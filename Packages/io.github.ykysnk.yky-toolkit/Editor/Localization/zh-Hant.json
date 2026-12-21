@@ -969,5 +969,6 @@
   "label.package_preview.archive_no_entries": "封存檔中找不到套件項目。",
   "label.package_preview.prefab_class_fallback": "類別 {0}",
   "label.package_import_window.material_preview_hint": "拖曳預覽光照效果 • 按兩下重設",
-  "label.package_preview.mesh_no_mesh": "此 MESH 檔案中找不到可讀取的網格資料。"
+  "label.package_preview.mesh_no_mesh": "此 MESH 檔案中找不到可讀取的網格資料。",
+  "label.package_preview.material_texture_unavailable": "匯入前無法讀取材質貼圖；目前顯示無貼圖預覽。"
 }

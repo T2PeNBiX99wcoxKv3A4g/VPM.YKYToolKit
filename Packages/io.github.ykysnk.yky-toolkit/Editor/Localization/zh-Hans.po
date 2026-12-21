@@ -2916,3 +2916,6 @@ msgstr "拖动预览光照效果 • 双击重置"
 msgid "label.package_preview.mesh_no_mesh"
 msgstr "此 MESH 文件中未找到可读取的网格数据。"
 
+msgid "label.package_preview.material_texture_unavailable"
+msgstr "导入前无法读取材质贴图；当前显示无贴图预览。"
+
