@@ -67,12 +67,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         if (entry.Asset == null || entry.Asset.Length > MaxArchiveAssetBytes) return true;
                         var extension = PackagePreviewFileTypes.GetExtension(path);
                         var keep = entry.Asset.Length <= 1024 * 1024 ||
-                                   PackagePreviewFileTypes.IsImageExtension(extension) &&
-                                   entry.Asset.Length <= MaxArchiveAssetBytes ||
+                                   PackagePreviewFileTypes.IsImageExtension(extension) && entry.Asset.Length <= MaxArchiveAssetBytes ||
                                    (PackagePreviewFileTypes.IsModelExtension(extension) ||
                                     PackagePreviewFileTypes.IsMaterialExtension(extension) ||
                                     PackagePreviewFileTypes.IsPrefabExtension(extension)) &&
-                                   entry.Asset.Length <= 2 * 1024 * 1024;
+                                   entry.Asset.Length <= MaxArchiveAssetBytes;
                         if (!keep || totalAssets + entry.Asset.Length > MaxTotalAssetBytes) return true;
                         index.SmallAssets[path] = entry.Asset;
                         totalAssets += entry.Asset.Length;

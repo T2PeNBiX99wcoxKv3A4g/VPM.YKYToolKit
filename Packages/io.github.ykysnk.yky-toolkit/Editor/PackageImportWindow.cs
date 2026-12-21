@@ -286,13 +286,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var readError = string.IsNullOrEmpty(result.Error) ? string.Empty : result.Error.S();
             if (!result.Found || result.Entry == null)
             {
+                var cachedPreview = _previewIndex?.FindPreview(selected.DestinationPath);
+                if (cachedPreview != null)
+                {
+                    ShowPreview(selected, null, cachedPreview, false, readError);
+                    return;
+                }
                 ShowMessagePreview(string.IsNullOrEmpty(readError)
                     ? "label.package_import_window.preview_not_found".S()
                     : readError, GetFallbackIcon(selected.DestinationPath));
                 return;
             }
 
-            ShowPreview(selected, result.Entry.Asset, result.Entry.Preview, result.Entry.AssetTooLarge,
+            var entryPreview = result.Entry.Preview ??
+                               _previewIndex?.FindPreview(selected.DestinationPath);
+            ShowPreview(selected, result.Entry.Asset, entryPreview, result.Entry.AssetTooLarge,
                 readError);
         }
 
@@ -1284,7 +1292,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var asset = _previewIndex?.FindAsset(path);
             var preview = _previewIndex?.FindPreview(path);
-            if (asset != null || preview != null)
+            var needsAsset = PackagePreviewFileTypes.IsModelExtension(extension) ||
+                             PackagePreviewFileTypes.IsMaterialExtension(extension);
+            if (asset != null || (preview != null && !needsAsset))
             {
                 ShowPreview(node, asset, preview, false, null);
                 return;
@@ -1293,6 +1303,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var packagePath = PackageImportBridge.GetWizardString(_wizard, "m_PackagePath");
             if (string.IsNullOrEmpty(packagePath))
             {
+                if (preview != null)
+                {
+                    ShowPreview(node, asset, preview, false, null);
+                    return;
+                }
                 ShowMessagePreview("label.package_import_window.archive_path_unavailable".S(), GetFallbackIcon(path));
                 return;
             }
