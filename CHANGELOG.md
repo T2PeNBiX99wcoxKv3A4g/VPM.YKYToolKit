@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.6.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.6.1..1.6.2) - 2026-12-21
+
+### ⛰️  Features
+
+- *(avatar-uploader)* Hide Avatar Upload Settings gizmo icon automatically - ([6859ab0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6859ab077e68a598c88b72ceddbf40f44a563a58))
+
+### 🚜 Refactor
+
+- *(avatar-uploader)* Check gizmo icon state with utils Reflect - ([74eaa8e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/74eaa8ed38b6ae8922c8f416e1a9fb9db3f61f8f))
+- Use VPM.Utils wrappers for gizmo icon and inspector refresh - ([85a367e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/85a367e2310cf8b8114333b44e898dbb5c274d4e))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.6.2 - ([f10a047](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f10a047dd8473204ee8b54f04a54c0dd040843c4))
+- Update project manifests - ([6ba6427](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6ba64271551c94a0800ffb7e7f207ab1bca98564))
+- Require utils 1.12.0 - ([b5e611e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b5e611edf0353a39bebea215c76e5f2670013b1e))
+
+### Action
+
+- Update `CHANGELOG.md` - ([6552328](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/655232844995e9fac9dfa5b034f33150332aee7f))
+
+
 ## [1.6.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.6.0..1.6.1) - 2026-12-21
 
 ### ⛰️  Features
