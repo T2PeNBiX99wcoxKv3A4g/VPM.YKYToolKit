@@ -8,30 +8,30 @@
             <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerTextureType, io.github.ykysnk.yky-toolkit.Editor"
                           name="textureType" label="label.texture_container.texture_type"/>
             <ui:DropdownField name="textureShape" label="label.texture_container.texture_shape"/>
-            <ui:Toggle label="label.texture_container.srgb" name="sRGBColor"/>
+            <ui:Toggle text="label.texture_container.srgb" name="sRGBColor"/>
             <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerAlphaSource, io.github.ykysnk.yky-toolkit.Editor"
                           name="alphaSource" label="label.texture_container.alpha_source"/>
-            <ui:Toggle label="label.texture_container.alpha_is_transparency" name="alphaIsTransparency"/>
+            <ui:Toggle text="label.texture_container.alpha_is_transparency" name="alphaIsTransparency"/>
 
             <ui:Foldout name="advancedFoldout" text="label.texture_container.advanced" value="true"
                         class="texture-options__advanced">
                 <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerNpotScale, io.github.ykysnk.yky-toolkit.Editor"
                               name="npotScale" label="label.texture_container.npot_scale"/>
-                <ui:Toggle label="label.texture_container.readable" name="readable"/>
-                <ui:Toggle label="label.texture_container.virtual_texture_only" name="virtualTextureOnly"/>
-                <ui:Toggle label="label.texture_container.mipmaps" name="mipmaps"/>
-                <ui:Toggle label="label.texture_container.use_mipmap_limits" name="useMipmapLimits"/>
+                <ui:Toggle text="label.texture_container.readable" name="readable"/>
+                <ui:Toggle text="label.texture_container.virtual_texture_only" name="virtualTextureOnly"/>
+                <ui:Toggle text="label.texture_container.mipmaps" name="mipmaps"/>
+                <ui:Toggle text="label.texture_container.use_mipmap_limits" name="useMipmapLimits"/>
                 <ui:DropdownField name="mipmapLimitGroup" label="label.texture_container.mipmap_limit_group"/>
-                <ui:Toggle label="label.texture_container.mip_streaming" name="mipStreaming"/>
+                <ui:Toggle text="label.texture_container.mip_streaming" name="mipStreaming"/>
                 <ui:IntegerField name="streamingMipmapsPriority" label="label.texture_container.priority"/>
                 <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerMipmapFilter, io.github.ykysnk.yky-toolkit.Editor"
                               name="mipmapFilter" label="label.texture_container.mipmap_filtering"/>
-                <ui:Toggle label="label.texture_container.preserve_coverage" name="preserveCoverage"/>
+                <ui:Toggle text="label.texture_container.preserve_coverage" name="preserveCoverage"/>
                 <ui:Slider name="alphaCutoff" label="label.texture_container.alpha_cutoff" low-value="0" high-value="1"
                            show-input-field="true"/>
-                <ui:Toggle label="label.texture_container.replicate_border" name="replicateBorder"/>
-                <ui:Toggle label="label.texture_container.fadeout_to_gray" name="fadeoutToGray"/>
-                <ui:Toggle label="label.texture_container.ignore_png_gamma" name="ignorePngGamma"/>
+                <ui:Toggle text="label.texture_container.replicate_border" name="replicateBorder"/>
+                <ui:Toggle text="label.texture_container.fadeout_to_gray" name="fadeoutToGray"/>
+                <ui:Toggle text="label.texture_container.ignore_png_gamma" name="ignorePngGamma"/>
                 <ui:Label text="label.texture_container.swizzle" class="texture-layer__section"/>
                 <ui:VisualElement class="texture-container__swizzle-row">
                     <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerSwizzle, io.github.ykysnk.yky-toolkit.Editor"
@@ -76,13 +76,13 @@
                 <ui:DropdownField name="defaultFormat" label="label.texture_container.format"/>
                 <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerCompressionMode, io.github.ykysnk.yky-toolkit.Editor"
                               name="defaultCompression" label="label.texture_container.compression"/>
-                <ui:Toggle label="label.texture_container.crunch_compression" name="defaultCrunchCompression"/>
+                <ui:Toggle text="label.texture_container.crunch_compression" name="defaultCrunchCompression"/>
                 <ui:SliderInt name="defaultCompressorQuality" label="label.texture_container.compressor_quality"
                               low-value="0" high-value="100" show-input-field="true"/>
             </ui:VisualElement>
 
             <ui:VisualElement name="platformStandalone" class="texture-container__platform-panel">
-                <ui:Toggle label="label.texture_container.override_standalone" name="standaloneOverride"/>
+                <ui:Toggle text="label.texture_container.override_standalone" name="standaloneOverride"/>
                 <ui:DropdownField name="standaloneMaxSize" label="label.texture_container.max_size"/>
                 <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerResizeAlgorithm, io.github.ykysnk.yky-toolkit.Editor"
                               name="standaloneResizeAlgorithm" label="label.texture_container.resize_algorithm"/>
@@ -92,7 +92,7 @@
             </ui:VisualElement>
 
             <ui:VisualElement name="platformAndroid" class="texture-container__platform-panel">
-                <ui:Toggle label="label.texture_container.override_android" name="androidOverride"/>
+                <ui:Toggle text="label.texture_container.override_android" name="androidOverride"/>
                 <ui:DropdownField name="androidMaxSize" label="label.texture_container.max_size"/>
                 <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerResizeAlgorithm, io.github.ykysnk.yky-toolkit.Editor"
                               name="androidResizeAlgorithm" label="label.texture_container.resize_algorithm"/>
@@ -103,7 +103,7 @@
             </ui:VisualElement>
 
             <ui:VisualElement name="platformIos" class="texture-container__platform-panel">
-                <ui:Toggle label="label.texture_container.override_ios" name="iosOverride"/>
+                <ui:Toggle text="label.texture_container.override_ios" name="iosOverride"/>
                 <ui:DropdownField name="iosMaxSize" label="label.texture_container.max_size"/>
                 <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerResizeAlgorithm, io.github.ykysnk.yky-toolkit.Editor"
                               name="iosResizeAlgorithm" label="label.texture_container.resize_algorithm"/>

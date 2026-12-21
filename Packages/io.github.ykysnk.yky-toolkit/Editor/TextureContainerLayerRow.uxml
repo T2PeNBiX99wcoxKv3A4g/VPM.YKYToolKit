@@ -9,7 +9,7 @@
         </ui:VisualElement>
         <uie:ObjectField name="texture" class="texture-layer__texture-field"/>
         <uie:ColorField name="tint" label="label.texture_container.tint" class="texture-layer__tint"/>
-        <ui:Toggle name="useTextureAlpha" label="label.texture_container.use_texture_alpha"
+        <ui:Toggle name="useTextureAlpha" text="label.texture_container.use_texture_alpha"
                    tooltip="label.texture_container.use_texture_alpha:tooltip"
                    class="texture-layer__alpha localize-tooltip"/>
         <ui:Slider name="opacity" label="label.texture_container.layer_opacity" low-value="0" high-value="1"

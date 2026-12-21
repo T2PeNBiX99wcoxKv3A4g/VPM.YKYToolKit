@@ -34,7 +34,7 @@
             <ui:VisualElement class="yky-row">
                 <ui:IntegerField name="frame" label="label.animator_parameter.frame" class="cell"/>
                 <ui:FloatField name="value" label="label.animator_parameter.value" class="cell"/>
-                <ui:Toggle name="constantTangent" label="label.animator_parameter.constant" class="cell"/>
+                <ui:Toggle name="constantTangent" text="label.animator_parameter.constant" class="cell"/>
             </ui:VisualElement>
             <ui:Label name="frameInfo" class="yky-hint"/>
             <ui:VisualElement class="yky-row yky-row--end">
