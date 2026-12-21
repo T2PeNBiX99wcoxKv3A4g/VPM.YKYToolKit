@@ -1,0 +1,406 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Threading;
+using UnityEngine;
+
+namespace io.github.ykysnk.ykyToolkit.Editor
+{
+    internal sealed class PackagePreviewIndex
+    {
+        internal Dictionary<string, byte[]> Previews { get; } = new(StringComparer.OrdinalIgnoreCase);
+        internal Dictionary<string, byte[]> SmallAssets { get; } = new(StringComparer.OrdinalIgnoreCase);
+        internal string Error { get; set; } = string.Empty;
+        internal bool Cancelled { get; set; }
+
+        internal byte[]? FindPreview(string path) =>
+            Previews.TryGetValue(PackageArchiveReader.NormalizePath(path), out var bytes) ? bytes : null;
+
+        internal byte[]? FindAsset(string path) =>
+            SmallAssets.TryGetValue(PackageArchiveReader.NormalizePath(path), out var bytes) ? bytes : null;
+    }
+
+    /// <summary>
+    ///     Loads small archive payloads and preview.png thumbnails on a background thread for row icons and quick
+    ///     previews. Nothing is extracted to disk and no Unity asset APIs are called here.
+    /// </summary>
+    internal static class PackagePreviewIndexLoader
+    {
+        private const int MaxArchiveAssetBytes = 4 * 1024 * 1024;
+        private const int MaxArchivePreviewBytes = 1024 * 1024;
+        private const long MaxTotalAssetBytes = 48L * 1024 * 1024;
+        private const long MaxTotalPreviewBytes = 16L * 1024 * 1024;
+
+        internal static PackagePreviewIndex Load(string packagePath, CancellationToken cancellationToken)
+        {
+            var index = new PackagePreviewIndex();
+            try
+            {
+                long totalAssets = 0;
+                long totalPreviews = 0;
+                PackageArchiveReader.ForEachEntry(packagePath, MaxArchiveAssetBytes, MaxArchivePreviewBytes,
+                    entry =>
+                    {
+                        if (cancellationToken.IsCancellationRequested) throw new OperationCanceledException();
+                        var path = PackageArchiveReader.NormalizePath(entry.Path);
+                        if (path.Length == 0) return true;
+
+                        if (entry.Preview != null && entry.Preview.Length <= MaxArchivePreviewBytes &&
+                            totalPreviews + entry.Preview.Length <= MaxTotalPreviewBytes)
+                        {
+                            index.Previews[path] = entry.Preview;
+                            totalPreviews += entry.Preview.Length;
+                        }
+
+                        if (entry.Asset == null || entry.Asset.Length > MaxArchiveAssetBytes) return true;
+                        var extension = PackagePreviewFileTypes.GetExtension(path);
+                        var keep = entry.Asset.Length <= 1024 * 1024 ||
+                                   PackagePreviewFileTypes.IsImageExtension(extension) &&
+                                   entry.Asset.Length <= MaxArchiveAssetBytes ||
+                                   (PackagePreviewFileTypes.IsModelExtension(extension) ||
+                                    PackagePreviewFileTypes.IsMaterialExtension(extension) ||
+                                    PackagePreviewFileTypes.IsPrefabExtension(extension)) &&
+                                   entry.Asset.Length <= 2 * 1024 * 1024;
+                        if (!keep || totalAssets + entry.Asset.Length > MaxTotalAssetBytes) return true;
+                        index.SmallAssets[path] = entry.Asset;
+                        totalAssets += entry.Asset.Length;
+                        return true;
+                    }, cancellationToken, out var error);
+                index.Error = error;
+            }
+            catch (OperationCanceledException)
+            {
+                index.Cancelled = true;
+            }
+            catch (Exception exception)
+            {
+                index.Error = exception.Message;
+            }
+
+            return index;
+        }
+    }
+
+    internal static class PackagePreviewFileTypes
+    {
+        private static readonly char[] Separators = { '/', '\\' };
+
+        private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".png", ".jpg", ".jpeg", ".bmp", ".gif"
+        };
+
+        private static readonly HashSet<string> ModelExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".fbx", ".obj", ".dae", ".3ds", ".dxf", ".blend", ".gltf", ".glb", ".vrm", ".max", ".ma", ".mb"
+        };
+
+        private static readonly HashSet<string> MaterialExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".mat"
+        };
+
+        private static readonly HashSet<string> PrefabExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".prefab"
+        };
+
+        private static readonly HashSet<string> TextExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".cs", ".csx", ".txt", ".json", ".xml", ".yaml", ".yml", ".md", ".shader", ".cginc",
+            ".hlsl", ".compute", ".uss", ".uxml", ".asmdef", ".asmref", ".csv", ".log", ".meta",
+            ".asset", ".anim", ".controller", ".overridecontroller", ".mask", ".playable", ".preset",
+            ".lighting", ".unity", ".inputactions", ".shadergraph", ".shadersubgraph", ".vfx", ".svg"
+        };
+
+        /// <summary>
+        ///     Extracts a lower-case extension from an untrusted archive path without Path.GetExtension, which
+        ///     validates characters on Windows and throws on names that are valid inside a tar archive.
+        /// </summary>
+        internal static string GetExtension(string? path)
+        {
+            if (string.IsNullOrEmpty(path)) return string.Empty;
+            var value = path!;
+            var slash = value.LastIndexOfAny(Separators);
+            var dot = value.LastIndexOf('.');
+            if (dot <= slash || dot >= value.Length - 1) return string.Empty;
+            var length = value.Length - dot;
+            if (length > 24) return string.Empty;
+            return value.Substring(dot).ToLowerInvariant();
+        }
+
+        internal static bool IsImageExtension(string extension) =>
+            !string.IsNullOrEmpty(extension) && ImageExtensions.Contains(extension);
+
+        internal static bool IsModelExtension(string extension) =>
+            !string.IsNullOrEmpty(extension) && ModelExtensions.Contains(extension);
+
+        internal static bool IsMaterialExtension(string extension) =>
+            !string.IsNullOrEmpty(extension) && MaterialExtensions.Contains(extension);
+
+        internal static bool IsPrefabExtension(string extension) =>
+            !string.IsNullOrEmpty(extension) && PrefabExtensions.Contains(extension);
+
+        internal static bool IsTextExtension(string extension) =>
+            !string.IsNullOrEmpty(extension) && TextExtensions.Contains(extension);
+    }
+
+    /// <summary>
+    ///     Bounded image decoding for untrusted package images. Dimensions are checked from image headers before Unity
+    ///     decodes pixels, so a small header cannot request an unbounded texture allocation.
+    /// </summary>
+    internal static class PackageImageLoader
+    {
+        private const int MaxDimension = 4096;
+        private const int MaxPixels = 4 * 1024 * 1024;
+        private const int MaxImageBytes = 32 * 1024 * 1024;
+
+        internal static bool TryDecode(byte[]? data, out Texture2D? texture, out int width, out int height,
+            out string error)
+        {
+            texture = null;
+            width = 0;
+            height = 0;
+            error = string.Empty;
+            if (data == null || data.Length == 0)
+            {
+                error = "Image data is empty.";
+                return false;
+            }
+            if (data.Length > MaxImageBytes)
+            {
+                error = "Image is too large to preview.";
+                return false;
+            }
+            if (!TryReadDimensions(data, out width, out height))
+            {
+                error = "Unsupported or invalid image header.";
+                return false;
+            }
+            if (width <= 0 || height <= 0 || width > MaxDimension || height > MaxDimension ||
+                (long)width * height > MaxPixels)
+            {
+                error = $"Image dimensions {width}x{height} exceed the preview limit.";
+                return false;
+            }
+
+            var candidate = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            try
+            {
+                if (!candidate.LoadImage(data, false))
+                {
+                    UnityEngine.Object.DestroyImmediate(candidate);
+                    error = "Unity could not decode the image.";
+                    return false;
+                }
+                if (candidate.width <= 0 || candidate.height <= 0 ||
+                    candidate.width > MaxDimension || candidate.height > MaxDimension ||
+                    (long)candidate.width * candidate.height > MaxPixels)
+                {
+                    UnityEngine.Object.DestroyImmediate(candidate);
+                    error = "Decoded image exceeds the preview limit.";
+                    return false;
+                }
+
+                texture = candidate;
+                width = candidate.width;
+                height = candidate.height;
+                return true;
+            }
+            catch (Exception exception)
+            {
+                try { UnityEngine.Object.DestroyImmediate(candidate); }
+                catch (Exception) { }
+                error = exception.Message;
+                return false;
+            }
+        }
+
+        internal static bool TryCreateThumbnail(byte[]? data, int size, out Texture2D? thumbnail, out string error)
+        {
+            thumbnail = null;
+            if (!TryDecode(data, out var full, out _, out _, out error) || full == null) return false;
+            try
+            {
+                var sourceWidth = full.width;
+                var sourceHeight = full.height;
+                var source = full.GetPixels32();
+                if (source == null || source.Length < sourceWidth * sourceHeight)
+                {
+                    error = "Image pixels are not readable.";
+                    return false;
+                }
+
+                var square = new Color32[size * size];
+                var background = new Color32(0, 0, 0, 0);
+                for (var i = 0; i < square.Length; i++) square[i] = background;
+                var scale = Math.Min((float)size / sourceWidth, (float)size / sourceHeight);
+                var targetWidth = Math.Max(1, Mathf.RoundToInt(sourceWidth * scale));
+                var targetHeight = Math.Max(1, Mathf.RoundToInt(sourceHeight * scale));
+                var offsetX = (size - targetWidth) / 2;
+                var offsetY = (size - targetHeight) / 2;
+                for (var y = 0; y < targetHeight; y++)
+                {
+                    var sy = Mathf.Clamp(Mathf.FloorToInt((y + 0.5f) * sourceHeight / targetHeight), 0, sourceHeight - 1);
+                    for (var x = 0; x < targetWidth; x++)
+                    {
+                        var sx = Mathf.Clamp(Mathf.FloorToInt((x + 0.5f) * sourceWidth / targetWidth), 0, sourceWidth - 1);
+                        square[(offsetY + y) * size + offsetX + x] = source[sy * sourceWidth + sx];
+                    }
+                }
+
+                var result = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                result.SetPixels32(square);
+                result.Apply(false, true);
+                thumbnail = result;
+                return true;
+            }
+            catch (Exception exception)
+            {
+                error = exception.Message;
+                return false;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(full);
+            }
+        }
+
+        private static bool TryReadDimensions(byte[] data, out int width, out int height)
+        {
+            width = 0;
+            height = 0;
+            if (data.Length >= 24 && data[0] == 0x89 && data[1] == 0x50 && data[2] == 0x4E && data[3] == 0x47 &&
+                data[4] == 0x0D && data[5] == 0x0A && data[6] == 0x1A && data[7] == 0x0A)
+            {
+                width = ReadBigEndianInt32(data, 16);
+                height = ReadBigEndianInt32(data, 20);
+                return true;
+            }
+
+            if (data.Length >= 26 && data[0] == (byte)'B' && data[1] == (byte)'M')
+            {
+                width = SafeAbs(BitConverter.ToInt32(data, 18));
+                height = SafeAbs(BitConverter.ToInt32(data, 22));
+                return width > 0 && height > 0;
+            }
+
+            if (data.Length >= 10 && data[0] == (byte)'G' && data[1] == (byte)'I' && data[2] == (byte)'F')
+            {
+                width = data[6] | (data[7] << 8);
+                height = data[8] | (data[9] << 8);
+                return width > 0 && height > 0;
+            }
+
+            if (data.Length >= 4 && data[0] == 0xFF && data[1] == 0xD8)
+            {
+                var offset = 2;
+                while (offset + 3 < data.Length)
+                {
+                    if (data[offset] != 0xFF)
+                    {
+                        offset++;
+                        continue;
+                    }
+                    while (offset < data.Length && data[offset] == 0xFF) offset++;
+                    if (offset >= data.Length) break;
+                    var marker = data[offset++];
+                    if (marker == 0xD8 || marker == 0xD9 || marker == 0x01 ||
+                        marker >= 0xD0 && marker <= 0xD7) continue;
+                    if (offset + 2 > data.Length) break;
+                    var length = (data[offset] << 8) | data[offset + 1];
+                    if (length < 2 || offset + length > data.Length) break;
+                    if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC)
+                    {
+                        if (offset + 7 > data.Length) return false;
+                        height = (data[offset + 3] << 8) | data[offset + 4];
+                        width = (data[offset + 5] << 8) | data[offset + 6];
+                        return width > 0 && height > 0;
+                    }
+                    offset += length;
+                }
+            }
+
+            return false;
+        }
+
+        private static int ReadBigEndianInt32(byte[] data, int offset) =>
+            (data[offset] << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3];
+
+        private static int SafeAbs(int value) => value == int.MinValue ? int.MaxValue : Math.Abs(value);
+    }
+
+    internal static class PackagePreviewText
+    {
+        internal const int MaxPreviewChars = 40_000;
+
+        internal static string DecodeSafe(byte[]? data, int maxChars, out bool truncated, out bool binary)
+        {
+            truncated = false;
+            binary = false;
+            if (data == null || data.Length == 0) return string.Empty;
+
+            var sample = Math.Min(data.Length, 4096);
+            for (var i = 0; i < sample; i++)
+                if (data[i] == 0)
+                {
+                    binary = true;
+                    break;
+                }
+            if (binary) return string.Empty;
+
+            var byteLimit = Math.Min(data.Length, Math.Max(4096, maxChars * 4));
+            var text = Encoding.UTF8.GetString(data, 0, byteLimit);
+            if (text.Length > 0 && text[0] == '\uFEFF') text = text.Substring(1);
+            if (byteLimit < data.Length || text.Length > maxChars) truncated = true;
+
+            var builder = new StringBuilder(Math.Min(text.Length, maxChars));
+            for (var i = 0; i < text.Length && builder.Length < maxChars; i++)
+            {
+                var c = text[i];
+                if (c == '\r') continue;
+                if (c == '\n')
+                {
+                    builder.Append('\n');
+                    continue;
+                }
+                if (c == '\t')
+                {
+                    builder.Append("    ");
+                    continue;
+                }
+                if (c < 0x20 || c == 0x7F || c == '\uFFFD')
+                {
+                    builder.Append(' ');
+                    continue;
+                }
+                // Strip bidi overrides and invisible format characters so previewed text cannot spoof its display.
+                if (c >= '\u202A' && c <= '\u202E' || c >= '\u2066' && c <= '\u2069' ||
+                    c == '\u200E' || c == '\u200F' || c == '\u061C' || c == '\uFEFF' || c == '\u00AD')
+                    continue;
+                if (c >= '\u200B' && c <= '\u200D') continue;
+                if (char.IsControl(c))
+                {
+                    builder.Append(' ');
+                    continue;
+                }
+                builder.Append(c);
+            }
+
+            if (builder.Length >= maxChars) truncated = true;
+            return builder.ToString();
+        }
+
+        internal static string FormatBytes(long bytes)
+        {
+            if (bytes < 1024) return bytes.ToString(CultureInfo.InvariantCulture) + " B";
+            if (bytes < 1024 * 1024)
+                return (bytes / 1024.0).ToString("0.#", CultureInfo.InvariantCulture) + " KB";
+            return (bytes / (1024.0 * 1024.0)).ToString("0.##", CultureInfo.InvariantCulture) + " MB";
+        }
+    }
+}
+#endif

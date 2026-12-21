@@ -2,8 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
-using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -100,14 +98,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const int MaxFindingsPerRulePerFile = 12;
         private const int MaxEvidenceLength = 180;
 
-        private sealed class ArchiveEntry
-        {
-            internal string Guid = string.Empty;
-            internal string Path = string.Empty;
-            internal byte[]? Asset;
-            internal bool TooLarge;
-        }
-
         internal static PackageSecurityScanResult Scan(string? packagePath, IReadOnlyList<string> itemPaths,
             CancellationToken cancellationToken = default, string? projectRoot = null)
         {
@@ -119,26 +109,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             try
             {
-                var entries = ReadArchive(packagePath, result, cancellationToken);
-                if (entries != null)
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var read = PackageArchiveReader.ForEachEntry(packagePath, MaxBinaryBytes, 2 * 1024 * 1024,
+                    entry =>
+                    {
+                        if (cancellationToken.IsCancellationRequested) throw new OperationCanceledException();
+                        var normalized = NormalizePath(entry.Path);
+                        if (normalized.Length > 0) seen.Add(normalized);
+                        ScanEntry(entry.Path, entry.Asset, entry.AssetTooLarge, textRules, binaryRules, result,
+                            cancellationToken);
+                        return true;
+                    }, cancellationToken, out var readError);
+
+                if (read && seen.Count > 0)
                 {
                     result.ContentRead = true;
-                    foreach (var entry in entries)
-                    {
-                        if (cancellationToken.IsCancellationRequested)
-                        {
-                            result.Cancelled = true;
-                            return result;
-                        }
-
-                        ScanEntry(entry.Path, entry.Asset, entry.TooLarge, textRules, binaryRules, result,
-                            cancellationToken);
-                    }
-
                     // Include any item paths Unity extracted but whose archive entry was not matched, so file-type rules
                     // still run for them.
-                    var seen = new HashSet<string>(entries.Select(x => NormalizePath(x.Path)),
-                        StringComparer.OrdinalIgnoreCase);
                     foreach (var itemPath in itemPaths)
                     {
                         var normalized = NormalizePath(itemPath);
@@ -148,9 +135,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
                 else
                 {
-                    result.Error = string.IsNullOrEmpty(packagePath)
-                        ? "No package archive path was provided."
-                        : "The package archive could not be read for content scanning.";
+                    result.Error = !string.IsNullOrEmpty(readError)
+                        ? readError
+                        : string.IsNullOrEmpty(packagePath)
+                            ? "No package archive path was provided."
+                            : "The package archive could not be read for content scanning.";
                     result.Findings.Add(new PackageSecurityFinding(
                         PackageSecuritySeverity.Warning,
                         "scan.archive-unavailable",
@@ -211,7 +200,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            var extension = Path.GetExtension(path).ToLowerInvariant();
+            var extension = PackagePreviewFileTypes.GetExtension(path);
             ApplyFileTypeRules(path, extension, result);
 
             if (PackageSecurityRules.IsTextScript(extension))
@@ -470,170 +459,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             string ruleId, string category, string title, string description, string path)
         {
             result.Findings.Add(new PackageSecurityFinding(severity, ruleId, category, title, description, path));
-        }
-
-        // ---------- .unitypackage archive reader ----------
-
-        private static List<ArchiveEntry>? ReadArchive(string? packagePath, PackageSecurityScanResult result,
-            CancellationToken cancellationToken)
-        {
-            if (string.IsNullOrEmpty(packagePath) || !File.Exists(packagePath)) return null;
-            try
-            {
-                using var file = File.OpenRead(packagePath);
-                using var gzip = new GZipStream(file, CompressionMode.Decompress);
-                var entries = new List<ArchiveEntry>();
-                var header = new byte[512];
-                var current = new ArchiveEntry();
-
-                void Flush()
-                {
-                    if (current.Path.Length == 0)
-                    {
-                        current = new ArchiveEntry();
-                        return;
-                    }
-
-                    entries.Add(current);
-                    current = new ArchiveEntry();
-                }
-
-                while (true)
-                {
-                    if (cancellationToken.IsCancellationRequested) throw new OperationCanceledException();
-                    if (!ReadExactly(gzip, header, 0, 512)) break;
-                    if (IsZeroBlock(header)) break;
-
-                    var name = ReadTarString(header, 0, 100);
-                    var prefix = ReadTarString(header, 345, 155);
-                    if (prefix.Length > 0) name = prefix + "/" + name;
-                    var size = ParseTarSize(header, 124, 12);
-                    var type = (char)header[156];
-                    var normalizedName = name.Replace('\\', '/');
-                    while (normalizedName.StartsWith("./", StringComparison.Ordinal))
-                        normalizedName = normalizedName.Substring(2);
-
-                    var slash = normalizedName.IndexOf('/');
-                    var guid = slash > 0 ? normalizedName.Substring(0, slash) : string.Empty;
-                    var member = slash > 0 ? normalizedName.Substring(slash + 1) : normalizedName;
-
-                    if (!string.Equals(guid, current.Guid, StringComparison.Ordinal) && current.Guid.Length > 0)
-                    {
-                        Flush();
-                    }
-                    if (guid.Length > 0 && current.Guid.Length == 0) current.Guid = guid;
-
-                    if (type == '5' || size <= 0)
-                        continue;
-
-                    if (member == "pathname")
-                    {
-                        var pathBytes = new byte[size];
-                        if (!ReadExactly(gzip, pathBytes, 0, pathBytes.Length))
-                            throw new EndOfStreamException();
-                        SkipPadding(gzip, size);
-                        current.Path = NormalizePath(Encoding.UTF8.GetString(pathBytes));
-                        continue;
-                    }
-
-                    if (member == "asset")
-                    {
-                        if (size > MaxBinaryBytes)
-                        {
-                            current.TooLarge = true;
-                            SkipBytes(gzip, size);
-                        }
-                        else
-                        {
-                            var data = new byte[size];
-                            if (!ReadExactly(gzip, data, 0, data.Length)) throw new EndOfStreamException();
-                            current.Asset = data;
-                        }
-                        SkipPadding(gzip, size);
-                        continue;
-                    }
-
-                    SkipBytes(gzip, size);
-                    SkipPadding(gzip, size);
-                }
-
-                Flush();
-                if (entries.Count == 0)
-                    result.Error = "No package entries were found in the archive.";
-                return entries;
-            }
-            catch (Exception exception)
-            {
-                result.Error = exception.Message;
-                return null;
-            }
-        }
-
-        private static bool ReadExactly(Stream stream, byte[] buffer, int offset, int count)
-        {
-            var read = 0;
-            while (read < count)
-            {
-                var n = stream.Read(buffer, offset + read, count - read);
-                if (n <= 0)
-                {
-                    if (read == 0) return false;
-                    throw new EndOfStreamException();
-                }
-                read += n;
-            }
-
-            return true;
-        }
-
-        private static void SkipBytes(Stream stream, long count)
-        {
-            var buffer = new byte[8192];
-            var remaining = count;
-            while (remaining > 0)
-            {
-                var want = (int)Math.Min(buffer.Length, remaining);
-                var n = stream.Read(buffer, 0, want);
-                if (n <= 0) throw new EndOfStreamException();
-                remaining -= n;
-            }
-        }
-
-        private static void SkipPadding(Stream stream, long size)
-        {
-            var padding = (int)((512 - size % 512) % 512);
-            if (padding > 0) SkipBytes(stream, padding);
-        }
-
-        private static bool IsZeroBlock(byte[] header)
-        {
-            for (var i = 0; i < header.Length; i++)
-                if (header[i] != 0) return false;
-            return true;
-        }
-
-        private static string ReadTarString(byte[] block, int offset, int length)
-        {
-            var end = offset;
-            var max = offset + length;
-            while (end < max && block[end] != 0) end++;
-            return Encoding.UTF8.GetString(block, offset, end - offset).Trim();
-        }
-
-        private static long ParseTarSize(byte[] block, int offset, int length)
-        {
-            var value = 0L;
-            var started = false;
-            for (var i = offset; i < offset + length; i++)
-            {
-                var b = block[i];
-                if (b == 0 || b == (byte)' ') continue;
-                if (b < (byte)'0' || b > (byte)'7') break;
-                started = true;
-                value = (value << 3) + (b - (byte)'0');
-            }
-
-            return started ? value : 0;
         }
 
         // -------- C# comment stripping --------

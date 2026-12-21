@@ -32,18 +32,32 @@
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <ui:VisualElement class="yky-card yky-package-import__security-card">
-                <ui:VisualElement class="yky-card__title">
-                    <ui:Label name="securityTitle" text="Security Check" class="yky-section"/>
-                    <ui:VisualElement class="yky-spacer"/>
-                    <ui:Label name="securitySummary" class="yky-package-import__security-summary"/>
+            <ui:VisualElement class="yky-package-import__right">
+                <ui:VisualElement class="yky-card yky-package-import__preview-card">
+                    <ui:VisualElement class="yky-card__title">
+                        <ui:Label name="previewTitle" text="Preview" class="yky-section"/>
+                        <ui:VisualElement class="yky-spacer"/>
+                        <ui:Label name="previewMeta" class="yky-package-import__preview-meta"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="previewHost" class="yky-package-import__preview-host">
+                        <ui:Label name="previewPlaceholder" text="Select a file to preview."
+                                  class="yky-hint yky-package-import__preview-placeholder"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="securityDetail" class="yky-hint yky-package-import__security-detail"/>
-                <ui:Toggle name="unsafeOverrideToggle" text="Import anyway (not recommended)"
-                           class="yky-package-import__override" style="display: none;"/>
-                <ui:ListView name="securityList" class="yky-package-import__security-list"
-                             selection-type="None" show-alternating-row-backgrounds="None"
-                             show-bound-collection-size="false" style="display: none;"/>
+
+                <ui:VisualElement class="yky-card yky-package-import__security-card">
+                    <ui:VisualElement class="yky-card__title">
+                        <ui:Label name="securityTitle" text="Security Check" class="yky-section"/>
+                        <ui:VisualElement class="yky-spacer"/>
+                        <ui:Label name="securitySummary" class="yky-package-import__security-summary"/>
+                    </ui:VisualElement>
+                    <ui:Label name="securityDetail" class="yky-hint yky-package-import__security-detail"/>
+                    <ui:Toggle name="unsafeOverrideToggle" text="Import anyway (not recommended)"
+                               class="yky-package-import__override" style="display: none;"/>
+                    <ui:ListView name="securityList" class="yky-package-import__security-list"
+                                 selection-type="None" show-alternating-row-backgrounds="None"
+                                 show-bound-collection-size="false" style="display: none;"/>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 

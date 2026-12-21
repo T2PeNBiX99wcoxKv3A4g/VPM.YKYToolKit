@@ -121,11 +121,109 @@
 
 /* ---------- security card ---------- */
 
-.yky-package-import__security-card {
-    width: 320px;
+.yky-package-import__right {
+    width: 400px;
     flex-shrink: 0;
     flex-direction: column;
     min-height: 0;
+}
+
+.yky-package-import__preview-card {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: column;
+    min-height: 190px;
+    margin: 0 0 8px 0;
+    padding: 6px 8px 6px 8px;
+}
+
+.yky-package-import__preview-card .yky-card__title {
+    margin: 0 0 4px 0;
+}
+
+.yky-package-import__preview-meta {
+    flex-shrink: 1;
+    font-size: 10px;
+    -unity-text-align: upper-right;
+    white-space: normal;
+    color: rgba(150, 158, 170, 0.95);
+}
+
+.yky-package-import__preview-host {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: column;
+    min-height: 0;
+    border-width: 1px;
+    border-color: rgba(128, 128, 128, 0.20);
+    background-color: rgba(0, 0, 0, 0.12);
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    overflow: hidden;
+}
+
+.yky-package-import__preview-placeholder {
+    flex-grow: 1;
+    margin: 8px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.yky-package-import__preview-image {
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+}
+
+.yky-package-import__model-preview {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.yky-package-import__preview-text-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    margin: 0;
+    border-width: 0;
+    background-color: transparent;
+}
+
+.yky-package-import__preview-text {
+    padding: 6px;
+    font-size: 10px;
+    white-space: normal;
+    color: rgba(220, 220, 220, 0.95);
+}
+
+.yky-package-import__preview-large-icon {
+    width: 64px;
+    height: 64px;
+    align-self: center;
+    margin-top: 10px;
+    flex-shrink: 0;
+}
+
+.yky-package-import__preview-info {
+    flex-shrink: 0;
+    margin: 4px 2px 0 2px;
+    font-size: 10px;
+    white-space: normal;
+    color: rgba(175, 180, 190, 0.95);
+}
+
+.yky-package-import__security-card {
+    flex-grow: 0;
+    flex-shrink: 1;
+    max-height: 44%;
+    flex-direction: column;
+    min-height: 64px;
     margin: 0;
     padding: 6px 8px 6px 8px;
 }
@@ -263,6 +361,10 @@
     min-height: 22px;
     border-bottom-width: 1px;
     border-bottom-color: rgba(128, 128, 128, 0.08);
+}
+
+.yky-package-import__row--selected {
+    background-color: rgba(76, 141, 255, 0.22);
 }
 
 .yky-package-import__foldout {

@@ -51,6 +51,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _securityDetail;
         private Toggle? _unsafeOverrideToggle;
         private ListView? _securityList;
+        private Label? _previewTitle;
+        private Label? _previewMeta;
+        private VisualElement? _previewHost;
+        private PackageImportNode? _selectedNode;
         private Texture2D? _loadedIcon;
         private string _loadedIconPath = string.Empty;
         private bool _built;
@@ -66,8 +70,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private PackageSecurityScanResult? _scanResult;
         private string _scanSignature = string.Empty;
 
-        private static Texture2D? _folderIcon;
-        private static Texture2D? _fileIcon;
+        private Task<PackagePreviewIndex>? _previewIndexTask;
+        private CancellationTokenSource? _previewIndexCancellation;
+        private PackagePreviewIndex? _previewIndex;
+        private string _previewIndexSignature = string.Empty;
+        private Task<PreviewReadResult>? _previewReadTask;
+        private CancellationTokenSource? _previewReadCancellation;
+        private string _previewReadPath = string.Empty;
+        private Texture2D? _previewTexture;
+        private PackageModelView? _modelView;
+        private float _modelYaw = PackageModelView.DefaultYaw;
+        private float _modelPitch = PackageModelView.DefaultPitch;
+        private readonly Dictionary<string, Texture2D> _thumbnailCache = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _thumbnailFailures = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, Texture2D?> BuiltinIconCache = new(StringComparer.Ordinal);
+
+        private sealed class PreviewReadResult
+        {
+            internal string Path = string.Empty;
+            internal PackageArchiveEntry? Entry;
+            internal bool Found;
+            internal string Error = string.Empty;
+        }
 
         internal static void ShowForWizard(object? wizard, object? items)
         {
@@ -87,10 +111,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             window._items = items;
             _instance = window;
             window.titleContent = EditorGUIUtility.TrTextContent("Import Unity Package");
-            window.minSize = new Vector2(560f, 400f);
-            window.maxSize = new Vector2(1400f, 1000f);
-            window.position = CenteredPosition(780f, 560f);
+            window.minSize = new Vector2(760f, 500f);
+            window.maxSize = new Vector2(1600f, 1000f);
+            window.position = CenteredPosition(1020f, 660f);
             window.ShowUtility();
+            window.position = CenteredPosition(1020f, 660f);
         }
 
         internal static bool TryCloseForWizard(object? wizard)
@@ -142,15 +167,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             EditorApplication.update -= OnEditorUpdate;
             CancelSecurityScan();
+            CancelPreviewIndex();
+            CancelPreviewRead();
             if (_instance == this) _instance = null;
             _built = false;
             ReleaseIcon();
+            ReleasePreviewResources();
         }
 
         private void OnEditorUpdate()
         {
-            if (_scanTask == null || !_scanTask.IsCompleted) return;
+            if (_scanTask != null && _scanTask.IsCompleted) HandleSecurityTask();
+            if (_previewIndexTask != null && _previewIndexTask.IsCompleted) HandlePreviewIndexTask();
+            if (_previewReadTask != null && _previewReadTask.IsCompleted) HandlePreviewReadTask();
+        }
 
+        private void HandleSecurityTask()
+        {
             var task = _scanTask;
             var cancellation = _scanCancellation;
             _scanTask = null;
@@ -162,7 +195,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             PackageSecurityScanResult result;
             try
             {
-                result = task.GetAwaiter().GetResult();
+                result = task!.GetAwaiter().GetResult();
             }
             catch (OperationCanceledException)
             {
@@ -177,6 +210,85 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             ApplySecurityResult(result);
+        }
+
+        private void HandlePreviewIndexTask()
+        {
+            var task = _previewIndexTask;
+            var cancellation = _previewIndexCancellation;
+            _previewIndexTask = null;
+            _previewIndexCancellation = null;
+            var cancelled = cancellation != null && cancellation.IsCancellationRequested;
+            cancellation?.Dispose();
+            if (cancelled) return;
+
+            PackagePreviewIndex index;
+            try
+            {
+                index = task!.GetAwaiter().GetResult();
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception exception)
+            {
+                index = new PackagePreviewIndex { Error = exception.Message };
+            }
+            if (index.Cancelled) return;
+
+            _previewIndex = index;
+            ClearThumbnailCache();
+            _treeList?.RefreshItems();
+            if (_selectedNode != null && _selectedNode.Item != null)
+            {
+                var asset = index.FindAsset(_selectedNode.DestinationPath);
+                var preview = index.FindPreview(_selectedNode.DestinationPath);
+                if (asset != null || preview != null)
+                    ShowPreview(_selectedNode, asset, preview, false, null);
+            }
+        }
+
+        private void HandlePreviewReadTask()
+        {
+            var task = _previewReadTask;
+            var cancellation = _previewReadCancellation;
+            _previewReadTask = null;
+            _previewReadCancellation = null;
+            var cancelled = cancellation != null && cancellation.IsCancellationRequested;
+            cancellation?.Dispose();
+            if (cancelled) return;
+
+            PreviewReadResult result;
+            try
+            {
+                result = task!.GetAwaiter().GetResult();
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception exception)
+            {
+                result = new PreviewReadResult { Path = _previewReadPath, Error = exception.Message };
+            }
+
+            var selected = _selectedNode;
+            if (selected == null || selected.IsFolder) return;
+            if (!string.Equals(PackageArchiveReader.NormalizePath(selected.DestinationPath),
+                    PackageArchiveReader.NormalizePath(result.Path), StringComparison.OrdinalIgnoreCase))
+                return;
+
+            if (!result.Found || result.Entry == null)
+            {
+                ShowMessagePreview(string.IsNullOrEmpty(result.Error)
+                    ? "The preview data was not found in the package."
+                    : result.Error, GetFallbackIcon(selected.DestinationPath));
+                return;
+            }
+
+            ShowPreview(selected, result.Entry.Asset, result.Entry.Preview, result.Entry.AssetTooLarge,
+                result.Error);
         }
 
         private void CreateGUI()
@@ -197,13 +309,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _packageIcon = tree.Q<Image>("packageIcon");
             _packageNameLabel = tree.Q<Label>("packageName");
+            if (_packageNameLabel != null) _packageNameLabel.enableRichText = false;
             _stepSubtitleLabel = tree.Q<Label>("stepSubtitle");
+            if (_stepSubtitleLabel != null) _stepSubtitleLabel.enableRichText = false;
             _stepLabel = tree.Q<Label>("stepLabel");
+            if (_stepLabel != null) _stepLabel.enableRichText = false;
             _importContent = tree.Q<VisualElement>("importContent");
             _nothingPanel = tree.Q<VisualElement>("nothingPanel");
 
             _securitySummary = tree.Q<Label>("securitySummary");
+            if (_securitySummary != null) _securitySummary.enableRichText = false;
             _securityDetail = tree.Q<Label>("securityDetail");
+            if (_securityDetail != null) _securityDetail.enableRichText = false;
             _unsafeOverrideToggle = tree.Q<Toggle>("unsafeOverrideToggle");
             if (_unsafeOverrideToggle != null)
             {
@@ -220,6 +337,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _securityList.makeItem = CreateSecurityRow;
                 _securityList.bindItem = BindSecurityRow;
             }
+
+            _previewTitle = tree.Q<Label>("previewTitle");
+            if (_previewTitle != null) _previewTitle.enableRichText = false;
+            _previewMeta = tree.Q<Label>("previewMeta");
+            if (_previewMeta != null) _previewMeta.enableRichText = false;
+            _previewHost = tree.Q<VisualElement>("previewHost");
 
             _treeList = tree.Q<ListView>("treeList");
             if (_treeList != null)
@@ -262,6 +385,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             SetText(tree, "importButton", "Import");
             SetText(tree, "okButton", "OK");
             SetText(tree, "securityTitle", "Security Check");
+            SetText(tree, "previewTitle", "Preview");
+            SetText(tree, "previewPlaceholder", "Select a file to preview.");
             var overrideToggle = tree.Q<Toggle>("unsafeOverrideToggle");
             if (overrideToggle != null)
                 overrideToggle.text = EditorGUIUtility.TrTextContent("Import anyway (not recommended)").text;
@@ -298,6 +423,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void RefreshFromWizard()
         {
             if (!_built || _tree == null) return;
+
+            ResetPreviewSelection();
 
             var packageName = PackageImportBridge.GetWizardString(_wizard, "m_PackageName");
             if (_packageNameLabel != null) _packageNameLabel.text = packageName;
@@ -421,6 +548,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var signature = packagePath + "\n" + string.Join("\n", itemPaths);
             if (signature == _scanSignature && (_scanTask != null || _scanResult != null))
             {
+                StartOrRefreshPreviewIndex(packagePath, signature);
                 RefreshSecurityUi();
                 return;
             }
@@ -437,7 +565,42 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var token = cancellation.Token;
             _scanTask = Task.Run(
                 () => PackageImportSecurityScanner.Scan(packagePath, itemPaths, token, projectRoot), token);
+            StartOrRefreshPreviewIndex(packagePath, signature);
             RefreshSecurityUi();
+        }
+
+        private void StartOrRefreshPreviewIndex(string packagePath, string signature)
+        {
+            if (signature == _previewIndexSignature && (_previewIndex != null || _previewIndexTask != null))
+                return;
+            CancelPreviewIndex();
+            _previewIndexSignature = signature;
+            _previewIndex = null;
+            ClearThumbnailCache();
+            var cancellation = new CancellationTokenSource();
+            _previewIndexCancellation = cancellation;
+            var token = cancellation.Token;
+            _previewIndexTask = Task.Run(() => PackagePreviewIndexLoader.Load(packagePath, token), token);
+        }
+
+        private void CancelPreviewIndex()
+        {
+            try { _previewIndexCancellation?.Cancel(); }
+            catch (Exception) { }
+            _previewIndexCancellation?.Dispose();
+            _previewIndexCancellation = null;
+            _previewIndexTask = null;
+            _previewIndexSignature = string.Empty;
+        }
+
+        private void CancelPreviewRead()
+        {
+            try { _previewReadCancellation?.Cancel(); }
+            catch (Exception) { }
+            _previewReadCancellation?.Dispose();
+            _previewReadCancellation = null;
+            _previewReadTask = null;
+            _previewReadPath = string.Empty;
         }
 
         private void CancelSecurityScan()
@@ -610,7 +773,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var top = new VisualElement();
             top.AddToClassList("yky-package-import__security-row-top");
-            var severity = new Label(finding.SeverityLabel);
+            var severity = new Label(finding.SeverityLabel)
+            {
+                enableRichText = false
+            };
             severity.AddToClassList("yky-package-import__severity");
             if (finding.Severity == PackageSecuritySeverity.Critical)
                 severity.AddToClassList("yky-package-import__severity--critical");
@@ -620,18 +786,27 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 severity.AddToClassList("yky-package-import__severity--warning");
             top.Add(severity);
 
-            var rule = new Label(finding.Title);
+            var rule = new Label(finding.Title)
+            {
+                enableRichText = false
+            };
             rule.AddToClassList("yky-package-import__security-rule");
             top.Add(rule);
 
-            var location = new Label(finding.Location);
+            var location = new Label(finding.Location)
+            {
+                enableRichText = false
+            };
             location.AddToClassList("yky-package-import__security-location");
             top.Add(location);
             element.Add(top);
 
             var detail = finding.Description;
             if (!string.IsNullOrEmpty(finding.Evidence)) detail += "  |  " + finding.Evidence;
-            var detailLabel = new Label(detail);
+            var detailLabel = new Label(detail)
+            {
+                enableRichText = false
+            };
             detailLabel.AddToClassList("yky-package-import__security-detail-text");
             element.Add(detailLabel);
         }
@@ -822,10 +997,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         // ---------- rows ----------
 
-        private static VisualElement CreateRow()
+        private VisualElement CreateRow()
         {
             var row = new VisualElement();
             row.AddToClassList("yky-package-import__row");
+            row.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0) return;
+                if (row.userData is PackageImportNode node) SelectNode(node);
+            }, TrickleDown.TrickleDown);
             return row;
         }
 
@@ -834,6 +1014,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             element.Clear();
             if (index < 0 || index >= _visibleRows.Count) return;
             var node = _visibleRows[index];
+            element.userData = node;
+            element.EnableInClassList("yky-package-import__row--selected", ReferenceEquals(node, _selectedNode));
 
             element.style.paddingLeft = 4f + Math.Max(0, node.Depth) * 14f;
             element.tooltip = node.DestinationPath;
@@ -881,13 +1063,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var icon = new Image
             {
-                image = GetIconForNode(node),
+                image = GetNodeIconTexture(node),
                 scaleMode = ScaleMode.ScaleToFit
             };
             icon.AddToClassList("yky-package-import__item-icon");
             element.Add(icon);
 
-            var label = new Label(node.DisplayName);
+            var label = new Label(node.DisplayName)
+            {
+                enableRichText = false
+            };
             label.AddToClassList("yky-package-import__item-name");
             if (node.IsFolder) label.AddToClassList("yky-package-import__item-name--folder");
             if (node.State == StateDisabled) label.AddToClassList("yky-package-import__item-name--disabled");
@@ -945,30 +1130,565 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             var badge = new Label(text)
             {
-                tooltip = tooltip
+                tooltip = tooltip,
+                enableRichText = false
             };
             badge.AddToClassList("yky-package-import__badge");
             badge.AddToClassList("yky-package-import__badge--" + kind);
             row.Add(badge);
         }
 
-        private static Texture2D? GetIconForNode(PackageImportNode node)
+        // ---------- icons ----------
+
+        private static readonly Dictionary<string, Texture2D?> TypeIconCache = new(StringComparer.Ordinal);
+
+        private static Texture2D? GetNamedIcon(string name)
         {
-            if (node.IsFolder)
+            if (BuiltinIconCache.TryGetValue(name, out var cached)) return cached;
+            Texture2D? icon = null;
+            try { icon = EditorGUIUtility.IconContent(name)?.image as Texture2D; }
+            catch (Exception) { }
+            BuiltinIconCache[name] = icon;
+            return icon;
+        }
+
+        private static Texture2D? GetTypeIcon(Type type)
+        {
+            var key = type.FullName ?? type.Name;
+            if (TypeIconCache.TryGetValue(key, out var cached)) return cached;
+            Texture2D? icon = null;
+            try { icon = EditorGUIUtility.ObjectContent(null, type)?.image as Texture2D; }
+            catch (Exception) { }
+            if (icon == null) icon = GetNamedIcon("DefaultAsset Icon");
+            TypeIconCache[key] = icon;
+            return icon;
+        }
+
+        private static Texture2D? GetFallbackIcon(string path)
+        {
+            var extension = PackagePreviewFileTypes.GetExtension(path);
+            if (PackagePreviewFileTypes.IsModelExtension(extension)) return GetTypeIcon(typeof(Mesh));
+            if (PackagePreviewFileTypes.IsPrefabExtension(extension)) return GetTypeIcon(typeof(GameObject));
+            if (PackagePreviewFileTypes.IsMaterialExtension(extension)) return GetTypeIcon(typeof(Material));
+            if (PackagePreviewFileTypes.IsImageExtension(extension)) return GetTypeIcon(typeof(Texture2D));
+            return extension switch
             {
-                if (_folderIcon == null)
-                    _folderIcon = EditorGUIUtility.IconContent("Folder Icon").image as Texture2D;
-                return _folderIcon;
+                ".cs" or ".csx" => GetTypeIcon(typeof(MonoScript)),
+                ".shader" or ".cginc" or ".hlsl" or ".compute" => GetTypeIcon(typeof(Shader)),
+                ".txt" or ".json" or ".xml" or ".yaml" or ".yml" or ".md" or ".uss" or ".uxml" or ".asmdef"
+                    or ".asmref" or ".csv" or ".log" or ".svg" => GetTypeIcon(typeof(TextAsset)),
+                ".anim" or ".controller" or ".overridecontroller" or ".mask" or ".playable" =>
+                    GetTypeIcon(typeof(AnimationClip)),
+                ".wav" or ".mp3" or ".ogg" or ".aif" or ".aiff" or ".flac" => GetTypeIcon(typeof(AudioClip)),
+                ".ttf" or ".otf" => GetTypeIcon(typeof(Font)),
+                ".unity" => GetTypeIcon(typeof(SceneAsset)),
+                ".asset" => GetTypeIcon(typeof(ScriptableObject)),
+                ".tga" or ".psd" or ".exr" or ".hdr" or ".tif" or ".tiff" => GetTypeIcon(typeof(Texture2D)),
+                _ => GetNamedIcon("DefaultAsset Icon")
+            };
+        }
+
+        private Texture2D? GetNodeIconTexture(PackageImportNode node)
+        {
+            if (node.IsFolder) return GetNamedIcon("Folder Icon");
+            var path = PackageArchiveReader.NormalizePath(node.DestinationPath);
+            if (_thumbnailCache.TryGetValue(path, out var cached)) return cached;
+            if (_thumbnailFailures.Contains(path)) return GetFallbackIcon(node.DestinationPath);
+
+            var extension = PackagePreviewFileTypes.GetExtension(path);
+            if (_previewIndex != null)
+            {
+                if (PackagePreviewFileTypes.IsImageExtension(extension))
+                {
+                    var imageBytes = _previewIndex.FindAsset(path);
+                    if (imageBytes != null &&
+                        PackageImageLoader.TryCreateThumbnail(imageBytes, 24, out var imageThumb, out _) &&
+                        imageThumb != null)
+                    {
+                        _thumbnailCache[path] = imageThumb;
+                        return imageThumb;
+                    }
+                    if (imageBytes != null)
+                    {
+                        _thumbnailFailures.Add(path);
+                        return GetFallbackIcon(node.DestinationPath);
+                    }
+                }
+
+                var previewBytes = _previewIndex.FindPreview(path);
+                if (previewBytes != null)
+                {
+                    if (PackageImageLoader.TryCreateThumbnail(previewBytes, 24, out var previewThumb, out _) &&
+                        previewThumb != null)
+                    {
+                        _thumbnailCache[path] = previewThumb;
+                        return previewThumb;
+                    }
+                    _thumbnailFailures.Add(path);
+                }
             }
 
-            Texture2D? cached = null;
-            try { cached = AssetDatabase.GetCachedIcon(node.DestinationPath) as Texture2D; }
-            catch (Exception) { }
-            if (cached != null) return cached;
+            try
+            {
+                if (AssetDatabase.GetCachedIcon(node.DestinationPath) is Texture2D existing) return existing;
+            }
+            catch (Exception)
+            {
+                // Fall back to the type icon.
+            }
 
-            if (_fileIcon == null)
-                _fileIcon = EditorGUIUtility.IconContent("DefaultAsset Icon").image as Texture2D;
-            return _fileIcon;
+            return GetFallbackIcon(node.DestinationPath);
+        }
+
+        // ---------- preview ----------
+
+        private void ResetPreviewSelection()
+        {
+            CancelPreviewRead();
+            _selectedNode = null;
+            ClearPreviewTexture();
+            if (_previewTitle != null) _previewTitle.text = EditorGUIUtility.TrTextContent("Preview").text;
+            if (_previewMeta != null) _previewMeta.text = string.Empty;
+            if (_previewHost == null) return;
+            _previewHost.Clear();
+            var placeholder = new Label(EditorGUIUtility.TrTextContent("Select a file to preview.").text);
+            placeholder.AddToClassList("yky-hint");
+            placeholder.AddToClassList("yky-package-import__preview-placeholder");
+            _previewHost.Add(placeholder);
+        }
+
+        private void SelectNode(PackageImportNode node)
+        {
+            if (node == null || ReferenceEquals(node, _selectedNode)) return;
+            _selectedNode = node;
+            _treeList?.RefreshItems();
+            ShowNodePreview(node);
+        }
+
+        private void ShowNodePreview(PackageImportNode node)
+        {
+            CancelPreviewRead();
+            ClearPreviewTexture();
+            if (_previewHost == null) return;
+            if (_previewTitle != null) _previewTitle.text = node.DisplayName;
+
+            if (node.IsFolder)
+            {
+                if (_previewMeta != null) _previewMeta.text = "Folder";
+                ShowMessagePreview($"{node.DestinationPath}\n\nContains {node.Children.Count} direct item(s).",
+                    GetNamedIcon("Folder Icon"));
+                return;
+            }
+
+            var path = node.DestinationPath;
+            var extension = PackagePreviewFileTypes.GetExtension(path);
+            if (_previewMeta != null) _previewMeta.text = string.IsNullOrEmpty(extension) ? "File" : extension;
+
+            var asset = _previewIndex?.FindAsset(path);
+            var preview = _previewIndex?.FindPreview(path);
+            if (asset != null || preview != null)
+            {
+                ShowPreview(node, asset, preview, false, null);
+                return;
+            }
+
+            var packagePath = PackageImportBridge.GetWizardString(_wizard, "m_PackagePath");
+            if (string.IsNullOrEmpty(packagePath))
+            {
+                ShowMessagePreview("Package archive path is unavailable.", GetFallbackIcon(path));
+                return;
+            }
+
+            _previewHost.Clear();
+            var loading = new Label("Loading preview...");
+            loading.AddToClassList("yky-hint");
+            loading.AddToClassList("yky-package-import__preview-placeholder");
+            _previewHost.Add(loading);
+
+            var cancellation = new CancellationTokenSource();
+            _previewReadCancellation = cancellation;
+            _previewReadPath = path;
+            var token = cancellation.Token;
+            _previewReadTask = Task.Run(() =>
+            {
+                PackageArchiveReader.TryReadEntry(packagePath, path, 32 * 1024 * 1024, token, out var entry,
+                    out var error);
+                return new PreviewReadResult
+                {
+                    Path = path,
+                    Entry = entry,
+                    Found = entry != null,
+                    Error = error
+                };
+            }, token);
+        }
+
+        private void ShowPreview(PackageImportNode node, byte[]? asset, byte[]? preview, bool assetTooLarge,
+            string? error)
+        {
+            CancelPreviewRead();
+            ClearPreviewTexture();
+            if (_previewHost == null) return;
+            _previewHost.Clear();
+
+            var path = node.DestinationPath;
+            var extension = PackagePreviewFileTypes.GetExtension(path);
+            if (_previewTitle != null) _previewTitle.text = node.DisplayName;
+            if (_previewMeta != null)
+            {
+                var size = asset?.Length ?? preview?.Length ?? 0;
+                _previewMeta.text = (extension.Length > 0 ? extension : "file") +
+                                    (size > 0 ? " • " + PackagePreviewText.FormatBytes(size) : string.Empty);
+            }
+
+            if (PackagePreviewFileTypes.IsImageExtension(extension))
+            {
+                var imageError = string.Empty;
+                if (!assetTooLarge && asset != null &&
+                    PackageImageLoader.TryDecode(asset, out var texture, out var width, out var height,
+                        out imageError) && texture != null)
+                {
+                    if (_previewMeta != null)
+                        _previewMeta.text = $"{extension} • {width} × {height} • {PackagePreviewText.FormatBytes(asset.Length)}";
+                    ShowTexturePreview(texture, string.Empty);
+                    return;
+                }
+
+                // If the full image cannot be shown (too large, missing or undecodable), fall back to the small
+                // preview.png Unity bundled, which is decoded with the same dimension and pixel limits.
+                if (preview != null &&
+                    PackageImageLoader.TryDecode(preview, out var bundledTexture, out var previewWidth,
+                        out var previewHeight, out _) && bundledTexture != null)
+                {
+                    if (_previewMeta != null) _previewMeta.text += $" • preview {previewWidth} × {previewHeight}";
+                    ShowTexturePreview(bundledTexture,
+                        assetTooLarge || asset == null
+                            ? "Bundled package preview (the full image is unavailable or too large to display)."
+                            : "Bundled package preview (the full image could not be decoded).");
+                    return;
+                }
+
+                if (assetTooLarge)
+                {
+                    ShowMessagePreview("Image is too large to preview.", GetFallbackIcon(path));
+                    return;
+                }
+                if (asset == null)
+                {
+                    ShowMessagePreview(string.IsNullOrEmpty(error) ? "Image content is not available." : error!,
+                        GetFallbackIcon(path));
+                    return;
+                }
+                var imageFailure = !string.IsNullOrEmpty(imageError)
+                    ? imageError
+                    : "Unable to decode the image.";
+                ShowMessagePreview(imageFailure, GetFallbackIcon(path));
+                return;
+            }
+
+            if (PackagePreviewFileTypes.IsModelExtension(extension))
+            {
+                if (assetTooLarge)
+                {
+                    if (TryShowBundledPreview(preview,
+                            "Bundled model preview image (the model file is too large to parse for rotation)."))
+                        return;
+                    ShowMessagePreview("Model file is too large to preview.", GetFallbackIcon(path));
+                    return;
+                }
+
+                var modelError = string.Empty;
+                if (asset != null && PackageModelParser.TryParse(asset, extension, out var model, out modelError) &&
+                    model != null)
+                {
+                    ShowModelPreview(model);
+                    return;
+                }
+
+                if (asset != null)
+                {
+                    var fallbackNote = string.IsNullOrEmpty(modelError)
+                        ? "Bundled model preview image."
+                        : "Bundled model preview image. " + modelError;
+                    if (TryShowBundledPreview(preview, fallbackNote)) return;
+                    ShowMessagePreview(string.IsNullOrEmpty(modelError)
+                        ? "No preview is available for this model."
+                        : modelError, GetFallbackIcon(path));
+                    return;
+                }
+
+                if (TryShowBundledPreview(preview, "Bundled model preview image.")) return;
+                ShowMessagePreview(string.IsNullOrEmpty(error) ? "Model content is not available." : error!,
+                    GetFallbackIcon(path));
+                return;
+            }
+
+            if (PackagePreviewFileTypes.IsMaterialExtension(extension))
+            {
+                if (preview != null &&
+                    PackageImageLoader.TryDecode(preview, out var previewTexture, out _, out _, out _) &&
+                    previewTexture != null)
+                {
+                    ShowTexturePreview(previewTexture, "Material preview image");
+                    return;
+                }
+                if (asset != null &&
+                    PackagePreviewRenderers.TryRenderMaterial(asset, out var materialTexture, out var materialSummary) &&
+                    materialTexture != null)
+                {
+                    ShowTexturePreview(materialTexture, materialSummary);
+                    return;
+                }
+                ShowMessagePreview(string.IsNullOrEmpty(error) ? "No material preview is available." : error!,
+                    GetFallbackIcon(path));
+                return;
+            }
+
+            if (PackagePreviewFileTypes.IsPrefabExtension(extension))
+            {
+                var summary = asset != null
+                    ? PackagePreviewRenderers.SummarizePrefab(asset)
+                    : string.IsNullOrEmpty(error) ? "Prefab data is not available." : error!;
+                if (preview != null &&
+                    PackageImageLoader.TryDecode(preview, out var previewTexture, out _, out _, out _) &&
+                    previewTexture != null)
+                {
+                    ShowTexturePreview(previewTexture, summary);
+                    return;
+                }
+                ShowMessagePreview(summary, GetFallbackIcon(path));
+                return;
+            }
+
+            if (PackagePreviewFileTypes.IsTextExtension(extension))
+            {
+                if (assetTooLarge)
+                {
+                    ShowMessagePreview("Text file is too large to preview.", GetFallbackIcon(path));
+                    return;
+                }
+                if (asset == null)
+                {
+                    ShowMessagePreview(string.IsNullOrEmpty(error) ? "Text content is not available." : error!,
+                        GetFallbackIcon(path));
+                    return;
+                }
+                var text = PackagePreviewText.DecodeSafe(asset, PackagePreviewText.MaxPreviewChars, out var truncated,
+                    out var binary);
+                if (binary)
+                {
+                    ShowMessagePreview("This file contains binary data and cannot be shown as text.",
+                        GetFallbackIcon(path));
+                    return;
+                }
+                if (truncated && _previewMeta != null) _previewMeta.text += " • truncated";
+                ShowTextPreview(text);
+                return;
+            }
+
+            if (preview != null &&
+                PackageImageLoader.TryDecode(preview, out var fallbackTexture, out _, out _, out _) &&
+                fallbackTexture != null)
+            {
+                ShowTexturePreview(fallbackTexture, "Asset preview image");
+                return;
+            }
+            if (asset != null)
+            {
+                var text = PackagePreviewText.DecodeSafe(asset, 20_000, out var truncated, out var binary);
+                if (!binary && !string.IsNullOrWhiteSpace(text))
+                {
+                    if (truncated && _previewMeta != null) _previewMeta.text += " • truncated";
+                    ShowTextPreview(text);
+                    return;
+                }
+            }
+
+            ShowMessagePreview("No preview is available for this file type.", GetFallbackIcon(path));
+        }
+
+        private bool TryShowBundledPreview(byte[]? preview, string info)
+        {
+            if (preview == null) return false;
+            if (!PackageImageLoader.TryDecode(preview, out var texture, out var width, out var height, out _) ||
+                texture == null) return false;
+            if (_previewMeta != null) _previewMeta.text += $" • preview {width} × {height}";
+            ShowTexturePreview(texture, info);
+            return true;
+        }
+
+        private void ShowModelPreview(PackageModelMesh mesh)
+        {
+            if (_previewHost == null) return;
+            _previewHost.Clear();
+            _modelYaw = PackageModelView.DefaultYaw;
+            _modelPitch = PackageModelView.DefaultPitch;
+
+            var view = new PackageModelView(mesh);
+            view.Render(_modelYaw, _modelPitch);
+            _modelView = view;
+            _previewTexture = view.Texture;
+
+            var container = new VisualElement();
+            container.AddToClassList("yky-package-import__model-preview");
+            container.pickingMode = PickingMode.Position;
+            var image = new Image
+            {
+                image = view.Texture,
+                scaleMode = ScaleMode.ScaleToFit
+            };
+            image.AddToClassList("yky-package-import__preview-image");
+            image.pickingMode = PickingMode.Position;
+            container.Add(image);
+            _previewHost.Add(container);
+
+            var lastPointer = Vector2.zero;
+            void Redraw()
+            {
+                if (!ReferenceEquals(_modelView, view)) return;
+                view.Render(_modelYaw, _modelPitch);
+                image.MarkDirtyRepaint();
+            }
+
+            container.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0 || !ReferenceEquals(_modelView, view)) return;
+                if (evt.clickCount == 2)
+                {
+                    _modelYaw = PackageModelView.DefaultYaw;
+                    _modelPitch = PackageModelView.DefaultPitch;
+                    Redraw();
+                    evt.StopPropagation();
+                    return;
+                }
+
+                lastPointer = new Vector2(evt.position.x, evt.position.y);
+                container.CapturePointer(evt.pointerId);
+                evt.StopPropagation();
+            });
+            container.RegisterCallback<PointerMoveEvent>(evt =>
+            {
+                if (!ReferenceEquals(_modelView, view) || !container.HasPointerCapture(evt.pointerId)) return;
+                var current = new Vector2(evt.position.x, evt.position.y);
+                var delta = current - lastPointer;
+                lastPointer = current;
+                _modelYaw += delta.x * 0.65f;
+                _modelPitch = Mathf.Clamp(_modelPitch + delta.y * 0.65f, -89f, 89f);
+                Redraw();
+                evt.StopPropagation();
+            });
+            container.RegisterCallback<PointerUpEvent>(evt =>
+            {
+                if (container.HasPointerCapture(evt.pointerId)) container.ReleasePointer(evt.pointerId);
+                evt.StopPropagation();
+            });
+            container.RegisterCallback<PointerCancelEvent>(evt =>
+            {
+                if (container.HasPointerCapture(evt.pointerId)) container.ReleasePointer(evt.pointerId);
+            });
+
+            AddPreviewInfo(mesh.BuildSummary() + "\nDrag to rotate • double-click to reset.");
+        }
+
+        private void AddPreviewInfo(string info)
+        {
+            if (_previewHost == null || string.IsNullOrEmpty(info)) return;
+            var label = new Label(info)
+            {
+                enableRichText = false
+            };
+            label.AddToClassList("yky-package-import__preview-info");
+            _previewHost.Add(label);
+        }
+
+        private void ShowTexturePreview(Texture2D texture, string info)
+        {
+            if (_previewHost == null)
+            {
+                DestroyImmediate(texture);
+                return;
+            }
+            _previewHost.Clear();
+            var image = new Image
+            {
+                image = texture,
+                scaleMode = ScaleMode.ScaleToFit
+            };
+            image.AddToClassList("yky-package-import__preview-image");
+            _previewHost.Add(image);
+            AddPreviewInfo(info);
+            _previewTexture = texture;
+        }
+
+        private void ShowTextPreview(string text)
+        {
+            if (_previewHost == null) return;
+            _previewHost.Clear();
+            var scroll = new ScrollView();
+            scroll.AddToClassList("yky-package-import__preview-text-scroll");
+            var label = new Label(text)
+            {
+                enableRichText = false
+            };
+            label.AddToClassList("yky-package-import__preview-text");
+            label.style.whiteSpace = WhiteSpace.Normal;
+            scroll.Add(label);
+            _previewHost.Add(scroll);
+        }
+
+        private void ShowMessagePreview(string message, Texture2D? icon)
+        {
+            if (_previewHost == null) return;
+            _previewHost.Clear();
+            if (icon != null)
+            {
+                var iconImage = new Image
+                {
+                    image = icon,
+                    scaleMode = ScaleMode.ScaleToFit
+                };
+                iconImage.AddToClassList("yky-package-import__preview-large-icon");
+                _previewHost.Add(iconImage);
+            }
+            var scroll = new ScrollView();
+            scroll.AddToClassList("yky-package-import__preview-text-scroll");
+            var label = new Label(message)
+            {
+                enableRichText = false
+            };
+            label.AddToClassList("yky-package-import__preview-text");
+            label.style.whiteSpace = WhiteSpace.Normal;
+            scroll.Add(label);
+            _previewHost.Add(scroll);
+        }
+
+        private void ClearPreviewTexture()
+        {
+            _modelView = null;
+            _modelYaw = PackageModelView.DefaultYaw;
+            _modelPitch = PackageModelView.DefaultPitch;
+            if (_previewTexture == null) return;
+            try { DestroyImmediate(_previewTexture); }
+            catch (Exception) { }
+            _previewTexture = null;
+        }
+
+        private void ClearThumbnailCache()
+        {
+            foreach (var texture in _thumbnailCache.Values)
+            {
+                if (texture == null) continue;
+                try { DestroyImmediate(texture); }
+                catch (Exception) { }
+            }
+            _thumbnailCache.Clear();
+            _thumbnailFailures.Clear();
+        }
+
+        private void ReleasePreviewResources()
+        {
+            ClearPreviewTexture();
+            ClearThumbnailCache();
         }
 
         private sealed class PackageImportNode
