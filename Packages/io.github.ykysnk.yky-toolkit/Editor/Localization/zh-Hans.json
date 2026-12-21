@@ -855,7 +855,7 @@
   "label.package_import_window.text_binary": "此文件包含二进制数据，无法作为文本显示。",
   "label.package_import_window.asset_preview_image": "资源预览图像",
   "label.package_import_window.no_preview_for_type": "此文件类型没有可用的预览。",
-  "label.package_import_window.rotate_hint": "拖动旋转 • 双击重置",
+  "label.package_import_window.rotate_hint": "拖动旋转 • 按住 Shift 加速旋转 • 双击重置",
   "label.package_preview.model_mesh_summary": "{0} 网格 • {1} 个三角形，{2} 个顶点",
   "label.package_preview.model_mesh_truncated": "（预览仅显示网格的前一部分）",
   "label.package_preview.model_no_data": "没有可用的模型数据。",

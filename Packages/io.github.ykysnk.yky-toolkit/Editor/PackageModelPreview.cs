@@ -200,8 +200,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal sealed class PackageModelView
     {
         internal const int TextureSize = 256;
-        internal const float DefaultYaw = -35f;
-        internal const float DefaultPitch = 20f;
+        internal const float DefaultYaw = 120f;
+        internal const float DefaultPitch = -20f;
 
         private static readonly Vector3 LightDirection = new Vector3(-0.45f, 0.55f, 0.70f).normalized;
         private static readonly Color32 Background = new Color32(28, 32, 40, 255);
@@ -261,7 +261,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             for (var i = 0; i < _pixels.Length; i++)
             {
                 _pixels[i] = Background;
-                _depth[i] = float.NegativeInfinity;
+                _depth[i] = float.PositiveInfinity;
             }
 
             var triangles = _mesh.Triangles;
@@ -307,7 +307,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     if (w0 < 0f || w1 < 0f || w2 < 0f) continue;
                     var z = a.z * w2 + b.z * w0 + c.z * w1;
                     var index = y * _size + x;
-                    if (z <= _depth[index]) continue;
+                    if (z >= _depth[index]) continue;
                     _depth[index] = z;
                     _pixels[index] = color;
                 }

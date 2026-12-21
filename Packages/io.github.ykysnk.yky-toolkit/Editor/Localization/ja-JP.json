@@ -855,7 +855,7 @@
   "label.package_import_window.text_binary": "このファイルはバイナリデータを含むためテキストとして表示できません。",
   "label.package_import_window.asset_preview_image": "アセットのプレビュー画像",
   "label.package_import_window.no_preview_for_type": "このファイル形式のプレビューはありません。",
-  "label.package_import_window.rotate_hint": "ドラッグで回転 • ダブルクリックでリセット",
+  "label.package_import_window.rotate_hint": "ドラッグで回転 • Shift で高速回転 • ダブルクリックでリセット",
   "label.package_preview.model_mesh_summary": "{0} メッシュ • {1} 三角形、{2} 頂点",
   "label.package_preview.model_mesh_truncated": "（メッシュの先頭部分のみプレビュー）",
   "label.package_preview.model_no_data": "モデルデータがありません。",

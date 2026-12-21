@@ -855,7 +855,7 @@
   "label.package_import_window.text_binary": "此檔案包含二進位資料，無法以文字顯示。",
   "label.package_import_window.asset_preview_image": "資源預覽影像",
   "label.package_import_window.no_preview_for_type": "此檔案類型沒有可用的預覽。",
-  "label.package_import_window.rotate_hint": "拖曳旋轉 • 按兩下重設",
+  "label.package_import_window.rotate_hint": "拖曳旋轉 • 按住 Shift 加速旋轉 • 按兩下重設",
   "label.package_preview.model_mesh_summary": "{0} 網格 • {1} 個三角形，{2} 個頂點",
   "label.package_preview.model_mesh_truncated": "（預覽僅顯示網格的前一部分）",
   "label.package_preview.model_no_data": "沒有可用的模型資料。",

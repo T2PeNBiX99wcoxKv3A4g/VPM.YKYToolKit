@@ -855,7 +855,7 @@
   "label.package_import_window.text_binary": "This file contains binary data and cannot be shown as text.",
   "label.package_import_window.asset_preview_image": "Asset preview image",
   "label.package_import_window.no_preview_for_type": "No preview is available for this file type.",
-  "label.package_import_window.rotate_hint": "Drag to rotate • double-click to reset.",
+  "label.package_import_window.rotate_hint": "Drag to rotate • Shift for faster rotation • double-click to reset.",
   "label.package_preview.model_mesh_summary": "{0} mesh • {1} triangles, {2} vertices",
   "label.package_preview.model_mesh_truncated": "(preview limited to the first part of the mesh)",
   "label.package_preview.model_no_data": "No model data is available.",

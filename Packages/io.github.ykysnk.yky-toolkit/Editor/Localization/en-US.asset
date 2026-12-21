@@ -4325,7 +4325,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.package_import_window.rotate_hint
-    translate: "Drag to rotate \u2022 double-click to reset."
+    translate: "Drag to rotate \u2022 Shift for faster rotation \u2022 double-click to reset."
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

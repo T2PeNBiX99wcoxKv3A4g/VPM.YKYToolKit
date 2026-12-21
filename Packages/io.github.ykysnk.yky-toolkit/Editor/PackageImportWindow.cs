@@ -1583,8 +1583,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var current = new Vector2(evt.position.x, evt.position.y);
                 var delta = current - lastPointer;
                 lastPointer = current;
-                _modelYaw += delta.x * 0.65f;
-                _modelPitch = Mathf.Clamp(_modelPitch + delta.y * 0.65f, -89f, 89f);
+                if (delta.sqrMagnitude <= 0f) return;
+
+                // Match Unity's model preview drag: rotate by 140 degrees across the smaller viewport edge,
+                // hold Shift for triple speed, and clamp pitch to [-90, 90] degrees.
+                var minSide = Mathf.Min(container.layout.width, container.layout.height);
+                if (minSide < 50f) minSide = 50f;
+                var degreesPerPixel = 140f / minSide * (evt.shiftKey ? 3f : 1f);
+                _modelYaw -= delta.x * degreesPerPixel;
+                _modelPitch = Mathf.Clamp(_modelPitch - delta.y * degreesPerPixel, -90f, 90f);
                 Redraw();
                 evt.StopPropagation();
             });

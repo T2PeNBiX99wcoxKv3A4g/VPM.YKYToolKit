@@ -2572,7 +2572,7 @@ msgid "label.package_import_window.no_preview_for_type"
 msgstr "このファイル形式のプレビューはありません。"
 
 msgid "label.package_import_window.rotate_hint"
-msgstr "ドラッグで回転 • ダブルクリックでリセット"
+msgstr "ドラッグで回転 • Shift で高速回転 • ダブルクリックでリセット"
 
 msgid "label.package_preview.model_mesh_summary"
 msgstr "{0} メッシュ • {1} 三角形、{2} 頂点"

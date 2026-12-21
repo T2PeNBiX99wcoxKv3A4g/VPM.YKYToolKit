@@ -2572,7 +2572,7 @@ msgid "label.package_import_window.no_preview_for_type"
 msgstr "此文件类型没有可用的预览。"
 
 msgid "label.package_import_window.rotate_hint"
-msgstr "拖动旋转 • 双击重置"
+msgstr "拖动旋转 • 按住 Shift 加速旋转 • 双击重置"
 
 msgid "label.package_preview.model_mesh_summary"
 msgstr "{0} 网格 • {1} 个三角形，{2} 个顶点"

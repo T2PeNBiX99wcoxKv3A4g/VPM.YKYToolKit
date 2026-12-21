@@ -2572,7 +2572,7 @@ msgid "label.package_import_window.no_preview_for_type"
 msgstr "No preview is available for this file type."
 
 msgid "label.package_import_window.rotate_hint"
-msgstr "Drag to rotate • double-click to reset."
+msgstr "Drag to rotate • Shift for faster rotation • double-click to reset."
 
 msgid "label.package_preview.model_mesh_summary"
 msgstr "{0} mesh • {1} triangles, {2} vertices"
