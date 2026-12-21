@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.6.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.6.0..1.6.1) - 2026-12-21
+
+### ⛰️  Features
+
+- *(security)* Allow deleting local and legacy project rules - ([e272928](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/e27292843a986a4819e7e49364f8e76281f184d7))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.6.1 - ([f9bb1f0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f9bb1f01384610fb0ad10e589c8e64f9f9c9f182))
+
+### Action
+
+- Update `CHANGELOG.md` - ([c326f3a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/c326f3acb008df79ced206b17af2787f71eee77c))
+
+
 ## [1.6.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.4..1.6.0) - 2026-12-21
 
 ### ⛰️  Features
