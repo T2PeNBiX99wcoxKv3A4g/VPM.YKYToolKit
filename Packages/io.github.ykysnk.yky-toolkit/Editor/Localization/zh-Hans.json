@@ -281,6 +281,8 @@
   "label.folder_icon.inspector_hint": "此资产保存该文件夹的自定义图标引用。更改图标会将所选贴图复制到该文件夹并命名为 FolderIcon，同时更新 FolderIcon.asset。",
   "label.folder_icon.open_window": "打开文件夹图标窗口",
   "label.preferences_page.inspector_component_icons_hint": "使用 lilxyzw 提供的 CC0 VRChat 组件图标（已内置）替换检查器中的组件图标。启用后会停用 lilEditorToolbox 的图标补丁。",
+  "label.preferences_page.package_import_window": "使用 YKY Toolkit 包导入窗口",
+  "label.preferences_page.package_import_window_hint": "将 Unity 默认的 Import Unity Package 窗口替换为 UI Toolkit 窗口和静态安全检查。关闭后恢复 Unity 原始对话框。",
   "label.preferences_page.component_icons": "组件图标",
   "label.preferences_page.component_icons_hint": "替换 Unity 为某类组件显示的图标。请输入其完整类型名（例如 UnityEngine.Camera）并从项目中选择 Texture2D。派生组件会继承此映射，此处的条目会覆盖内置的 VRChat 组件图标。",
   "label.preferences_page.component_icon_overrides": "图标替换",

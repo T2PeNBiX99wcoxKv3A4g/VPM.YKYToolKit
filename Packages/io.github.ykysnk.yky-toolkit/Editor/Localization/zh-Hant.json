@@ -281,6 +281,8 @@
   "label.folder_icon.inspector_hint": "此資產儲存該資料夾的自訂圖示參照。變更圖示會將所選貼圖複製到該資料夾並命名為 FolderIcon，同時更新 FolderIcon.asset。",
   "label.folder_icon.open_window": "開啟資料夾圖示視窗",
   "label.preferences_page.inspector_component_icons_hint": "使用 lilxyzw 提供的 CC0 VRChat 元件圖示（已內建）取代檢視器中的元件圖示。啟用後會停用 lilEditorToolbox 的圖示 patch。",
+  "label.preferences_page.package_import_window": "使用 YKY Toolkit 套件匯入視窗",
+  "label.preferences_page.package_import_window_hint": "將 Unity 預設的 Import Unity Package 視窗取代為 UI Toolkit 視窗與靜態安全檢查。關閉後恢復 Unity 原始對話框。",
   "label.preferences_page.component_icons": "元件圖示",
   "label.preferences_page.component_icons_hint": "取代 Unity 為某類元件顯示的圖示。請輸入其完整類型名稱（例如 UnityEngine.Camera）並從專案中選擇 Texture2D。衍生元件會繼承此對應，此處的項目會覆寫內建的 VRChat 元件圖示。",
   "label.preferences_page.component_icon_overrides": "圖示取代",

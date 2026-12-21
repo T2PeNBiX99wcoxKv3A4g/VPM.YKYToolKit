@@ -852,6 +852,12 @@ msgstr "打开文件夹图标窗口"
 msgid "label.preferences_page.inspector_component_icons_hint"
 msgstr "使用 lilxyzw 提供的 CC0 VRChat 组件图标（已内置）替换检查器中的组件图标。启用后会停用 lilEditorToolbox 的图标补丁。"
 
+msgid "label.preferences_page.package_import_window"
+msgstr "使用 YKY Toolkit 包导入窗口"
+
+msgid "label.preferences_page.package_import_window_hint"
+msgstr "将 Unity 默认的 Import Unity Package 窗口替换为 UI Toolkit 窗口和静态安全检查。关闭后恢复 Unity 原始对话框。"
+
 msgid "label.preferences_page.component_icons"
 msgstr "组件图标"
 

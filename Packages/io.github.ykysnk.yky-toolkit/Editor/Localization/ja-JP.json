@@ -281,6 +281,8 @@
   "label.folder_icon.inspector_hint": "このアセットはフォルダーのカスタムアイコンの参照を保存します。アイコンを変更すると、選択したテクスチャが FolderIcon としてこのフォルダーへコピーされ、FolderIcon.asset が更新されます。",
   "label.folder_icon.open_window": "フォルダーアイコンウィンドウを開く",
   "label.preferences_page.inspector_component_icons_hint": "lilxyzw が提供する CC0 の VRChat コンポーネントアイコン（同梱）で Inspector のコンポーネントアイコンを置き換えます。有効にすると lilEditorToolbox 側のアイコンパッチは無効になります。",
+  "label.preferences_page.package_import_window": "YKY Toolkit のパッケージインポートウィンドウを使用",
+  "label.preferences_page.package_import_window_hint": "Unity 標準の Import Unity Package ウィンドウを UI Toolkit 版と静的セキュリティスキャンに置き換えます。オフにすると Unity 標準のダイアログに戻ります。",
   "label.preferences_page.component_icons": "コンポーネントアイコン",
   "label.preferences_page.component_icons_hint": "コンポーネントの種類ごとに Unity が表示するアイコンを置き換えます。完全修飾型名（例: UnityEngine.Camera）を入力し、プロジェクト内の Texture2D を選択してください。派生コンポーネントにも適用され、ここでの設定は同梱の VRChat コンポーネントアイコンより優先されます。",
   "label.preferences_page.component_icon_overrides": "アイコンの置き換え",

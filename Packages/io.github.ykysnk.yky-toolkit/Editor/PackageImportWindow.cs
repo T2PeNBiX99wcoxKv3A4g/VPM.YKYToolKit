@@ -105,6 +105,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return true;
         }
 
+        internal static void CloseForDisable()
+        {
+            var window = _instance;
+            _instance = null;
+            if (window == null) return;
+            var wizard = window._wizard;
+            try { window.Close(); }
+            catch (Exception) { }
+            PackageImportBridge.ClearWizardData(wizard);
+        }
+
         private static Rect CenteredPosition(float width, float height)
         {
             try

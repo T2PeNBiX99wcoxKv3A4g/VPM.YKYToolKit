@@ -852,6 +852,12 @@ msgstr "フォルダーアイコンウィンドウを開く"
 msgid "label.preferences_page.inspector_component_icons_hint"
 msgstr "lilxyzw が提供する CC0 の VRChat コンポーネントアイコン（同梱）で Inspector のコンポーネントアイコンを置き換えます。有効にすると lilEditorToolbox 側のアイコンパッチは無効になります。"
 
+msgid "label.preferences_page.package_import_window"
+msgstr "YKY Toolkit のパッケージインポートウィンドウを使用"
+
+msgid "label.preferences_page.package_import_window_hint"
+msgstr "Unity 標準の Import Unity Package ウィンドウを UI Toolkit 版と静的セキュリティスキャンに置き換えます。オフにすると Unity 標準のダイアログに戻ります。"
+
 msgid "label.preferences_page.component_icons"
 msgstr "コンポーネントアイコン"
 

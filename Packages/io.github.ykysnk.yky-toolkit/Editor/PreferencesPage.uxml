@@ -47,6 +47,9 @@
                            name="inspectorComponentIcons"/>
                 <ui:Label name="inspectorComponentIconsHint"
                            text="label.preferences_page.inspector_component_icons_hint" class="yky-hint"/>
+                <ui:Toggle label="label.preferences_page.package_import_window" name="packageImportWindow"/>
+                <ui:Label name="packageImportWindowHint"
+                           text="label.preferences_page.package_import_window_hint" class="yky-hint"/>
             </ui:VisualElement>
 
             <ui:VisualElement class="yky-card">

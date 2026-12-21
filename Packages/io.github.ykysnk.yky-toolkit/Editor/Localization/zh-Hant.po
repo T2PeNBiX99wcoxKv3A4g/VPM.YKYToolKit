@@ -852,6 +852,12 @@ msgstr "開啟資料夾圖示視窗"
 msgid "label.preferences_page.inspector_component_icons_hint"
 msgstr "使用 lilxyzw 提供的 CC0 VRChat 元件圖示（已內建）取代檢視器中的元件圖示。啟用後會停用 lilEditorToolbox 的圖示 patch。"
 
+msgid "label.preferences_page.package_import_window"
+msgstr "使用 YKY Toolkit 套件匯入視窗"
+
+msgid "label.preferences_page.package_import_window_hint"
+msgstr "將 Unity 預設的 Import Unity Package 視窗取代為 UI Toolkit 視窗與靜態安全檢查。關閉後恢復 Unity 原始對話框。"
+
 msgid "label.preferences_page.component_icons"
 msgstr "元件圖示"
 

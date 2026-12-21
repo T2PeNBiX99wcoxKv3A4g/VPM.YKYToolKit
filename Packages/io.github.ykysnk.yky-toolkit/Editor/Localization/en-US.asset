@@ -1450,6 +1450,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences_page.package_import_window
+    translate: "Use YKY Toolkit package import window"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.package_import_window_hint
+    translate: "Replaces Unity's default Import Unity Package window with the UI Toolkit window and static security scan. Turn off to restore Unity's original dialog."
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences_page.component_icons
     translate: Component Icons
     tooltip: 

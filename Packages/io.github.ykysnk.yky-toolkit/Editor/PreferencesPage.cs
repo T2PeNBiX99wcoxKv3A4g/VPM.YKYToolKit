@@ -180,6 +180,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     inspectorComponentIconsToggle.RegisterValueChangedCallback(evt =>
                         VrcComponentIcons.InspectorIconsEnabled = evt.newValue);
 
+                    var packageImportWindowToggle = tree.Q<Toggle>("packageImportWindow");
+                    packageImportWindowToggle.SetValueWithoutNotify(PackageImportPatches.UseUiToolkitWindow);
+                    packageImportWindowToggle.RegisterValueChangedCallback(evt =>
+                        PackageImportPatches.UseUiToolkitWindow = evt.newValue);
+
                     var componentIconOverrides = new List<ComponentIconOverride>(ComponentIconOverrides.List);
                     var componentIconCount = tree.Q<Label>("componentIconCount");
                     var componentIconList = tree.Q<ListView>("componentIconOverrides");
@@ -308,6 +313,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         DiscordEditorRPC.ResetSettings();
                         EnhancedTransformInspector.ResetSettings();
                         VrcComponentIcons.ResetSettings();
+                        PackageImportPatches.ResetSettings();
                         ComponentIconOverrides.Reset();
                         componentIconOverrides.Clear();
                         componentIconList.Rebuild();
@@ -318,6 +324,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             DiscordEditorRPC.EnableDiscordRichPresence);
                         enhancedTransformInspectorToggle.SetValueWithoutNotify(EnhancedTransformInspector.IsEnabled);
                         inspectorComponentIconsToggle.SetValueWithoutNotify(VrcComponentIcons.InspectorIconsEnabled);
+                        packageImportWindowToggle.SetValueWithoutNotify(PackageImportPatches.UseUiToolkitWindow);
                     };
 
                     tree.Q<Button>("resetDeleteHistory").clicked += () =>

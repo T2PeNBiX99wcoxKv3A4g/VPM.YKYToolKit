@@ -1436,6 +1436,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences_page.package_import_window
+    translate: "\u4f7f\u7528 YKY Toolkit \u5305\u5bfc\u5165\u7a97\u53e3"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.preferences_page.package_import_window_hint
+    translate: "\u5c06 Unity \u9ed8\u8ba4\u7684 Import Unity Package \u7a97\u53e3\u66ff\u6362\u4e3a UI Toolkit \u7a97\u53e3\u548c\u9759\u6001\u5b89\u5168\u68c0\u67e5\u3002\u5173\u95ed\u540e\u6062\u590d Unity \u539f\u59cb\u5bf9\u8bdd\u6846\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences_page.component_icons
     translate: "\u7EC4\u4EF6\u56FE\u6807"
     tooltip: 

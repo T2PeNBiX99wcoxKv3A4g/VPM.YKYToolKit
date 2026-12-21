@@ -852,6 +852,12 @@ msgstr "Open Folder Icon Window"
 msgid "label.preferences_page.inspector_component_icons_hint"
 msgstr "Replaces Inspector component icons with the bundled CC0 VRChat component icons provided by lilxyzw. When enabled, the lilEditorToolbox icon patch is disabled."
 
+msgid "label.preferences_page.package_import_window"
+msgstr "Use YKY Toolkit package import window"
+
+msgid "label.preferences_page.package_import_window_hint"
+msgstr "Replaces Unity's default Import Unity Package window with the UI Toolkit window and static security scan. Turn off to restore Unity's original dialog."
+
 msgid "label.preferences_page.component_icons"
 msgstr "Component Icons"
 

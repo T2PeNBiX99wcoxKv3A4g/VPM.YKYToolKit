@@ -4,6 +4,7 @@ using HarmonyLib;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor.Patches;
 using JetBrains.Annotations;
+using UnityEditor;
 
 namespace io.github.ykysnk.ykyToolkit.Editor.Patches
 {
@@ -14,6 +15,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// </summary>
     internal sealed class PackageImportPatches : Patch<PackageImportPatches>
     {
+        private const string EnabledPreferenceKey = "YKYToolkit/PackageImportWindow";
+
+        internal static bool UseUiToolkitWindow
+        {
+            get => EditorPrefs.GetBool(EnabledPreferenceKey, true);
+            set
+            {
+                if (EditorPrefs.GetBool(EnabledPreferenceKey, true) == value) return;
+                EditorPrefs.SetBool(EnabledPreferenceKey, value);
+                ToolkitPatchLoader.SetPackageImportEnabled(value);
+            }
+        }
+
+        internal static void ResetSettings() => UseUiToolkitWindow = true;
+
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.import-package-window";
         public override string DisplayName => "YKY Toolkit / Import Unity Package window";
 
