@@ -1,5 +1,48 @@
 # Changelog
 
+## [1.6.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.4..1.6.0) - 2026-12-21
+
+### ⛰️  Features
+
+- *(localization)* Localize package import window text - ([fc9db8b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/fc9db8b13366c5604752da883dec19fc03e0efbd))
+- *(package-import)* Support large material textures on demand - ([a13a139](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a13a139cd38a3cb80eb13fa89510bb2539ec25ed))
+- *(package-import)* Preview material textures and harden small FBX parsing - ([7f5fdcb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/7f5fdcb4f3907c8947d6900fec2f3a94671ca7ef))
+- *(package-import)* Add mesh preview, lit material ball, and fix model orientation - ([0ba4e0b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/0ba4e0bdec50b6ef7c08b4dc8e3ec4d7300559e1))
+- *(package-import)* Add icons, previews and rotatable model view - ([19916c4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/19916c43873ba632e3df564f8ae7b65a1ebbd9db))
+- *(package-import)* Add static package security scan and two-column UI - ([07372da](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/07372da77aa25628b50bc2557e6fdf9f01df94d4))
+- *(preferences)* Add toggle for package import window - ([b79765a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b79765aabaf90f6a9056d95970ce816fdeccf98e))
+- *(security)* Expand built-in rules with network behavior and evasion checks - ([749e158](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/749e158055531acedb00b89ffc4ead14c42c04e4))
+- *(security)* Refactor package rules into JSON files with remote links and rules window - ([6aec305](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6aec30529c8b9b2a6b38431900f58eedfed953d2))
+- Replace Unity package import dialog with UI Toolkit window - ([91f853b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/91f853b38bd9ef5902d0994b99e5b47e84ddbbed))
+
+### 🐛 Bug Fixes
+
+- *(package-import)* Load larger preview assets on demand - ([36a5293](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/36a52939fe0a7f863b71f4d2e837899dfbcb1e9e))
+- *(package-import)* Rotate material texture under studio lights - ([44a7e17](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/44a7e174d7ee84c7436e7396826c212cab2b5761))
+- *(package-import)* Align model preview rotation with Unity - ([97b2bdf](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/97b2bdfc92b036c6d2f15d868147ef3dc0936f5b))
+- *(security)* Align rules menu priority and add Preferences entry - ([da8a691](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/da8a6915cf0b9a7519c6a1a94d66a698907afe0b))
+- *(ui)* Keep toggle labels left-aligned beside the checkmark - ([7fa0c75](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/7fa0c75523d219c9c293251d2f408f89e5272011))
+
+### 🚜 Refactor
+
+- *(avatar-uploader)* Build upload settings inspector from UXML and USS - ([a0ced73](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a0ced738379c2f93b6d34106943fcfac5d5a7ede))
+- *(patches)* Use a single patch loader for toolkit patch groups - ([04d6598](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/04d6598f117b317635c930997b54880cdb7e57b2))
+- *(ui)* Move remaining editor windows and dialogs to UXML and USS - ([743909b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/743909be26440ca650aeb11d04c209d2a232957e))
+
+### 🎨 Styling
+
+- *(preferences)* Use distinct icons for security, component and delete protection - ([5f19796](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/5f1979650e6be33f830fec051bab0e33e20a425c))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.6.0 - ([419c1e5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/419c1e5dfadbee909a8135875af9903ae2e28d57))
+- Update localization dependency to 1.3.0 - ([9cc2dd6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/9cc2dd6869961b826bc56bae55551823b772b68e))
+
+### Action
+
+- Update `CHANGELOG.md` - ([358aee2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/358aee2e704dc6d0a8823d792c9bb6c52dfc3000))
+
+
 ## [1.5.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.5.3..1.5.4) - 2026-12-20
 
 ### 🐛 Bug Fixes
