@@ -4,6 +4,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -45,6 +47,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _backButton;
         private Button? _importButton;
         private Button? _okButton;
+        private Label? _securitySummary;
+        private Label? _securityDetail;
+        private Toggle? _unsafeOverrideToggle;
+        private ListView? _securityList;
         private Texture2D? _loadedIcon;
         private string _loadedIconPath = string.Empty;
         private bool _built;
@@ -52,6 +58,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly PackageImportNode _root = new(null, string.Empty, string.Empty, null, -1);
         private readonly Dictionary<string, PackageImportNode> _folders = new(StringComparer.Ordinal);
         private readonly List<PackageImportNode> _visibleRows = new();
+        private readonly List<PackageSecurityFinding> _securityFindings = new();
+        private readonly Dictionary<string, List<PackageSecurityFinding>> _findingsByPath =
+            new(StringComparer.OrdinalIgnoreCase);
+        private Task<PackageSecurityScanResult>? _scanTask;
+        private CancellationTokenSource? _scanCancellation;
+        private PackageSecurityScanResult? _scanResult;
+        private string _scanSignature = string.Empty;
 
         private static Texture2D? _folderIcon;
         private static Texture2D? _fileIcon;
@@ -74,9 +87,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             window._items = items;
             _instance = window;
             window.titleContent = EditorGUIUtility.TrTextContent("Import Unity Package");
-            window.minSize = new Vector2(420f, 420f);
-            window.maxSize = new Vector2(1200f, 900f);
-            window.position = CenteredPosition(520f, 560f);
+            window.minSize = new Vector2(560f, 400f);
+            window.maxSize = new Vector2(1400f, 1000f);
+            window.position = CenteredPosition(780f, 560f);
             window.ShowUtility();
         }
 
@@ -109,11 +122,50 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return new Rect(160f, 120f, width, height);
         }
 
+        private void OnEnable()
+        {
+            EditorApplication.update += OnEditorUpdate;
+        }
+
         private void OnDisable()
         {
+            EditorApplication.update -= OnEditorUpdate;
+            CancelSecurityScan();
             if (_instance == this) _instance = null;
             _built = false;
             ReleaseIcon();
+        }
+
+        private void OnEditorUpdate()
+        {
+            if (_scanTask == null || !_scanTask.IsCompleted) return;
+
+            var task = _scanTask;
+            var cancellation = _scanCancellation;
+            _scanTask = null;
+            _scanCancellation = null;
+            var cancelled = cancellation != null && cancellation.IsCancellationRequested;
+            cancellation?.Dispose();
+            if (cancelled) return;
+
+            PackageSecurityScanResult result;
+            try
+            {
+                result = task.GetAwaiter().GetResult();
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception exception)
+            {
+                result = new PackageSecurityScanResult { Error = exception.Message };
+                result.Findings.Add(new PackageSecurityFinding(
+                    PackageSecuritySeverity.Warning, "scan.failed", "Scanner",
+                    "Security scan failed", exception.Message, string.Empty));
+            }
+
+            ApplySecurityResult(result);
         }
 
         private void CreateGUI()
@@ -138,6 +190,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _stepLabel = tree.Q<Label>("stepLabel");
             _importContent = tree.Q<VisualElement>("importContent");
             _nothingPanel = tree.Q<VisualElement>("nothingPanel");
+
+            _securitySummary = tree.Q<Label>("securitySummary");
+            _securityDetail = tree.Q<Label>("securityDetail");
+            _unsafeOverrideToggle = tree.Q<Toggle>("unsafeOverrideToggle");
+            if (_unsafeOverrideToggle != null)
+            {
+                _unsafeOverrideToggle.SetValueWithoutNotify(false);
+                _unsafeOverrideToggle.RegisterValueChangedCallback(_ => UpdateImportButtons());
+            }
+            _securityList = tree.Q<ListView>("securityList");
+            if (_securityList != null)
+            {
+                _securityList.fixedItemHeight = 46f;
+                _securityList.virtualizationMethod = CollectionVirtualizationMethod.FixedHeight;
+                _securityList.showAlternatingRowBackgrounds = AlternatingRowBackground.None;
+                _securityList.selectionType = SelectionType.None;
+                _securityList.makeItem = CreateSecurityRow;
+                _securityList.bindItem = BindSecurityRow;
+            }
 
             _treeList = tree.Q<ListView>("treeList");
             if (_treeList != null)
@@ -179,6 +250,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             SetText(tree, "backButton", "Back");
             SetText(tree, "importButton", "Import");
             SetText(tree, "okButton", "OK");
+            SetText(tree, "securityTitle", "Security Check");
+            var overrideToggle = tree.Q<Toggle>("unsafeOverrideToggle");
+            if (overrideToggle != null)
+                overrideToggle.text = EditorGUIUtility.TrTextContent("Import anyway (not recommended)").text;
             SetText(tree, "nothingTitle", "Nothing to import!");
             SetText(tree, "nothingMessage", "All assets from this package are already in your project.");
         }
@@ -234,6 +309,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _stepLabel.style.display = multi ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
+            StartOrRefreshSecurityScan();
+
             var importable = HasImportableItems();
             if (_importContent != null)
                 _importContent.style.display = importable ? DisplayStyle.Flex : DisplayStyle.None;
@@ -267,6 +344,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             BuildTree();
             RefreshTreeSource();
+            UpdateImportButtons();
         }
 
         private void UpdateIcon(string iconPath)
@@ -316,8 +394,269 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void CloseWithoutImport()
         {
+            CancelSecurityScan();
             PackageImportBridge.ClearWizardData(_wizard);
             Close();
+        }
+
+        // ---------- security scan ----------
+
+        private void StartOrRefreshSecurityScan()
+        {
+            if (_securitySummary == null) return;
+
+            var packagePath = PackageImportBridge.GetWizardString(_wizard, "m_PackagePath");
+            var itemPaths = CollectSecurityItemPaths();
+            var signature = packagePath + "\n" + string.Join("\n", itemPaths);
+            if (signature == _scanSignature && (_scanTask != null || _scanResult != null))
+            {
+                RefreshSecurityUi();
+                return;
+            }
+
+            CancelSecurityScan();
+            _scanSignature = signature;
+            _scanResult = null;
+            _securityFindings.Clear();
+            _findingsByPath.Clear();
+
+            var projectRoot = Path.GetDirectoryName(Application.dataPath);
+            var cancellation = new CancellationTokenSource();
+            _scanCancellation = cancellation;
+            var token = cancellation.Token;
+            _scanTask = Task.Run(
+                () => PackageImportSecurityScanner.Scan(packagePath, itemPaths, token, projectRoot), token);
+            RefreshSecurityUi();
+        }
+
+        private void CancelSecurityScan()
+        {
+            try { _scanCancellation?.Cancel(); }
+            catch (Exception) { }
+            _scanCancellation?.Dispose();
+            _scanCancellation = null;
+            _scanTask = null;
+            _scanSignature = string.Empty;
+        }
+
+        private List<string> CollectSecurityItemPaths()
+        {
+            var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            void AddItems(object? items)
+            {
+                if (items is not IEnumerable enumerable) return;
+                foreach (var raw in enumerable)
+                {
+                    if (raw == null) continue;
+                    if (PackageImportBridge.GetItemBool(raw, "isFolder")) continue;
+                    var path = PackageImportBridge.GetItemString(raw, "destinationAssetPath");
+                    if (!string.IsNullOrWhiteSpace(path)) paths.Add(NormalizeSecurityPath(path));
+                }
+            }
+
+            AddItems(_items);
+            AddItems(PackageImportBridge.GetWizardItems(_wizard, "m_InitialImportItems"));
+            AddItems(PackageImportBridge.GetWizardItems(_wizard, "m_AssetContentItems"));
+            AddItems(PackageImportBridge.GetWizardItems(_wizard, "m_ProjectSettingItems"));
+
+            var result = paths.ToList();
+            result.Sort(StringComparer.OrdinalIgnoreCase);
+            return result;
+        }
+
+        private void ApplySecurityResult(PackageSecurityScanResult result)
+        {
+            if (result.Cancelled) return;
+            _scanResult = result;
+            _securityFindings.Clear();
+            _findingsByPath.Clear();
+            foreach (var finding in result.Findings)
+            {
+                _securityFindings.Add(finding);
+                var key = NormalizeSecurityPath(finding.FilePath);
+                if (key.Length == 0) continue;
+                if (!_findingsByPath.TryGetValue(key, out var list))
+                {
+                    list = new List<PackageSecurityFinding>();
+                    _findingsByPath[key] = list;
+                }
+                list.Add(finding);
+            }
+
+            if (_securityList != null)
+            {
+                _securityList.itemsSource = new List<PackageSecurityFinding>(_securityFindings);
+                _securityList.Rebuild();
+            }
+
+            RefreshNodeRisk(_root);
+            RefreshSecurityUi();
+            _treeList?.RefreshItems();
+        }
+
+        private void RefreshSecurityUi()
+        {
+            if (_securitySummary == null) return;
+            _securitySummary.RemoveFromClassList("yky-package-import__security-summary--safe");
+            _securitySummary.RemoveFromClassList("yky-package-import__security-summary--warning");
+            _securitySummary.RemoveFromClassList("yky-package-import__security-summary--high");
+            _securitySummary.RemoveFromClassList("yky-package-import__security-summary--critical");
+
+            if (_scanTask != null)
+            {
+                _securitySummary.text = "Scanning package...";
+                _securitySummary.AddToClassList("yky-package-import__security-summary--warning");
+                if (_securityDetail != null)
+                    _securityDetail.text = "Static scan of package scripts, DLLs and executable files.";
+                SetSecurityListVisible(false);
+                SetOverrideVisible(false);
+                UpdateImportButtons();
+                return;
+            }
+
+            if (_scanResult == null)
+            {
+                _securitySummary.text = "Waiting for package scan...";
+                if (_securityDetail != null) _securityDetail.text = string.Empty;
+                SetSecurityListVisible(false);
+                SetOverrideVisible(false);
+                UpdateImportButtons();
+                return;
+            }
+
+            var result = _scanResult;
+            var critical = result.CountOf(PackageSecuritySeverity.Critical);
+            var high = result.CountOf(PackageSecuritySeverity.High);
+            var warning = result.CountOf(PackageSecuritySeverity.Warning);
+            if (!result.HasFindings)
+            {
+                _securitySummary.text = "No suspicious patterns detected";
+                _securitySummary.AddToClassList("yky-package-import__security-summary--safe");
+                if (_securityDetail != null)
+                    _securityDetail.text =
+                        $"Scanned {result.ScannedFileCount} file(s) ({result.ScannedTextCount} script(s), {result.ScannedBinaryCount} binary file(s)).";
+                SetSecurityListVisible(false);
+                SetOverrideVisible(false);
+                UpdateImportButtons();
+                return;
+            }
+
+            _securitySummary.text = $"Critical {critical}  High {high}  Warning {warning}";
+            _securitySummary.AddToClassList(result.HighestSeverity >= PackageSecuritySeverity.Critical
+                ? "yky-package-import__security-summary--critical"
+                : result.HighestSeverity >= PackageSecuritySeverity.High
+                    ? "yky-package-import__security-summary--high"
+                    : "yky-package-import__security-summary--warning");
+            if (_securityDetail != null)
+            {
+                var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var finding in result.Findings)
+                    if (!string.IsNullOrEmpty(finding.FilePath)) files.Add(finding.FilePath);
+                var detail = $"Static analysis found {result.Findings.Count} issue(s) in {files.Count} file(s). Review the findings before importing.";
+                if (!result.ContentRead) detail += " Package archive contents could not be fully read.";
+                _securityDetail.text = detail;
+            }
+            SetSecurityListVisible(true);
+            SetOverrideVisible(result.IsBlocking);
+            UpdateImportButtons();
+        }
+
+        private void SetSecurityListVisible(bool visible)
+        {
+            if (_securityList == null) return;
+            _securityList.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private void SetOverrideVisible(bool visible)
+        {
+            if (_unsafeOverrideToggle == null) return;
+            _unsafeOverrideToggle.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!visible) _unsafeOverrideToggle.SetValueWithoutNotify(false);
+        }
+
+        private void UpdateImportButtons()
+        {
+            if (_importButton == null) return;
+            var scanPending = _scanTask != null || (_scanResult == null && HasImportableItems());
+            var blocked = scanPending ||
+                          (_scanResult != null && _scanResult.IsBlocking &&
+                           !(_unsafeOverrideToggle?.value ?? false));
+            _importButton.SetEnabled(!blocked);
+        }
+
+        private VisualElement CreateSecurityRow()
+        {
+            var row = new VisualElement();
+            row.AddToClassList("yky-package-import__security-row");
+            return row;
+        }
+
+        private void BindSecurityRow(VisualElement element, int index)
+        {
+            element.Clear();
+            if (index < 0 || index >= _securityFindings.Count) return;
+            var finding = _securityFindings[index];
+
+            var top = new VisualElement();
+            top.AddToClassList("yky-package-import__security-row-top");
+            var severity = new Label(finding.SeverityLabel);
+            severity.AddToClassList("yky-package-import__severity");
+            if (finding.Severity == PackageSecuritySeverity.Critical)
+                severity.AddToClassList("yky-package-import__severity--critical");
+            else if (finding.Severity == PackageSecuritySeverity.High)
+                severity.AddToClassList("yky-package-import__severity--high");
+            else if (finding.Severity == PackageSecuritySeverity.Warning)
+                severity.AddToClassList("yky-package-import__severity--warning");
+            top.Add(severity);
+
+            var rule = new Label(finding.Title);
+            rule.AddToClassList("yky-package-import__security-rule");
+            top.Add(rule);
+
+            var location = new Label(finding.Location);
+            location.AddToClassList("yky-package-import__security-location");
+            top.Add(location);
+            element.Add(top);
+
+            var detail = finding.Description;
+            if (!string.IsNullOrEmpty(finding.Evidence)) detail += "  |  " + finding.Evidence;
+            var detailLabel = new Label(detail);
+            detailLabel.AddToClassList("yky-package-import__security-detail-text");
+            element.Add(detailLabel);
+        }
+
+        private static string NormalizeSecurityPath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return string.Empty;
+            var normalized = path.Replace('\\', '/').Trim();
+            while (normalized.StartsWith("./", StringComparison.Ordinal))
+                normalized = normalized.Substring(2);
+            return normalized.TrimEnd('\r', '\n');
+        }
+
+        private PackageSecuritySeverity? RefreshNodeRisk(PackageImportNode node)
+        {
+            PackageSecuritySeverity? highest = null;
+            if (node.Item != null)
+            {
+                var key = NormalizeSecurityPath(node.DestinationPath);
+                if (key.Length > 0 && _findingsByPath.TryGetValue(key, out var findings))
+                {
+                    foreach (var finding in findings)
+                        if (!highest.HasValue || finding.Severity > highest.Value)
+                            highest = finding.Severity;
+                }
+            }
+
+            foreach (var child in node.Children)
+            {
+                var childRisk = RefreshNodeRisk(child);
+                if (childRisk.HasValue && (!highest.HasValue || childRisk.Value > highest.Value))
+                    highest = childRisk;
+            }
+
+            node.Risk = highest;
+            return highest;
         }
 
         // ---------- tree model ----------
@@ -347,6 +686,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             ComputeFolderStates();
+            RefreshNodeRisk(_root);
         }
 
         private PackageImportNode EnsureFolderPath(string folderPath)
@@ -543,6 +883,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             element.Add(label);
 
             AddNodeBadges(element, node);
+            AddSecurityBadge(element, node);
+        }
+
+        private static void AddSecurityBadge(VisualElement row, PackageImportNode node)
+        {
+            if (!node.Risk.HasValue || node.Risk.Value < PackageSecuritySeverity.Warning) return;
+            var high = node.Risk.Value >= PackageSecuritySeverity.High;
+            var badge = new Label(high ? "RISK" : "WARN")
+            {
+                tooltip = high
+                    ? "High or critical security findings in this item. Review the Security Check panel."
+                    : "Security warnings in this item. Review the Security Check panel."
+            };
+            badge.AddToClassList("yky-package-import__badge");
+            badge.AddToClassList(high ? "yky-package-import__badge--risk" : "yky-package-import__badge--warning");
+            row.Add(badge);
         }
 
         private void AddNodeBadges(VisualElement row, PackageImportNode node)
@@ -620,6 +976,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             public readonly List<PackageImportNode> Children = new();
             public bool Expanded = true;
             public int State;
+            public PackageSecuritySeverity? Risk;
 
             public PackageImportNode(object? item, string displayName, string destinationPath,
                 PackageImportNode? parent, int depth)

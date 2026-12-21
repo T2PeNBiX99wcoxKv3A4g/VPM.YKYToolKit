@@ -4,36 +4,43 @@ using System.Collections;
 using System.Reflection;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
     /// <summary>
-    ///     Reflection access to Unity's internal package import wizard types and data. The importer window is not public
-    ///     API and its item type is internal, so the window reads the wizard state and item fields without compiling
-    ///     against them.
+    ///     Reflection access to Unity's internal package import wizard types and data, through the toolkit's
+    ///     <see cref="Reflect" /> and <see cref="ReflectionUtils" /> helpers. The importer window is not public API and
+    ///     its item type is internal, so the window reads the wizard state and item fields without compiling against
+    ///     them.
     /// </summary>
     internal static class PackageImportBridge
     {
-        private const BindingFlags StaticAny =
-            BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy;
-
-        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-
         internal static readonly Type? WizardType = ReflectionUtils.FindType("UnityEditor.PackageImportWizard");
         internal static readonly Type? ItemType = ReflectionUtils.FindType("UnityEditor.ImportPackageItem");
         internal static readonly Type? ImportWindowType = ReflectionUtils.FindType("UnityEditor.PackageImport");
 
-        private static readonly PropertyInfo? WizardInstanceProperty =
-            WizardType?.GetProperty("instance", StaticAny);
-
         internal static bool IsSupported => WizardType != null && ItemType != null && ImportWindowType != null;
+
+        internal static MethodInfo? ShowImportWindowMethod =>
+            WizardType == null ? null : ReflectionUtils.FindMethod(WizardType, "ShowImportWindow");
+
+        internal static MethodInfo? CloseImportWindowMethod =>
+            WizardType == null ? null : ReflectionUtils.FindMethod(WizardType, "CloseImportWindow");
 
         internal static object? WizardInstance
         {
             get
             {
-                try { return WizardInstanceProperty?.GetValue(null); }
-                catch (Exception) { return null; }
+                if (WizardType == null) return null;
+                try
+                {
+                    return Reflect.For(WizardType).Property("instance").TryGet<object>(out var value) ? value : null;
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
             }
         }
 
@@ -52,7 +59,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static void ClearWizardData(object? wizard)
         {
             if (wizard == null) return;
-            try { WizardType?.GetMethod("ClearImportData", InstanceAny)?.Invoke(wizard, null); }
+            try
+            {
+                Reflect.For(wizard).Method("ClearImportData").TryInvoke(out _);
+            }
             catch (Exception exception)
             {
                 Utils.LogWarning(nameof(PackageImportBridge),
@@ -82,18 +92,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             try
             {
-                var method = WizardType?.GetMethod(methodName, InstanceAny);
-                method?.Invoke(wizard, args);
-            }
-            catch (TargetInvocationException exception)
-            {
-                var inner = exception.InnerException ?? exception;
-                if (inner is UnityEngine.ExitGUIException) throw inner;
-                Utils.LogError(nameof(PackageImportBridge),
-                    $"Package import wizard method '{methodName}' failed: {inner.Message}\n{inner.StackTrace}");
+                Reflect.For(wizard).Method(methodName, args).TryInvoke(out _);
             }
             catch (Exception exception)
             {
+                if (exception is UnityEngine.ExitGUIException) throw;
                 Utils.LogError(nameof(PackageImportBridge),
                     $"Package import wizard method '{methodName}' failed: {exception.Message}\n{exception.StackTrace}");
             }
@@ -113,7 +116,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (item == null) return;
             try
             {
-                ItemType?.GetField("enabledStatus", InstanceAny)?.SetValue(item, value);
+                Reflect.For(item).Field("enabledStatus").Set(value);
             }
             catch (Exception)
             {
@@ -124,15 +127,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static bool HasInvalidCharInFilePath(string path)
         {
             if (string.IsNullOrEmpty(path)) return false;
-            try
+            if (ImportWindowType != null)
             {
-                var method = ImportWindowType?.GetMethod("HasInvalidCharInFilePath", StaticAny, null,
-                    new[] { typeof(string) }, null);
-                if (method?.Invoke(null, new object[] { path }) is bool invalid) return invalid;
-            }
-            catch (Exception)
-            {
-                // Fall back to a local check.
+                try
+                {
+                    if (Reflect.For(ImportWindowType).Method("HasInvalidCharInFilePath", path)
+                            .TryInvoke<bool>(out var invalid))
+                        return invalid;
+                }
+                catch (Exception)
+                {
+                    // Fall back to a local check.
+                }
             }
 
             return path.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0;
@@ -143,9 +149,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (target == null) return null;
             try
             {
-                var field = target.GetType().GetField(fieldName, InstanceAny)
-                            ?? WizardType?.GetField(fieldName, InstanceAny);
-                return field?.GetValue(target);
+                return Reflect.For(target).Field(fieldName).TryGet<object>(out var value) ? value : null;
             }
             catch (Exception)
             {

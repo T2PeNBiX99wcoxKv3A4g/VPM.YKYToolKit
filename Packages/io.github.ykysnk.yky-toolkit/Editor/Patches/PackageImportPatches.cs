@@ -3,7 +3,6 @@ using System.Reflection;
 using HarmonyLib;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor.Patches;
-using io.github.ykysnk.utils.NonUdon;
 using JetBrains.Annotations;
 
 namespace io.github.ykysnk.ykyToolkit.Editor.Patches
@@ -15,8 +14,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// </summary>
     internal sealed class PackageImportPatches : Patch<PackageImportPatches>
     {
-        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.import-package-window";
         public override string DisplayName => "YKY Toolkit / Import Unity Package window";
 
@@ -30,15 +27,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         [UsedImplicitly]
         private sealed class ShowImportWindow : PatchMethod<ShowImportWindow>
         {
-            public override MethodInfo? TargetMethod { get; } = Resolve();
-
-            private static MethodInfo? Resolve()
-            {
-                if (!PackageImportBridge.IsSupported) return null;
-                var itemArrayType = PackageImportBridge.ItemType!.MakeArrayType();
-                return PackageImportBridge.WizardType?.GetMethod("ShowImportWindow", InstanceAny, null,
-                    new[] { itemArrayType }, null);
-            }
+            public override MethodInfo? TargetMethod { get; } = PackageImportBridge.ShowImportWindowMethod;
 
             [UsedImplicitly]
             private static bool Prefix(object? __0)
@@ -61,13 +50,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         [UsedImplicitly]
         private sealed class CloseImportWindow : PatchMethod<CloseImportWindow>
         {
-            public override MethodInfo? TargetMethod { get; } = Resolve();
-
-            private static MethodInfo? Resolve()
-            {
-                if (!PackageImportBridge.IsSupported) return null;
-                return PackageImportBridge.WizardType?.GetMethod("CloseImportWindow", InstanceAny);
-            }
+            public override MethodInfo? TargetMethod { get; } = PackageImportBridge.CloseImportWindowMethod;
 
             [UsedImplicitly]
             private static bool Prefix(object? __instance)
