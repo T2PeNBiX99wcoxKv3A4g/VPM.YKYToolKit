@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using io.github.ykysnk.utils.Editor;
 using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
-using UnityEditorInternal;
 using UnityEngine;
 using SystemType = System.Type;
 
@@ -13,7 +13,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         private const string EnabledKey = "YKYToolkit/EnhancedTransformInspector";
         private const string CustomEditorAttributesTypeName = "UnityEditor.CustomEditorAttributes";
-        private const string InspectorWindowTypeName = "UnityEditor.InspectorWindow";
         private const BindingFlags StaticNonPublic = BindingFlags.Static | BindingFlags.NonPublic;
         private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -58,24 +57,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         /// </summary>
         private static void SetOverrideRegistered(bool registered)
         {
-            var attributes = ReflectionUtils.FindType(CustomEditorAttributesTypeName);
-            if (attributes == null) return;
-
             if (registered)
-                attributes.GetMethod("Rebuild", StaticNonPublic)?.Invoke(null, null);
-            else
-                RemoveOverride(attributes);
+            {
+                CustomEditorAttributesWrap.TryRebuild();
+                return;
+            }
+
+            var attributes = ReflectionUtils.FindType(CustomEditorAttributesTypeName);
+            if (attributes != null) RemoveOverride(attributes);
         }
 
         private static void RemoveOverride(SystemType attributes)
         {
             // FindCustomEditorTypeByType fills the table and sets s_Initialized on its first call, so removing the
             // entry after this call is not undone by a later lazy initialization.
-            attributes.GetMethod("FindCustomEditorTypeByType", StaticNonPublic)
-                ?.Invoke(null, new object[]
-                {
-                    typeof(Transform), false
-                });
+            CustomEditorAttributesWrap.FindCustomEditorTypeByType(typeof(Transform), false);
 
             foreach (var fieldName in new[]
                      {
@@ -101,16 +97,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return inspectorType == typeof(EnhancedTransformInspector);
         }
 
-        private static void RefreshInspectors()
-        {
-            var refresh = ReflectionUtils.FindType(InspectorWindowTypeName)
-                ?.GetMethod("RefreshInspectors", StaticNonPublic);
-            if (refresh != null)
-                refresh.Invoke(null, null);
-            else
-                ActiveEditorTracker.sharedTracker.ForceRebuild();
-
-            InternalEditorUtility.RepaintAllViews();
-        }
+        private static void RefreshInspectors() => InspectorWindowWrap.RefreshInspectors();
     }
 }
