@@ -19,10 +19,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     public sealed partial class AvatarUploadSettingsEditor : UnityEditor.Editor
     {
         private const string KeyPrefix = "label.avatar_upload_settings.";
-        private const string ThemePath = "Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss";
         private const string ThumbnailCameraName = "Avatar Upload Thumbnail Camera";
-        private const float ThumbnailPreviewWidth = 220f;
-        private const float ThumbnailPreviewHeight = 165f;
+
+        [SerializeField] private VisualTreeAsset? uxml;
 
         private static readonly Color WarningColor = new(0.96f, 0.70f, 0.24f, 1f);
         private static readonly Color ErrorColor = new(0.97f, 0.36f, 0.36f, 1f);

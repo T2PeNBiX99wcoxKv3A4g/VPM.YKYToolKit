@@ -1,0 +1,273 @@
+/* Avatar Upload Settings inspector; the shared theme in YkyToolkitTheme.uss carries the base look. */
+
+.yky-upload-settings {
+    padding: 8px;
+}
+
+.yky-upload-settings__warning {
+    margin: 0 0 4px 0;
+}
+
+/* ---------- cards and sections ---------- */
+
+.yky-upload-settings__card {
+    margin: 4px 0;
+    padding: 8px 10px;
+    flex-direction: column;
+}
+
+.yky-upload-settings__title-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 0 4px 0;
+}
+
+.yky-upload-settings__title {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0 0 3px 0;
+    border-bottom-width: 0;
+}
+
+.yky-upload-settings__title--spaced {
+    margin-top: 8px;
+}
+
+.yky-upload-settings__hint {
+    margin: 0 0 2px 2px;
+    white-space: normal;
+}
+
+.yky-upload-settings__hint--flush {
+    margin-left: 0;
+}
+
+.yky-upload-settings__divider {
+    height: 1px;
+    margin: 6px 0 4px 0;
+    background-color: rgba(128, 128, 128, 0.22);
+}
+
+/* ---------- basic card ---------- */
+
+.yky-upload-settings__field {
+    margin: 2px 0;
+}
+
+.yky-upload-settings__popup {
+    margin: 2px 0;
+}
+
+.yky-upload-settings__popup--first {
+    margin-top: 6px;
+}
+
+.yky-upload-settings__platform-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 0 2px 0;
+}
+
+.yky-upload-settings__platform-toggle {
+    margin: 0 12px 0 0;
+}
+
+.yky-upload-settings__style-actions {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.yky-upload-settings__refresh-button {
+    margin: 0 6px 0 0;
+}
+
+.yky-upload-settings__loading-label {
+    margin: 0;
+    flex-shrink: 1;
+}
+
+/* ---------- content warnings ---------- */
+
+.yky-upload-settings__foldout {
+    margin: 0;
+}
+
+.yky-upload-settings__warning-toggles {
+    margin: 2px 0 0 2px;
+}
+
+.yky-upload-settings__warning-toggle {
+    margin: 0 0 1px 0;
+}
+
+/* ---------- tags and description ---------- */
+
+.yky-upload-settings__tag-count {
+    margin-left: 6px;
+    font-size: 10px;
+    color: rgb(158, 168, 184);
+}
+
+.yky-upload-settings__input-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 4px 0 2px 0;
+}
+
+.yky-upload-settings__list-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 20px;
+    margin: 1px 0;
+}
+
+.yky-upload-settings__list-label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    -unity-text-align: middle-left;
+}
+
+.yky-upload-settings__row-button {
+    min-width: 56px;
+    margin: 0 0 0 4px;
+    flex-shrink: 0;
+}
+
+.yky-upload-settings__tag-add-button {
+    margin: 0;
+}
+
+.yky-upload-settings__tag-input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 6px 0 0;
+}
+
+.yky-upload-settings__tag-header {
+    font-size: 10px;
+    color: rgb(158, 168, 184);
+    margin: 4px 0 2px 0;
+}
+
+.yky-upload-settings__tag-header--spaced {
+    margin-top: 6px;
+}
+
+.yky-upload-settings__description {
+    min-height: 72px;
+    margin: 2px 0;
+}
+
+/* ---------- thumbnail and capture options ---------- */
+
+.yky-upload-settings__preview {
+    width: 220px;
+    height: 165px;
+    align-self: flex-start;
+    align-items: center;
+    justify-content: center;
+    margin: 2px 0 4px 0;
+    background-color: rgba(0, 0, 0, 0.18);
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    overflow: hidden;
+}
+
+.yky-upload-settings__preview-image {
+    width: 100%;
+    height: 100%;
+}
+
+.yky-upload-settings__preview-placeholder {
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.yky-upload-settings__button-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 2px 0 4px 0;
+}
+
+.yky-upload-settings__action-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin: 2px;
+    font-size: 11px;
+}
+
+.yky-upload-settings__message {
+    white-space: normal;
+    font-size: 10px;
+    margin: 2px 0;
+}
+
+.yky-upload-settings__camera-info {
+    margin: 4px 0;
+}
+
+.yky-upload-settings__camera-warning {
+    margin: 2px 0 4px 0;
+}
+
+.yky-upload-settings__camera-button {
+    margin: 4px 0;
+}
+
+.yky-upload-settings__camera-note {
+    margin-left: 0;
+}
+
+.yky-upload-settings__whitelist-field {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0 6px 0 0;
+}
+
+.yky-upload-settings__whitelist-row-field {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0 4px 0 0;
+}
+
+.yky-upload-settings__whitelist-row-object {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.yky-upload-settings__whitelist-click-target {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+}
+
+.yky-upload-settings__fill-background {
+    margin: 2px 0;
+}
+
+.yky-upload-settings__background-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 0 2px 12px;
+}
+
+.yky-upload-settings__background-color {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.yky-upload-settings__post-processing {
+    margin: 4px 0 2px 0;
+}

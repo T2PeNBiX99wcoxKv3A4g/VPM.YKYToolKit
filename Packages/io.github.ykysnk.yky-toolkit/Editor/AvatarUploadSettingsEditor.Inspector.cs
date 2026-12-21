@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -40,33 +41,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _built = false;
 
             var root = new VisualElement();
-            _root = root;
-            var theme = AssetDatabase.LoadAssetAtPath<StyleSheet>(ThemePath);
-            if (theme != null) root.styleSheets.Add(theme);
-            root.AddToClassList("root");
-            root.style.paddingTop = 8f;
-            root.style.paddingBottom = 8f;
-            root.style.paddingLeft = 8f;
-            root.style.paddingRight = 8f;
-            YkyTheme.Apply(root);
+            if (uxml == null)
+            {
+                root.Add(new Label("AvatarUploadSettingsEditor.uxml"));
+                return root;
+            }
+
+            var tree = uxml.CloneTree();
+            _root = tree;
+            tree.style.flexGrow = 1f;
+            tree.UILocalize(false);
+            YkyTheme.Apply(tree);
+            root.Add(tree);
 
             if (_settings == null || _settings.gameObject == null) return root;
 
             serializedObject.Update();
 
-            if (FindAvatarDescriptor(_settings.gameObject) == null)
-            {
-                _avatarRootWarning = new HelpBox(
-                    T("warning.avatar_root",
-                        "Attach this component to the avatar root with a VRCAvatarDescriptor. Some upload features require the descriptor on the same GameObject."),
-                    HelpBoxMessageType.Warning);
-                root.Add(_avatarRootWarning);
-            }
+            _avatarRootWarning = tree.Q<HelpBox>("avatarRootWarning");
+            if (_avatarRootWarning != null)
+                _avatarRootWarning.style.display = FindAvatarDescriptor(_settings.gameObject) == null
+                    ? DisplayStyle.Flex
+                    : DisplayStyle.None;
 
-            root.Add(CreateBasicCard());
-            root.Add(CreateContentWarningsCard());
-            root.Add(CreateContentCard());
-            root.Add(CreateThumbnailCard());
+            BindBasicCard(tree);
+            BindContentWarningsCard(tree);
+            BindContentCard(tree);
+            BindThumbnailCard(tree);
 
             _built = true;
             RefreshStyleFields();
@@ -74,8 +75,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RebuildVrchatTagRows();
             RebuildProjectTagRows();
             RefreshThumbnailUi();
-            root.AddToClassList("yky-inspector");
-            YkyStyles.StyleHelpBoxes(root);
+            YkyStyles.StyleHelpBoxes(tree);
             return root;
         }
 

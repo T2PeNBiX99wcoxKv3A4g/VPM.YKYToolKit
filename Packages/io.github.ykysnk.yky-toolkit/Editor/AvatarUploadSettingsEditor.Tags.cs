@@ -1,12 +1,9 @@
 #if YKYTOOLKIT_VRC_AVATARS
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using io.github.ykysnk.utils;
 using UnityEditor;
-using UnityEditor.UIElements;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -27,19 +24,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var value = raw ?? string.Empty;
                 var row = CreateListRow();
-                var label = new Label(AvatarUploaderMetadata.DisplayAuthorTag(value));
-                label.style.flexGrow = 1f;
-                label.style.flexShrink = 1f;
-                label.style.minWidth = 0f;
-                label.style.unityTextAlign = TextAnchor.MiddleLeft;
-                row.Add(label);
-
-                var remove = new Button(() => RemoveVrchatTag(value))
-                {
-                    text = T("label.remove", "Remove")
-                };
-                StyleRowButton(remove);
-                row.Add(remove);
+                row.Add(CreateListRowLabel(AvatarUploaderMetadata.DisplayAuthorTag(value)));
+                row.Add(CreateRowButton(() => RemoveVrchatTag(value), T("label.remove", "Remove")));
                 _vrchatTagRows.Add(row);
             }
         }
@@ -100,19 +86,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var tag = AvatarUploaderMetadata.NormalizeProjectTag(raw);
                     if (tag.Length == 0) continue;
                     var row = CreateListRow();
-                    var label = new Label(tag);
-                    label.style.flexGrow = 1f;
-                    label.style.flexShrink = 1f;
-                    label.style.minWidth = 0f;
-                    label.style.unityTextAlign = TextAnchor.MiddleLeft;
-                    row.Add(label);
-
-                    var remove = new Button(() => RemoveProjectTagFromComponent(tag))
-                    {
-                        text = T("label.remove", "Remove")
-                    };
-                    StyleRowButton(remove);
-                    row.Add(remove);
+                    row.Add(CreateListRowLabel(tag));
+                    row.Add(CreateRowButton(() => RemoveProjectTagFromComponent(tag), T("label.remove", "Remove")));
                     _projectAssignedRows.Add(row);
                 }
             }
@@ -132,36 +107,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         if (HasProjectTag(_settings.projectTags, tag)) continue;
                         anyAvailable = true;
                         var row = CreateListRow();
-                        var label = new Label(tag);
-                        label.style.flexGrow = 1f;
-                        label.style.flexShrink = 1f;
-                        label.style.minWidth = 0f;
-                        label.style.unityTextAlign = TextAnchor.MiddleLeft;
-                        row.Add(label);
-
-                        var add = new Button(() => AddProjectTagToComponent(tag))
-                        {
-                            text = T("label.add", "Add")
-                        };
-                        StyleRowButton(add);
-                        row.Add(add);
+                        row.Add(CreateListRowLabel(tag));
+                        row.Add(CreateRowButton(() => AddProjectTagToComponent(tag), T("label.add", "Add")));
                         _projectAvailableRows.Add(row);
                     }
 
                     if (!anyAvailable)
                     {
-                        var noneAvailable = CreateHintLabel(T("label.project_tags.none_available",
-                            "All project tags are already assigned."));
-                        noneAvailable.style.marginLeft = 0f;
-                        _projectAvailableRows.Add(noneAvailable);
+                        _projectAvailableRows.Add(CreateHintLabel(T("label.project_tags.none_available",
+                            "All project tags are already assigned.")));
                     }
                 }
                 else
                 {
-                    var none = CreateHintLabel(T("label.project_tags.none",
-                        "No project tags yet. Add one below."));
-                    none.style.marginLeft = 0f;
-                    _projectAvailableRows.Add(none);
+                    _projectAvailableRows.Add(CreateHintLabel(T("label.project_tags.none",
+                        "No project tags yet. Add one below.")));
                 }
             }
         }

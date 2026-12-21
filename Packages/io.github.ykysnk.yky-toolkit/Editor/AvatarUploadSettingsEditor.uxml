@@ -1,0 +1,164 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss?guid=34e0c41dada851146aeccffc05549196&amp;type=3"/>
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/AvatarUploadSettingsEditor.uss?fileID=7433441132597879392&amp;guid=12f75526a03245239944d3c7b1c19390&amp;type=3#AvatarUploadSettingsEditor"/>
+    <ui:VisualElement class="root yky-upload-settings yky-inspector">
+        <ui:HelpBox name="avatarRootWarning" text="label.avatar_upload_settings.warning.avatar_root"
+                    message-type="Warning" class="yky-upload-settings__warning"/>
+
+        <ui:VisualElement class="yky-card yky-upload-settings__card">
+            <ui:TextField name="avatarName" label="label.avatar_upload_settings.label.avatar_name"
+                          class="yky-upload-settings__field"/>
+            <ui:Label name="nameHint" class="yky-hint yky-upload-settings__hint" style="display: none;"/>
+            <ui:VisualElement name="visibilityHost"/>
+            <ui:VisualElement class="yky-upload-settings__title-row">
+                <ui:Label text="label.avatar_upload_settings.label.upload_platforms"
+                          class="yky-section yky-upload-settings__title yky-upload-settings__title--spaced"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="yky-upload-settings__platform-row">
+                <ui:Toggle name="supportWindows" text="label.avatar_upload_settings.label.support_windows"
+                           class="yky-upload-settings__platform-toggle"/>
+                <ui:Toggle name="supportAndroid" text="label.avatar_upload_settings.label.support_android"
+                           class="yky-upload-settings__platform-toggle"/>
+                <ui:Toggle name="supportIOS" text="label.avatar_upload_settings.label.support_ios"
+                           class="yky-upload-settings__platform-toggle"/>
+            </ui:VisualElement>
+            <ui:Label text="label.avatar_upload_settings.label.upload_platforms.help"
+                      class="yky-hint yky-upload-settings__hint"/>
+            <ui:VisualElement name="primaryStyleHost"/>
+            <ui:VisualElement name="secondaryStyleHost"/>
+            <ui:Label name="secondaryHint" class="yky-hint yky-upload-settings__hint"/>
+            <ui:VisualElement class="yky-upload-settings__style-actions">
+                <ui:Button name="refreshStyles" text="label.avatar_upload_settings.label.style.refresh"
+                           class="yky-upload-settings__refresh-button"/>
+                <ui:Label name="stylesLoading" class="yky-hint yky-upload-settings__loading-label"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-foldout-card">
+            <ui:Foldout name="contentWarningsFoldout" text="label.avatar_upload_settings.label.content_warnings"
+                        value="false" class="yky-upload-settings__foldout">
+                <ui:Label text="label.avatar_upload_settings.label.content_warnings.help"
+                          class="yky-hint yky-upload-settings__hint yky-upload-settings__hint--flush"/>
+                <ui:VisualElement name="contentWarningToggles" class="yky-upload-settings__warning-toggles"/>
+            </ui:Foldout>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card yky-upload-settings__card">
+            <ui:VisualElement class="yky-upload-settings__title-row">
+                <ui:Label text="label.avatar_upload_settings.label.vrchat_tags"
+                          class="yky-section yky-upload-settings__title"/>
+                <ui:Label name="vrchatTagsCount" class="yky-upload-settings__tag-count"/>
+            </ui:VisualElement>
+            <ui:Label text="label.avatar_upload_settings.label.vrchat_tags.help"
+                      class="yky-hint yky-upload-settings__hint"/>
+            <ui:VisualElement name="vrchatTagRows"/>
+            <ui:VisualElement class="yky-upload-settings__input-row">
+                <ui:TextField name="vrchatTagInput" class="yky-upload-settings__tag-input"/>
+                <ui:Button name="vrchatTagAdd" text="label.avatar_upload_settings.label.add"
+                           class="yky-upload-settings__tag-add-button"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="yky-upload-settings__divider"/>
+
+            <ui:VisualElement class="yky-upload-settings__title-row">
+                <ui:Label text="label.avatar_upload_settings.label.project_tags"
+                          class="yky-section yky-upload-settings__title"/>
+            </ui:VisualElement>
+            <ui:Label text="label.avatar_upload_settings.label.project_tags.help"
+                      class="yky-hint yky-upload-settings__hint"/>
+            <ui:Label text="label.avatar_upload_settings.label.project_tags.assigned"
+                      class="yky-upload-settings__tag-header"/>
+            <ui:VisualElement name="projectAssignedRows"/>
+            <ui:Label text="label.avatar_upload_settings.label.project_tags.available"
+                      class="yky-upload-settings__tag-header yky-upload-settings__tag-header--spaced"/>
+            <ui:VisualElement name="projectAvailableRows"/>
+            <ui:VisualElement class="yky-upload-settings__input-row">
+                <ui:TextField name="projectTagInput" class="yky-upload-settings__tag-input"/>
+                <ui:Button name="projectTagAdd" text="label.avatar_upload_settings.label.project_tags.add"
+                           class="yky-upload-settings__tag-add-button"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="yky-upload-settings__divider"/>
+
+            <ui:VisualElement class="yky-upload-settings__title-row">
+                <ui:Label text="label.avatar_upload_settings.label.description"
+                          class="yky-section yky-upload-settings__title"/>
+            </ui:VisualElement>
+            <ui:TextField name="descriptionField" multiline="true"
+                          class="yky-upload-settings__description"/>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="yky-card yky-upload-settings__card">
+            <ui:VisualElement class="yky-upload-settings__title-row">
+                <ui:Label text="label.avatar_upload_settings.label.thumbnail"
+                          class="yky-section yky-upload-settings__title"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="yky-upload-settings__preview">
+                <ui:Image name="thumbnailImage" class="yky-upload-settings__preview-image"
+                          style="display: none;"/>
+                <ui:Label name="thumbnailPlaceholder" text="label.avatar_upload_settings.label.thumbnail.none"
+                          class="yky-hint yky-upload-settings__preview-placeholder"/>
+            </ui:VisualElement>
+            <ui:Label name="thumbnailPathLabel" class="yky-hint yky-upload-settings__hint"/>
+
+            <ui:VisualElement class="yky-upload-settings__button-row">
+                <ui:Button name="thumbnailSelectButton"
+                           text="label.avatar_upload_settings.label.thumbnail.select_image"
+                           class="yky-upload-settings__action-button"/>
+                <ui:Button name="thumbnailCaptureButton"
+                           text="label.avatar_upload_settings.label.thumbnail.capture"
+                           class="yky-upload-settings__action-button"/>
+                <ui:Button name="thumbnailClearButton"
+                           text="label.avatar_upload_settings.label.thumbnail.clear"
+                           class="yky-upload-settings__action-button"/>
+            </ui:VisualElement>
+            <ui:Label name="thumbnailMessage" class="yky-upload-settings__message" style="display: none;"/>
+            <ui:HelpBox name="cameraInfo"
+                        text="label.avatar_upload_settings.label.thumbnail.camera_required"
+                        message-type="Info" class="yky-upload-settings__camera-info"/>
+            <uie:ObjectField name="thumbnailCamera" label="label.avatar_upload_settings.label.thumbnail.camera"
+                             class="yky-upload-settings__field"/>
+            <ui:HelpBox name="cameraInsideAvatarWarning"
+                        text="label.avatar_upload_settings.label.thumbnail.camera_inside_avatar"
+                        message-type="Warning" class="yky-upload-settings__camera-warning"
+                        style="display: none;"/>
+            <ui:Button name="createCameraButton"
+                       text="label.avatar_upload_settings.label.thumbnail.create_camera"
+                       class="yky-upload-settings__camera-button"/>
+            <ui:Label text="label.avatar_upload_settings.label.thumbnail.camera_note"
+                      class="yky-hint yky-upload-settings__hint yky-upload-settings__hint--flush yky-upload-settings__camera-note"/>
+
+            <ui:VisualElement class="yky-upload-settings__divider"/>
+
+            <ui:VisualElement class="yky-upload-settings__title-row">
+                <ui:Label text="label.avatar_upload_settings.label.capture_whitelist"
+                          class="yky-section yky-upload-settings__title"/>
+            </ui:VisualElement>
+            <ui:Label text="label.avatar_upload_settings.label.capture_whitelist.help"
+                      class="yky-hint yky-upload-settings__hint"/>
+            <ui:VisualElement name="captureWhitelistRows"/>
+            <ui:VisualElement class="yky-upload-settings__input-row">
+                <uie:ObjectField name="captureWhitelistObject"
+                                 label="label.avatar_upload_settings.label.capture_whitelist.object"
+                                 class="yky-upload-settings__whitelist-field"/>
+                <ui:Button name="captureWhitelistAdd" text="label.avatar_upload_settings.label.add"
+                           class="yky-button--small yky-upload-settings__row-button"/>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="yky-upload-settings__divider"/>
+
+            <ui:Toggle name="fillBackground" text="label.avatar_upload_settings.label.fill_background"
+                       class="yky-upload-settings__fill-background"/>
+            <ui:VisualElement name="backgroundColorRow"
+                              class="yky-upload-settings__background-row" style="display: none;">
+                <uie:ColorField name="backgroundColorField"
+                                label="label.avatar_upload_settings.label.background_color"
+                                class="yky-upload-settings__background-color"/>
+            </ui:VisualElement>
+            <ui:Toggle name="usePostProcessing"
+                       text="label.avatar_upload_settings.label.use_post_processing"
+                       class="yky-upload-settings__post-processing"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

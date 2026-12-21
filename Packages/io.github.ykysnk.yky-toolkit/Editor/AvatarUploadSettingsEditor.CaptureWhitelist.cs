@@ -1,12 +1,10 @@
 #if YKYTOOLKIT_VRC_AVATARS
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -65,9 +63,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var list = _settings.captureWhitelist;
             if (list == null || list.Count == 0)
             {
-                var empty = CreateHintLabel(T("label.capture_whitelist.empty", "No whitelist objects."));
-                empty.style.marginLeft = 0f;
-                _captureWhitelistRows.Add(empty);
+                _captureWhitelistRows.Add(CreateHintLabel(T("label.capture_whitelist.empty",
+                    "No whitelist objects.")));
                 return;
             }
 
@@ -78,13 +75,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var row = CreateListRow();
 
                 var fieldWrapper = new VisualElement();
-                fieldWrapper.style.flexGrow = 1f;
-                fieldWrapper.style.flexShrink = 1f;
-                fieldWrapper.style.minWidth = 0f;
-                fieldWrapper.style.marginTop = 0f;
-                fieldWrapper.style.marginBottom = 0f;
-                fieldWrapper.style.marginLeft = 0f;
-                fieldWrapper.style.marginRight = 4f;
+                fieldWrapper.AddToClassList("yky-upload-settings__whitelist-row-field");
 
                 var objectField = new ObjectField
                 {
@@ -92,13 +83,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     allowSceneObjects = true,
                     value = target
                 };
-                objectField.style.flexGrow = 1f;
-                objectField.style.flexShrink = 1f;
-                objectField.style.minWidth = 0f;
-                objectField.style.marginTop = 0f;
-                objectField.style.marginBottom = 0f;
-                objectField.style.marginLeft = 0f;
-                objectField.style.marginRight = 0f;
+                objectField.AddToClassList("yky-upload-settings__whitelist-row-object");
                 var fieldLabel = objectField.Q<Label>(className: "unity-base-field__label");
                 if (fieldLabel != null) fieldLabel.style.display = DisplayStyle.None;
                 // The ObjectField itself stays enabled so it keeps the normal scene-object field appearance, but
@@ -110,11 +95,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 fieldWrapper.Add(objectField);
 
                 var clickTarget = new VisualElement();
-                clickTarget.style.position = Position.Absolute;
-                clickTarget.style.left = 0f;
-                clickTarget.style.right = 0f;
-                clickTarget.style.top = 0f;
-                clickTarget.style.bottom = 0f;
+                clickTarget.AddToClassList("yky-upload-settings__whitelist-click-target");
                 clickTarget.pickingMode = PickingMode.Position;
                 clickTarget.focusable = false;
                 clickTarget.tooltip = target != null
@@ -135,12 +116,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 fieldWrapper.Add(clickTarget);
                 row.Add(fieldWrapper);
 
-                var remove = new Button(() => RemoveCaptureWhitelistAt(index))
-                {
-                    text = T("label.remove", "Remove")
-                };
-                StyleRowButton(remove);
-                row.Add(remove);
+                row.Add(CreateRowButton(() => RemoveCaptureWhitelistAt(index), T("label.remove", "Remove")));
                 _captureWhitelistRows.Add(row);
             }
         }

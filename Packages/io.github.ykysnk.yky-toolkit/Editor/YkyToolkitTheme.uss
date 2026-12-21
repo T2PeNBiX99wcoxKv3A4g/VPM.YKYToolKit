@@ -172,6 +172,11 @@
     color: rgba(210, 210, 210, 0.95);
 }
 
+/* Show the checkmark before the label on toggles that have a separate field label. */
+.unity-toggle.unity-base-field {
+    flex-direction: row-reverse;
+}
+
 .yky-inspector .unity-foldout__text {
     white-space: normal;
 }
