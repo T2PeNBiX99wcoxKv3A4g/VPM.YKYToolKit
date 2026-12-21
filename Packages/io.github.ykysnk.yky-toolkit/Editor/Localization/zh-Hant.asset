@@ -5251,5 +5251,20 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_security_rules.delete_rule
+    translate: "\u522A\u9664"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_rule_deleted
+    translate: "\u5DF2\u522A\u9664\u898F\u5247\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_delete_failed
+    translate: "\u522A\u9664\u5931\u6557\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 0}
   poFile: {fileID: 0}

@@ -1044,5 +1044,8 @@
   "label.package_import_security.rule.cs_credential_dumping.title": "認證資訊傾印",
   "label.package_import_security.rule.cs_credential_dumping.desc": "程式碼引用認證資訊傾印工具、LSASS 傾印或 SAM/NTDS 登錄區。",
   "label.package_import_security.rule.script_powershell_encoded.title": "編碼的 PowerShell 命令",
-  "label.package_import_security.rule.script_powershell_encoded.desc": "指令碼使用編碼命令呼叫 PowerShell，或解碼並執行 Base64 內容。"
+  "label.package_import_security.rule.script_powershell_encoded.desc": "指令碼使用編碼命令呼叫 PowerShell，或解碼並執行 Base64 內容。",
+  "label.package_security_rules.delete_rule": "刪除",
+  "label.package_security_rules.status_rule_deleted": "已刪除規則。",
+  "label.package_security_rules.status_delete_failed": "刪除失敗：{0}"
 }

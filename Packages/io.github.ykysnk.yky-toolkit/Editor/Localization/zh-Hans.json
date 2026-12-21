@@ -1044,5 +1044,8 @@
   "label.package_import_security.rule.cs_credential_dumping.title": "凭据转储",
   "label.package_import_security.rule.cs_credential_dumping.desc": "代码引用凭据转储工具、LSASS 转储或 SAM/NTDS 注册表配置单元。",
   "label.package_import_security.rule.script_powershell_encoded.title": "编码的 PowerShell 命令",
-  "label.package_import_security.rule.script_powershell_encoded.desc": "脚本使用编码命令调用 PowerShell，或解码并运行 Base64 内容。"
+  "label.package_import_security.rule.script_powershell_encoded.desc": "脚本使用编码命令调用 PowerShell，或解码并运行 Base64 内容。",
+  "label.package_security_rules.delete_rule": "删除",
+  "label.package_security_rules.status_rule_deleted": "已删除规则。",
+  "label.package_security_rules.status_delete_failed": "删除失败：{0}"
 }

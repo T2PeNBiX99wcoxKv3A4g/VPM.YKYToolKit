@@ -5257,5 +5257,20 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_security_rules.delete_rule
+    translate: "\u524A\u9664"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_rule_deleted
+    translate: "\u30EB\u30FC\u30EB\u3092\u524A\u9664\u3057\u307E\u3057\u305F\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_rules.status_delete_failed
+    translate: "\u524A\u9664\u306B\u5931\u6557\u3057\u307E\u3057\u305F: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   jsonFile: {fileID: 4900000, guid: 7b3209e0616e1124bb35ec590e95cabb, type: 3}
   poFile: {fileID: 9010515335742159986, guid: 3b2e9f0ca3cf1ef4bb361ec89a927d5e, type: 3}

@@ -219,6 +219,11 @@
     color: rgba(225, 225, 225, 0.95);
 }
 
+.yky-security-rules__delete-button {
+    flex-shrink: 0;
+    margin: 0 0 0 6px;
+}
+
 .yky-security-rules__project-meta {
     font-size: 10px;
     white-space: normal;

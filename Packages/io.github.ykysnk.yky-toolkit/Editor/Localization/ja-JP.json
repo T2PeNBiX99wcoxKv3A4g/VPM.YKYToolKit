@@ -1044,5 +1044,8 @@
   "label.package_import_security.rule.cs_credential_dumping.title": "資格情報ダンプ",
   "label.package_import_security.rule.cs_credential_dumping.desc": "資格情報ダンプ ツール、LSASS ダンプ、SAM／NTDS ハイブが参照されています。",
   "label.package_import_security.rule.script_powershell_encoded.title": "エンコードされた PowerShell コマンド",
-  "label.package_import_security.rule.script_powershell_encoded.desc": "スクリプトがエンコード済みコマンドで PowerShell を起動するか、Base64 コンテンツをデコードして実行しています。"
+  "label.package_import_security.rule.script_powershell_encoded.desc": "スクリプトがエンコード済みコマンドで PowerShell を起動するか、Base64 コンテンツをデコードして実行しています。",
+  "label.package_security_rules.delete_rule": "削除",
+  "label.package_security_rules.status_rule_deleted": "ルールを削除しました。",
+  "label.package_security_rules.status_delete_failed": "削除に失敗しました: {0}"
 }

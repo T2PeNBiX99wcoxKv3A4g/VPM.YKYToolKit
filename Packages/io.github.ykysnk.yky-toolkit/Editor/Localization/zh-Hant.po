@@ -3141,3 +3141,12 @@ msgstr "編碼的 PowerShell 命令"
 msgid "label.package_import_security.rule.script_powershell_encoded.desc"
 msgstr "指令碼使用編碼命令呼叫 PowerShell，或解碼並執行 Base64 內容。"
 
+msgid "label.package_security_rules.delete_rule"
+msgstr "刪除"
+
+msgid "label.package_security_rules.status_rule_deleted"
+msgstr "已刪除規則。"
+
+msgid "label.package_security_rules.status_delete_failed"
+msgstr "刪除失敗：{0}"
+

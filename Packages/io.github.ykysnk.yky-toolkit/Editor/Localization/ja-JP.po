@@ -3141,3 +3141,12 @@ msgstr "エンコードされた PowerShell コマンド"
 msgid "label.package_import_security.rule.script_powershell_encoded.desc"
 msgstr "スクリプトがエンコード済みコマンドで PowerShell を起動するか、Base64 コンテンツをデコードして実行しています。"
 
+msgid "label.package_security_rules.delete_rule"
+msgstr "削除"
+
+msgid "label.package_security_rules.status_rule_deleted"
+msgstr "ルールを削除しました。"
+
+msgid "label.package_security_rules.status_delete_failed"
+msgstr "削除に失敗しました: {0}"
+

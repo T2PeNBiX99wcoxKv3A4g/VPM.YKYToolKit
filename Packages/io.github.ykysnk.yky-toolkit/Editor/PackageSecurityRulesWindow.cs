@@ -508,7 +508,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private static VisualElement CreateProjectRow(PackageProjectRuleStatus status)
+        private VisualElement CreateProjectRow(PackageProjectRuleStatus status)
         {
             var row = new VisualElement();
             row.AddToClassList("yky-security-rules__row");
@@ -536,6 +536,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 header.Add(titleLabel);
             }
 
+            if (status.Origin == PackageSecurityRuleOrigin.Local ||
+                status.Origin == PackageSecurityRuleOrigin.Legacy)
+            {
+                var deleteButton = new Button { text = "label.package_security_rules.delete_rule".S() };
+                deleteButton.AddToClassList("yky-button--small");
+                deleteButton.AddToClassList("yky-security-rules__delete-button");
+                deleteButton.clicked += () => DeleteProjectRule(status);
+                header.Add(deleteButton);
+            }
+
             row.Add(header);
 
             if (!string.IsNullOrEmpty(title) && !string.IsNullOrEmpty(ruleId))
@@ -557,6 +567,29 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             return row;
+        }
+
+        private void DeleteProjectRule(PackageProjectRuleStatus status)
+        {
+            bool deleted;
+            string error;
+            try
+            {
+                deleted = status.Origin == PackageSecurityRuleOrigin.Legacy
+                    ? PackageSecurityRules.TryDeleteLegacyRule(null, status.RuleId, out error)
+                    : PackageSecurityRules.TryDeleteProjectRuleFile(null, status.FileName, out error);
+            }
+            catch (Exception exception)
+            {
+                deleted = false;
+                error = exception.Message;
+            }
+
+            if (deleted)
+                ShowProjectStatus("label.package_security_rules.status_rule_deleted".S(), false);
+            else
+                ShowProjectStatus(FormatError("label.package_security_rules.status_delete_failed", error), true);
+            RefreshAll();
         }
 
         private static void AddProjectMeta(VisualElement row, string text)

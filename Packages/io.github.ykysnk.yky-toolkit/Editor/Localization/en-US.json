@@ -1044,5 +1044,8 @@
   "label.package_import_security.rule.cs_credential_dumping.title": "Credential dumping",
   "label.package_import_security.rule.cs_credential_dumping.desc": "Code references credential dumping tools, LSASS dumps or SAM/NTDS hives.",
   "label.package_import_security.rule.script_powershell_encoded.title": "Encoded PowerShell command",
-  "label.package_import_security.rule.script_powershell_encoded.desc": "Script invokes PowerShell with an encoded command or decodes and runs Base64 content."
+  "label.package_import_security.rule.script_powershell_encoded.desc": "Script invokes PowerShell with an encoded command or decodes and runs Base64 content.",
+  "label.package_security_rules.delete_rule": "Delete",
+  "label.package_security_rules.status_rule_deleted": "Deleted rule.",
+  "label.package_security_rules.status_delete_failed": "Delete failed: {0}"
 }

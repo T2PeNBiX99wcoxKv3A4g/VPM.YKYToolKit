@@ -3141,3 +3141,12 @@ msgstr "Encoded PowerShell command"
 msgid "label.package_import_security.rule.script_powershell_encoded.desc"
 msgstr "Script invokes PowerShell with an encoded command or decodes and runs Base64 content."
 
+msgid "label.package_security_rules.delete_rule"
+msgstr "Delete"
+
+msgid "label.package_security_rules.status_rule_deleted"
+msgstr "Deleted rule."
+
+msgid "label.package_security_rules.status_delete_failed"
+msgstr "Delete failed: {0}"
+

@@ -473,6 +473,120 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return true;
         }
 
+        internal static bool TryDeleteProjectRuleFile(string? projectRoot, string fileName, out string error)
+        {
+            error = string.Empty;
+            if (string.IsNullOrWhiteSpace(fileName) ||
+                fileName.IndexOfAny(new[] { '/', '\\' }) >= 0 ||
+                fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                fileName == "." || fileName == ".." ||
+                !fileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            {
+                error = "Invalid rule file name.";
+                return false;
+            }
+            var path = Path.Combine(GetProjectRulesDirectory(projectRoot), fileName);
+            try
+            {
+                if (!File.Exists(path))
+                {
+                    error = "Rule file was not found.";
+                    return false;
+                }
+                File.Delete(path);
+            }
+            catch (Exception exception)
+            {
+                error = exception.Message;
+                return false;
+            }
+            // Drop installation metadata that pointed at this file so a stale record cannot affect a future file
+            // with the same name.
+            var records = LoadInstalledRecords(projectRoot);
+            if (records.RemoveAll(r => string.Equals(r.fileName, fileName, StringComparison.OrdinalIgnoreCase)) > 0)
+                SaveInstalledRecords(projectRoot, records);
+            return true;
+        }
+
+        internal static bool TryDeleteLegacyRule(string? projectRoot, string ruleId, out string error)
+        {
+            error = string.Empty;
+            var root = ResolveProjectRoot(projectRoot);
+            var legacyPath = Path.Combine(root, LegacyRulesRelativePath);
+            if (!File.Exists(legacyPath))
+            {
+                error = "Rule file was not found.";
+                return false;
+            }
+            try
+            {
+                // An unreadable or oversized legacy file has no usable rule id; the Delete action removes the file.
+                if (string.IsNullOrWhiteSpace(ruleId))
+                {
+                    File.Delete(legacyPath);
+                    return true;
+                }
+                if (new FileInfo(legacyPath).Length > MaxRuleFileBytes)
+                {
+                    error = "Rule file is too large.";
+                    return false;
+                }
+                LegacyRuleFile? file;
+                try
+                {
+                    file = JsonUtility.FromJson<LegacyRuleFile>(File.ReadAllText(legacyPath, Encoding.UTF8));
+                }
+                catch (Exception exception)
+                {
+                    error = "Invalid JSON: " + exception.Message;
+                    return false;
+                }
+                if (file?.rules == null)
+                {
+                    error = "Invalid JSON.";
+                    return false;
+                }
+                var target = ruleId.Trim();
+                var remaining = new List<LegacyRule>();
+                var removed = false;
+                foreach (var rule in file.rules)
+                {
+                    if (rule == null)
+                    {
+                        removed = true;
+                        continue;
+                    }
+                    var id = string.IsNullOrWhiteSpace(rule.id)
+                        ? Path.GetFileNameWithoutExtension(legacyPath)
+                        : rule.id.Trim();
+                    if (string.Equals(id, target, StringComparison.OrdinalIgnoreCase))
+                    {
+                        removed = true;
+                        continue;
+                    }
+                    remaining.Add(rule);
+                }
+                if (!removed)
+                {
+                    error = "Rule was not found in the legacy rule file.";
+                    return false;
+                }
+                if (remaining.Count == 0)
+                {
+                    File.Delete(legacyPath);
+                    return true;
+                }
+                WriteFileAtomic(legacyPath,
+                    JsonUtility.ToJson(new LegacyRuleFile { rules = remaining.ToArray() }, true));
+                return true;
+            }
+            catch (Exception exception)
+            {
+                error = exception.Message;
+                return false;
+            }
+        }
+
         // ---------- built-in rules ----------
 
         private static IReadOnlyList<PackageSecurityRule> GetBuiltinRules(string? projectRoot)
