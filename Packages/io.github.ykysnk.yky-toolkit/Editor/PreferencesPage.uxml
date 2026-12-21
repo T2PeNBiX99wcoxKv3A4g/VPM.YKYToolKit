@@ -54,7 +54,7 @@
 
             <ui:VisualElement class="yky-card">
                 <ui:VisualElement class="yky-card__title">
-                    <ui:VisualElement class="yky-icon yky-icon--section yky-icon--settings"/>
+                    <ui:VisualElement class="yky-icon yky-icon--section yky-icon--security"/>
                     <ui:Label text="label.package_security_rules.title" class="yky-section"/>
                 </ui:VisualElement>
                 <ui:Label text="label.preferences_page.package_security_rules_hint" class="yky-hint"/>
@@ -65,7 +65,7 @@
 
             <ui:VisualElement class="yky-card">
                 <ui:VisualElement class="yky-card__title">
-                    <ui:VisualElement class="yky-icon yky-icon--section yky-icon--settings"/>
+                    <ui:VisualElement class="yky-icon yky-icon--section yky-icon--component"/>
                     <ui:Label text="label.preferences_page.component_icons" class="yky-section"/>
                 </ui:VisualElement>
                 <ui:Label text="label.preferences_page.component_icons_hint" class="yky-hint"/>
@@ -82,7 +82,7 @@
 
             <ui:VisualElement class="yky-card">
                 <ui:VisualElement class="yky-card__title">
-                    <ui:VisualElement class="yky-icon yky-icon--section yky-icon--delete-history"/>
+                    <ui:VisualElement class="yky-icon yky-icon--section yky-icon--lock"/>
                     <ui:Label text="label.preferences_page.delete_protection" class="yky-section"/>
                 </ui:VisualElement>
                 <ui:Label text="label.preferences_page.delete_protection_hint" class="yky-hint"/>

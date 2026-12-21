@@ -722,6 +722,18 @@ TextField .unity-base-text-field__input {
     background-image: url("project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/Icons/settings.png?fileID=2800000&guid=bcd2e0e1b81a2034a98b6cd2c90f9956&type=3");
 }
 
+.yky-icon--security {
+    background-image: url("project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/Icons/security.png?fileID=2800000&guid=86c2ada80ceb4885b8dcebd28dffd8b7&type=3");
+}
+
+.yky-icon--component {
+    background-image: url("project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/Icons/component.png?fileID=2800000&guid=d567b00cb3ee4d87b58f90de2e4dd6a1&type=3");
+}
+
+.yky-icon--lock {
+    background-image: url("project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/Icons/lock.png?fileID=2800000&guid=0c1b9c0c9047386498a02ae00a0f114f&type=3");
+}
+
 .yky-icon--preferences {
     background-image: url("project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/Icons/preferences.png?fileID=2800000&guid=3d4c646e69dbf8f4d955333eea64c89e&type=3");
 }
