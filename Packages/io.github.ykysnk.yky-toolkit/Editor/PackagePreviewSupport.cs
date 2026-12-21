@@ -96,7 +96,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static readonly HashSet<string> ModelExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ".fbx", ".obj", ".dae", ".3ds", ".dxf", ".blend", ".gltf", ".glb", ".vrm", ".max", ".ma", ".mb"
+            ".fbx", ".obj", ".mesh", ".dae", ".3ds", ".dxf", ".blend", ".gltf", ".glb", ".vrm", ".max", ".ma", ".mb"
         };
 
         private static readonly HashSet<string> MaterialExtensions = new(StringComparer.OrdinalIgnoreCase)

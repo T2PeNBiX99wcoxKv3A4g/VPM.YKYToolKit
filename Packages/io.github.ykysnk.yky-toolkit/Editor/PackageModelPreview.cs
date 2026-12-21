@@ -255,7 +255,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var y2 = v.y * cp - z1 * sp;
                 var z2 = v.y * sp + z1 * cp;
                 _rotated[i] = new Vector3(x1, y2, z2);
-                _projected[i] = new Vector3(center + x1 * half, center - y2 * half, z2);
+                // Texture2D row 0 is the bottom row, so project Y upward like Unity's camera view.
+                _projected[i] = new Vector3(center + x1 * half, center + y2 * half, z2);
             }
 
             for (var i = 0; i < _pixels.Length; i++)
@@ -356,6 +357,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 case ".fbx":
                     if (IsBinaryFbx(data)) return TryParseBinaryFbx(data, out mesh, out error);
                     return TryParseAsciiFbx(data, out mesh, out error);
+                case ".mesh":
+                    if (IsBinaryFbx(data)) return TryParseBinaryFbx(data, out mesh, out error);
+                    var meshText = PackagePreviewText.DecodeSafe(data, 4_000_000, out _, out var meshBinary);
+                    if (!meshBinary && meshText.IndexOf("Vertices:", StringComparison.Ordinal) >= 0)
+                        return TryParseAsciiFbx(data, out mesh, out error);
+                    if (!meshBinary && meshText.IndexOf("\nf ", StringComparison.Ordinal) >= 0 &&
+                        meshText.IndexOf("\nv ", StringComparison.Ordinal) >= 0)
+                        return TryParseObj(data, out mesh, out error);
+                    error = "label.package_preview.mesh_no_mesh".S();
+                    return false;
                 default:
                     error = "label.package_preview.model_rotation_unsupported".S();
                     return false;

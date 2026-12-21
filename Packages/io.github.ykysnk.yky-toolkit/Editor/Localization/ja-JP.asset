@@ -4328,7 +4328,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.package_preview.model_rotation_unsupported
-    translate: "\u64CD\u4F5C\u53EF\u80FD\u306A\u56DE\u8EE2\u30D7\u30EC\u30D3\u30E5\u30FC\u306F OBJ \u3068 FBX \u30E1\u30C3\u30B7\u30E5\u3067\u306E\u307F\u5229\u7528\u3067\u304D\u307E\u3059\u3002"
+    translate: "\u64CD\u4F5C\u53EF\u80FD\u306A\u56DE\u8EE2\u30D7\u30EC\u30D3\u30E5\u30FC\u306F OBJ\u3001FBX\u3001\u5BFE\u5FDC\u3059\u308B MESH \u30D5\u30A1\u30A4\u30EB\u3067\u306E\u307F\u5229\u7528\u3067\u304D\u307E\u3059\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -4403,7 +4403,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.package_preview.material_static_note
-    translate: "\u9759\u7684\u30D7\u30EC\u30D3\u30E5\u30FC\u3067\u3059\u3002\u30DE\u30C6\u30EA\u30A2\u30EB\u306F\u30A4\u30F3\u30DD\u30FC\u30C8\u3082\u8AAD\u307F\u8FBC\u307F\u3082\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002"
+    translate: "\u30D7\u30EC\u30D3\u30E5\u30FC\u306E\u307F\u3002\u30DE\u30C6\u30EA\u30A2\u30EB\u306F\u30A4\u30F3\u30DD\u30FC\u30C8\u3082\u8AAD\u307F\u8FBC\u307F\u3082\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -4869,6 +4869,16 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.package_preview.prefab_class_fallback
     translate: "\u30AF\u30E9\u30B9 {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.material_preview_hint
+    translate: "\u30C9\u30E9\u30C3\u30B0\u3067\u5149\u306E\u5F53\u305F\u308A\u5177\u5408\u3092\u30D7\u30EC\u30D3\u30E5\u30FC \u2022 \u30C0\u30D6\u30EB\u30AF\u30EA\u30C3\u30AF\u3067\u30EA\u30BB\u30C3\u30C8"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.mesh_no_mesh
+    translate: "\u3053\u306E MESH \u30D5\u30A1\u30A4\u30EB\u306B\u8AAD\u307F\u53D6\u308A\u53EF\u80FD\u306A\u30E1\u30C3\u30B7\u30E5\u30C7\u30FC\u30BF\u304C\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

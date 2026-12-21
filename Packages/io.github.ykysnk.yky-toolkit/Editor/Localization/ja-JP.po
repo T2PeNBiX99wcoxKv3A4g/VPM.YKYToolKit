@@ -2584,7 +2584,7 @@ msgid "label.package_preview.model_no_data"
 msgstr "モデルデータがありません。"
 
 msgid "label.package_preview.model_rotation_unsupported"
-msgstr "操作可能な回転プレビューは OBJ と FBX メッシュでのみ利用できます。"
+msgstr "操作可能な回転プレビューは OBJ、FBX、対応する MESH ファイルでのみ利用できます。"
 
 msgid "label.package_preview.obj_binary"
 msgstr "OBJ ファイルにバイナリデータが含まれています。"
@@ -2629,7 +2629,7 @@ msgid "label.package_preview.material_shader_guid"
 msgstr "シェーダー GUID: {0}"
 
 msgid "label.package_preview.material_static_note"
-msgstr "静的プレビューです。マテリアルはインポートも読み込みもされていません。"
+msgstr "プレビューのみ。マテリアルはインポートも読み込みもされていません。"
 
 msgid "label.package_preview.prefab_unreadable"
 msgstr "概要を作成するためにプレハブデータを読み取れませんでした。"
@@ -2909,4 +2909,10 @@ msgstr "アーカイブにパッケージの項目が見つかりませんでし
 
 msgid "label.package_preview.prefab_class_fallback"
 msgstr "クラス {0}"
+
+msgid "label.package_import_window.material_preview_hint"
+msgstr "ドラッグで光の当たり具合をプレビュー • ダブルクリックでリセット"
+
+msgid "label.package_preview.mesh_no_mesh"
+msgstr "この MESH ファイルに読み取り可能なメッシュデータが見つかりませんでした。"
 

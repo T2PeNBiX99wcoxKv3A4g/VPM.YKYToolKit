@@ -4322,7 +4322,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.package_preview.model_rotation_unsupported
-    translate: "\u4EC5 OBJ \u548C FBX \u7F51\u683C\u652F\u6301\u4EA4\u4E92\u65CB\u8F6C\u3002"
+    translate: "\u4EC5 OBJ\u3001FBX \u548C\u53EF\u89E3\u6790\u7684 MESH \u6587\u4EF6\u652F\u6301\u4EA4\u4E92\u65CB\u8F6C\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -4397,7 +4397,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.package_preview.material_static_note
-    translate: "\u9759\u6001\u9884\u89C8\uFF1B\u672A\u5BFC\u5165\u6216\u52A0\u8F7D\u8BE5\u6750\u8D28\u3002"
+    translate: "\u4EC5\u4F9B\u9884\u89C8\uFF1B\u672A\u5BFC\u5165\u6216\u52A0\u8F7D\u8BE5\u6750\u8D28\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -4863,6 +4863,16 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.package_preview.prefab_class_fallback
     translate: "\u7C7B {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.material_preview_hint
+    translate: "\u62D6\u52A8\u9884\u89C8\u5149\u7167\u6548\u679C \u2022 \u53CC\u51FB\u91CD\u7F6E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.mesh_no_mesh
+    translate: "\u6B64 MESH \u6587\u4EF6\u4E2D\u672A\u627E\u5230\u53EF\u8BFB\u53D6\u7684\u7F51\u683C\u6570\u636E\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

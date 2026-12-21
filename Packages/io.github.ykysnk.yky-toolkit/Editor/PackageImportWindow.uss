@@ -179,7 +179,8 @@
     margin: 0;
 }
 
-.yky-package-import__model-preview {
+.yky-package-import__model-preview,
+.yky-package-import__material-preview {
     flex-grow: 1;
     flex-shrink: 1;
     min-height: 0;

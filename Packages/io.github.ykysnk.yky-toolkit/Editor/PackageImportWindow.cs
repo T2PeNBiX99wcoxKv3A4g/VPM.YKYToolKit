@@ -81,6 +81,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private PackageModelView? _modelView;
         private float _modelYaw = PackageModelView.DefaultYaw;
         private float _modelPitch = PackageModelView.DefaultPitch;
+        private PackageMaterialView? _materialView;
+        private float _materialYaw = PackageMaterialView.DefaultYaw;
+        private float _materialPitch = PackageMaterialView.DefaultPitch;
         private readonly Dictionary<string, Texture2D> _thumbnailCache = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _thumbnailFailures = new(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, Texture2D?> BuiltinIconCache = new(StringComparer.Ordinal);
@@ -1430,18 +1433,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (PackagePreviewFileTypes.IsMaterialExtension(extension))
             {
+                if (asset != null &&
+                    PackageMaterialParser.TryParse(asset, out var material, out var materialSummary) &&
+                    material != null)
+                {
+                    ShowMaterialPreview(material, materialSummary);
+                    return;
+                }
                 if (preview != null &&
                     PackageImageLoader.TryDecode(preview, out var previewTexture, out _, out _, out _) &&
                     previewTexture != null)
                 {
                     ShowTexturePreview(previewTexture, "label.package_import_window.material_preview_image".S());
-                    return;
-                }
-                if (asset != null &&
-                    PackagePreviewRenderers.TryRenderMaterial(asset, out var materialTexture, out var materialSummary) &&
-                    materialTexture != null)
-                {
-                    ShowTexturePreview(materialTexture, materialSummary);
                     return;
                 }
                 ShowMessagePreview(string.IsNullOrEmpty(error)
@@ -1608,6 +1611,84 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             AddPreviewInfo(mesh.BuildSummary() + "\n" + "label.package_import_window.rotate_hint".S());
         }
 
+        private void ShowMaterialPreview(PackageMaterialInfo material, string summary)
+        {
+            if (_previewHost == null) return;
+            _previewHost.Clear();
+            _materialYaw = PackageMaterialView.DefaultYaw;
+            _materialPitch = PackageMaterialView.DefaultPitch;
+
+            var view = new PackageMaterialView(material);
+            view.Render(_materialYaw, _materialPitch);
+            _materialView = view;
+            _previewTexture = view.Texture;
+
+            var container = new VisualElement();
+            container.AddToClassList("yky-package-import__material-preview");
+            container.pickingMode = PickingMode.Position;
+            var image = new Image
+            {
+                image = view.Texture,
+                scaleMode = ScaleMode.ScaleToFit
+            };
+            image.AddToClassList("yky-package-import__preview-image");
+            image.pickingMode = PickingMode.Position;
+            container.Add(image);
+            _previewHost.Add(container);
+
+            var lastPointer = Vector2.zero;
+            void Redraw()
+            {
+                if (!ReferenceEquals(_materialView, view)) return;
+                view.Render(_materialYaw, _materialPitch);
+                image.MarkDirtyRepaint();
+            }
+
+            container.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0 || !ReferenceEquals(_materialView, view)) return;
+                if (evt.clickCount == 2)
+                {
+                    _materialYaw = PackageMaterialView.DefaultYaw;
+                    _materialPitch = PackageMaterialView.DefaultPitch;
+                    Redraw();
+                    evt.StopPropagation();
+                    return;
+                }
+
+                lastPointer = new Vector2(evt.position.x, evt.position.y);
+                container.CapturePointer(evt.pointerId);
+                evt.StopPropagation();
+            });
+            container.RegisterCallback<PointerMoveEvent>(evt =>
+            {
+                if (!ReferenceEquals(_materialView, view) || !container.HasPointerCapture(evt.pointerId)) return;
+                var current = new Vector2(evt.position.x, evt.position.y);
+                var delta = current - lastPointer;
+                lastPointer = current;
+                if (delta.sqrMagnitude <= 0f) return;
+
+                var minSide = Mathf.Min(container.layout.width, container.layout.height);
+                if (minSide < 50f) minSide = 50f;
+                var degreesPerPixel = 140f / minSide * (evt.shiftKey ? 3f : 1f);
+                _materialYaw += delta.x * degreesPerPixel;
+                _materialPitch = Mathf.Clamp(_materialPitch + delta.y * degreesPerPixel, -85f, 85f);
+                Redraw();
+                evt.StopPropagation();
+            });
+            container.RegisterCallback<PointerUpEvent>(evt =>
+            {
+                if (container.HasPointerCapture(evt.pointerId)) container.ReleasePointer(evt.pointerId);
+                evt.StopPropagation();
+            });
+            container.RegisterCallback<PointerCancelEvent>(evt =>
+            {
+                if (container.HasPointerCapture(evt.pointerId)) container.ReleasePointer(evt.pointerId);
+            });
+
+            AddPreviewInfo(summary + "\n" + "label.package_import_window.material_preview_hint".S());
+        }
+
         private void AddPreviewInfo(string info)
         {
             if (_previewHost == null || string.IsNullOrEmpty(info)) return;
@@ -1685,6 +1766,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _modelView = null;
             _modelYaw = PackageModelView.DefaultYaw;
             _modelPitch = PackageModelView.DefaultPitch;
+            _materialView = null;
+            _materialYaw = PackageMaterialView.DefaultYaw;
+            _materialPitch = PackageMaterialView.DefaultPitch;
             if (_previewTexture == null) return;
             try { DestroyImmediate(_previewTexture); }
             catch (Exception) { }

@@ -859,7 +859,7 @@
   "label.package_preview.model_mesh_summary": "{0} 网格 • {1} 个三角形，{2} 个顶点",
   "label.package_preview.model_mesh_truncated": "（预览仅显示网格的前一部分）",
   "label.package_preview.model_no_data": "没有可用的模型数据。",
-  "label.package_preview.model_rotation_unsupported": "仅 OBJ 和 FBX 网格支持交互旋转。",
+  "label.package_preview.model_rotation_unsupported": "仅 OBJ、FBX 和可解析的 MESH 文件支持交互旋转。",
   "label.package_preview.obj_binary": "OBJ 文件包含二进制数据。",
   "label.package_preview.obj_no_faces": "OBJ 文件中未找到可读取的面。",
   "label.package_preview.fbx_no_mesh": "此 FBX 文件中未找到可读取的网格数据。",
@@ -874,7 +874,7 @@
   "label.package_preview.material_preview": "材质预览",
   "label.package_preview.material_title": "材质",
   "label.package_preview.material_shader_guid": "着色器 GUID：{0}",
-  "label.package_preview.material_static_note": "静态预览；未导入或加载该材质。",
+  "label.package_preview.material_static_note": "仅供预览；未导入或加载该材质。",
   "label.package_preview.prefab_unreadable": "无法读取预制体数据以生成摘要。",
   "label.package_preview.prefab_summary": "预制体摘要",
   "label.package_preview.prefab_components": "组件：",
@@ -967,5 +967,7 @@
   "label.package_import_security.rule.bin_network_upload.desc": "已编译文件包含网络上传或下载 API。",
   "label.package_preview.archive_not_found": "包归档文件不存在。",
   "label.package_preview.archive_no_entries": "归档中未找到包条目。",
-  "label.package_preview.prefab_class_fallback": "类 {0}"
+  "label.package_preview.prefab_class_fallback": "类 {0}",
+  "label.package_import_window.material_preview_hint": "拖动预览光照效果 • 双击重置",
+  "label.package_preview.mesh_no_mesh": "此 MESH 文件中未找到可读取的网格数据。"
 }

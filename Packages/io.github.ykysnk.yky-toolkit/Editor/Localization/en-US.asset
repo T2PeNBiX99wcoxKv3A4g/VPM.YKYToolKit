@@ -4345,7 +4345,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.package_preview.model_rotation_unsupported
-    translate: "Interactive rotation is only available for OBJ and FBX meshes."
+    translate: "Interactive rotation is only available for OBJ, FBX and compatible MESH files."
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -4420,7 +4420,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.package_preview.material_static_note
-    translate: "Static preview; the material was not imported or loaded."
+    translate: "Preview only; the material was not imported or loaded."
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
@@ -4886,6 +4886,16 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.package_preview.prefab_class_fallback
     translate: "Class {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_import_window.material_preview_hint
+    translate: "Drag to preview lighting \u2022 double-click to reset."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_preview.mesh_no_mesh
+    translate: "No readable mesh data was found in this MESH file."
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

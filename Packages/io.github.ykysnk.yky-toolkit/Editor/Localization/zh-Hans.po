@@ -2584,7 +2584,7 @@ msgid "label.package_preview.model_no_data"
 msgstr "没有可用的模型数据。"
 
 msgid "label.package_preview.model_rotation_unsupported"
-msgstr "仅 OBJ 和 FBX 网格支持交互旋转。"
+msgstr "仅 OBJ、FBX 和可解析的 MESH 文件支持交互旋转。"
 
 msgid "label.package_preview.obj_binary"
 msgstr "OBJ 文件包含二进制数据。"
@@ -2629,7 +2629,7 @@ msgid "label.package_preview.material_shader_guid"
 msgstr "着色器 GUID：{0}"
 
 msgid "label.package_preview.material_static_note"
-msgstr "静态预览；未导入或加载该材质。"
+msgstr "仅供预览；未导入或加载该材质。"
 
 msgid "label.package_preview.prefab_unreadable"
 msgstr "无法读取预制体数据以生成摘要。"
@@ -2909,4 +2909,10 @@ msgstr "归档中未找到包条目。"
 
 msgid "label.package_preview.prefab_class_fallback"
 msgstr "类 {0}"
+
+msgid "label.package_import_window.material_preview_hint"
+msgstr "拖动预览光照效果 • 双击重置"
+
+msgid "label.package_preview.mesh_no_mesh"
+msgstr "此 MESH 文件中未找到可读取的网格数据。"
 

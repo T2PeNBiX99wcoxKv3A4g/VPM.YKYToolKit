@@ -2584,7 +2584,7 @@ msgid "label.package_preview.model_no_data"
 msgstr "No model data is available."
 
 msgid "label.package_preview.model_rotation_unsupported"
-msgstr "Interactive rotation is only available for OBJ and FBX meshes."
+msgstr "Interactive rotation is only available for OBJ, FBX and compatible MESH files."
 
 msgid "label.package_preview.obj_binary"
 msgstr "The OBJ file contains binary data."
@@ -2629,7 +2629,7 @@ msgid "label.package_preview.material_shader_guid"
 msgstr "Shader GUID: {0}"
 
 msgid "label.package_preview.material_static_note"
-msgstr "Static preview; the material was not imported or loaded."
+msgstr "Preview only; the material was not imported or loaded."
 
 msgid "label.package_preview.prefab_unreadable"
 msgstr "Prefab data could not be read for a summary."
@@ -2909,4 +2909,10 @@ msgstr "No package entries were found in the archive."
 
 msgid "label.package_preview.prefab_class_fallback"
 msgstr "Class {0}"
+
+msgid "label.package_import_window.material_preview_hint"
+msgstr "Drag to preview lighting • double-click to reset."
+
+msgid "label.package_preview.mesh_no_mesh"
+msgstr "No readable mesh data was found in this MESH file."
 
