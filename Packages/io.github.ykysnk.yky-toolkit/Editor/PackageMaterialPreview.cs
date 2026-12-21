@@ -27,7 +27,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// </summary>
     internal sealed class PackageMaterialTexture
     {
-        private const int MaxSampledSize = 1024;
+        private const int MaxSampledSize = 512;
 
         internal Color32[] Pixels = Array.Empty<Color32>();
         internal int Width;
@@ -36,8 +36,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static PackageMaterialTexture? Create(byte[]? data)
         {
             if (data == null || data.Length == 0) return null;
-            if (!PackageImageLoader.TryDecode(data, out var texture, out var width, out var height, out _) ||
-                texture == null) return null;
+            if (!PackageImageLoader.TryDecodeMaterialTexture(data, out var texture, out var width, out var height,
+                    out _) || texture == null) return null;
             try
             {
                 if (width <= 0 || height <= 0) return null;

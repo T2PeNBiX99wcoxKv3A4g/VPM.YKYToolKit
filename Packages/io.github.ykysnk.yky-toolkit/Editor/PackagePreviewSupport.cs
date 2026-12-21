@@ -164,10 +164,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         private const int MaxDimension = 4096;
         private const int MaxPixels = 4 * 1024 * 1024;
+        private const int MaxMaterialPixels = 16 * 1024 * 1024;
         private const int MaxImageBytes = 32 * 1024 * 1024;
 
         internal static bool TryDecode(byte[]? data, out Texture2D? texture, out int width, out int height,
-            out string error)
+            out string error) =>
+            TryDecode(data, MaxPixels, out texture, out width, out height, out error);
+
+        internal static bool TryDecodeMaterialTexture(byte[]? data, out Texture2D? texture, out int width,
+            out int height, out string error) =>
+            TryDecode(data, MaxMaterialPixels, out texture, out width, out height, out error);
+
+        private static bool TryDecode(byte[]? data, int maxPixels, out Texture2D? texture, out int width,
+            out int height, out string error)
         {
             texture = null;
             width = 0;
@@ -189,7 +198,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return false;
             }
             if (width <= 0 || height <= 0 || width > MaxDimension || height > MaxDimension ||
-                (long)width * height > MaxPixels)
+                (long)width * height > maxPixels)
             {
                 error = "label.package_preview.image_dimensions_limit".Sf(width, height);
                 return false;
@@ -206,7 +215,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
                 if (candidate.width <= 0 || candidate.height <= 0 ||
                     candidate.width > MaxDimension || candidate.height > MaxDimension ||
-                    (long)candidate.width * candidate.height > MaxPixels)
+                    (long)candidate.width * candidate.height > maxPixels)
                 {
                     UnityEngine.Object.DestroyImmediate(candidate);
                     error = "label.package_preview.image_decoded_limit".S();

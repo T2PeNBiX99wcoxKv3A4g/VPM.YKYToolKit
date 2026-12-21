@@ -182,6 +182,35 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return ok && foundEntry != null;
         }
 
+        internal static bool TryReadEntries(string? packagePath, IReadOnlyCollection<string> destinationPaths,
+            int maxAssetBytes, CancellationToken cancellationToken,
+            out Dictionary<string, PackageArchiveEntry> entries, out string error)
+        {
+            entries = new Dictionary<string, PackageArchiveEntry>(StringComparer.OrdinalIgnoreCase);
+            var found = new Dictionary<string, PackageArchiveEntry>(StringComparer.OrdinalIgnoreCase);
+            var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var destinationPath in destinationPaths)
+            {
+                var normalized = NormalizePath(destinationPath);
+                if (normalized.Length > 0) targets.Add(normalized);
+            }
+            if (targets.Count == 0)
+            {
+                error = string.Empty;
+                return true;
+            }
+
+            var ok = ForEachEntry(packagePath, maxAssetBytes, 2 * 1024 * 1024, candidate =>
+            {
+                var normalized = NormalizePath(candidate.Path);
+                if (!targets.Contains(normalized)) return true;
+                found[normalized] = candidate;
+                return found.Count < targets.Count;
+            }, cancellationToken, out error);
+            entries = found;
+            return ok;
+        }
+
         private static byte[] ReadSmallPayload(Stream stream, long size, int maxBytes)
         {
             var length = (int)Math.Min(size, maxBytes);

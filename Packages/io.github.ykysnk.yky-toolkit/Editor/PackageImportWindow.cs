@@ -84,6 +84,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private PackageMaterialView? _materialView;
         private float _materialYaw = PackageMaterialView.DefaultYaw;
         private float _materialPitch = PackageMaterialView.DefaultPitch;
+        private Task<MaterialTextureReadResult>? _materialTextureReadTask;
+        private CancellationTokenSource? _materialTextureReadCancellation;
+        private readonly Dictionary<string, PackageMaterialTexture> _materialTextureCache =
+            new(StringComparer.OrdinalIgnoreCase);
+        private readonly List<string> _materialTextureCacheOrder = new();
+        private readonly HashSet<string> _materialTextureFailures = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Texture2D> _thumbnailCache = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _thumbnailFailures = new(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, Texture2D?> BuiltinIconCache = new(StringComparer.Ordinal);
@@ -93,6 +99,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             internal string Path = string.Empty;
             internal PackageArchiveEntry? Entry;
             internal bool Found;
+            internal string Error = string.Empty;
+        }
+
+        private sealed class MaterialTextureReadResult
+        {
+            internal string NodePath = string.Empty;
+            internal PackageMaterialInfo? Material;
+            internal string Summary = string.Empty;
+            internal string BasePath = string.Empty;
+            internal string EmissionPath = string.Empty;
+            internal Dictionary<string, byte[]> Assets = new(StringComparer.OrdinalIgnoreCase);
             internal string Error = string.Empty;
         }
 
@@ -172,6 +189,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             CancelSecurityScan();
             CancelPreviewIndex();
             CancelPreviewRead();
+            CancelMaterialTextureRead();
             if (_instance == this) _instance = null;
             _built = false;
             ReleaseIcon();
@@ -183,6 +201,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_scanTask != null && _scanTask.IsCompleted) HandleSecurityTask();
             if (_previewIndexTask != null && _previewIndexTask.IsCompleted) HandlePreviewIndexTask();
             if (_previewReadTask != null && _previewReadTask.IsCompleted) HandlePreviewReadTask();
+            if (_materialTextureReadTask != null && _materialTextureReadTask.IsCompleted) HandleMaterialTextureTask();
         }
 
         private void HandleSecurityTask()
@@ -245,12 +264,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             ClearThumbnailCache();
             _treeList?.RefreshItems();
             if (_selectedNode != null && _selectedNode.Item != null)
-            {
-                var asset = index.FindAsset(_selectedNode.DestinationPath);
-                var preview = index.FindPreview(_selectedNode.DestinationPath);
-                if (asset != null || preview != null)
-                    ShowPreview(_selectedNode, asset, preview, false, null);
-            }
+                ShowNodePreview(_selectedNode);
         }
 
         private void HandlePreviewReadTask()
@@ -302,6 +316,65 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                _previewIndex?.FindPreview(selected.DestinationPath);
             ShowPreview(selected, result.Entry.Asset, entryPreview, result.Entry.AssetTooLarge,
                 readError);
+        }
+
+        private void HandleMaterialTextureTask()
+        {
+            var task = _materialTextureReadTask;
+            var cancellation = _materialTextureReadCancellation;
+            _materialTextureReadTask = null;
+            _materialTextureReadCancellation = null;
+            var cancelled = cancellation != null && cancellation.IsCancellationRequested;
+            cancellation?.Dispose();
+            if (cancelled) return;
+
+            MaterialTextureReadResult result;
+            try
+            {
+                result = task!.GetAwaiter().GetResult();
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception)
+            {
+                var current = _selectedNode;
+                if (current == null || current.IsFolder) return;
+                var cachedAsset = _previewIndex?.FindAsset(current.DestinationPath);
+                var cachedPreview = _previewIndex?.FindPreview(current.DestinationPath);
+                if (cachedAsset != null &&
+                    PackageMaterialParser.TryParse(cachedAsset, out var material, out var summary) &&
+                    material != null)
+                    PresentMaterialPreview(material, summary, null, null, cachedPreview);
+                else if (cachedPreview != null &&
+                         PackageImageLoader.TryDecode(cachedPreview, out var fallbackTexture, out _, out _, out _) &&
+                         fallbackTexture != null)
+                    ShowTexturePreview(fallbackTexture, "label.package_import_window.material_preview_image".S());
+                return;
+            }
+
+            var selected = _selectedNode;
+            if (selected == null || selected.IsFolder || result.Material == null) return;
+            if (!string.Equals(PackageArchiveReader.NormalizePath(selected.DestinationPath),
+                    PackageArchiveReader.NormalizePath(result.NodePath), StringComparison.OrdinalIgnoreCase))
+                return;
+
+            result.Assets.TryGetValue(PackageArchiveReader.NormalizePath(result.BasePath), out var baseBytes);
+            result.Assets.TryGetValue(PackageArchiveReader.NormalizePath(result.EmissionPath), out var emissionBytes);
+            var baseTexture = DecodeMaterialTexture(result.BasePath, baseBytes, true);
+            var emissionTexture = DecodeMaterialTexture(result.EmissionPath, emissionBytes, true);
+            PresentMaterialPreview(result.Material, result.Summary, baseTexture, emissionTexture,
+                _previewIndex?.FindPreview(selected.DestinationPath));
+        }
+
+        private void CancelMaterialTextureRead()
+        {
+            try { _materialTextureReadCancellation?.Cancel(); }
+            catch (Exception) { }
+            _materialTextureReadCancellation?.Dispose();
+            _materialTextureReadCancellation = null;
+            _materialTextureReadTask = null;
         }
 
         private void CreateGUI()
@@ -1248,6 +1321,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void ResetPreviewSelection()
         {
             CancelPreviewRead();
+            CancelMaterialTextureRead();
             _selectedNode = null;
             ClearPreviewTexture();
             if (_previewTitle != null) _previewTitle.text = "label.package_import_window.preview_title".S();
@@ -1271,6 +1345,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void ShowNodePreview(PackageImportNode node)
         {
             CancelPreviewRead();
+            CancelMaterialTextureRead();
             ClearPreviewTexture();
             if (_previewHost == null) return;
             if (_previewTitle != null) _previewTitle.text = node.DisplayName;
@@ -1340,6 +1415,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             string? error)
         {
             CancelPreviewRead();
+            CancelMaterialTextureRead();
             ClearPreviewTexture();
             if (_previewHost == null) return;
             _previewHost.Clear();
@@ -1452,21 +1528,56 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     PackageMaterialParser.TryParse(asset, out var material, out var materialSummary) &&
                     material != null)
                 {
-                    var materialBaseTexture = ResolveMaterialTexture(material.BaseTextureGuid);
-                    var materialEmissionTexture = ResolveMaterialTexture(material.EmissionTextureGuid);
-                    if (!string.IsNullOrEmpty(material.BaseTextureGuid) && materialBaseTexture == null)
+                    var basePath = _previewIndex?.FindPathByGuid(material.BaseTextureGuid) ?? string.Empty;
+                    var emissionPath = _previewIndex?.FindPathByGuid(material.EmissionTextureGuid) ?? string.Empty;
+                    var materialBaseTexture = ResolveCachedMaterialTexture(basePath, out var baseNeedsRead);
+                    var materialEmissionTexture = ResolveCachedMaterialTexture(emissionPath, out var emissionNeedsRead);
+                    if (baseNeedsRead || emissionNeedsRead)
                     {
-                        if (preview != null &&
-                            PackageImageLoader.TryDecode(preview, out var fallbackPreviewTexture, out _, out _,
-                                out _) && fallbackPreviewTexture != null)
+                        var packagePath = PackageImportBridge.GetWizardString(_wizard, "m_PackagePath");
+                        var targets = new List<string>();
+                        if (baseNeedsRead && !string.IsNullOrEmpty(basePath)) targets.Add(basePath);
+                        if (emissionNeedsRead && !string.IsNullOrEmpty(emissionPath)) targets.Add(emissionPath);
+                        if (!string.IsNullOrEmpty(packagePath) && targets.Count > 0)
                         {
-                            ShowTexturePreview(fallbackPreviewTexture,
-                                "label.package_import_window.material_preview_image".S());
+                            _previewHost.Clear();
+                            var loading = new Label("label.package_import_window.loading_preview".S());
+                            loading.AddToClassList("yky-hint");
+                            loading.AddToClassList("yky-package-import__preview-placeholder");
+                            _previewHost.Add(loading);
+                            var cancellation = new CancellationTokenSource();
+                            _materialTextureReadCancellation = cancellation;
+                            var token = cancellation.Token;
+                            var nodePath = path;
+                            _materialTextureReadTask = Task.Run(() =>
+                            {
+                                var result = new MaterialTextureReadResult
+                                {
+                                    NodePath = nodePath,
+                                    Material = material,
+                                    Summary = materialSummary,
+                                    BasePath = basePath,
+                                    EmissionPath = emissionPath
+                                };
+                                try
+                                {
+                                    PackageArchiveReader.TryReadEntries(packagePath, targets,
+                                        32 * 1024 * 1024, token, out var entries, out var readError);
+                                    result.Error = readError;
+                                    foreach (var pair in entries)
+                                        if (pair.Value.Asset != null) result.Assets[pair.Key] = pair.Value.Asset;
+                                }
+                                catch (Exception exception)
+                                {
+                                    result.Error = exception.Message;
+                                }
+                                return result;
+                            }, token);
                             return;
                         }
-                        materialSummary += "\n" + "label.package_preview.material_texture_unavailable".S();
                     }
-                    ShowMaterialPreview(material, materialSummary, materialBaseTexture, materialEmissionTexture);
+                    PresentMaterialPreview(material, materialSummary, materialBaseTexture, materialEmissionTexture,
+                        preview);
                     return;
                 }
                 if (preview != null &&
@@ -1640,12 +1751,70 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             AddPreviewInfo(mesh.BuildSummary() + "\n" + "label.package_import_window.rotate_hint".S());
         }
 
-        private PackageMaterialTexture? ResolveMaterialTexture(string? guid)
+        private PackageMaterialTexture? ResolveCachedMaterialTexture(string path, out bool needsRead)
         {
-            if (string.IsNullOrEmpty(guid) || _previewIndex == null) return null;
-            var path = _previewIndex.FindPathByGuid(guid);
+            needsRead = false;
             if (string.IsNullOrEmpty(path)) return null;
-            return PackageMaterialTexture.Create(_previewIndex.FindAsset(path!));
+            if (_materialTextureCache.TryGetValue(path, out var cached)) return cached;
+            if (_materialTextureFailures.Contains(path)) return null;
+            var bytes = _previewIndex?.FindAsset(path);
+            if (bytes == null)
+            {
+                needsRead = true;
+                return null;
+            }
+            return DecodeMaterialTexture(path, bytes, true);
+        }
+
+        private PackageMaterialTexture? DecodeMaterialTexture(string path, byte[]? bytes, bool markFailure)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            if (_materialTextureCache.TryGetValue(path, out var cached)) return cached;
+            if (_materialTextureFailures.Contains(path)) return null;
+            if (bytes == null)
+            {
+                if (markFailure) _materialTextureFailures.Add(path);
+                return null;
+            }
+            var texture = PackageMaterialTexture.Create(bytes);
+            if (texture == null)
+            {
+                _materialTextureFailures.Add(path);
+                return null;
+            }
+            CacheMaterialTexture(path, texture);
+            return texture;
+        }
+
+        private void CacheMaterialTexture(string path, PackageMaterialTexture texture)
+        {
+            if (_materialTextureCache.ContainsKey(path)) return;
+            while (_materialTextureCacheOrder.Count >= 8)
+            {
+                var oldest = _materialTextureCacheOrder[0];
+                _materialTextureCacheOrder.RemoveAt(0);
+                _materialTextureCache.Remove(oldest);
+            }
+            _materialTextureCache[path] = texture;
+            _materialTextureCacheOrder.Add(path);
+        }
+
+        private void PresentMaterialPreview(PackageMaterialInfo material, string summary,
+            PackageMaterialTexture? baseTexture, PackageMaterialTexture? emissionTexture, byte[]? preview)
+        {
+            if (!string.IsNullOrEmpty(material.BaseTextureGuid) && baseTexture == null)
+            {
+                if (preview != null &&
+                    PackageImageLoader.TryDecode(preview, out var fallbackPreviewTexture, out _, out _, out _) &&
+                    fallbackPreviewTexture != null)
+                {
+                    ShowTexturePreview(fallbackPreviewTexture,
+                        "label.package_import_window.material_preview_image".S());
+                    return;
+                }
+                summary += "\n" + "label.package_preview.material_texture_unavailable".S();
+            }
+            ShowMaterialPreview(material, summary, baseTexture, emissionTexture);
         }
 
         private void ShowMaterialPreview(PackageMaterialInfo material, string summary,
@@ -1829,6 +1998,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             ClearPreviewTexture();
             ClearThumbnailCache();
+            _materialTextureCache.Clear();
+            _materialTextureCacheOrder.Clear();
+            _materialTextureFailures.Clear();
+            CancelMaterialTextureRead();
         }
 
         private sealed class PackageImportNode
