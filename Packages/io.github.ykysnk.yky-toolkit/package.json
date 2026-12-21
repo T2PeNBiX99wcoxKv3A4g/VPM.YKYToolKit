@@ -7,7 +7,7 @@
   "description": "Editor toolkit for Unity: a UPM package installer, import watcher, delete history, resource monitor, cache cleanup and an enhanced transform inspector.",
   "gitDependencies": {},
   "vpmDependencies": {
-    "io.github.ykysnk.utils": ">=1.11.1",
+    "io.github.ykysnk.utils": ">=1.12.0",
     "io.github.ykysnk.localization": ">=1.1.0"
   },
   "author": {
