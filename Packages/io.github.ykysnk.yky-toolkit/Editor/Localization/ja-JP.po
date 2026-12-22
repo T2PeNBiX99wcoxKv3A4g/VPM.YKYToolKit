@@ -1014,6 +1014,15 @@ msgstr "スキャンがキャンセルされました。部分的な結果を表
 msgid "label.event_leak.status.done"
 msgstr "スキャン完了。"
 
+msgid "label.event_leak.status.preparing"
+msgstr "スキャンを準備中..."
+
+msgid "label.event_leak.status.scanning"
+msgstr "スキャン中: {0} ({1}/{2})"
+
+msgid "label.event_leak.status.scanning_generic"
+msgstr "スキャン中..."
+
 msgid "label.event_leak.status.no_report"
 msgstr "レポートをコピーする前にスキャンを実行してください。"
 

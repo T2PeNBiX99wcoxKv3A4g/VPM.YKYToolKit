@@ -1014,6 +1014,15 @@ msgstr "Scan cancelled; partial results are shown."
 msgid "label.event_leak.status.done"
 msgstr "Scan complete."
 
+msgid "label.event_leak.status.preparing"
+msgstr "Preparing scan..."
+
+msgid "label.event_leak.status.scanning"
+msgstr "Scanning {0} ({1}/{2})"
+
+msgid "label.event_leak.status.scanning_generic"
+msgstr "Scanning..."
+
 msgid "label.event_leak.status.no_report"
 msgstr "Run a scan before copying the report."
 

@@ -1728,6 +1728,21 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.event_leak.status.preparing
+    translate: 'Preparing scan...'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.scanning
+    translate: 'Scanning {0} ({1}/{2})'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.scanning_generic
+    translate: 'Scanning...'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.event_leak.status.no_report
     translate: Run a scan before copying the report.
     tooltip: 

@@ -1706,6 +1706,21 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.event_leak.status.preparing
+    translate: "\u6B63\u5728\u6E96\u5099\u6383\u63CF..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.scanning
+    translate: "\u6B63\u5728\u6383\u63CF {0} ({1}/{2})"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.scanning_generic
+    translate: "\u6B63\u5728\u6383\u63CF..."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.event_leak.status.no_report
     translate: "\u8907\u88FD\u5831\u544A\u524D\u8ACB\u5148\u57F7\u884C\u6383\u63CF\u3002"
     tooltip: 

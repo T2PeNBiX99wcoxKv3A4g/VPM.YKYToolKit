@@ -181,116 +181,231 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly Dictionary<string, Type?> _typeCache = new(StringComparer.Ordinal);
         private readonly Dictionary<Type, MethodInfo[]> _methodCache = new();
 
+        private readonly List<WorkItem> _workItems = new();
+
         private EventLeakScanResult _result = new();
-        private string _progressTitle = "Event Leak Detector";
-        private bool _progressShown;
-        private double _nextProgressTime;
+        private int _workIndex;
+        private bool _prepared;
+        private bool _finished;
         private bool _cancelled;
         private int _loggedScanFailures;
         private int _totalScanFailures;
 
-        /// <summary>
-        ///     Runs a synchronous scan behind a cancelable progress bar. The progress bar is always cleared before
-        ///     returning, including when an unexpected exception or a cancel request interrupts the scan.
-        /// </summary>
-        internal EventLeakScanResult Scan(EventLeakScope scope)
+        /// <summary>0 while collecting work items, 1 while scanning them.</summary>
+        internal int ProgressStage { get; private set; }
+
+        /// <summary>Number of processed work items.</summary>
+        internal int ProgressCurrent { get; private set; }
+
+        /// <summary>Total number of collected work items.</summary>
+        internal int ProgressTotal { get; private set; }
+
+        /// <summary>Location or asset path of the work item currently being scanned.</summary>
+        internal string ProgressInfo { get; private set; } = string.Empty;
+
+        internal bool IsComplete => _finished;
+
+        internal EventLeakScanResult Result => _result;
+
+        internal void Begin(EventLeakScope scope)
         {
             _result = new EventLeakScanResult { Scope = scope };
-            _progressTitle = EventLeakText.L("label.event_leak.window.title", "Event Leak Detector");
-            _progressShown = false;
-            _nextProgressTime = 0.0;
+            _workItems.Clear();
+            _workIndex = 0;
+            _prepared = false;
+            _finished = false;
             _cancelled = false;
             _loggedScanFailures = 0;
             _totalScanFailures = 0;
+            ProgressStage = 0;
+            ProgressCurrent = 0;
+            ProgressTotal = 0;
+            ProgressInfo = string.Empty;
             _typeCache.Clear();
             _methodCache.Clear();
+        }
+
+        internal void RequestCancel() => _cancelled = true;
+
+        /// <summary>
+        ///     Runs a complete synchronous scan. The window drives <see cref="Begin" />, <see cref="Step" /> and
+        ///     <see cref="RequestCancel" /> instead so the inline progress row can update without blocking the editor.
+        /// </summary>
+        internal EventLeakScanResult Scan(EventLeakScope scope)
+        {
+            Begin(scope);
+            while (!Step(double.MaxValue))
+            {
+            }
+
+            return _result;
+        }
+
+        /// <summary>
+        ///     Advances the scan for at most approximately <paramref name="budgetMilliseconds" />. Returns true once the
+        ///     scan has finished or was cancelled. Unity API calls stay on the main thread; the small budget leaves
+        ///     editor updates between work items so the inline progress bar and cancel button stay responsive.
+        /// </summary>
+        internal bool Step(double budgetMilliseconds)
+        {
+            if (_finished) return true;
 
             try
             {
-                var sceneEntries = new List<SceneEntry>();
-                var totalWork = 0;
-
-                if ((scope & EventLeakScope.OpenScenes) != 0)
-                    CollectScenes(sceneEntries, ref totalWork);
-
-                var assetPaths = CollectAssetPaths(scope);
-                totalWork += assetPaths.Count;
-
-                var processed = 0;
-                if (totalWork > 0)
+                if (!_prepared)
                 {
-                    if (UpdateProgress("Preparing scan...", 0f, true))
-                        _cancelled = true;
+                    Prepare();
+                    _prepared = true;
+                    ProgressStage = 1;
+                    return false;
                 }
 
-                if (!_cancelled)
-                    ScanScenes(sceneEntries, totalWork, ref processed);
+                var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+                while (!_cancelled && _workIndex < _workItems.Count)
+                {
+                    var item = _workItems[_workIndex++];
+                    ProgressCurrent = _workIndex;
+                    ProcessWorkItem(item);
+                    if (stopwatch.Elapsed.TotalMilliseconds >= budgetMilliseconds) break;
+                }
 
-                if (!_cancelled)
-                    ScanAssetPaths(assetPaths, totalWork, ref processed);
-
-                _result.Cancelled = _cancelled;
+                if (_cancelled || _workIndex >= _workItems.Count) Finish();
+                return _finished;
             }
             catch (Exception e)
             {
                 Utils.LogError(nameof(EventLeakScanner), $"Event leak scan failed: {e}");
+                _cancelled = true;
                 _result.Cancelled = true;
+                Finish();
+                return true;
             }
-            finally
+        }
+
+        private void Prepare()
+        {
+            _workItems.Clear();
+
+            if ((_result.Scope & EventLeakScope.OpenScenes) != 0)
             {
-                if (_progressShown)
+                for (var i = 0; i < SceneManager.sceneCount; i++)
                 {
-                    EditorUtility.ClearProgressBar();
-                    _progressShown = false;
+                    var scene = SceneManager.GetSceneAt(i);
+                    if (!scene.IsValid() || !scene.isLoaded) continue;
+
+                    GameObject[] roots;
+                    try
+                    {
+                        roots = scene.GetRootGameObjects();
+                    }
+                    catch (Exception e)
+                    {
+                        Utils.LogWarning(nameof(EventLeakScanner),
+                            $"Could not read root objects of scene '{scene.name}': {e.Message}");
+                        continue;
+                    }
+
+                    var location = string.IsNullOrEmpty(scene.path)
+                        ? EventLeakText.Lf("label.event_leak.location.scene_unsaved", "Scene: {0} (unsaved)",
+                            scene.name)
+                        : scene.path;
+
+                    foreach (var root in roots)
+                    {
+                        if (root == null) continue;
+                        Component[] components;
+                        try
+                        {
+                            components = root.GetComponentsInChildren<Component>(true);
+                        }
+                        catch (Exception e)
+                        {
+                            Utils.LogWarning(nameof(EventLeakScanner),
+                                $"Could not inspect scene object '{root.name}': {e.Message}");
+                            continue;
+                        }
+
+                        foreach (var component in components)
+                            _workItems.Add(new WorkItem(component, location, string.Empty, true));
+                    }
                 }
             }
+
+            var assetPaths = CollectAssetPaths(_result.Scope);
+            foreach (var path in assetPaths)
+                _workItems.Add(new WorkItem(null, path, path, false));
+
+            ProgressTotal = _workItems.Count;
+            ProgressCurrent = 0;
+            ProgressInfo = string.Empty;
+        }
+
+        private void ProcessWorkItem(WorkItem item)
+        {
+            if (item.IsScene)
+            {
+                var component = item.Component;
+                ProgressInfo = item.LocationPath + " / " +
+                               (component != null ? component.GetType().Name : "Component");
+                if (component == null || component is Transform) return;
+                ScanComponent(component, item.LocationPath, string.Empty, true);
+                return;
+            }
+
+            var path = item.AssetPath;
+            ProgressInfo = path;
+
+            Object? asset;
+            try
+            {
+                asset = AssetDatabase.LoadMainAssetAtPath(path);
+            }
+            catch (Exception e)
+            {
+                Utils.LogWarning(nameof(EventLeakScanner), $"Could not load asset '{path}': {e.Message}");
+                return;
+            }
+
+            if (asset == null) return;
+
+            if (asset is GameObject prefabRoot)
+            {
+                Component[] components;
+                try
+                {
+                    components = prefabRoot.GetComponentsInChildren<Component>(true);
+                }
+                catch (Exception e)
+                {
+                    LogScanFailure(prefabRoot, e);
+                    return;
+                }
+
+                foreach (var component in components)
+                {
+                    if (_cancelled) return;
+                    if (component == null || component is Transform) continue;
+                    ScanComponent(component, path, path, false);
+                }
+            }
+            else
+            {
+                var hierarchy = EventLeakText.L("label.event_leak.location.asset_root", "(asset)");
+                ScanSerializedObject(asset, asset, path, path, false, hierarchy, asset.GetType());
+            }
+        }
+
+        private void Finish()
+        {
+            if (_finished) return;
+            _finished = true;
+            _result.Cancelled = _cancelled;
 
             if (_totalScanFailures > _loggedScanFailures)
                 Utils.LogWarning(nameof(EventLeakScanner),
                     $"{_totalScanFailures - _loggedScanFailures} more object(s) could not be scanned; only the first {MaxLoggedScanFailures} failure(s) were logged.");
 
             _result.Findings.Sort(EventLeakFinding.Compare);
-            return _result;
-        }
-
-        private static void CollectScenes(List<SceneEntry> sceneEntries, ref int totalWork)
-        {
-            for (var i = 0; i < SceneManager.sceneCount; i++)
-            {
-                var scene = SceneManager.GetSceneAt(i);
-                if (!scene.IsValid() || !scene.isLoaded) continue;
-
-                GameObject[] roots;
-                try
-                {
-                    roots = scene.GetRootGameObjects();
-                }
-                catch (Exception e)
-                {
-                    Utils.LogWarning(nameof(EventLeakScanner),
-                        $"Could not read root objects of scene '{scene.name}': {e.Message}");
-                    continue;
-                }
-
-                var componentCount = 0;
-                foreach (var root in roots)
-                {
-                    if (root == null) continue;
-                    try
-                    {
-                        componentCount += root.GetComponentsInChildren<Component>(true).Length;
-                    }
-                    catch (Exception e)
-                    {
-                        Utils.LogWarning(nameof(EventLeakScanner),
-                            $"Could not inspect scene object '{root.name}': {e.Message}");
-                    }
-                }
-
-                if (componentCount == 0) continue;
-                sceneEntries.Add(new SceneEntry(scene, roots));
-                totalWork += componentCount;
-            }
         }
 
         private static List<string> CollectAssetPaths(EventLeakScope scope)
@@ -340,105 +455,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var found = AssetDatabase.GUIDToAssetPath(guid);
                 if (!string.IsNullOrEmpty(found) && seen.Add(found))
                     assetPaths.Add(found);
-            }
-        }
-
-        private void ScanScenes(List<SceneEntry> sceneEntries, int totalWork, ref int processed)
-        {
-            foreach (var entry in sceneEntries)
-            {
-                if (_cancelled) break;
-
-                var location = string.IsNullOrEmpty(entry.Scene.path)
-                    ? EventLeakText.Lf("label.event_leak.location.scene_unsaved", "Scene: {0} (unsaved)", entry.Scene.name)
-                    : entry.Scene.path;
-
-                foreach (var root in entry.Roots)
-                {
-                    if (_cancelled) break;
-                    if (root == null) continue;
-
-                    Component[] components;
-                    try
-                    {
-                        components = root.GetComponentsInChildren<Component>(true);
-                    }
-                    catch (Exception e)
-                    {
-                        LogScanFailure(root, e);
-                        continue;
-                    }
-
-                    foreach (var component in components)
-                    {
-                        if (_cancelled) break;
-
-                        processed++;
-                        var info = location + " / " + (component != null ? component.GetType().Name : "Component");
-                        if (UpdateProgress(info, totalWork > 0 ? (float)processed / totalWork : 1f))
-                        {
-                            _cancelled = true;
-                            break;
-                        }
-
-                        if (component == null || component is Transform) continue;
-                        ScanComponent(component, location, string.Empty, true);
-                    }
-                }
-            }
-        }
-
-        private void ScanAssetPaths(List<string> assetPaths, int totalWork, ref int processed)
-        {
-            foreach (var path in assetPaths)
-            {
-                if (_cancelled) break;
-
-                processed++;
-                if (UpdateProgress(path, totalWork > 0 ? (float)processed / totalWork : 1f))
-                {
-                    _cancelled = true;
-                    break;
-                }
-
-                Object? asset;
-                try
-                {
-                    asset = AssetDatabase.LoadMainAssetAtPath(path);
-                }
-                catch (Exception e)
-                {
-                    Utils.LogWarning(nameof(EventLeakScanner), $"Could not load asset '{path}': {e.Message}");
-                    continue;
-                }
-
-                if (asset == null) continue;
-
-                if (asset is GameObject prefabRoot)
-                {
-                    Component[] components;
-                    try
-                    {
-                        components = prefabRoot.GetComponentsInChildren<Component>(true);
-                    }
-                    catch (Exception e)
-                    {
-                        LogScanFailure(prefabRoot, e);
-                        continue;
-                    }
-
-                    foreach (var component in components)
-                    {
-                        if (_cancelled) break;
-                        if (component == null || component is Transform) continue;
-                        ScanComponent(component, path, path, false);
-                    }
-                }
-                else
-                {
-                    var hierarchy = EventLeakText.L("label.event_leak.location.asset_root", "(asset)");
-                    ScanSerializedObject(asset, asset, path, path, false, hierarchy, asset.GetType());
-                }
             }
         }
 
@@ -858,19 +874,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void AddFinding(EventLeakFinding finding) => _result.Findings.Add(finding);
 
-        private bool UpdateProgress(string info, float progress, bool force = false)
-        {
-            if (_cancelled) return true;
-
-            var now = EditorApplication.timeSinceStartup;
-            if (!force && now < _nextProgressTime) return false;
-
-            _nextProgressTime = now + 0.05;
-            _progressShown = true;
-            _cancelled = EditorUtility.DisplayCancelableProgressBar(_progressTitle, info, Mathf.Clamp01(progress));
-            return _cancelled;
-        }
-
         private void LogScanFailure(Object? target, Exception exception)
         {
             _totalScanFailures++;
@@ -881,15 +884,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             Utils.LogWarning(nameof(EventLeakScanner), $"Could not scan {label}: {exception.Message}");
         }
 
-        private readonly struct SceneEntry
+        private readonly struct WorkItem
         {
-            internal readonly Scene Scene;
-            internal readonly GameObject[] Roots;
+            internal readonly Component? Component;
+            internal readonly string LocationPath;
+            internal readonly string AssetPath;
+            internal readonly bool IsScene;
 
-            internal SceneEntry(Scene scene, GameObject[] roots)
+            internal WorkItem(Component? component, string locationPath, string assetPath, bool isScene)
             {
-                Scene = scene;
-                Roots = roots;
+                Component = component;
+                LocationPath = locationPath;
+                AssetPath = assetPath;
+                IsScene = isScene;
             }
         }
     }

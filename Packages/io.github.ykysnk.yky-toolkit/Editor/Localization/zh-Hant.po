@@ -1014,6 +1014,15 @@ msgstr "掃描已取消；目前顯示的是部分結果。"
 msgid "label.event_leak.status.done"
 msgstr "掃描完成。"
 
+msgid "label.event_leak.status.preparing"
+msgstr "正在準備掃描..."
+
+msgid "label.event_leak.status.scanning"
+msgstr "正在掃描 {0} ({1}/{2})"
+
+msgid "label.event_leak.status.scanning_generic"
+msgstr "正在掃描..."
+
 msgid "label.event_leak.status.no_report"
 msgstr "複製報告前請先執行掃描。"
 
