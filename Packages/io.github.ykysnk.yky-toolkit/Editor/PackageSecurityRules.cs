@@ -7,7 +7,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
@@ -150,6 +150,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static readonly object BuiltinLock = new();
         private static IReadOnlyList<PackageSecurityRule>? _builtinRules;
         private static string _builtinDirectory = string.Empty;
+        private static bool _builtinDirectoryResolved;
 
         internal static string SeverityLabel(PackageSecuritySeverity severity) => severity switch
         {
@@ -166,6 +167,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             GetBuiltinRules(projectRoot);
         }
 
+        /// <summary>
+        ///     Resolves the built-in rule directory on the main thread without reading or compiling the rule files, so
+        ///     background scans can load them without calling Unity package APIs from a worker thread.
+        /// </summary>
+        internal static void PrepareDirectory(string? projectRoot = null)
+        {
+            lock (BuiltinLock)
+            {
+                if (_builtinDirectoryResolved) return;
+                ResolveBuiltinDirectory(projectRoot);
+            }
+        }
+
         internal static IReadOnlyList<PackageSecurityRule> GetRules(string? projectRoot = null)
         {
             var rules = GetBuiltinRules(projectRoot);
@@ -180,10 +194,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         internal static int GetBuiltinRuleCount() => GetBuiltinRules(null).Count;
 
-        internal static IReadOnlyList<PackageProjectRuleStatus> GetProjectRuleStatuses(string? projectRoot = null)
+        internal static IReadOnlyList<PackageProjectRuleStatus> GetProjectRuleStatuses(string? projectRoot = null) =>
+            GetProjectRuleStatuses(projectRoot, GetRemoteUrls());
+
+        internal static IReadOnlyList<PackageProjectRuleStatus> GetProjectRuleStatuses(string? projectRoot,
+            IReadOnlyCollection<string> knownRemoteUrls)
         {
             var statuses = new List<PackageProjectRuleStatus>();
-            LoadProjectRules(projectRoot, statuses);
+            LoadProjectRules(projectRoot, statuses, knownRemoteUrls);
             return statuses;
         }
 
@@ -262,23 +280,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return true;
         }
 
-        internal static async Task<string> DownloadRuleTextAsync(string url, CancellationToken cancellationToken)
+        internal static async UniTask<string> DownloadRuleTextAsync(string url, CancellationToken cancellationToken)
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
             client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "YKYToolkit-PackageSecurityRules");
-            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
-                .ConfigureAwait(false);
+            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             response.EnsureSuccessStatusCode();
             if (response.Content.Headers.ContentLength.HasValue &&
                 response.Content.Headers.ContentLength.Value > MaxRuleFileBytes)
                 throw new InvalidOperationException("Rule file is too large.");
-            using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            using var stream = await response.Content.ReadAsStreamAsync();
             using var memory = new MemoryStream();
             var buffer = new byte[8192];
             var total = 0;
             while (true)
             {
-                var read = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false);
+                var read = await stream.ReadAsync(buffer, 0, buffer.Length, cancellationToken);
                 if (read <= 0) break;
                 total += read;
                 if (total > MaxRuleFileBytes) throw new InvalidOperationException("Rule file is too large.");
@@ -630,6 +647,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static string ResolveBuiltinDirectory(string? projectRoot)
         {
+            if (_builtinDirectoryResolved) return _builtinDirectory;
+            var resolved = ResolveBuiltinDirectoryCore(projectRoot);
+            _builtinDirectory = resolved;
+            _builtinDirectoryResolved = true;
+            return resolved;
+        }
+
+        private static string ResolveBuiltinDirectoryCore(string? projectRoot)
+        {
             if (!string.IsNullOrEmpty(_builtinDirectory) && Directory.Exists(_builtinDirectory))
                 return _builtinDirectory;
             try
@@ -670,12 +696,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         // ---------- project local/legacy rules ----------
 
         private static List<PackageSecurityRule> LoadProjectRules(string? projectRoot,
-            List<PackageProjectRuleStatus>? statuses)
+            List<PackageProjectRuleStatus>? statuses, IReadOnlyCollection<string>? knownRemoteUrls = null)
         {
             var result = new List<PackageSecurityRule>();
             var records = statuses != null ? LoadInstalledRecords(projectRoot) : new List<InstalledRuleRecord>();
             var knownUrls = statuses != null
-                ? new HashSet<string>(GetRemoteUrls(), StringComparer.Ordinal)
+                ? new HashSet<string>(knownRemoteUrls ?? GetRemoteUrls(), StringComparer.Ordinal)
                 : new HashSet<string>(StringComparer.Ordinal);
             var rulesDirectory = GetProjectRulesDirectory(projectRoot);
 

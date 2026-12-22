@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -77,6 +78,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var total = files.Count;
                     ProgressStage = 1;
                     ProgressTotal = total;
+                    var breath = Stopwatch.StartNew();
                     for (var i = 0; i < total; i++)
                     {
                         if (cancellationToken.IsCancellationRequested)
@@ -89,6 +91,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         ProgressCurrent = i + 1;
                         ProgressPath = file.AssetPath;
                         result.Entries.Add(AnalyzeFile(file));
+                        if (breath.ElapsedMilliseconds >= 12)
+                        {
+                            // Yield the CPU regularly so the editor's main thread stays responsive during large scans.
+                            Thread.Sleep(0);
+                            breath.Restart();
+                        }
                     }
 
                     if (!_cancelled)
@@ -219,6 +227,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             var stack = new Stack<VirtualDirectory>();
             stack.Push(new VirtualDirectory(diskRoot, virtualRoot));
+            var breath = Stopwatch.StartNew();
 
             while (stack.Count > 0)
             {
@@ -226,6 +235,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     _cancelled = true;
                     break;
+                }
+
+                if (breath.ElapsedMilliseconds >= 12)
+                {
+                    Thread.Sleep(0);
+                    breath.Restart();
                 }
 
                 var current = stack.Pop();

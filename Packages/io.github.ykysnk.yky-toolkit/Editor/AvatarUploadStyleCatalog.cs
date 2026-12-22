@@ -1,7 +1,7 @@
 #if YKYTOOLKIT_VRC_AVATARS
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using UnityEngine;
 using VRC.SDKBase.Editor.Api;
@@ -31,7 +31,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (Loading) return;
             Loading = true;
             NotifyChanged();
-            _ = RefreshAsync();
+            RefreshAsync().Forget();
         }
 
         internal static string? GetStyleName(string? id)
@@ -48,14 +48,35 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return IdByName.TryGetValue(key, out var id) ? id : null;
         }
 
-        private static async Task RefreshAsync()
+        private static async UniTask RefreshAsync()
         {
+            List<VRCAvatarStyle>? fetched = null;
+            Exception? failure = null;
             try
             {
-                var fetched = await VRCApi.GetAvatarStyles();
-                StylesList.Clear();
-                NameById.Clear();
-                IdByName.Clear();
+                fetched = await VRCApi.GetAvatarStyles();
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+
+            // The SDK task may complete on a worker thread; all catalog state and listeners are main-thread only.
+            await UniTask.SwitchToMainThread();
+            StylesList.Clear();
+            NameById.Clear();
+            IdByName.Clear();
+            if (failure != null)
+            {
+                if (!_warnedFailure)
+                {
+                    _warnedFailure = true;
+                    Utils.LogWarning(nameof(AvatarUploadStyleCatalog),
+                        $"Failed to fetch the VRChat avatar style list: {failure.Message}");
+                }
+            }
+            else
+            {
                 if (fetched != null)
                 {
                     foreach (var style in fetched)
@@ -73,24 +94,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 _warnedFailure = false;
             }
-            catch (Exception exception)
-            {
-                StylesList.Clear();
-                NameById.Clear();
-                IdByName.Clear();
-                if (!_warnedFailure)
-                {
-                    _warnedFailure = true;
-                    Utils.LogWarning(nameof(AvatarUploadStyleCatalog),
-                        $"Failed to fetch the VRChat avatar style list: {exception.Message}");
-                }
-            }
-            finally
-            {
-                Loaded = true;
-                Loading = false;
-                NotifyChanged();
-            }
+
+            Loaded = true;
+            Loading = false;
+            NotifyChanged();
         }
 
         private static void NotifyChanged()

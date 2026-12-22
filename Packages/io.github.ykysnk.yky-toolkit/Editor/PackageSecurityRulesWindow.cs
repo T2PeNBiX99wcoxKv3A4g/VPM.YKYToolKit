@@ -1,8 +1,9 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -32,15 +33,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private readonly Dictionary<string, PendingDownload> _pendingDownloads = new(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _remoteMessages = new(StringComparer.Ordinal);
+        private CancellationTokenSource? _refreshCancellation;
+        private int _refreshVersion;
 
         private sealed class PendingDownload
         {
             internal readonly CancellationTokenSource Cancellation;
-            internal readonly Task<string> Task;
 
-            internal PendingDownload(Task<string> task, CancellationTokenSource cancellation)
+            internal PendingDownload(CancellationTokenSource cancellation)
             {
-                Task = task;
                 Cancellation = cancellation;
             }
         }
@@ -79,22 +80,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return new Rect(160f, 120f, width, height);
         }
 
-        private void OnEnable()
-        {
-            EditorApplication.update -= OnEditorUpdate;
-            EditorApplication.update += OnEditorUpdate;
-        }
-
         private void OnDisable()
         {
-            EditorApplication.update -= OnEditorUpdate;
             _built = false;
+            _refreshVersion++;
+            try { _refreshCancellation?.Cancel(); }
+            catch (Exception) { }
+            _refreshCancellation?.Dispose();
+            _refreshCancellation = null;
 
             foreach (var pending in _pendingDownloads.Values)
             {
                 try { pending.Cancellation.Cancel(); }
                 catch (Exception) { }
-                ObserveFault(pending.Task);
                 pending.Cancellation.Dispose();
             }
 
@@ -159,73 +157,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RefreshAll();
         }
 
-        private void OnEditorUpdate()
-        {
-            if (_pendingDownloads.Count == 0) return;
-
-            List<string>? completed = null;
-            foreach (var pair in _pendingDownloads)
-            {
-                if (!pair.Value.Task.IsCompleted) continue;
-                completed ??= new List<string>();
-                completed.Add(pair.Key);
-            }
-
-            if (completed == null) return;
-
-            foreach (var url in completed)
-            {
-                if (!_pendingDownloads.TryGetValue(url, out var pending)) continue;
-                _pendingDownloads.Remove(url);
-                var cancelled = pending.Cancellation.IsCancellationRequested;
-                pending.Cancellation.Dispose();
-                if (cancelled)
-                {
-                    _remoteMessages.Remove(url);
-                    continue;
-                }
-
-                CompleteInstall(url, pending.Task);
-            }
-
-            RefreshAll();
-        }
-
-        private void CompleteInstall(string url, Task<string> task)
-        {
-            string jsonText;
-            try
-            {
-                jsonText = task.GetAwaiter().GetResult();
-            }
-            catch (OperationCanceledException)
-            {
-                _remoteMessages.Remove(url);
-                return;
-            }
-            catch (Exception exception)
-            {
-                SetRemoteMessage(url,
-                    FormatError("label.package_security_rules.status_download_failed", exception.Message));
-                return;
-            }
-
-            try
-            {
-                if (PackageSecurityRules.TryInstallRuleText(null, url, jsonText ?? string.Empty,
-                        out var ruleId, out _, out var error))
-                    SetRemoteMessage(url, "label.package_security_rules.status_rule_installed".Sf(ruleId));
-                else
-                    SetRemoteMessage(url,
-                        FormatError("label.package_security_rules.status_install_failed", error));
-            }
-            catch (Exception exception)
-            {
-                SetRemoteMessage(url,
-                    FormatError("label.package_security_rules.status_install_failed", exception.Message));
-            }
-        }
-
         private void OnAddLinkClicked()
         {
             var url = _urlField != null ? (_urlField.value ?? string.Empty).Trim() : string.Empty;
@@ -269,7 +200,56 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (!_built) return;
 
+            PackageSecurityRules.PrepareDirectory();
+            var projectRoot = Path.GetDirectoryName(Application.dataPath) ?? string.Empty;
             var remoteUrls = GetRemoteUrlsSafe();
+            var version = ++_refreshVersion;
+            try { _refreshCancellation?.Cancel(); }
+            catch (Exception) { }
+            _refreshCancellation?.Dispose();
+            var cancellation = new CancellationTokenSource();
+            _refreshCancellation = cancellation;
+            RefreshAllAsync(version, projectRoot, remoteUrls, cancellation).Forget();
+        }
+
+        private async UniTask RefreshAllAsync(int version, string projectRoot,
+            IReadOnlyList<string> remoteUrls, CancellationTokenSource cancellation)
+        {
+            var token = cancellation.Token;
+            IReadOnlyList<PackageProjectRuleStatus> statuses;
+            var builtinCount = 0;
+            try
+            {
+                var snapshot = await Util.RunOnBackgroundThread(() =>
+                {
+                    var projectStatuses = GetProjectStatusesSafe(projectRoot, remoteUrls);
+                    var count = 0;
+                    try { count = PackageSecurityRules.GetBuiltinRuleCount(); }
+                    catch (Exception) { }
+                    return (statuses: projectStatuses, builtinCount: count);
+                }, token);
+                statuses = snapshot.statuses;
+                builtinCount = snapshot.builtinCount;
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception)
+            {
+                statuses = Array.Empty<PackageProjectRuleStatus>();
+            }
+            finally
+            {
+                if (ReferenceEquals(_refreshCancellation, cancellation))
+                {
+                    _refreshCancellation = null;
+                    cancellation.Dispose();
+                }
+            }
+
+            if (version != _refreshVersion || !_built || this == null) return;
+
             if (_remoteList != null)
             {
                 _remoteList.Clear();
@@ -280,7 +260,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
             }
 
-            var statuses = GetProjectStatusesSafe();
             if (_projectList != null)
             {
                 _projectList.Clear();
@@ -296,13 +275,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     statuses.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
 
             if (_summaryLabel != null)
-            {
-                var builtinCount = 0;
-                try { builtinCount = PackageSecurityRules.GetBuiltinRuleCount(); }
-                catch (Exception) { }
                 _summaryLabel.text =
                     "label.package_security_rules.summary".Sf(builtinCount, statuses.Count, remoteUrls.Count);
-            }
         }
 
         private VisualElement CreateRemoteRow(string url)
@@ -385,32 +359,63 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _remoteMessages.Remove(url);
 
             var cancellation = new CancellationTokenSource();
-            Task<string> task;
+            var pending = new PendingDownload(cancellation);
+            _pendingDownloads[url] = pending;
+            RefreshAll();
+            InstallRemoteRuleAsync(url, pending).Forget();
+        }
+
+        private async UniTask InstallRemoteRuleAsync(string url, PendingDownload pending)
+        {
             try
             {
-                task = PackageSecurityRules.DownloadRuleTextAsync(url, cancellation.Token);
-            }
-            catch (Exception exception)
-            {
-                cancellation.Dispose();
-                SetRemoteMessage(url,
-                    FormatError("label.package_security_rules.status_download_failed", exception.Message));
-                RefreshAll();
-                return;
-            }
+                string jsonText;
+                try
+                {
+                    jsonText = await PackageSecurityRules.DownloadRuleTextAsync(url, pending.Cancellation.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch (Exception exception)
+                {
+                    if (IsCurrentPending(url, pending))
+                        SetRemoteMessage(url,
+                            FormatError("label.package_security_rules.status_download_failed", exception.Message));
+                    return;
+                }
 
-            if (task == null)
-            {
-                cancellation.Dispose();
-                SetRemoteMessage(url,
-                    FormatError("label.package_security_rules.status_download_failed", string.Empty));
-                RefreshAll();
-                return;
-            }
+                if (!IsCurrentPending(url, pending) || pending.Cancellation.IsCancellationRequested) return;
 
-            _pendingDownloads[url] = new PendingDownload(task, cancellation);
-            RefreshAll();
+                try
+                {
+                    if (PackageSecurityRules.TryInstallRuleText(null, url, jsonText ?? string.Empty,
+                            out var ruleId, out _, out var error))
+                        SetRemoteMessage(url, "label.package_security_rules.status_rule_installed".Sf(ruleId));
+                    else
+                        SetRemoteMessage(url,
+                            FormatError("label.package_security_rules.status_install_failed", error));
+                }
+                catch (Exception exception)
+                {
+                    SetRemoteMessage(url,
+                        FormatError("label.package_security_rules.status_install_failed", exception.Message));
+                }
+            }
+            finally
+            {
+                pending.Cancellation.Dispose();
+                if (IsCurrentPending(url, pending))
+                {
+                    _pendingDownloads.Remove(url);
+                    if (this != null && _built) RefreshAll();
+                }
+            }
         }
+
+        private bool IsCurrentPending(string url, PendingDownload pending) =>
+            _pendingDownloads.TryGetValue(url, out var current) && ReferenceEquals(current, pending);
 
         private void OnRemoveLinkClicked(string url)
         {
@@ -442,15 +447,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _pendingDownloads.Remove(url);
             try { pending.Cancellation.Cancel(); }
             catch (Exception) { }
-            ObserveFault(pending.Task);
             pending.Cancellation.Dispose();
-        }
-
-        private static void ObserveFault(Task task)
-        {
-            _ = task.ContinueWith(static completed => { _ = completed.Exception; }, CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
-                TaskScheduler.Default);
         }
 
         private void SetRemoteMessage(string url, string message)
@@ -495,11 +492,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private static IReadOnlyList<PackageProjectRuleStatus> GetProjectStatusesSafe()
+        private static IReadOnlyList<PackageProjectRuleStatus> GetProjectStatusesSafe(string projectRoot,
+            IReadOnlyCollection<string> remoteUrls)
         {
             try
             {
-                return PackageSecurityRules.GetProjectRuleStatuses(null) ??
+                return PackageSecurityRules.GetProjectRuleStatuses(projectRoot, remoteUrls) ??
                        Array.Empty<PackageProjectRuleStatus>();
             }
             catch (Exception)

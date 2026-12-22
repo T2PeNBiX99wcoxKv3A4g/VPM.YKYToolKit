@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
 using UnityEditor;
@@ -171,10 +172,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             _resumeDialogShowing = true;
-            _ = ShowCrashResumeDialogAsync(state!);
+            ShowCrashResumeDialogAsync(state!).Forget();
         }
 
-        private static async Task ShowCrashResumeDialogAsync(PendingState state)
+        private static async UniTask ShowCrashResumeDialogAsync(PendingState state)
         {
             var resume = false;
             try

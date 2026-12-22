@@ -5,7 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -52,7 +52,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var index = _scopeChoices.IndexOf(value);
             if (index < 0 || index == _scopeIndex) return;
             _scopeIndex = index;
-            if (!IsSourceVisible(SourceOfFolder(_selectedFolderPath)))
+            if (!IsSourceVisible(_scopeIndex, SourceOfFolder(_selectedFolderPath)))
                 _selectedFolderPath = DefaultFolderForScope();
             UpdateVisibleFolders();
             ApplyFilter(true);
@@ -60,15 +60,39 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void OnSearchChanged(string text)
         {
-            _query = string.IsNullOrEmpty(text) ? string.Empty : text.Trim();
-            if (_clearSearchButton != null) _clearSearchButton.SetEnabled(_query.Length > 0);
+            _pendingQuery = string.IsNullOrEmpty(text) ? string.Empty : text.Trim();
+            if (_clearSearchButton != null) _clearSearchButton.SetEnabled(_pendingQuery.Length > 0);
+            _searchApplyAt = EditorApplication.timeSinceStartup + 0.15;
+            if (_searchDebounceActive) return;
+            _searchDebounceActive = true;
+            EditorApplication.update += ApplyPendingSearch;
+        }
+
+        private void ApplyPendingSearch()
+        {
+            if (!_searchDebounceActive) return;
+            if (EditorApplication.timeSinceStartup < _searchApplyAt) return;
+            _searchDebounceActive = false;
+            EditorApplication.update -= ApplyPendingSearch;
+            CommitSearch();
+        }
+
+        private void CommitSearch()
+        {
+            var query = _pendingQuery;
+            if (string.Equals(_query, query, StringComparison.Ordinal)) return;
+            _query = query;
             ApplyFilter(false);
         }
 
         private void ClearSearch()
         {
             if (_searchField != null) _searchField.SetValueWithoutNotify(string.Empty);
-            OnSearchChanged(string.Empty);
+            _pendingQuery = string.Empty;
+            if (_clearSearchButton != null) _clearSearchButton.SetEnabled(false);
+            _searchDebounceActive = false;
+            EditorApplication.update -= ApplyPendingSearch;
+            CommitSearch();
         }
 
         private string DefaultFolderForScope() => _scopeIndex switch
@@ -83,7 +107,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ? ScriptBrowserSource.Packages
                 : ScriptBrowserSource.Assets;
 
-        private bool IsSourceVisible(ScriptBrowserSource source) => _scopeIndex switch
+        private static bool IsSourceVisible(int scopeIndex, ScriptBrowserSource source) => scopeIndex switch
         {
             0 => source == ScriptBrowserSource.Assets,
             1 => source == ScriptBrowserSource.Packages,
@@ -95,7 +119,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _visibleFolderRows.Clear();
             if (_scopeIndex == 2 && _combinedFolderNode != null) _visibleFolderRows.Add(_combinedFolderNode);
             foreach (var node in _folderRows)
-                if (IsSourceVisible(node.Source))
+                if (IsSourceVisible(_scopeIndex, node.Source))
                     _visibleFolderRows.Add(node);
 
             var index = -1;
@@ -158,8 +182,45 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     "Collecting script files from Assets/ and Packages/...");
 
             UpdateScanProgressUi(true);
-            _scanTask = Task.Run(() => scanner.Scan(projectRoot, token));
+            _scanTaskPending = true;
+            _scanTask = UniTask.RunOnThreadPool(() => ScanInBackground(scanner, projectRoot, token),
+                configureAwait: false);
             EditorApplication.update += PollScanTask;
+        }
+
+        private static ScriptBrowserScanResult ScanInBackground(ScriptBrowserScanner scanner, string projectRoot,
+            CancellationToken token)
+        {
+            var previousPriority = System.Threading.ThreadPriority.Normal;
+            var priorityChanged = false;
+            try
+            {
+                previousPriority = Thread.CurrentThread.Priority;
+                Thread.CurrentThread.Priority = System.Threading.ThreadPriority.BelowNormal;
+                priorityChanged = true;
+            }
+            catch (Exception)
+            {
+                // Thread priority is best-effort on some runtimes.
+            }
+
+            try
+            {
+                return scanner.Scan(projectRoot, token);
+            }
+            finally
+            {
+                if (priorityChanged)
+                {
+                    try
+                    {
+                        Thread.CurrentThread.Priority = previousPriority;
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }
+            }
         }
 
         private void UpdateScanProgressUi(bool force = false)
@@ -194,14 +255,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void PollScanTask()
         {
-            if (_scanTask == null) return;
+            if (!_scanTaskPending) return;
 
             UpdateScanProgressUi();
-            if (!_scanTask.IsCompleted) return;
+            var status = _scanTask.Status;
+            if (status == UniTaskStatus.Pending) return;
 
             EditorApplication.update -= PollScanTask;
+            _scanTaskPending = false;
             var task = _scanTask;
-            _scanTask = null;
             var scanner = _scanner;
             _scanner = null;
             _scanning = false;
@@ -218,15 +280,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_refreshButton != null) _refreshButton.SetEnabled(true);
 
             ScriptBrowserScanResult result;
-            if (task.IsFaulted || task.IsCanceled)
+            if (status == UniTaskStatus.Succeeded)
             {
-                result = new ScriptBrowserScanResult { Cancelled = true, Failed = true };
-                if (task.Exception != null)
-                    Utils.LogError(nameof(ScriptBrowserWindow), $"Script scan failed: {task.Exception}");
+                result = task.GetAwaiter().GetResult();
             }
             else
             {
-                result = task.Result;
+                var failed = status == UniTaskStatus.Faulted;
+                result = new ScriptBrowserScanResult { Cancelled = true, Failed = failed };
+                try
+                {
+                    task.GetAwaiter().GetResult();
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception e)
+                {
+                    Utils.LogError(nameof(ScriptBrowserWindow), $"Script scan failed: {e}");
+                }
             }
 
             if (scanner != null)
@@ -300,25 +372,65 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 foreach (var token in tokens) _searchTokens.Add(token.ToLowerInvariant());
             }
 
-            foreach (var entry in _allEntries)
+            var cts = new CancellationTokenSource();
+            var previous = _filterCancel;
+            _filterCancel = cts;
+            if (previous != null)
+                previous.Cancel();
+
+            var version = ++_filterVersion;
+            var entriesSnapshot = new List<ScriptBrowserEntry>(_allEntries);
+            var searchTokens = _searchTokens.ToArray();
+            var folderPath = _selectedFolderPath;
+            var scopeIndex = _scopeIndex;
+            ApplyFilterAsync(entriesSnapshot, folderPath, scopeIndex, searchTokens, selectFirstIfNone, version, cts)
+                .Forget();
+        }
+
+        private async UniTaskVoid ApplyFilterAsync(List<ScriptBrowserEntry> entries, string folderPath, int scopeIndex,
+            string[] searchTokens, bool selectFirstIfNone, int version, CancellationTokenSource cts)
+        {
+            ScriptBrowserFilterResult result;
+            try
             {
-                entry.SearchMatchLine = null;
-                entry.SearchMatchLineNumber = 0;
+                var token = cts.Token;
+                result = await UniTask.RunOnThreadPool(
+                    () => FilterEntries(entries, folderPath, scopeIndex, searchTokens, token),
+                    configureAwait: true, cancellationToken: token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception e)
+            {
+                Utils.LogError(nameof(ScriptBrowserWindow), $"Script filter failed: {e}");
+                return;
+            }
+            finally
+            {
+                if (!ReferenceEquals(_filterCancel, cts))
+                {
+                    try
+                    {
+                        cts.Dispose();
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }
             }
 
-            _visibleEntries.Clear();
-            foreach (var entry in _allEntries)
-            {
-                if (!IsSourceVisible(entry.Source)) continue;
-                if (!IsInSelectedFolder(entry)) continue;
-                if (!MatchesQuery(entry)) continue;
-                _visibleEntries.Add(entry);
-            }
+            if (this == null || version != _filterVersion) return;
+            ApplyFilterResult(result, selectFirstIfNone);
+        }
 
+        private void ApplyFilterResult(ScriptBrowserFilterResult result, bool selectFirstIfNone)
+        {
             ScriptBrowserEntry? selection = null;
             if (!string.IsNullOrEmpty(_selectedAssetPath))
             {
-                foreach (var entry in _visibleEntries)
+                foreach (var entry in result.Entries)
                 {
                     if (!entry.AssetPath.Equals(_selectedAssetPath, StringComparison.OrdinalIgnoreCase)) continue;
                     selection = entry;
@@ -326,9 +438,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
             }
 
-            if (selection == null && selectFirstIfNone && _visibleEntries.Count > 0) selection = _visibleEntries[0];
+            if (selection == null && selectFirstIfNone && result.Entries.Count > 0) selection = result.Entries[0];
             _selectedEntry = selection;
             _selectedAssetPath = selection != null ? selection.AssetPath : string.Empty;
+
+            foreach (var oldEntry in _visibleEntries)
+            {
+                oldEntry.SearchMatchLine = null;
+                oldEntry.SearchMatchLineNumber = 0;
+            }
+
+            _visibleEntries.Clear();
+            _visibleEntries.AddRange(result.Entries);
+            foreach (var match in result.Matches)
+            {
+                match.Key.SearchMatchLine = match.Value.Line;
+                match.Key.SearchMatchLineNumber = match.Value.LineNumber;
+            }
 
             _suppressSelection = true;
             if (_scriptList != null)
@@ -345,19 +471,43 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             UpdateDetail(selection);
         }
 
-        private bool IsInSelectedFolder(ScriptBrowserEntry entry)
+        private static ScriptBrowserFilterResult FilterEntries(List<ScriptBrowserEntry> entries, string folderPath,
+            int scopeIndex, string[] searchTokens, CancellationToken token)
         {
-            if (string.IsNullOrEmpty(_selectedFolderPath)) return true;
-            if (entry.FolderPath.Equals(_selectedFolderPath, StringComparison.OrdinalIgnoreCase)) return true;
-            return entry.FolderPath.StartsWith(_selectedFolderPath + "/", StringComparison.OrdinalIgnoreCase);
+            var result = new ScriptBrowserFilterResult();
+            for (var i = 0; i < entries.Count; i++)
+            {
+                if ((i & 63) == 0) token.ThrowIfCancellationRequested();
+                var entry = entries[i];
+                if (!IsSourceVisible(scopeIndex, entry.Source)) continue;
+                if (!IsInSelectedFolder(folderPath, entry)) continue;
+                if (!MatchesQuery(entry, searchTokens, out var matchLine, out var matchLineNumber)) continue;
+
+                result.Entries.Add(entry);
+                if (matchLine != null)
+                    result.Matches[entry] = new ScriptBrowserMatch(matchLine, matchLineNumber);
+            }
+
+            return result;
         }
 
-        private bool MatchesQuery(ScriptBrowserEntry entry)
+        private static bool IsInSelectedFolder(string folderPath, ScriptBrowserEntry entry)
         {
-            if (_searchTokens.Count == 0) return true;
-            string? matchLine = null;
-            var matchLineNumber = 0;
-            foreach (var token in _searchTokens)
+            if (string.IsNullOrEmpty(folderPath)) return true;
+            if (entry.FolderPath.Equals(folderPath, StringComparison.OrdinalIgnoreCase)) return true;
+            return entry.FolderPath.StartsWith(folderPath + "/", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool MatchesQuery(ScriptBrowserEntry entry, string[] searchTokens, out string? matchLine,
+            out int matchLineNumber)
+        {
+            matchLine = null;
+            matchLineNumber = 0;
+            if (searchTokens.Length == 0) return true;
+
+            string? foundLine = null;
+            var foundLineNumber = 0;
+            foreach (var token in searchTokens)
             {
                 if (entry.SearchHaystack.IndexOf(token, StringComparison.Ordinal) >= 0) continue;
                 if (token.Length >= 2 && entry.RawSource != null)
@@ -366,24 +516,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var index = source.IndexOf(token, StringComparison.OrdinalIgnoreCase);
                     if (index >= 0)
                     {
-                        if (matchLine == null)
+                        if (foundLine == null)
                         {
-                            FindSourceMatch(source, index, out var foundLine, out var foundLineNumber);
-                            matchLine = foundLine;
-                            matchLineNumber = foundLineNumber;
+                            FindSourceMatch(source, index, out var line, out var lineNumber);
+                            foundLine = line;
+                            foundLineNumber = lineNumber;
                         }
 
                         continue;
                     }
                 }
 
-                entry.SearchMatchLine = null;
-                entry.SearchMatchLineNumber = 0;
                 return false;
             }
 
-            entry.SearchMatchLine = matchLine;
-            entry.SearchMatchLineNumber = matchLineNumber;
+            matchLine = foundLine;
+            matchLineNumber = foundLineNumber;
             return true;
         }
 
@@ -435,5 +583,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     "No scripts match the current folder and search filters.");
         }
 
+        private sealed class ScriptBrowserFilterResult
+        {
+            internal List<ScriptBrowserEntry> Entries { get; } = new();
+            internal Dictionary<ScriptBrowserEntry, ScriptBrowserMatch> Matches { get; } = new();
+        }
+
+        private readonly struct ScriptBrowserMatch
+        {
+            internal ScriptBrowserMatch(string line, int lineNumber)
+            {
+                Line = line;
+                LineNumber = lineNumber;
+            }
+
+            internal string Line { get; }
+            internal int LineNumber { get; }
+        }
     }
 }

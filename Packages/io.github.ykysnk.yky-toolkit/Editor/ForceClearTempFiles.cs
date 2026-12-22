@@ -49,14 +49,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
                     var trimmed = full.Replace(projectRoot + Path.DirectorySeparatorChar, "");
                     if (!Directory.Exists(trimmed)) continue;
-                    var dirs = Directory.GetDirectories(trimmed);
+                    var dirs = await Util.RunOnBackgroundThread(() => Directory.GetDirectories(trimmed), cts.Token);
                     var count = 0;
 
                     foreach (var dir in dirs)
                     {
                         if (cts.IsCancellationRequested)
                             throw new OperationCanceledException(cts.Token);
-                        Directory.Delete(dir, true);
+                        var target = dir;
+                        await Util.RunOnBackgroundThread(() =>
+                        {
+                            Directory.Delete(target, true);
+                            return true;
+                        }, cts.Token);
                         Progress.Report(progressId, (float)count / dirs.Length, $"Deleting: {dir}");
                         Utils.Log(nameof(ForceClearTempFiles), $"Deleted folder: {dir}");
                         count++;

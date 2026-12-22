@@ -220,6 +220,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
+            if (_scanner.ProgressStage >= 2)
+            {
+                _progressLabel.text = EventLeakText.L("label.event_leak.status.validating",
+                    "Checking listener methods and types...");
+                SetProgress(0.9f);
+                return;
+            }
+
             var info = _scanner.ProgressInfo;
             var current = _scanner.ProgressCurrent;
             var total = _scanner.ProgressTotal;

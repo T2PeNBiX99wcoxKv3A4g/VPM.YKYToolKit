@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -65,18 +65,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly List<PackageSecurityFinding> _securityFindings = new();
         private readonly Dictionary<string, List<PackageSecurityFinding>> _findingsByPath =
             new(StringComparer.OrdinalIgnoreCase);
-        private Task<PackageSecurityScanResult>? _scanTask;
         private CancellationTokenSource? _scanCancellation;
+        private bool _scanInProgress;
         private PackageSecurityScanResult? _scanResult;
         private string _scanSignature = string.Empty;
 
-        private Task<PackagePreviewIndex>? _previewIndexTask;
         private CancellationTokenSource? _previewIndexCancellation;
+        private bool _previewIndexInProgress;
         private PackagePreviewIndex? _previewIndex;
         private string _previewIndexSignature = string.Empty;
-        private Task<PreviewReadResult>? _previewReadTask;
         private CancellationTokenSource? _previewReadCancellation;
-        private string _previewReadPath = string.Empty;
         private Texture2D? _previewTexture;
         private PackageModelView? _modelView;
         private float _modelYaw = PackageModelView.DefaultYaw;
@@ -84,7 +82,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private PackageMaterialView? _materialView;
         private float _materialYaw = PackageMaterialView.DefaultYaw;
         private float _materialPitch = PackageMaterialView.DefaultPitch;
-        private Task<MaterialTextureReadResult>? _materialTextureReadTask;
         private CancellationTokenSource? _materialTextureReadCancellation;
         private readonly Dictionary<string, PackageMaterialTexture> _materialTextureCache =
             new(StringComparer.OrdinalIgnoreCase);
@@ -92,6 +89,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly HashSet<string> _materialTextureFailures = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, Texture2D> _thumbnailCache = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _thumbnailFailures = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Queue<string> _pendingThumbnailPaths = new();
+        private readonly HashSet<string> _pendingThumbnailSet = new(StringComparer.OrdinalIgnoreCase);
+        private double _nextThumbnailProcessTime;
         private static readonly Dictionary<string, Texture2D?> BuiltinIconCache = new(StringComparer.Ordinal);
 
         private sealed class PreviewReadResult
@@ -198,29 +198,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void OnEditorUpdate()
         {
-            if (_scanTask != null && _scanTask.IsCompleted) HandleSecurityTask();
-            if (_previewIndexTask != null && _previewIndexTask.IsCompleted) HandlePreviewIndexTask();
-            if (_previewReadTask != null && _previewReadTask.IsCompleted) HandlePreviewReadTask();
-            if (_materialTextureReadTask != null && _materialTextureReadTask.IsCompleted) HandleMaterialTextureTask();
+            ProcessPendingThumbnails();
         }
 
-        private void HandleSecurityTask()
+        private async UniTask RunSecurityScanAsync(
+            string packagePath,
+            List<string> itemPaths,
+            string? projectRoot,
+            CancellationTokenSource cancellation)
         {
-            var task = _scanTask;
-            var cancellation = _scanCancellation;
-            _scanTask = null;
-            _scanCancellation = null;
-            var cancelled = cancellation != null && cancellation.IsCancellationRequested;
-            cancellation?.Dispose();
-            if (cancelled) return;
-
+            var token = cancellation.Token;
             PackageSecurityScanResult result;
             try
             {
-                result = task!.GetAwaiter().GetResult();
+                result = await Util.RunOnBackgroundThread(
+                    () => PackageImportSecurityScanner.Scan(packagePath, itemPaths, token, projectRoot), token);
             }
             catch (OperationCanceledException)
             {
+                ReleaseSecurityScan(cancellation);
                 return;
             }
             catch (Exception exception)
@@ -232,34 +228,48 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     "label.package_import_security.scan_failed_desc", string.Empty, 0, exception.Message));
             }
 
+            if (!CompleteSecurityScan(cancellation) || result.Cancelled) return;
             ApplySecurityResult(result);
         }
 
-        private void HandlePreviewIndexTask()
+        private void ReleaseSecurityScan(CancellationTokenSource cancellation)
         {
-            var task = _previewIndexTask;
-            var cancellation = _previewIndexCancellation;
-            _previewIndexTask = null;
-            _previewIndexCancellation = null;
-            var cancelled = cancellation != null && cancellation.IsCancellationRequested;
-            cancellation?.Dispose();
-            if (cancelled) return;
+            if (!ReferenceEquals(_scanCancellation, cancellation)) return;
+            _scanCancellation = null;
+            _scanInProgress = false;
+            cancellation.Dispose();
+        }
 
+        private bool CompleteSecurityScan(CancellationTokenSource cancellation)
+        {
+            if (!ReferenceEquals(_scanCancellation, cancellation) || cancellation.IsCancellationRequested)
+                return false;
+            _scanCancellation = null;
+            _scanInProgress = false;
+            cancellation.Dispose();
+            return this != null && _built;
+        }
+
+        private async UniTask RunPreviewIndexAsync(string packagePath, CancellationTokenSource cancellation)
+        {
+            var token = cancellation.Token;
             PackagePreviewIndex index;
             try
             {
-                index = task!.GetAwaiter().GetResult();
+                index = await Util.RunOnBackgroundThread(
+                    () => PackagePreviewIndexLoader.Load(packagePath, token), token);
             }
             catch (OperationCanceledException)
             {
+                ReleasePreviewIndex(cancellation);
                 return;
             }
             catch (Exception exception)
             {
                 index = new PackagePreviewIndex { Error = exception.Message };
             }
-            if (index.Cancelled) return;
 
+            if (!CompletePreviewIndex(cancellation) || index.Cancelled) return;
             _previewIndex = index;
             ClearThumbnailCache();
             _treeList?.RefreshItems();
@@ -267,29 +277,57 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ShowNodePreview(_selectedNode);
         }
 
-        private void HandlePreviewReadTask()
+        private void ReleasePreviewIndex(CancellationTokenSource cancellation)
         {
-            var task = _previewReadTask;
-            var cancellation = _previewReadCancellation;
-            _previewReadTask = null;
-            _previewReadCancellation = null;
-            var cancelled = cancellation != null && cancellation.IsCancellationRequested;
-            cancellation?.Dispose();
-            if (cancelled) return;
+            if (!ReferenceEquals(_previewIndexCancellation, cancellation)) return;
+            _previewIndexCancellation = null;
+            _previewIndexInProgress = false;
+            cancellation.Dispose();
+        }
 
+        private bool CompletePreviewIndex(CancellationTokenSource cancellation)
+        {
+            if (!ReferenceEquals(_previewIndexCancellation, cancellation) || cancellation.IsCancellationRequested)
+                return false;
+            _previewIndexCancellation = null;
+            _previewIndexInProgress = false;
+            cancellation.Dispose();
+            return this != null && _built;
+        }
+
+        private async UniTask RunPreviewReadAsync(
+            string packagePath,
+            string path,
+            CancellationTokenSource cancellation)
+        {
+            var token = cancellation.Token;
             PreviewReadResult result;
             try
             {
-                result = task!.GetAwaiter().GetResult();
+                result = await Util.RunOnBackgroundThread(() =>
+                {
+                    PackageArchiveReader.TryReadEntry(packagePath, path, 32 * 1024 * 1024, token, out var entry,
+                        out var error);
+                    return new PreviewReadResult
+                    {
+                        Path = path,
+                        Entry = entry,
+                        Found = entry != null,
+                        Error = error
+                    };
+                }, token);
             }
             catch (OperationCanceledException)
             {
+                ReleasePreviewRead(cancellation);
                 return;
             }
             catch (Exception exception)
             {
-                result = new PreviewReadResult { Path = _previewReadPath, Error = exception.Message };
+                result = new PreviewReadResult { Path = path, Error = exception.Message };
             }
+
+            if (!CompletePreviewRead(cancellation)) return;
 
             var selected = _selectedNode;
             if (selected == null || selected.IsFolder) return;
@@ -318,41 +356,74 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 readError);
         }
 
-        private void HandleMaterialTextureTask()
+        private void ReleasePreviewRead(CancellationTokenSource cancellation)
         {
-            var task = _materialTextureReadTask;
-            var cancellation = _materialTextureReadCancellation;
-            _materialTextureReadTask = null;
-            _materialTextureReadCancellation = null;
-            var cancelled = cancellation != null && cancellation.IsCancellationRequested;
-            cancellation?.Dispose();
-            if (cancelled) return;
+            if (!ReferenceEquals(_previewReadCancellation, cancellation)) return;
+            _previewReadCancellation = null;
+            cancellation.Dispose();
+        }
 
+        private bool CompletePreviewRead(CancellationTokenSource cancellation)
+        {
+            if (!ReferenceEquals(_previewReadCancellation, cancellation) || cancellation.IsCancellationRequested)
+                return false;
+            _previewReadCancellation = null;
+            cancellation.Dispose();
+            return this != null && _built;
+        }
+
+        private async UniTask RunMaterialTextureReadAsync(
+            string packagePath,
+            string nodePath,
+            PackageMaterialInfo material,
+            string materialSummary,
+            string basePath,
+            string emissionPath,
+            List<string> targets,
+            CancellationTokenSource cancellation)
+        {
+            var token = cancellation.Token;
             MaterialTextureReadResult result;
             try
             {
-                result = task!.GetAwaiter().GetResult();
+                result = await Util.RunOnBackgroundThread(() =>
+                {
+                    var readResult = new MaterialTextureReadResult
+                    {
+                        NodePath = nodePath,
+                        Material = material,
+                        Summary = materialSummary,
+                        BasePath = basePath,
+                        EmissionPath = emissionPath
+                    };
+                    try
+                    {
+                        PackageArchiveReader.TryReadEntries(packagePath, targets, 32 * 1024 * 1024, token,
+                            out var entries, out var readError);
+                        readResult.Error = readError;
+                        foreach (var pair in entries)
+                            if (pair.Value.Asset != null) readResult.Assets[pair.Key] = pair.Value.Asset;
+                    }
+                    catch (Exception exception)
+                    {
+                        readResult.Error = exception.Message;
+                    }
+                    return readResult;
+                }, token);
             }
             catch (OperationCanceledException)
             {
+                ReleaseMaterialTextureRead(cancellation);
                 return;
             }
             catch (Exception)
             {
-                var current = _selectedNode;
-                if (current == null || current.IsFolder) return;
-                var cachedAsset = _previewIndex?.FindAsset(current.DestinationPath);
-                var cachedPreview = _previewIndex?.FindPreview(current.DestinationPath);
-                if (cachedAsset != null &&
-                    PackageMaterialParser.TryParse(cachedAsset, out var material, out var summary) &&
-                    material != null)
-                    PresentMaterialPreview(material, summary, null, null, cachedPreview);
-                else if (cachedPreview != null &&
-                         PackageImageLoader.TryDecode(cachedPreview, out var fallbackTexture, out _, out _, out _) &&
-                         fallbackTexture != null)
-                    ShowTexturePreview(fallbackTexture, "label.package_import_window.material_preview_image".S());
+                if (!CompleteMaterialTextureRead(cancellation)) return;
+                ShowCachedMaterialFallback();
                 return;
             }
+
+            if (!CompleteMaterialTextureRead(cancellation)) return;
 
             var selected = _selectedNode;
             if (selected == null || selected.IsFolder || result.Material == null) return;
@@ -368,13 +439,45 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _previewIndex?.FindPreview(selected.DestinationPath));
         }
 
+        private void ShowCachedMaterialFallback()
+        {
+            var current = _selectedNode;
+            if (current == null || current.IsFolder) return;
+            var cachedAsset = _previewIndex?.FindAsset(current.DestinationPath);
+            var cachedPreview = _previewIndex?.FindPreview(current.DestinationPath);
+            if (cachedAsset != null &&
+                PackageMaterialParser.TryParse(cachedAsset, out var material, out var summary) &&
+                material != null)
+                PresentMaterialPreview(material, summary, null, null, cachedPreview);
+            else if (cachedPreview != null &&
+                     PackageImageLoader.TryDecode(cachedPreview, out var fallbackTexture, out _, out _, out _) &&
+                     fallbackTexture != null)
+                ShowTexturePreview(fallbackTexture, "label.package_import_window.material_preview_image".S());
+        }
+
+        private void ReleaseMaterialTextureRead(CancellationTokenSource cancellation)
+        {
+            if (!ReferenceEquals(_materialTextureReadCancellation, cancellation)) return;
+            _materialTextureReadCancellation = null;
+            cancellation.Dispose();
+        }
+
+        private bool CompleteMaterialTextureRead(CancellationTokenSource cancellation)
+        {
+            if (!ReferenceEquals(_materialTextureReadCancellation, cancellation) ||
+                cancellation.IsCancellationRequested)
+                return false;
+            _materialTextureReadCancellation = null;
+            cancellation.Dispose();
+            return this != null && _built;
+        }
+
         private void CancelMaterialTextureRead()
         {
             try { _materialTextureReadCancellation?.Cancel(); }
             catch (Exception) { }
             _materialTextureReadCancellation?.Dispose();
             _materialTextureReadCancellation = null;
-            _materialTextureReadTask = null;
         }
 
         private void CreateGUI()
@@ -613,7 +716,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var packagePath = PackageImportBridge.GetWizardString(_wizard, "m_PackagePath");
             var itemPaths = CollectSecurityItemPaths();
             var signature = packagePath + "\n" + string.Join("\n", itemPaths);
-            if (signature == _scanSignature && (_scanTask != null || _scanResult != null))
+            if (signature == _scanSignature && (_scanInProgress || _scanResult != null))
             {
                 StartOrRefreshPreviewIndex(packagePath, signature);
                 RefreshSecurityUi();
@@ -627,19 +730,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _findingsByPath.Clear();
 
             var projectRoot = Path.GetDirectoryName(Application.dataPath);
-            PackageSecurityRules.Prepare(projectRoot);
+            PackageSecurityRules.PrepareDirectory(projectRoot);
             var cancellation = new CancellationTokenSource();
             _scanCancellation = cancellation;
-            var token = cancellation.Token;
-            _scanTask = Task.Run(
-                () => PackageImportSecurityScanner.Scan(packagePath, itemPaths, token, projectRoot), token);
+            _scanInProgress = true;
             StartOrRefreshPreviewIndex(packagePath, signature);
             RefreshSecurityUi();
+            RunSecurityScanAsync(packagePath, itemPaths, projectRoot, cancellation).Forget();
         }
 
         private void StartOrRefreshPreviewIndex(string packagePath, string signature)
         {
-            if (signature == _previewIndexSignature && (_previewIndex != null || _previewIndexTask != null))
+            if (signature == _previewIndexSignature && (_previewIndex != null || _previewIndexInProgress))
                 return;
             CancelPreviewIndex();
             _previewIndexSignature = signature;
@@ -647,8 +749,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             ClearThumbnailCache();
             var cancellation = new CancellationTokenSource();
             _previewIndexCancellation = cancellation;
-            var token = cancellation.Token;
-            _previewIndexTask = Task.Run(() => PackagePreviewIndexLoader.Load(packagePath, token), token);
+            _previewIndexInProgress = true;
+            RunPreviewIndexAsync(packagePath, cancellation).Forget();
         }
 
         private void CancelPreviewIndex()
@@ -657,7 +759,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             catch (Exception) { }
             _previewIndexCancellation?.Dispose();
             _previewIndexCancellation = null;
-            _previewIndexTask = null;
+            _previewIndexInProgress = false;
             _previewIndexSignature = string.Empty;
         }
 
@@ -667,8 +769,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             catch (Exception) { }
             _previewReadCancellation?.Dispose();
             _previewReadCancellation = null;
-            _previewReadTask = null;
-            _previewReadPath = string.Empty;
         }
 
         private void CancelSecurityScan()
@@ -677,7 +777,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             catch (Exception) { }
             _scanCancellation?.Dispose();
             _scanCancellation = null;
-            _scanTask = null;
+            _scanInProgress = false;
             _scanSignature = string.Empty;
         }
 
@@ -744,7 +844,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _securitySummary.RemoveFromClassList("yky-package-import__security-summary--high");
             _securitySummary.RemoveFromClassList("yky-package-import__security-summary--critical");
 
-            if (_scanTask != null)
+            if (_scanInProgress)
             {
                 _securitySummary.text = "label.package_import_security.summary_scanning".S();
                 _securitySummary.AddToClassList("yky-package-import__security-summary--warning");
@@ -820,7 +920,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void UpdateImportButtons()
         {
             if (_importButton == null) return;
-            var scanPending = _scanTask != null || (_scanResult == null && HasImportableItems());
+            var scanPending = _scanInProgress || (_scanResult == null && HasImportableItems());
             var blocked = scanPending ||
                           (_scanResult != null && _scanResult.IsBlocking &&
                            !(_unsafeOverrideToggle?.value ?? false));
@@ -1278,33 +1378,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var extension = PackagePreviewFileTypes.GetExtension(path);
             if (_previewIndex != null)
             {
-                if (PackagePreviewFileTypes.IsImageExtension(extension))
+                var hasThumbnailSource = PackagePreviewFileTypes.IsImageExtension(extension)
+                    ? _previewIndex.FindAsset(path) != null || _previewIndex.FindPreview(path) != null
+                    : _previewIndex.FindPreview(path) != null;
+                if (hasThumbnailSource)
                 {
-                    var imageBytes = _previewIndex.FindAsset(path);
-                    if (imageBytes != null &&
-                        PackageImageLoader.TryCreateThumbnail(imageBytes, 24, out var imageThumb, out _) &&
-                        imageThumb != null)
-                    {
-                        _thumbnailCache[path] = imageThumb;
-                        return imageThumb;
-                    }
-                    if (imageBytes != null)
-                    {
-                        _thumbnailFailures.Add(path);
-                        return GetFallbackIcon(node.DestinationPath);
-                    }
-                }
-
-                var previewBytes = _previewIndex.FindPreview(path);
-                if (previewBytes != null)
-                {
-                    if (PackageImageLoader.TryCreateThumbnail(previewBytes, 24, out var previewThumb, out _) &&
-                        previewThumb != null)
-                    {
-                        _thumbnailCache[path] = previewThumb;
-                        return previewThumb;
-                    }
-                    _thumbnailFailures.Add(path);
+                    // Decoding images into row thumbnails is comparatively expensive, so do it one at a time from
+                    // OnEditorUpdate instead of blocking the row bind for every visible asset at once.
+                    QueueThumbnail(path);
+                    return GetFallbackIcon(node.DestinationPath);
                 }
             }
 
@@ -1318,6 +1400,57 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             return GetFallbackIcon(node.DestinationPath);
+        }
+
+        private void QueueThumbnail(string path)
+        {
+            if (_thumbnailFailures.Contains(path) || _thumbnailCache.ContainsKey(path)) return;
+            if (_pendingThumbnailSet.Add(path)) _pendingThumbnailPaths.Enqueue(path);
+        }
+
+        private void ProcessPendingThumbnails()
+        {
+            if (!_built || _previewIndex == null || _pendingThumbnailPaths.Count == 0) return;
+            var now = EditorApplication.timeSinceStartup;
+            if (now < _nextThumbnailProcessTime) return;
+            _nextThumbnailProcessTime = now + 0.02;
+
+            var index = _previewIndex;
+            var processed = 0;
+            var changed = false;
+            while (_pendingThumbnailPaths.Count > 0 && processed < 2)
+            {
+                var path = _pendingThumbnailPaths.Dequeue();
+                _pendingThumbnailSet.Remove(path);
+                if (_thumbnailCache.ContainsKey(path) || _thumbnailFailures.Contains(path)) continue;
+
+                var extension = PackagePreviewFileTypes.GetExtension(path);
+                byte[]? source;
+                if (PackagePreviewFileTypes.IsImageExtension(extension))
+                {
+                    source = index.FindAsset(path);
+                    if (source == null) source = index.FindPreview(path);
+                }
+                else
+                {
+                    source = index.FindPreview(path);
+                }
+
+                processed++;
+                if (source == null) continue;
+                if (PackageImageLoader.TryCreateThumbnail(source, 24, out var thumbnail, out _) &&
+                    thumbnail != null)
+                {
+                    _thumbnailCache[path] = thumbnail;
+                    changed = true;
+                }
+                else
+                {
+                    _thumbnailFailures.Add(path);
+                }
+            }
+
+            if (changed) _treeList?.RefreshItems();
         }
 
         // ---------- preview ----------
@@ -1494,20 +1627,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var cancellation = new CancellationTokenSource();
             _previewReadCancellation = cancellation;
-            _previewReadPath = path;
-            var token = cancellation.Token;
-            _previewReadTask = Task.Run(() =>
-            {
-                PackageArchiveReader.TryReadEntry(packagePath, path, 32 * 1024 * 1024, token, out var entry,
-                    out var error);
-                return new PreviewReadResult
-                {
-                    Path = path,
-                    Entry = entry,
-                    Found = entry != null,
-                    Error = error
-                };
-            }, token);
+            RunPreviewReadAsync(packagePath, path, cancellation).Forget();
         }
 
         private void ShowPreview(PackageImportNode node, byte[]? asset, byte[]? preview, bool assetTooLarge,
@@ -1646,32 +1766,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             _previewHost.Add(loading);
                             var cancellation = new CancellationTokenSource();
                             _materialTextureReadCancellation = cancellation;
-                            var token = cancellation.Token;
-                            var nodePath = path;
-                            _materialTextureReadTask = Task.Run(() =>
-                            {
-                                var result = new MaterialTextureReadResult
-                                {
-                                    NodePath = nodePath,
-                                    Material = material,
-                                    Summary = materialSummary,
-                                    BasePath = basePath,
-                                    EmissionPath = emissionPath
-                                };
-                                try
-                                {
-                                    PackageArchiveReader.TryReadEntries(packagePath, targets,
-                                        32 * 1024 * 1024, token, out var entries, out var readError);
-                                    result.Error = readError;
-                                    foreach (var pair in entries)
-                                        if (pair.Value.Asset != null) result.Assets[pair.Key] = pair.Value.Asset;
-                                }
-                                catch (Exception exception)
-                                {
-                                    result.Error = exception.Message;
-                                }
-                                return result;
-                            }, token);
+                            RunMaterialTextureReadAsync(packagePath, path, material, materialSummary, basePath,
+                                emissionPath, targets, cancellation).Forget();
                             return;
                         }
                     }
@@ -2095,6 +2191,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             _thumbnailCache.Clear();
             _thumbnailFailures.Clear();
+            _pendingThumbnailPaths.Clear();
+            _pendingThumbnailSet.Clear();
         }
 
         private void ReleasePreviewResources()

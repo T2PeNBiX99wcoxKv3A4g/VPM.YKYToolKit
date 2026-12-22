@@ -338,6 +338,7 @@
   "label.event_leak.status.preparing": "正在準備掃描...",
   "label.event_leak.status.scanning": "正在掃描 {0} ({1}/{2})",
   "label.event_leak.status.scanning_generic": "正在掃描...",
+  "label.event_leak.status.validating": "正在檢查監聽器的方法和類型...",
   "label.event_leak.status.no_report": "複製報告前請先執行掃描。",
   "label.event_leak.status.copied": "報告已複製到剪貼簿。",
   "label.event_leak.empty.no_findings": "掃描範圍內沒有事件洩漏偵測結果。",

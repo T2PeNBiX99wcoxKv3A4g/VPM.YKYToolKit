@@ -1,3 +1,6 @@
+using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
@@ -5,6 +8,42 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 {
     internal static class Util
     {
+        /// <summary>
+        ///     Runs CPU or I/O work off the main thread with below-normal priority, then resumes on the main thread so
+        ///     Unity UI stays responsive while background editor tools run.
+        /// </summary>
+        internal static async UniTask<T> RunOnBackgroundThread<T>(Func<T> work, CancellationToken cancellationToken = default)
+        {
+            return await UniTask.RunOnThreadPool(() =>
+            {
+                var thread = Thread.CurrentThread;
+                var previousPriority = thread.Priority;
+                var changed = false;
+                try
+                {
+                    try
+                    {
+                        thread.Priority = System.Threading.ThreadPriority.BelowNormal;
+                        changed = true;
+                    }
+                    catch (Exception)
+                    {
+                        // Some platforms do not allow changing thread priority.
+                    }
+
+                    return work();
+                }
+                finally
+                {
+                    if (changed)
+                    {
+                        try { thread.Priority = previousPriority; }
+                        catch (Exception) { }
+                    }
+                }
+            }, true, cancellationToken);
+        }
+
         internal const string Name = "YKYToolkit";
 
         private const int Separator = 11 * 2;

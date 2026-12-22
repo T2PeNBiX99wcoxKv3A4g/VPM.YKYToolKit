@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
 using UnityEditor;
@@ -28,7 +29,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         #region Single item upload, retry and errors
 
-        private static async Task<AvatarUploadItemResult> UploadItemAsync(
+        private static async UniTask<AvatarUploadItemResult> UploadItemAsync(
             string entryId,
             AvatarUploadPlatform platform,
             IVRCSdkAvatarBuilderApi builder,
@@ -351,7 +352,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private static async Task<string> BuildAvatarAsync(
+        private static async UniTask<string> BuildAvatarAsync(
             IVRCSdkAvatarBuilderApi builder,
             UploadScope scope,
             PipelineManager pipelineManager,
@@ -433,7 +434,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
 
 
-        private static async Task<T> WithUploadRetryAsync<T>(
+        private static async UniTask<T> WithUploadRetryAsync<T>(
             Func<Task<T>> action,
             string operation,
             CancellationToken token)

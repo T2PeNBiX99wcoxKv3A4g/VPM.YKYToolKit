@@ -338,6 +338,7 @@
   "label.event_leak.status.preparing": "正在准备扫描...",
   "label.event_leak.status.scanning": "正在扫描 {0} ({1}/{2})",
   "label.event_leak.status.scanning_generic": "正在扫描...",
+  "label.event_leak.status.validating": "正在检查监听器的方法和类型...",
   "label.event_leak.status.no_report": "复制报告前请先运行扫描。",
   "label.event_leak.status.copied": "报告已复制到剪贴板。",
   "label.event_leak.empty.no_findings": "扫描范围内没有事件泄漏检测结果。",

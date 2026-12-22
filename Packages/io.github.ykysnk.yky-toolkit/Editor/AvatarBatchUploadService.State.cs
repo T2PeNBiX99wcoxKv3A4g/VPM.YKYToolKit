@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
 using UnityEditor;
@@ -28,7 +29,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         #region Rollback, finalization and persisted state
 
-        private static async Task FinishWithRollbackAsync(AvatarBatchUploadStatus finalStatus, string finalMessage)
+        private static async UniTask FinishWithRollbackAsync(AvatarBatchUploadStatus finalStatus, string finalMessage)
         {
             if (_state == null)
             {
@@ -51,13 +52,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             Complete(finalStatus, finalMessage, true);
         }
 
-        private static Task ProcessRollbackAsync()
+        private static UniTask ProcessRollbackAsync()
         {
             RefreshVrcPlatformCache();
             if (_state == null)
             {
                 Complete(AvatarBatchUploadStatus.Completed, "", true);
-                return Task.CompletedTask;
+                return UniTask.CompletedTask;
             }
 
             var finalStatus = (AvatarBatchUploadStatus)_state.finalStatus;
@@ -72,14 +73,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (!_state.hasOriginalTarget || EditorUserBuildSettings.activeBuildTarget == originalTarget)
             {
                 Complete(finalStatus, finalMessage, true);
-                return Task.CompletedTask;
+                return UniTask.CompletedTask;
             }
 
             if (_state.rollbackAttempts >= MaxRollbackAttempts)
             {
                 Utils.LogWarning(LogPrefix, "Could not restore the original build target.");
                 Complete(finalStatus, AppendMessage(finalMessage, "Could not restore the original build target."), true);
-                return Task.CompletedTask;
+                return UniTask.CompletedTask;
             }
 
             _state.rollbackAttempts++;
@@ -105,19 +106,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (!switching)
             {
                 Complete(finalStatus, AppendMessage(finalMessage, "Could not restore the original build target."), true);
-                return Task.CompletedTask;
+                return UniTask.CompletedTask;
             }
 
             if (EditorUserBuildSettings.activeBuildTarget != originalTarget)
             {
                 _suspendedForSwitch = true;
                 SaveState();
-                return Task.CompletedTask;
+                return UniTask.CompletedTask;
             }
 
             ReleaseMemoryAfterSceneChange();
             Complete(finalStatus, finalMessage, true);
-            return Task.CompletedTask;
+            return UniTask.CompletedTask;
         }
 
         private static bool NeedsRollback()

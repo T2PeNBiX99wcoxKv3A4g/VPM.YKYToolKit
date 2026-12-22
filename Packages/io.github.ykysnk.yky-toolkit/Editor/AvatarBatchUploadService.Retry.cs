@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
 using UnityEditor;
@@ -156,7 +157,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _state.results = _results;
         }
 
-        private static async Task FinishAfterPhasesAsync()
+        private static async UniTask FinishAfterPhasesAsync()
         {
             if (_state != null && _state.stoppedOnError)
             {
@@ -171,7 +172,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 BuildCompletionMessage("Upload finished"));
         }
 
-        private static async Task AbortNowAsync()
+        private static async UniTask AbortNowAsync()
         {
             var immediate = _abortImmediate;
             if (_state == null)
@@ -225,7 +226,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _state.results = _results;
         }
 
-        private static async Task DelayWithAbortAsync(int milliseconds, CancellationToken token)
+        private static async UniTask DelayWithAbortAsync(int milliseconds, CancellationToken token)
         {
             var remaining = Math.Max(0, milliseconds);
             while (remaining > 0)
@@ -233,7 +234,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 ThrowIfImmediateAbort(token);
                 if (_abortAfterCurrent) return;
                 var slice = Math.Min(remaining, 100);
-                await Task.Delay(slice, token);
+                await UniTask.Delay(slice, DelayType.Realtime, PlayerLoopTiming.Update, token);
                 remaining -= slice;
             }
             ThrowIfImmediateAbort(token);
@@ -245,7 +246,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 throw new OperationCanceledException(token);
         }
 
-        private static async Task HandleCancelledAsync()
+        private static async UniTask HandleCancelledAsync()
         {
             if (_state == null)
             {
@@ -261,7 +262,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             await FinishWithRollbackAsync(AvatarBatchUploadStatus.Completed, BuildCompletionMessage("Upload cancelled"));
         }
 
-        private static async Task HandleUnexpectedErrorAsync(Exception ex)
+        private static async UniTask HandleUnexpectedErrorAsync(Exception ex)
         {
             Utils.LogError(LogPrefix, "Unexpected error during avatar upload: " + ex);
             if (_state == null)

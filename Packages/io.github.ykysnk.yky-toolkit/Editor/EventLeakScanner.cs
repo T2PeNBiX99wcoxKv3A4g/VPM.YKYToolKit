@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -169,6 +172,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// <summary>
     ///     Scans serialized UnityEvent persistent call lists (<c>m_PersistentCalls.m_Calls</c>) in open scenes, selected
     ///     assets and prefab assets. Runtime-added C# delegates are not serialized and cannot be inspected here.
+    ///     Unity object access stays on the main thread and is sliced into small budgets; method/type reflection runs on
+    ///     a low-priority worker thread via UniTask so scanning does not stall the editor.
     /// </summary>
     internal sealed class EventLeakScanner
     {
@@ -180,24 +185,32 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private readonly Dictionary<string, Type?> _typeCache = new(StringComparer.Ordinal);
         private readonly Dictionary<Type, MethodInfo[]> _methodCache = new();
+        private readonly Dictionary<(Type Type, string Name), MethodInfo[]> _namedMethodCache = new();
 
         private readonly List<WorkItem> _workItems = new();
+        private readonly List<ListenerSnapshot> _snapshots = new();
 
+        private Assembly[] _assemblies = Array.Empty<Assembly>();
         private EventLeakScanResult _result = new();
         private int _workIndex;
-        private bool _prepared;
         private bool _finished;
         private bool _cancelled;
         private int _loggedScanFailures;
         private int _totalScanFailures;
 
-        /// <summary>0 while collecting work items, 1 while scanning them.</summary>
+        private CancellationTokenSource? _cancelSource;
+        private UniTask<List<ListenerValidation>> _validationTask;
+        private List<ListenerValidation>? _validationResults;
+        private bool _validationStarted;
+        private int _buildIndex;
+
+        /// <summary>0 while preparing, 1 while collecting serialized listeners, 2 while validating/building findings.</summary>
         internal int ProgressStage { get; private set; }
 
-        /// <summary>Number of processed work items.</summary>
+        /// <summary>Number of processed work items or findings.</summary>
         internal int ProgressCurrent { get; private set; }
 
-        /// <summary>Total number of collected work items.</summary>
+        /// <summary>Total number of collected work items or findings.</summary>
         internal int ProgressTotal { get; private set; }
 
         /// <summary>Location or asset path of the work item currently being scanned.</summary>
@@ -209,26 +222,57 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         internal void Begin(EventLeakScope scope)
         {
+            if (_cancelSource != null)
+            {
+                try
+                {
+                    _cancelSource.Cancel();
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+
+                _cancelSource.Dispose();
+            }
+
+            _cancelSource = new CancellationTokenSource();
             _result = new EventLeakScanResult { Scope = scope };
             _workItems.Clear();
+            _snapshots.Clear();
             _workIndex = 0;
-            _prepared = false;
+            _buildIndex = 0;
             _finished = false;
             _cancelled = false;
-            _loggedScanFailures = 0;
-            _totalScanFailures = 0;
+            _validationStarted = false;
+            _validationResults = null;
+            _validationTask = default;
             ProgressStage = 0;
             ProgressCurrent = 0;
             ProgressTotal = 0;
             ProgressInfo = string.Empty;
+            _loggedScanFailures = 0;
+            _totalScanFailures = 0;
             _typeCache.Clear();
             _methodCache.Clear();
+            _namedMethodCache.Clear();
+            _assemblies = Array.Empty<Assembly>();
         }
 
-        internal void RequestCancel() => _cancelled = true;
+        internal void RequestCancel()
+        {
+            _cancelled = true;
+            if (_cancelSource == null) return;
+            try
+            {
+                _cancelSource.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+        }
 
         /// <summary>
-        ///     Runs a complete synchronous scan. The window drives <see cref="Begin" />, <see cref="Step" /> and
+        ///     Runs a complete scan. The window drives <see cref="Begin" />, <see cref="Step" /> and
         ///     <see cref="RequestCancel" /> instead so the inline progress row can update without blocking the editor.
         /// </summary>
         internal EventLeakScanResult Scan(EventLeakScope scope)
@@ -236,15 +280,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             Begin(scope);
             while (!Step(double.MaxValue))
             {
+                if (ProgressStage == 2) Thread.Sleep(1);
             }
 
             return _result;
         }
 
         /// <summary>
-        ///     Advances the scan for at most approximately <paramref name="budgetMilliseconds" />. Returns true once the
-        ///     scan has finished or was cancelled. Unity API calls stay on the main thread; the small budget leaves
-        ///     editor updates between work items so the inline progress bar and cancel button stay responsive.
+        ///     Advances the scan for at most approximately <paramref name="budgetMilliseconds" />. Unity API calls stay on
+        ///     the main thread; reflection checks run on a worker thread. The small budget leaves editor updates between
+        ///     work items so the inline progress bar and cancel button stay responsive.
         /// </summary>
         internal bool Step(double budgetMilliseconds)
         {
@@ -252,25 +297,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             try
             {
-                if (!_prepared)
+                if (ProgressStage == 0)
                 {
                     Prepare();
-                    _prepared = true;
                     ProgressStage = 1;
+                    ProgressTotal = _workItems.Count;
+                    ProgressCurrent = 0;
                     return false;
                 }
 
-                var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-                while (!_cancelled && _workIndex < _workItems.Count)
-                {
-                    var item = _workItems[_workIndex++];
-                    ProgressCurrent = _workIndex;
-                    ProcessWorkItem(item);
-                    if (stopwatch.Elapsed.TotalMilliseconds >= budgetMilliseconds) break;
-                }
-
-                if (_cancelled || _workIndex >= _workItems.Count) Finish();
-                return _finished;
+                if (ProgressStage == 1) return StepCollect(budgetMilliseconds);
+                if (ProgressStage == 2) return StepValidateAndBuild(budgetMilliseconds);
+                Finish();
+                return true;
             }
             catch (Exception e)
             {
@@ -282,9 +321,146 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
+        private bool StepCollect(double budgetMilliseconds)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            while (!_cancelled && _workIndex < _workItems.Count &&
+                   stopwatch.Elapsed.TotalMilliseconds < budgetMilliseconds)
+            {
+                var item = _workItems[_workIndex++];
+                ProgressCurrent = _workIndex;
+                ProgressTotal = _workItems.Count;
+                ProcessWorkItem(item);
+            }
+
+            if (_cancelled)
+            {
+                Finish();
+                return true;
+            }
+
+            if (_workIndex < _workItems.Count) return false;
+
+            ProgressStage = 2;
+            ProgressCurrent = 0;
+            ProgressTotal = _snapshots.Count;
+            ProgressInfo = string.Empty;
+            _validationStarted = false;
+            return false;
+        }
+
+        private bool StepValidateAndBuild(double budgetMilliseconds)
+        {
+            if (!_validationStarted)
+            {
+                if (_cancelled)
+                {
+                    Finish();
+                    return true;
+                }
+
+                _validationStarted = true;
+                if (_snapshots.Count == 0)
+                {
+                    _validationResults = new List<ListenerValidation>();
+                    _buildIndex = 0;
+                    return false;
+                }
+
+                var token = _cancelSource != null ? _cancelSource.Token : default;
+                _validationTask = UniTask.RunOnThreadPool(() => ValidateSnapshots(token), configureAwait: false);
+                return false;
+            }
+
+            if (_validationResults == null)
+            {
+                var status = _validationTask.Status;
+                if (status == UniTaskStatus.Pending) return false;
+
+                if (status == UniTaskStatus.Succeeded)
+                {
+                    _validationResults = _validationTask.GetAwaiter().GetResult();
+                }
+                else
+                {
+                    string? error = null;
+                    try
+                    {
+                        _validationTask.GetAwaiter().GetResult();
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        // Cancellation is expected when the user cancels the scan.
+                    }
+                    catch (Exception e)
+                    {
+                        error = e.ToString();
+                    }
+
+                    if (error != null)
+                        Utils.LogError(nameof(EventLeakScanner), $"Event leak validation failed: {error}");
+                    _cancelled = true;
+                    _result.Cancelled = true;
+                    Finish();
+                    return true;
+                }
+
+                if (_cancelled)
+                {
+                    _result.Cancelled = true;
+                    Finish();
+                    return true;
+                }
+
+                _buildIndex = 0;
+                ProgressCurrent = 0;
+                ProgressTotal = _snapshots.Count;
+                ProgressInfo = string.Empty;
+            }
+
+            var validations = _validationResults;
+            if (validations == null)
+            {
+                Finish();
+                return true;
+            }
+
+            var stopwatch = Stopwatch.StartNew();
+            while (_buildIndex < _snapshots.Count &&
+                   stopwatch.Elapsed.TotalMilliseconds < budgetMilliseconds)
+            {
+                if (_cancelled)
+                {
+                    _result.Cancelled = true;
+                    Finish();
+                    return true;
+                }
+
+                var index = _buildIndex++;
+                ProgressCurrent = index + 1;
+                BuildValidationFinding(_snapshots[index], validations[index]);
+            }
+
+            if (_cancelled)
+            {
+                _result.Cancelled = true;
+                Finish();
+                return true;
+            }
+
+            if (_buildIndex >= _snapshots.Count)
+            {
+                Finish();
+                return true;
+            }
+
+            return false;
+        }
+
         private void Prepare()
         {
             _workItems.Clear();
+            _snapshots.Clear();
 
             if ((_result.Scope & EventLeakScope.OpenScenes) != 0)
             {
@@ -313,45 +489,69 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     foreach (var root in roots)
                     {
                         if (root == null) continue;
-                        Component[] components;
-                        try
-                        {
-                            components = root.GetComponentsInChildren<Component>(true);
-                        }
-                        catch (Exception e)
-                        {
-                            Utils.LogWarning(nameof(EventLeakScanner),
-                                $"Could not inspect scene object '{root.name}': {e.Message}");
-                            continue;
-                        }
-
-                        foreach (var component in components)
-                            _workItems.Add(new WorkItem(component, location, string.Empty, true));
+                        _workItems.Add(WorkItem.SceneRoot(root, location));
                     }
                 }
             }
 
             var assetPaths = CollectAssetPaths(_result.Scope);
             foreach (var path in assetPaths)
-                _workItems.Add(new WorkItem(null, path, path, false));
-
-            ProgressTotal = _workItems.Count;
-            ProgressCurrent = 0;
-            ProgressInfo = string.Empty;
+                _workItems.Add(WorkItem.Asset(path));
         }
 
         private void ProcessWorkItem(WorkItem item)
         {
-            if (item.IsScene)
+            switch (item.Kind)
             {
-                var component = item.Component;
-                ProgressInfo = item.LocationPath + " / " +
-                               (component != null ? component.GetType().Name : "Component");
-                if (component == null || component is Transform) return;
-                ScanComponent(component, item.LocationPath, string.Empty, true);
+                case WorkItemKind.SceneRoot:
+                    ExpandSceneRoot(item);
+                    return;
+                case WorkItemKind.Component:
+                    ProcessComponent(item);
+                    return;
+                case WorkItemKind.Asset:
+                    ProcessAsset(item);
+                    return;
+            }
+        }
+
+        private void ExpandSceneRoot(WorkItem item)
+        {
+            if (item.Root == null) return;
+
+            Component[] components;
+            try
+            {
+                components = item.Root.GetComponentsInChildren<Component>(true);
+            }
+            catch (Exception e)
+            {
+                Utils.LogWarning(nameof(EventLeakScanner),
+                    $"Could not inspect scene object '{item.Root.name}': {e.Message}");
                 return;
             }
 
+            foreach (var component in components)
+            {
+                if (_cancelled) return;
+                if (component == null || component is Transform) continue;
+                _workItems.Add(WorkItem.SceneComponent(component, item.LocationPath));
+            }
+
+            ProgressTotal = _workItems.Count;
+        }
+
+        private void ProcessComponent(WorkItem item)
+        {
+            var component = item.Component;
+            ProgressInfo = item.LocationPath + " / " +
+                           (component != null ? component.GetType().Name : "Component");
+            if (component == null || component is Transform) return;
+            ScanComponent(component, item.LocationPath, item.AssetPath, item.IsScene);
+        }
+
+        private void ProcessAsset(WorkItem item)
+        {
             var path = item.AssetPath;
             ProgressInfo = path;
 
@@ -385,8 +585,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     if (_cancelled) return;
                     if (component == null || component is Transform) continue;
-                    ScanComponent(component, path, path, false);
+                    _workItems.Add(WorkItem.PrefabComponent(component, path));
                 }
+
+                ProgressTotal = _workItems.Count;
             }
             else
             {
@@ -406,6 +608,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     $"{_totalScanFailures - _loggedScanFailures} more object(s) could not be scanned; only the first {MaxLoggedScanFailures} failure(s) were logged.");
 
             _result.Findings.Sort(EventLeakFinding.Compare);
+            if (_cancelSource != null)
+            {
+                _cancelSource.Dispose();
+                _cancelSource = null;
+            }
         }
 
         private static List<string> CollectAssetPaths(EventLeakScope scope)
@@ -569,52 +776,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var modeProperty = call.FindPropertyRelative("m_Mode");
                 var mode = modeProperty != null ? ReadEnumOrInt(modeProperty, 0) : 0;
                 var argumentsProperty = call.FindPropertyRelative("m_Arguments");
-
-                var namedMethods = GetMethodsNamed(targetType, methodName);
-                var methodFound = namedMethods.Count > 0;
-                var signatureMatched = false;
-                if (methodFound)
-                {
-                    foreach (var method in namedMethods)
-                    {
-                        if (!MatchesMode(method, mode, argumentsProperty)) continue;
-                        signatureMatched = true;
-                        break;
-                    }
-                }
+                var objectArgumentTypeProperty =
+                    argumentsProperty?.FindPropertyRelative("m_ObjectArgumentAssemblyTypeName");
+                var objectArgumentTypeName = objectArgumentTypeProperty != null
+                    ? objectArgumentTypeProperty.stringValue
+                    : string.Empty;
 
                 var targetSummary = EventLeakText.Lf("label.event_leak.target.alive", "{0} ({1})",
                     targetObject.name, targetType.FullName ?? targetType.Name);
-                var unresolvedRecordedType = !string.IsNullOrWhiteSpace(recordedTypeName) &&
-                                             ResolveTypeName(recordedTypeName) == null;
 
-                if (!methodFound)
+                _snapshots.Add(new ListenerSnapshot
                 {
-                    var description = EventLeakText.Lf("label.event_leak.finding.missing_method",
-                        "Method '{0}' was not found on '{1}'. The target exists, so this listener is stale (method renamed or removed).",
-                        methodName, targetType.FullName ?? targetType.Name);
-                    AddFinding(new EventLeakFinding(EventLeakSeverity.Error, EventLeakKind.MissingMethod, description,
-                        isScene, assetPath, locationPath, hierarchyPath, componentType, eventPropertyPath, targetSummary,
-                        methodName, i, owner));
-                }
-                else if (!signatureMatched)
-                {
-                    var description = EventLeakText.Lf("label.event_leak.finding.signature_mismatch",
-                        "Method '{0}' exists on '{1}', but no overload matches persistent call mode '{2}'.",
-                        methodName, targetType.FullName ?? targetType.Name, ModeName(mode));
-                    AddFinding(new EventLeakFinding(EventLeakSeverity.Warning, EventLeakKind.SignatureMismatch,
-                        description, isScene, assetPath, locationPath, hierarchyPath, componentType, eventPropertyPath,
-                        targetSummary, methodName, i, owner));
-                }
-                else if (unresolvedRecordedType)
-                {
-                    var description = EventLeakText.Lf("label.event_leak.finding.unresolved_type",
-                        "Recorded target type '{0}' could not be resolved; the listener was checked against the live target type '{1}'.",
-                        recordedTypeName, targetType.FullName ?? targetType.Name);
-                    AddFinding(new EventLeakFinding(EventLeakSeverity.Warning, EventLeakKind.UnresolvedTargetType,
-                        description, isScene, assetPath, locationPath, hierarchyPath, componentType, eventPropertyPath,
-                        targetSummary, methodName, i, owner));
-                }
+                    Owner = owner,
+                    LocationPath = locationPath,
+                    AssetPath = assetPath,
+                    IsScene = isScene,
+                    HierarchyPath = hierarchyPath,
+                    ComponentType = componentType,
+                    EventPropertyPath = eventPropertyPath,
+                    CallIndex = i,
+                    MethodName = methodName,
+                    TargetType = targetType,
+                    TargetTypeName = targetType.FullName ?? targetType.Name,
+                    TargetSummary = targetSummary,
+                    Mode = mode,
+                    RecordedTypeName = recordedTypeName,
+                    ObjectArgumentTypeName = objectArgumentTypeName
+                });
 
                 firstCallByKey ??= new Dictionary<string, int>(StringComparer.Ordinal);
                 var duplicateKey = BuildDuplicateKey(targetObject, methodName, mode, argumentsProperty);
@@ -630,6 +818,106 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 else
                 {
                     firstCallByKey[duplicateKey] = i;
+                }
+            }
+        }
+
+        private void BuildValidationFinding(ListenerSnapshot snapshot, ListenerValidation validation)
+        {
+            if (!validation.MethodFound)
+            {
+                var description = EventLeakText.Lf("label.event_leak.finding.missing_method",
+                    "Method '{0}' was not found on '{1}'. The target exists, so this listener is stale (method renamed or removed).",
+                    snapshot.MethodName, snapshot.TargetTypeName);
+                AddFinding(new EventLeakFinding(EventLeakSeverity.Error, EventLeakKind.MissingMethod, description,
+                    snapshot.IsScene, snapshot.AssetPath, snapshot.LocationPath, snapshot.HierarchyPath,
+                    snapshot.ComponentType, snapshot.EventPropertyPath, snapshot.TargetSummary, snapshot.MethodName,
+                    snapshot.CallIndex, snapshot.Owner));
+                return;
+            }
+
+            if (!validation.SignatureMatched)
+            {
+                var description = EventLeakText.Lf("label.event_leak.finding.signature_mismatch",
+                    "Method '{0}' exists on '{1}', but no overload matches persistent call mode '{2}'.",
+                    snapshot.MethodName, snapshot.TargetTypeName, ModeName(snapshot.Mode));
+                AddFinding(new EventLeakFinding(EventLeakSeverity.Warning, EventLeakKind.SignatureMismatch,
+                    description, snapshot.IsScene, snapshot.AssetPath, snapshot.LocationPath, snapshot.HierarchyPath,
+                    snapshot.ComponentType, snapshot.EventPropertyPath, snapshot.TargetSummary, snapshot.MethodName,
+                    snapshot.CallIndex, snapshot.Owner));
+                return;
+            }
+
+            if (!validation.RecordedTypeResolved)
+            {
+                var description = EventLeakText.Lf("label.event_leak.finding.unresolved_type",
+                    "Recorded target type '{0}' could not be resolved; the listener was checked against the live target type '{1}'.",
+                    snapshot.RecordedTypeName, snapshot.TargetTypeName);
+                AddFinding(new EventLeakFinding(EventLeakSeverity.Warning, EventLeakKind.UnresolvedTargetType,
+                    description, snapshot.IsScene, snapshot.AssetPath, snapshot.LocationPath, snapshot.HierarchyPath,
+                    snapshot.ComponentType, snapshot.EventPropertyPath, snapshot.TargetSummary, snapshot.MethodName,
+                    snapshot.CallIndex, snapshot.Owner));
+            }
+        }
+
+        private List<ListenerValidation> ValidateSnapshots(CancellationToken token)
+        {
+            var previousPriority = System.Threading.ThreadPriority.Normal;
+            var priorityChanged = false;
+            try
+            {
+                previousPriority = Thread.CurrentThread.Priority;
+                Thread.CurrentThread.Priority = System.Threading.ThreadPriority.BelowNormal;
+                priorityChanged = true;
+            }
+            catch (Exception)
+            {
+                // Thread priority is best-effort on some runtimes.
+            }
+
+            try
+            {
+                _assemblies = AppDomain.CurrentDomain.GetAssemblies();
+                var results = new List<ListenerValidation>(_snapshots.Count);
+                foreach (var snapshot in _snapshots)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var namedMethods = GetMethodsNamed(snapshot.TargetType, snapshot.MethodName);
+                    var methodFound = namedMethods.Length > 0;
+                    var signatureMatched = false;
+                    if (methodFound)
+                    {
+                        foreach (var method in namedMethods)
+                        {
+                            if (!MatchesMode(method, snapshot.Mode, snapshot.ObjectArgumentTypeName)) continue;
+                            signatureMatched = true;
+                            break;
+                        }
+                    }
+
+                    var recordedResolved = string.IsNullOrWhiteSpace(snapshot.RecordedTypeName) ||
+                                           ResolveTypeName(snapshot.RecordedTypeName) != null;
+                    results.Add(new ListenerValidation
+                    {
+                        MethodFound = methodFound,
+                        SignatureMatched = signatureMatched,
+                        RecordedTypeResolved = recordedResolved
+                    });
+                }
+
+                return results;
+            }
+            finally
+            {
+                if (priorityChanged)
+                {
+                    try
+                    {
+                        Thread.CurrentThread.Priority = previousPriority;
+                    }
+                    catch (Exception)
+                    {
+                    }
                 }
             }
         }
@@ -677,29 +965,38 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return string.Join("|", targetKey, methodName, mode.ToString(CultureInfo.InvariantCulture), argKey);
         }
 
-        private List<MethodInfo> GetMethodsNamed(Type type, string methodName)
+        private MethodInfo[] GetMethodsNamed(Type type, string methodName)
         {
-            if (!_methodCache.TryGetValue(type, out var allMethods))
-            {
-                var methods = new List<MethodInfo>();
-                var seen = new HashSet<MethodInfo>();
+            var key = (type, methodName);
+            if (_namedMethodCache.TryGetValue(key, out var cached)) return cached;
 
-                for (var current = type; current != null; current = current.BaseType)
-                    AddDeclaredMethods(current, methods, seen);
-
-                foreach (var interfaceType in type.GetInterfaces())
-                    AddDeclaredMethods(interfaceType, methods, seen);
-
-                allMethods = methods.ToArray();
-                _methodCache[type] = allMethods;
-            }
-
+            var allMethods = GetAllMethods(type);
             var named = new List<MethodInfo>();
             foreach (var method in allMethods)
                 if (method.Name == methodName)
                     named.Add(method);
 
-            return named;
+            var result = named.ToArray();
+            _namedMethodCache[key] = result;
+            return result;
+        }
+
+        private MethodInfo[] GetAllMethods(Type type)
+        {
+            if (_methodCache.TryGetValue(type, out var cached)) return cached;
+
+            var methods = new List<MethodInfo>();
+            var seen = new HashSet<MethodInfo>();
+
+            for (var current = type; current != null; current = current.BaseType)
+                AddDeclaredMethods(current, methods, seen);
+
+            foreach (var interfaceType in type.GetInterfaces())
+                AddDeclaredMethods(interfaceType, methods, seen);
+
+            var result = methods.ToArray();
+            _methodCache[type] = result;
+            return result;
         }
 
         private static void AddDeclaredMethods(Type type, List<MethodInfo> methods, HashSet<MethodInfo> seen)
@@ -716,7 +1013,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private bool MatchesMode(MethodInfo method, int mode, SerializedProperty? arguments)
+        private bool MatchesMode(MethodInfo method, int mode, string objectArgumentTypeName)
         {
             var parameters = method.GetParameters();
 
@@ -729,8 +1026,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     return parameters.Length == 0;
                 case 2:
                     if (parameters.Length != 1) return false;
-                    var objectArgumentTypeProperty = arguments?.FindPropertyRelative("m_ObjectArgumentAssemblyTypeName");
-                    var objectArgumentType = ResolveTypeName(objectArgumentTypeProperty?.stringValue);
+                    var objectArgumentType = ResolveTypeName(objectArgumentTypeName);
                     return objectArgumentType == null ||
                            parameters[0].ParameterType.IsAssignableFrom(objectArgumentType);
                 case 3:
@@ -765,6 +1061,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var key = rawTypeName!.Trim();
             if (_typeCache.TryGetValue(key, out var cached)) return cached;
 
+            if (_assemblies.Length == 0) _assemblies = AppDomain.CurrentDomain.GetAssemblies();
+
             Type? resolved = null;
             try
             {
@@ -790,7 +1088,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 if (typeName.Length > 0)
                 {
-                    foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                    foreach (var assembly in _assemblies)
                     {
                         try
                         {
@@ -810,7 +1108,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     // A renamed assembly still resolves the type when the full type name is unique.
                     if (resolved == null && assemblyName.Length > 0)
                     {
-                        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                        foreach (var assembly in _assemblies)
                         {
                             try
                             {
@@ -884,20 +1182,70 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             Utils.LogWarning(nameof(EventLeakScanner), $"Could not scan {label}: {exception.Message}");
         }
 
+        private enum WorkItemKind
+        {
+            SceneRoot,
+            Component,
+            Asset
+        }
+
         private readonly struct WorkItem
         {
+            internal readonly WorkItemKind Kind;
+            internal readonly GameObject? Root;
             internal readonly Component? Component;
             internal readonly string LocationPath;
             internal readonly string AssetPath;
             internal readonly bool IsScene;
 
-            internal WorkItem(Component? component, string locationPath, string assetPath, bool isScene)
+            private WorkItem(WorkItemKind kind, GameObject? root, Component? component, string locationPath,
+                string assetPath, bool isScene)
             {
+                Kind = kind;
+                Root = root;
                 Component = component;
                 LocationPath = locationPath;
                 AssetPath = assetPath;
                 IsScene = isScene;
             }
+
+            internal static WorkItem SceneRoot(GameObject root, string locationPath) =>
+                new(WorkItemKind.SceneRoot, root, null, locationPath, string.Empty, true);
+
+            internal static WorkItem SceneComponent(Component component, string locationPath) =>
+                new(WorkItemKind.Component, null, component, locationPath, string.Empty, true);
+
+            internal static WorkItem PrefabComponent(Component component, string assetPath) =>
+                new(WorkItemKind.Component, null, component, assetPath, assetPath, false);
+
+            internal static WorkItem Asset(string assetPath) =>
+                new(WorkItemKind.Asset, null, null, assetPath, assetPath, false);
+        }
+
+        private sealed class ListenerSnapshot
+        {
+            internal Object? Owner;
+            internal string LocationPath = string.Empty;
+            internal string AssetPath = string.Empty;
+            internal bool IsScene;
+            internal string HierarchyPath = string.Empty;
+            internal Type ComponentType = typeof(Object);
+            internal string EventPropertyPath = string.Empty;
+            internal int CallIndex;
+            internal string MethodName = string.Empty;
+            internal Type TargetType = typeof(Object);
+            internal string TargetTypeName = string.Empty;
+            internal string TargetSummary = string.Empty;
+            internal int Mode;
+            internal string RecordedTypeName = string.Empty;
+            internal string ObjectArgumentTypeName = string.Empty;
+        }
+
+        private sealed class ListenerValidation
+        {
+            internal bool MethodFound;
+            internal bool SignatureMatched;
+            internal bool RecordedTypeResolved;
         }
     }
 }

@@ -338,6 +338,7 @@
   "label.event_leak.status.preparing": "スキャンを準備中...",
   "label.event_leak.status.scanning": "スキャン中: {0} ({1}/{2})",
   "label.event_leak.status.scanning_generic": "スキャン中...",
+  "label.event_leak.status.validating": "リスナーのメソッドと型を確認中...",
   "label.event_leak.status.no_report": "レポートをコピーする前にスキャンを実行してください。",
   "label.event_leak.status.copied": "レポートをクリップボードにコピーしました。",
   "label.event_leak.empty.no_findings": "スキャン範囲にイベントリークの検出結果はありません。",

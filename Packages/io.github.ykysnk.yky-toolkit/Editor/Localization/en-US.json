@@ -338,6 +338,7 @@
   "label.event_leak.status.preparing": "Preparing scan...",
   "label.event_leak.status.scanning": "Scanning {0} ({1}/{2})",
   "label.event_leak.status.scanning_generic": "Scanning...",
+  "label.event_leak.status.validating": "Checking listener methods and types...",
   "label.event_leak.status.no_report": "Run a scan before copying the report.",
   "label.event_leak.status.copied": "Report copied to clipboard.",
   "label.event_leak.empty.no_findings": "No event leak findings in the scanned scope.",

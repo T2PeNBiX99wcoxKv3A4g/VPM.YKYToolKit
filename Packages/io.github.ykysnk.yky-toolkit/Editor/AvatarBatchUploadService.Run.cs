@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
 using UnityEditor;
@@ -32,10 +33,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             _runId++;
             _taskRunning = true;
-            _ = RunSafelyAsync(_runId);
+            RunSafelyAsync(_runId).Forget();
         }
 
-        private static async Task RunSafelyAsync(long runId)
+        private static async UniTask RunSafelyAsync(long runId)
         {
             try
             {
@@ -69,7 +70,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private static async Task RunAsync()
+        private static async UniTask RunAsync()
         {
             var token = _cts?.Token ?? CancellationToken.None;
             try
@@ -166,7 +167,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         ///     When <see cref="PendingState.continueUploadOnError" /> is false, remaining first-pass jobs are skipped as
         ///     soon as one fails, but the deferred retry rounds still run for the jobs that already failed.
         /// </summary>
-        private static async Task<bool> RunUploadPhaseAsync(IVRCSdkAvatarBuilderApi builder, CancellationToken token)
+        private static async UniTask<bool> RunUploadPhaseAsync(IVRCSdkAvatarBuilderApi builder, CancellationToken token)
         {
             while (_state != null && _state.phase == PhaseUpload)
             {
@@ -316,7 +317,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         ///     Runs deferred retry rounds. Each round scans platforms and entries in deterministic order and retries
         ///     every job whose result is still a non-skipped failure once. Results are updated in place, never appended.
         /// </summary>
-        private static async Task RunRetryPhaseAsync(IVRCSdkAvatarBuilderApi builder, CancellationToken token)
+        private static async UniTask RunRetryPhaseAsync(IVRCSdkAvatarBuilderApi builder, CancellationToken token)
         {
             while (_state != null && _state.phase == PhaseRetry)
             {

@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEditor.PackageManager;
@@ -60,13 +62,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
     /// <summary>
     ///     Counts project assets by category and measures file and folder sizes. Assets/ and Packages/ are scanned and
-    ///     reported separately. The scan runs synchronously behind a cancelable progress bar and skips unreadable files
-    ///     instead of failing. Unity .meta files are not counted.
+    ///     reported separately. The disk work runs on a below-normal-priority background thread in small batches behind
+    ///     a cancelable progress bar so the editor stays responsive, and skips unreadable files instead of failing.
+    ///     Unity .meta files are not counted.
     /// </summary>
     internal sealed class ProjectAssetScanner
     {
         private const int MaxLargestFiles = 20;
         private const int MaxLargestFolders = 15;
+        private const int BatchSize = 256;
 
         private readonly Dictionary<string, string> _packageRoots = new(StringComparer.OrdinalIgnoreCase);
         private string _progressTitle = "Performance Diagnostics - Project Asset Scan";
@@ -74,7 +78,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private double _nextProgressTime;
         private bool _cancelled;
 
-        internal ProjectAssetScanResult Scan()
+        internal async UniTask<ProjectAssetScanResult> ScanAsync(CancellationToken cancellationToken = default)
         {
             var result = new ProjectAssetScanResult();
             _progressTitle = PerformanceText.L("label.performance.progress.project.title",
@@ -108,60 +112,46 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 scanPaths.AddRange(assetPaths);
                 scanPaths.AddRange(packagePaths);
 
-                for (var i = 0; i < scanPaths.Count && !_cancelled; i++)
+                for (var batchStart = 0; batchStart < scanPaths.Count && !_cancelled; batchStart += BatchSize)
                 {
-                    var path = scanPaths[i];
+                    var batchEnd = Math.Min(batchStart + BatchSize, scanPaths.Count);
+                    var start = batchStart;
+                    var end = batchEnd;
+                    await Util.RunOnBackgroundThread(() =>
+                    {
+                        for (var i = start; i < end; i++)
+                        {
+                            cancellationToken.ThrowIfCancellationRequested();
+                            ScanPath(scanPaths[i], projectRoot, separator, result, assetFolderSizes,
+                                packageFolderSizes);
+                        }
+                        return true;
+                    }, cancellationToken);
+
+                    var lastPath = scanPaths[batchEnd - 1];
                     if (UpdateProgress(
-                            PerformanceText.Lf("label.performance.progress.project", "Scanning: {0}", path),
-                            total > 0 ? (float)(i + 1) / total : 1f))
+                            PerformanceText.Lf("label.performance.progress.project", "Scanning: {0}", lastPath),
+                            total > 0 ? (float)batchEnd / total : 1f))
                     {
                         _cancelled = true;
                         break;
-                    }
-
-                    if (path.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
-
-                    var isPackage = path.StartsWith("Packages/", StringComparison.Ordinal);
-                    var fullPath = GetFullPath(path, projectRoot, separator);
-
-                    long size;
-                    try
-                    {
-                        var info = new FileInfo(fullPath);
-                        if (!info.Exists) continue;
-                        size = info.Length;
-                    }
-                    catch (Exception)
-                    {
-                        continue;
-                    }
-
-                    var category = Categorize(path);
-                    if (isPackage)
-                    {
-                        result.PackageFiles++;
-                        result.PackageBytes += size;
-                        result.PackageCategoryFileCounts[(int)category]++;
-                        result.PackageCategoryBytes[(int)category] += size;
-                        InsertLargestFile(result.LargestPackageFiles, path, size, fullPath);
-                        AccumulateFolderSizes(packageFolderSizes, path, size);
-                    }
-                    else
-                    {
-                        result.AssetFiles++;
-                        result.AssetBytes += size;
-                        result.CategoryFileCounts[(int)category]++;
-                        result.CategoryBytes[(int)category] += size;
-                        InsertLargestFile(result.LargestAssetFiles, path, size, fullPath);
-                        AccumulateFolderSizes(assetFolderSizes, path, size);
                     }
                 }
 
                 result.Cancelled = _cancelled;
 
-                BuildFolderRows(assetFolderSizes, "Assets", projectRoot, separator, result.LargestAssetFolders);
-                BuildFolderRows(packageFolderSizes, "Packages", projectRoot, separator,
-                    result.LargestPackageFolders);
+                await Util.RunOnBackgroundThread(() =>
+                {
+                    BuildFolderRows(assetFolderSizes, "Assets", projectRoot, separator, result.LargestAssetFolders);
+                    BuildFolderRows(packageFolderSizes, "Packages", projectRoot, separator,
+                        result.LargestPackageFolders);
+                    return true;
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                _cancelled = true;
+                result.Cancelled = true;
             }
             catch (Exception e)
             {
@@ -181,6 +171,46 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             return result;
+        }
+
+        private void ScanPath(string path, string projectRoot, char separator, ProjectAssetScanResult result,
+            Dictionary<string, long> assetFolderSizes, Dictionary<string, long> packageFolderSizes)
+        {
+            if (path.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) return;
+            var isPackage = path.StartsWith("Packages/", StringComparison.Ordinal);
+            var fullPath = GetFullPath(path, projectRoot, separator);
+
+            long size;
+            try
+            {
+                var info = new FileInfo(fullPath);
+                if (!info.Exists) return;
+                size = info.Length;
+            }
+            catch (Exception)
+            {
+                return;
+            }
+
+            var category = Categorize(path);
+            if (isPackage)
+            {
+                result.PackageFiles++;
+                result.PackageBytes += size;
+                result.PackageCategoryFileCounts[(int)category]++;
+                result.PackageCategoryBytes[(int)category] += size;
+                InsertLargestFile(result.LargestPackageFiles, path, size, fullPath);
+                AccumulateFolderSizes(packageFolderSizes, path, size);
+            }
+            else
+            {
+                result.AssetFiles++;
+                result.AssetBytes += size;
+                result.CategoryFileCounts[(int)category]++;
+                result.CategoryBytes[(int)category] += size;
+                InsertLargestFile(result.LargestAssetFiles, path, size, fullPath);
+                AccumulateFolderSizes(assetFolderSizes, path, size);
+            }
         }
 
         private static void CollectAssetPaths(List<string> assetPaths, List<string> packagePaths)

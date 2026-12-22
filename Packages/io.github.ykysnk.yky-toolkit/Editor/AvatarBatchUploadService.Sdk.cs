@@ -8,6 +8,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
 using UnityEditor;
@@ -28,7 +29,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         #region VRChat SDK readiness
 
-        private static async Task<string?> EnsureSdkReadyAsync(CancellationToken token)
+        private static async UniTask<string?> EnsureSdkReadyAsync(CancellationToken token)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return "Cannot upload avatars while in Play Mode. Exit Play Mode and try again.";
@@ -123,11 +124,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         : "VRChat SDK avatar builder is not available. Open the VRChat SDK control panel and try again.";
                 }
 
-                await Task.Delay(100, token);
+                await UniTask.Delay(100, DelayType.Realtime, PlayerLoopTiming.Update, token);
             }
         }
 
-        private static async Task<string?> FetchCurrentUserAsync(CancellationToken token)
+        private static async UniTask<string?> FetchCurrentUserAsync(CancellationToken token)
         {
             var tcs = new TaskCompletionSource<bool>();
             try
@@ -165,7 +166,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return null;
         }
 
-        private static async Task EnsureCopyrightAgreementAsync(string blueprintId)
+        private static async UniTask EnsureCopyrightAgreementAsync(string blueprintId)
         {
             if (string.IsNullOrWhiteSpace(blueprintId)) return;
 

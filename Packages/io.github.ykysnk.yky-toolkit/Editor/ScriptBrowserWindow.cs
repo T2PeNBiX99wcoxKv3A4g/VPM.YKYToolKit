@@ -5,7 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -68,7 +68,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _cancelScanButton;
         private ScriptBrowserScanner? _scanner;
         private CancellationTokenSource? _scanCancel;
-        private Task<ScriptBrowserScanResult>? _scanTask;
+        private UniTask<ScriptBrowserScanResult> _scanTask;
+        private bool _scanTaskPending;
+        private CancellationTokenSource? _filterCancel;
+        private int _filterVersion;
+        private bool _searchDebounceActive;
+        private double _searchApplyAt;
+        private string _pendingQuery = string.Empty;
         private readonly Stopwatch _scanStopwatch = new();
         private bool _scanning;
         private double _nextProgressUiTime;
@@ -76,13 +82,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void OnDestroy()
         {
             EditorApplication.update -= PollScanTask;
+            EditorApplication.update -= ApplyPendingSearch;
+            _searchDebounceActive = false;
+            _scanTaskPending = false;
+            _filterVersion++;
             if (_scanCancel != null)
             {
                 _scanCancel.Cancel();
+                _scanCancel.Dispose();
                 _scanCancel = null;
             }
 
-            _scanTask = null;
+            if (_filterCancel != null)
+            {
+                _filterCancel.Cancel();
+                _filterCancel.Dispose();
+                _filterCancel = null;
+            }
+
             _scanner = null;
             _scanning = false;
         }

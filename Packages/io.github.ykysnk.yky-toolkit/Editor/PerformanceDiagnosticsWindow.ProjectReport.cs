@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -23,14 +24,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return Path.Combine(root!, assetPath.Replace('/', Path.DirectorySeparatorChar));
         }
 
-        private void RunProjectScan()
+        private void RunProjectScan() => RunProjectScanAsync().Forget();
+
+        private async UniTask RunProjectScanAsync()
         {
             if (_scanning) return;
             _scanning = true;
             try
             {
                 var scanner = new ProjectAssetScanner();
-                var result = scanner.Scan();
+                var result = await scanner.ScanAsync();
+                if (this == null) return;
                 PopulateProjectResult(result);
 
                 if (result.Cancelled)
