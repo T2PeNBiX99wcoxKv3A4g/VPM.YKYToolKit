@@ -1733,7 +1733,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
                 if (truncated && _previewMeta != null)
                     _previewMeta.text += " • " + "label.package_import_window.meta_truncated".S();
-                ShowTextPreview(text);
+                ShowTextPreview(text, extension);
                 return;
             }
 
@@ -1752,7 +1752,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     if (truncated && _previewMeta != null)
                     _previewMeta.text += " • " + "label.package_import_window.meta_truncated".S();
-                    ShowTextPreview(text);
+                    ShowTextPreview(text, extension);
                     return;
                 }
             }
@@ -2026,17 +2026,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _previewTexture = texture;
         }
 
-        private void ShowTextPreview(string text)
+        private void ShowTextPreview(string text, string extension)
         {
             if (_previewHost == null) return;
             if (text.Length > PackagePreviewText.MaxPreviewChars)
                 text = text.Substring(0, PackagePreviewText.MaxPreviewChars);
+            var highlighted = PackagePreviewSyntaxHighlighter.Highlight(text, extension);
             _previewHost.Clear();
             var scroll = new ScrollView();
             scroll.AddToClassList("yky-package-import__preview-text-scroll");
-            var label = new Label(text)
+            var label = new Label(highlighted ?? text)
             {
-                enableRichText = false
+                enableRichText = highlighted != null
             };
             label.AddToClassList("yky-package-import__preview-text");
             label.style.whiteSpace = WhiteSpace.Normal;
