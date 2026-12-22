@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.8.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.7.0..1.8.0) - 2026-12-22
+
+### ⛰️  Features
+
+- *(avatar-uploader)* Add manual capture whitelist auto detection - ([3f086fb](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3f086fbed42a33bcaae5e953f568e8822be80a02))
+- *(event-leak)* Use inline scan progress instead of blocking progress bar - ([eeda425](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/eeda4257072c1352b53f2e0ddb286b1509211a12))
+
+### 🐛 Bug Fixes
+
+- *(avatar-uploader)* Show whitelist feedback inline and deduplicate entries - ([565c173](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/565c17389c96536d6a70a3f141e97bb41f2c975f))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.8.0 - ([a5f036f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a5f036f51581dfc8199b25b0d71666a02f927795))
+
+### Action
+
+- Update `CHANGELOG.md` - ([b3aeef7](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b3aeef7bf5d8884844d01d0bb1d9c1ca2e107363))
+
+
 ## [1.7.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.6.3..1.7.0) - 2026-12-22
 
 ### ⛰️  Features
