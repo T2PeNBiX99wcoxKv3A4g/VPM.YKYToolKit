@@ -3299,6 +3299,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.summary_include
+    translate: " \xB7 Include: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.summary_exclude
+    translate: " \xB7 Exclude: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.avatar_uploader.list.summary_search
     translate: " \xB7 Search: \"{0}\""
     tooltip: 
@@ -3439,6 +3449,41 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.include_tags
+    translate: 'Include:'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.exclude_tags
+    translate: 'Exclude:'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.include_tags_tooltip
+    translate: 'Show avatars that have at least one of these tags. Click a tag to toggle it.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.exclude_tags_tooltip
+    translate: 'Hide avatars that have any of these tags. Click a tag to toggle it.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.include_chip_tooltip
+    translate: 'Include avatars with project tag ''{0}''. Click again to remove it from the include filter.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.exclude_chip_tooltip
+    translate: 'Exclude avatars with project tag ''{0}''. Click again to remove it from the exclude filter.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.no_tags
+    translate: 'No project tags yet. Add a tag below to filter avatars.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.avatar_uploader.filter.search_tooltip
     translate: Search avatars by name, path or project tag
     tooltip: 
@@ -3536,6 +3581,11 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.badge.scene
     translate: Scene
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.badge.unsaved_scene
+    translate: 'Unsaved Scene'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

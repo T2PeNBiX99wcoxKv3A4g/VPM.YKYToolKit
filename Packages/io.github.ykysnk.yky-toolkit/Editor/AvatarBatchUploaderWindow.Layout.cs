@@ -75,7 +75,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             rootVisualElement.Add(tree);
 
             _platformRows.Clear();
-            _updatingTagPopup = false;
             _suppressListEvents = false;
 
             WireHeader(tree);
@@ -110,18 +109,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void WireFilterCard(VisualElement tree)
         {
             var filterRow = tree.Q<VisualElement>("filterRow");
-
-            _tagChoices.Clear();
-            _tagChoiceTags.Clear();
-            _tagChoices.Add(AvatarUploaderText.Lf("label.avatar_uploader.filter.all_count", "All Avatars ({0})", 0));
-            _tagChoiceTags.Add(string.Empty);
-
-            _tagPopup = new PopupField<string>(
-                AvatarUploaderText.L("label.avatar_uploader.filter.tag_label", "Tag"),
-                new List<string>(_tagChoices), 0);
-            _tagPopup.AddToClassList("abu-tag-popup");
-            _tagPopup.RegisterValueChangedCallback(OnTagPopupChanged);
-            filterRow?.Add(_tagPopup);
+            _includeTagsRow = tree.Q<VisualElement>("includeTagsRow");
+            _excludeTagsRow = tree.Q<VisualElement>("excludeTagsRow");
+            _includeTagChips = tree.Q<VisualElement>("includeTagChips");
+            _excludeTagChips = tree.Q<VisualElement>("excludeTagChips");
+            _noTagsFilterLabel = tree.Q<Label>("noTagsFilterLabel");
+            var includeTagsLabel = tree.Q<Label>("includeTagsLabel");
+            if (includeTagsLabel != null)
+                includeTagsLabel.tooltip = AvatarUploaderText.L("label.avatar_uploader.filter.include_tags_tooltip",
+                    "Show avatars that have at least one of these tags. Click a tag to toggle it.");
+            var excludeTagsLabel = tree.Q<Label>("excludeTagsLabel");
+            if (excludeTagsLabel != null)
+                excludeTagsLabel.tooltip = AvatarUploaderText.L("label.avatar_uploader.filter.exclude_tags_tooltip",
+                    "Hide avatars that have any of these tags. Click a tag to toggle it.");
 
             _searchField = new ToolbarSearchField();
             _searchField.AddToClassList("abu-search-field");

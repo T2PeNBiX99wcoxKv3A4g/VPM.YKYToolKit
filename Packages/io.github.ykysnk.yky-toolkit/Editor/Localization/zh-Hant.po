@@ -1956,6 +1956,12 @@ msgstr "{0} 個虛擬形象（從 {1} 個中篩選）"
 msgid "label.avatar_uploader.list.summary_tag"
 msgstr " · 標籤：{0}"
 
+msgid "label.avatar_uploader.list.summary_include"
+msgstr " · 包含：{0}"
+
+msgid "label.avatar_uploader.list.summary_exclude"
+msgstr " · 排除：{0}"
+
 msgid "label.avatar_uploader.list.summary_search"
 msgstr " · 搜尋：\"{0}\""
 
@@ -2040,6 +2046,27 @@ msgstr "掃描專案中的 Avatar Upload Settings 元件並重新載入已註冊
 msgid "label.avatar_uploader.filter.tag_label"
 msgstr "標籤"
 
+msgid "label.avatar_uploader.filter.include_tags"
+msgstr "包含："
+
+msgid "label.avatar_uploader.filter.exclude_tags"
+msgstr "排除："
+
+msgid "label.avatar_uploader.filter.include_tags_tooltip"
+msgstr "顯示至少擁有以下任一標籤的虛擬形象。點擊標籤以切換。"
+
+msgid "label.avatar_uploader.filter.exclude_tags_tooltip"
+msgstr "隱藏擁有以下任一標籤的虛擬形象。點擊標籤以切換。"
+
+msgid "label.avatar_uploader.filter.include_chip_tooltip"
+msgstr "包含擁有專案標籤「{0}」的虛擬形象。再次點擊可將其從包含篩選中移除。"
+
+msgid "label.avatar_uploader.filter.exclude_chip_tooltip"
+msgstr "排除擁有專案標籤「{0}」的虛擬形象。再次點擊可將其從排除篩選中移除。"
+
+msgid "label.avatar_uploader.filter.no_tags"
+msgstr "還沒有專案標籤。在下方新增標籤即可篩選虛擬形象。"
+
 msgid "label.avatar_uploader.filter.search_tooltip"
 msgstr "依名稱、路徑或專案標籤搜尋虛擬形象"
 
@@ -2099,6 +2126,9 @@ msgstr "（無資產路徑）"
 
 msgid "label.avatar_uploader.badge.scene"
 msgstr "場景"
+
+msgid "label.avatar_uploader.badge.unsaved_scene"
+msgstr "未儲存場景"
 
 msgid "label.avatar_uploader.badge.prefab"
 msgstr "預製體"

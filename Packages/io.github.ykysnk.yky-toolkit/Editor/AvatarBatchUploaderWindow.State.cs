@@ -180,7 +180,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (_refreshButton != null) _refreshButton.SetEnabled(interactive);
             if (_addSettingsButton != null) _addSettingsButton.SetEnabled(interactive);
-            if (_tagPopup != null) _tagPopup.SetEnabled(interactive);
+            foreach (var chip in _tagFilterButtons)
+                if (chip != null) chip.SetEnabled(interactive);
             if (_searchField != null) _searchField.SetEnabled(interactive);
             if (_newTagField != null) _newTagField.SetEnabled(interactive);
             if (_addTagButton != null) _addTagButton.SetEnabled(interactive);

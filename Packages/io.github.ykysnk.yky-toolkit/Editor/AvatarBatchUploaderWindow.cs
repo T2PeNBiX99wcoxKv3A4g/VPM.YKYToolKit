@@ -44,8 +44,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private readonly List<AvatarUploadRegistryEntry> _allEntries = new();
         private readonly List<AvatarUploadRegistryEntry> _filteredEntries = new();
-        private readonly List<string> _tagChoices = new();
-        private readonly List<string> _tagChoiceTags = new();
+        private readonly HashSet<string> _includedTags = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _excludedTags = new(StringComparer.OrdinalIgnoreCase);
+        private readonly List<Button> _tagFilterButtons = new();
         private readonly Dictionary<string, Texture2D?> _thumbnailCache = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<AvatarUploadItemResult> _displayedResults = new();
         private readonly List<PlatformToggle> _platformRows = new();
@@ -53,10 +54,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private AvatarUploadRegistry? _registry;
         private bool _registryLoaded;
-        private string _selectedTag = string.Empty;
         private string _searchQuery = string.Empty;
         private string _selectedEntryId = string.Empty;
-        private bool _updatingTagPopup;
         private bool _suppressListEvents;
         private bool _uiBuilt;
         private bool _lastObservedBusy;
@@ -70,7 +69,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _buildTargetLabel;
         private Label? _controlPanelLabel;
         private Label? _warningLabel;
-        private PopupField<string>? _tagPopup;
+        private VisualElement? _includeTagsRow;
+        private VisualElement? _excludeTagsRow;
+        private VisualElement? _includeTagChips;
+        private VisualElement? _excludeTagChips;
+        private Label? _noTagsFilterLabel;
         private ToolbarSearchField? _searchField;
         private TextField? _newTagField;
         private Button? _addTagButton;

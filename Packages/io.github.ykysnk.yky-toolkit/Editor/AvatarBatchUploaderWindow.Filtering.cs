@@ -15,14 +15,43 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 {
     internal sealed partial class AvatarBatchUploaderWindow : EditorWindow
     {
-        private void OnTagPopupChanged(ChangeEvent<string> evt)
+        private void ToggleTagFilter(string tag, bool exclude)
         {
-            if (_updatingTagPopup) return;
-            var index = _tagChoices.IndexOf(evt.newValue);
-            if (index < 0 || index >= _tagChoiceTags.Count) return;
-            _selectedTag = _tagChoiceTags[index];
-            _selectedEntryId = string.Empty;
+            if (IsBatchBusy() || string.IsNullOrWhiteSpace(tag)) return;
+
+            var target = exclude ? _excludedTags : _includedTags;
+            var other = exclude ? _includedTags : _excludedTags;
+            if (!target.Add(tag))
+                target.Remove(tag);
+            else
+                other.Remove(tag);
+
+            RefreshTagFilterChipStates();
             ApplyFilter();
+        }
+
+        private void RefreshTagFilterChipStates()
+        {
+            foreach (var chip in _tagFilterButtons)
+            {
+                if (chip?.userData is not TagFilterChip chipData) continue;
+                var selected = chipData.Exclude
+                    ? _excludedTags.Contains(chipData.Tag)
+                    : _includedTags.Contains(chipData.Tag);
+                chip.EnableInClassList("abu-tag-chip--selected", selected);
+            }
+        }
+
+        private sealed class TagFilterChip
+        {
+            public TagFilterChip(string tag, bool exclude)
+            {
+                Tag = tag;
+                Exclude = exclude;
+            }
+
+            public string Tag { get; }
+            public bool Exclude { get; }
         }
 
         private void OnSearchChanged(string text)
@@ -76,8 +105,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             try
             {
                 var removed = AvatarUploadRegistryStore.RemoveProjectTagEverywhere(target);
-                if (string.Equals(_selectedTag, target, StringComparison.OrdinalIgnoreCase))
-                    _selectedTag = string.Empty;
                 LoadRegistry();
                 SetActionStatus(removed
                     ? AvatarUploaderText.Lf("label.avatar_uploader.status.tag_removed_everywhere",
@@ -229,45 +256,93 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _registryLoaded = _registry != null;
             _thumbnailCache.Clear();
-            RebuildTagChoices();
+            RebuildTagFilterChips();
             ApplyFilter();
         }
 
-        private void RebuildTagChoices()
+        private void RebuildTagFilterChips()
         {
-            _updatingTagPopup = true;
+            var tags = CollectProjectTags();
+            PruneTagFilterSelection(tags);
 
-            _tagChoices.Clear();
-            _tagChoiceTags.Clear();
-            _tagChoices.Add(AvatarUploaderText.Lf("label.avatar_uploader.filter.all_count", "All Avatars ({0})",
-                _allEntries.Count));
-            _tagChoiceTags.Add(string.Empty);
+            _tagFilterButtons.Clear();
+            _includeTagChips?.Clear();
+            _excludeTagChips?.Clear();
 
-            foreach (var tag in CollectProjectTags())
+            var hasTags = tags.Count > 0;
+            if (_includeTagsRow != null)
+                _includeTagsRow.style.display = hasTags ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_excludeTagsRow != null)
+                _excludeTagsRow.style.display = hasTags ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_noTagsFilterLabel != null)
+                _noTagsFilterLabel.style.display = hasTags ? DisplayStyle.None : DisplayStyle.Flex;
+
+            if (!hasTags)
             {
-                _tagChoices.Add(AvatarUploaderText.Lf("label.avatar_uploader.filter.tag_count", "{0} ({1})",
-                    tag, CountEntriesWithTag(tag)));
-                _tagChoiceTags.Add(tag);
+                RebuildTagManager();
+                return;
             }
 
-            var selectedIndex = 0;
-            for (var i = 1; i < _tagChoiceTags.Count; i++)
+            foreach (var tag in tags)
             {
-                if (!string.Equals(_tagChoiceTags[i], _selectedTag, StringComparison.OrdinalIgnoreCase)) continue;
-                selectedIndex = i;
-                break;
+                var chipText = AvatarUploaderText.Lf("label.avatar_uploader.filter.tag_count", "{0} ({1})",
+                    tag, CountEntriesWithTag(tag));
+                AddTagFilterChip(_includeTagChips, tag, false, chipText);
+                AddTagFilterChip(_excludeTagChips, tag, true, chipText);
             }
 
-            _selectedTag = _tagChoiceTags[selectedIndex];
-
-            if (_tagPopup != null)
-            {
-                _tagPopup.choices = new List<string>(_tagChoices);
-                _tagPopup.SetValueWithoutNotify(_tagChoices[selectedIndex]);
-            }
-
-            _updatingTagPopup = false;
+            RefreshTagFilterChipStates();
             RebuildTagManager();
+        }
+
+        private void AddTagFilterChip(VisualElement? container, string tag, bool exclude, string text)
+        {
+            if (container == null) return;
+
+            var chip = new Button(() => ToggleTagFilter(tag, exclude)) { text = text };
+            chip.AddToClassList("abu-tag-chip");
+            chip.AddToClassList(exclude ? "abu-tag-chip--exclude" : "abu-tag-chip--include");
+            chip.tooltip = exclude
+                ? AvatarUploaderText.Lf("label.avatar_uploader.filter.exclude_chip_tooltip",
+                    "Exclude avatars with project tag '{0}'. Click again to remove it from the exclude filter.", tag)
+                : AvatarUploaderText.Lf("label.avatar_uploader.filter.include_chip_tooltip",
+                    "Include avatars with project tag '{0}'. Click again to remove it from the include filter.", tag);
+            chip.userData = new TagFilterChip(tag, exclude);
+            chip.SetEnabled(!IsBatchBusy());
+            _tagFilterButtons.Add(chip);
+            container.Add(chip);
+        }
+
+        private void PruneTagFilterSelection(List<string> tags)
+        {
+            _includedTags.RemoveWhere(tag => !ContainsTag(tags, tag));
+            _excludedTags.RemoveWhere(tag => !ContainsTag(tags, tag));
+        }
+
+        private static bool ContainsTag(List<string> tags, string tag)
+        {
+            foreach (var candidate in tags)
+                if (string.Equals(candidate, tag, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            return false;
+        }
+
+        private static bool HasAnyProjectTag(AvatarUploadRegistryEntry entry, HashSet<string> tags)
+        {
+            if (tags.Count == 0 || entry.cachedProjectTags == null) return false;
+            foreach (var candidate in entry.cachedProjectTags)
+                if (tags.Contains(candidate))
+                    return true;
+            return false;
+        }
+
+        private string FormatTagFilterNames(HashSet<string> tags)
+        {
+            var names = new List<string>();
+            foreach (var tag in CollectProjectTags())
+                if (tags.Contains(tag))
+                    names.Add(tag);
+            return string.Join(", ", names);
         }
 
         private List<string> CollectProjectTags()
@@ -334,9 +409,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void ApplyFilter()
         {
             _filteredEntries.Clear();
+            var hasIncluded = _includedTags.Count > 0;
+            var hasExcluded = _excludedTags.Count > 0;
             foreach (var entry in _allEntries)
             {
-                if (!string.IsNullOrEmpty(_selectedTag) && !HasProjectTag(entry, _selectedTag)) continue;
+                if (hasIncluded && !HasAnyProjectTag(entry, _includedTags)) continue;
+                if (hasExcluded && HasAnyProjectTag(entry, _excludedTags)) continue;
                 if (!string.IsNullOrEmpty(_searchQuery) && !MatchesSearch(entry, _searchQuery)) continue;
                 _filteredEntries.Add(entry);
             }
@@ -382,9 +460,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var summary = AvatarUploaderText.Lf("label.avatar_uploader.list.summary",
                     "{0} avatars (filtered from {1})", _filteredEntries.Count, _allEntries.Count);
-                if (!string.IsNullOrEmpty(_selectedTag))
-                    summary += AvatarUploaderText.Lf("label.avatar_uploader.list.summary_tag", " · Tag: {0}",
-                        _selectedTag);
+                if (_includedTags.Count > 0)
+                    summary += AvatarUploaderText.Lf("label.avatar_uploader.list.summary_include",
+                        " · Include: {0}", FormatTagFilterNames(_includedTags));
+                if (_excludedTags.Count > 0)
+                    summary += AvatarUploaderText.Lf("label.avatar_uploader.list.summary_exclude",
+                        " · Exclude: {0}", FormatTagFilterNames(_excludedTags));
                 if (!string.IsNullOrEmpty(_searchQuery))
                     summary += AvatarUploaderText.Lf("label.avatar_uploader.list.summary_search", " · Search: \"{0}\"",
                         _searchQuery);

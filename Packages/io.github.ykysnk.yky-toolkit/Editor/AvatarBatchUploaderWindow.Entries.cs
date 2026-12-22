@@ -132,8 +132,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (nameLabel != null) nameLabel.text = DisplayName(entry);
             if (badge != null)
             {
-                badge.text = SourceBadgeText();
-                var color = SourceBadgeColor();
+                badge.text = SceneBadgeText(entry);
+                var color = SceneBadgeColor();
                 badge.style.color = color;
                 badge.style.backgroundColor = new Color(color.r, color.g, color.b, 0.2f);
             }
@@ -143,7 +143,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var tooltip = new StringBuilder();
             tooltip.Append(DisplayName(entry));
-            tooltip.Append(" (").Append(SourceBadgeText()).Append(')');
+            tooltip.Append(" (").Append(SceneBadgeText(entry)).Append(')');
             if (!string.IsNullOrEmpty(entry.assetPath)) tooltip.Append('\n').Append(entry.assetPath);
             if (!string.IsNullOrEmpty(entry.hierarchyPath)) tooltip.Append('\n').Append(entry.hierarchyPath);
             var tagText = FormatEntryTags(entry, ", ", string.Empty);
@@ -186,7 +186,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             _detailNameLabel.text = DisplayName(entry);
-            var badge = SourceBadgeText();
+            var badge = SceneBadgeText(entry);
             var location = FormatEntryLocation(entry);
             _detailMetaLabel.text = badge + " · " + location;
 
@@ -308,10 +308,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return string.Join(separator, tags);
         }
 
-        private static string SourceBadgeText() =>
-            AvatarUploaderText.L("label.avatar_uploader.badge.scene", "Scene");
+        private static string SceneBadgeText(AvatarUploadRegistryEntry entry)
+        {
+            var scenePath = entry.assetPath ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(scenePath))
+            {
+                var name = Path.GetFileNameWithoutExtension(scenePath.Replace('\\', '/').TrimEnd('/'));
+                if (!string.IsNullOrEmpty(name)) return name;
+            }
 
-        private static Color SourceBadgeColor() => new(0.90f, 0.64f, 0.34f, 1f);
+            return AvatarUploaderText.L("label.avatar_uploader.badge.unsaved_scene", "Unsaved Scene");
+        }
+
+        private static Color SceneBadgeColor() => new(0.90f, 0.64f, 0.34f, 1f);
 
     }
 }

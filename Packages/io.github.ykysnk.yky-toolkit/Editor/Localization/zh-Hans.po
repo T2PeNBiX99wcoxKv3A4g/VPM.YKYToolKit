@@ -1956,6 +1956,12 @@ msgstr "{0} 个虚拟形象（从 {1} 个中筛选）"
 msgid "label.avatar_uploader.list.summary_tag"
 msgstr " · 标签：{0}"
 
+msgid "label.avatar_uploader.list.summary_include"
+msgstr " · 包含：{0}"
+
+msgid "label.avatar_uploader.list.summary_exclude"
+msgstr " · 排除：{0}"
+
 msgid "label.avatar_uploader.list.summary_search"
 msgstr " · 搜索：\"{0}\""
 
@@ -2040,6 +2046,27 @@ msgstr "扫描项目中的 Avatar Upload Settings 组件并重新加载已注册
 msgid "label.avatar_uploader.filter.tag_label"
 msgstr "标签"
 
+msgid "label.avatar_uploader.filter.include_tags"
+msgstr "包含："
+
+msgid "label.avatar_uploader.filter.exclude_tags"
+msgstr "排除："
+
+msgid "label.avatar_uploader.filter.include_tags_tooltip"
+msgstr "显示至少拥有以下任一标签的虚拟形象。点击标签以切换。"
+
+msgid "label.avatar_uploader.filter.exclude_tags_tooltip"
+msgstr "隐藏拥有以下任一标签的虚拟形象。点击标签以切换。"
+
+msgid "label.avatar_uploader.filter.include_chip_tooltip"
+msgstr "包含拥有项目标签“{0}”的虚拟形象。再次点击可将其从包含筛选中移除。"
+
+msgid "label.avatar_uploader.filter.exclude_chip_tooltip"
+msgstr "排除拥有项目标签“{0}”的虚拟形象。再次点击可将其从排除筛选中移除。"
+
+msgid "label.avatar_uploader.filter.no_tags"
+msgstr "还没有项目标签。在下方添加标签即可筛选虚拟形象。"
+
 msgid "label.avatar_uploader.filter.search_tooltip"
 msgstr "按名称、路径或项目标签搜索虚拟形象"
 
@@ -2099,6 +2126,9 @@ msgstr "（无资源路径）"
 
 msgid "label.avatar_uploader.badge.scene"
 msgstr "场景"
+
+msgid "label.avatar_uploader.badge.unsaved_scene"
+msgstr "未保存场景"
 
 msgid "label.avatar_uploader.badge.prefab"
 msgstr "预制体"

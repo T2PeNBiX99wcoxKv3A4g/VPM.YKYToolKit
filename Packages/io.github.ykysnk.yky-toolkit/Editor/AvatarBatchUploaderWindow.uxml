@@ -22,6 +22,20 @@
 
         <ui:VisualElement class="yky-card abu-filter-card">
             <ui:VisualElement name="filterRow" class="abu-filter-row"/>
+            <ui:VisualElement class="abu-tag-filter-area">
+                <ui:VisualElement name="includeTagsRow" class="abu-tag-filter-row">
+                    <ui:Label name="includeTagsLabel" text="label.avatar_uploader.filter.include_tags"
+                              class="abu-tag-filter-label"/>
+                    <ui:VisualElement name="includeTagChips" class="abu-tag-filter-chips"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="excludeTagsRow" class="abu-tag-filter-row">
+                    <ui:Label name="excludeTagsLabel" text="label.avatar_uploader.filter.exclude_tags"
+                              class="abu-tag-filter-label"/>
+                    <ui:VisualElement name="excludeTagChips" class="abu-tag-filter-chips"/>
+                </ui:VisualElement>
+                <ui:Label name="noTagsFilterLabel" text="label.avatar_uploader.filter.no_tags"
+                          class="yky-hint abu-tag-filter-empty"/>
+            </ui:VisualElement>
             <ui:VisualElement class="abu-tag-row">
                 <ui:TextField name="newTagField" class="abu-new-tag-field"/>
                 <ui:Button name="addTag" text="label.avatar_uploader.tag.add"

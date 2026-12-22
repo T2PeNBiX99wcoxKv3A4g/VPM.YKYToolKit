@@ -1956,6 +1956,12 @@ msgstr "{0} avatars (filtered from {1})"
 msgid "label.avatar_uploader.list.summary_tag"
 msgstr " · Tag: {0}"
 
+msgid "label.avatar_uploader.list.summary_include"
+msgstr " · Include: {0}"
+
+msgid "label.avatar_uploader.list.summary_exclude"
+msgstr " · Exclude: {0}"
+
 msgid "label.avatar_uploader.list.summary_search"
 msgstr " · Search: \"{0}\""
 
@@ -2040,6 +2046,27 @@ msgstr "Scan the project for Avatar Upload Settings components and reload regist
 msgid "label.avatar_uploader.filter.tag_label"
 msgstr "Tag"
 
+msgid "label.avatar_uploader.filter.include_tags"
+msgstr "Include:"
+
+msgid "label.avatar_uploader.filter.exclude_tags"
+msgstr "Exclude:"
+
+msgid "label.avatar_uploader.filter.include_tags_tooltip"
+msgstr "Show avatars that have at least one of these tags. Click a tag to toggle it."
+
+msgid "label.avatar_uploader.filter.exclude_tags_tooltip"
+msgstr "Hide avatars that have any of these tags. Click a tag to toggle it."
+
+msgid "label.avatar_uploader.filter.include_chip_tooltip"
+msgstr "Include avatars with project tag '{0}'. Click again to remove it from the include filter."
+
+msgid "label.avatar_uploader.filter.exclude_chip_tooltip"
+msgstr "Exclude avatars with project tag '{0}'. Click again to remove it from the exclude filter."
+
+msgid "label.avatar_uploader.filter.no_tags"
+msgstr "No project tags yet. Add a tag below to filter avatars."
+
 msgid "label.avatar_uploader.filter.search_tooltip"
 msgstr "Search avatars by name, path or project tag"
 
@@ -2099,6 +2126,9 @@ msgstr "(no asset path)"
 
 msgid "label.avatar_uploader.badge.scene"
 msgstr "Scene"
+
+msgid "label.avatar_uploader.badge.unsaved_scene"
+msgstr "Unsaved Scene"
 
 msgid "label.avatar_uploader.badge.prefab"
 msgstr "Prefab"

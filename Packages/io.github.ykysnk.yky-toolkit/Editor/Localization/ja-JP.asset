@@ -3282,6 +3282,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.summary_include
+    translate: " \xB7 \u542B\u3081\u308B: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.summary_exclude
+    translate: " \xB7 \u9664\u5916: {0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.avatar_uploader.list.summary_search
     translate: " \xB7 \u691C\u7D22: \"{0}\""
     tooltip: 
@@ -3422,6 +3432,41 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.include_tags
+    translate: "\u542B\u3081\u308B:"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.exclude_tags
+    translate: "\u9664\u5916:"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.include_tags_tooltip
+    translate: "\u9078\u629E\u3057\u305F\u30BF\u30B0\u306E\u3044\u305A\u308C\u304B\u3092\u6301\u3064\u30A2\u30D0\u30BF\u30FC\u3092\u8868\u793A\u3057\u307E\u3059\u3002\u30BF\u30B0\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u5207\u308A\u66FF\u3048\u307E\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.exclude_tags_tooltip
+    translate: "\u9078\u629E\u3057\u305F\u30BF\u30B0\u306E\u3044\u305A\u308C\u304B\u3092\u6301\u3064\u30A2\u30D0\u30BF\u30FC\u3092\u975E\u8868\u793A\u306B\u3057\u307E\u3059\u3002\u30BF\u30B0\u3092\u30AF\u30EA\u30C3\u30AF\u3057\u3066\u5207\u308A\u66FF\u3048\u307E\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.include_chip_tooltip
+    translate: "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u30BF\u30B0\u300C{0}\u300D\u3092\u6301\u3064\u30A2\u30D0\u30BF\u30FC\u3092\u542B\u3081\u307E\u3059\u3002\u3082\u3046\u4E00\u5EA6\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u542B\u3081\u308B\u30D5\u30A3\u30EB\u30BF\u30FC\u304B\u3089\u5916\u308C\u307E\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.exclude_chip_tooltip
+    translate: "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u30BF\u30B0\u300C{0}\u300D\u3092\u6301\u3064\u30A2\u30D0\u30BF\u30FC\u3092\u9664\u5916\u3057\u307E\u3059\u3002\u3082\u3046\u4E00\u5EA6\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u9664\u5916\u30D5\u30A3\u30EB\u30BF\u30FC\u304B\u3089\u5916\u308C\u307E\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.filter.no_tags
+    translate: "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u30BF\u30B0\u306F\u307E\u3060\u3042\u308A\u307E\u305B\u3093\u3002\u4E0B\u306E\u5165\u529B\u6B04\u304B\u3089\u30BF\u30B0\u3092\u8FFD\u52A0\u3059\u308B\u3068\u30A2\u30D0\u30BF\u30FC\u3092\u7D5E\u308A\u8FBC\u3081\u307E\u3059\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.avatar_uploader.filter.search_tooltip
     translate: "\u540D\u524D\u3001\u30D1\u30B9\u3001\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u30BF\u30B0\u3067\u30A2\u30D0\u30BF\u30FC\u3092\u691C\u7D22"
     tooltip: 
@@ -3519,6 +3564,11 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.badge.scene
     translate: "\u30B7\u30FC\u30F3"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.badge.unsaved_scene
+    translate: "\u672A\u4FDD\u5B58\u306E\u30B7\u30FC\u30F3"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

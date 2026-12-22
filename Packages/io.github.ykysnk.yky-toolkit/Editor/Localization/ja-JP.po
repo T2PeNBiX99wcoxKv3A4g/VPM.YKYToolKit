@@ -1956,6 +1956,12 @@ msgstr "{0} 件のアバター（全 {1} 件から絞り込み）"
 msgid "label.avatar_uploader.list.summary_tag"
 msgstr " · タグ: {0}"
 
+msgid "label.avatar_uploader.list.summary_include"
+msgstr " · 含める: {0}"
+
+msgid "label.avatar_uploader.list.summary_exclude"
+msgstr " · 除外: {0}"
+
 msgid "label.avatar_uploader.list.summary_search"
 msgstr " · 検索: \"{0}\""
 
@@ -2040,6 +2046,27 @@ msgstr "プロジェクト内の Avatar Upload Settings コンポーネントを
 msgid "label.avatar_uploader.filter.tag_label"
 msgstr "タグ"
 
+msgid "label.avatar_uploader.filter.include_tags"
+msgstr "含める:"
+
+msgid "label.avatar_uploader.filter.exclude_tags"
+msgstr "除外:"
+
+msgid "label.avatar_uploader.filter.include_tags_tooltip"
+msgstr "選択したタグのいずれかを持つアバターを表示します。タグをクリックして切り替えます。"
+
+msgid "label.avatar_uploader.filter.exclude_tags_tooltip"
+msgstr "選択したタグのいずれかを持つアバターを非表示にします。タグをクリックして切り替えます。"
+
+msgid "label.avatar_uploader.filter.include_chip_tooltip"
+msgstr "プロジェクトタグ「{0}」を持つアバターを含めます。もう一度クリックすると含めるフィルターから外れます。"
+
+msgid "label.avatar_uploader.filter.exclude_chip_tooltip"
+msgstr "プロジェクトタグ「{0}」を持つアバターを除外します。もう一度クリックすると除外フィルターから外れます。"
+
+msgid "label.avatar_uploader.filter.no_tags"
+msgstr "プロジェクトタグはまだありません。下の入力欄からタグを追加するとアバターを絞り込めます。"
+
 msgid "label.avatar_uploader.filter.search_tooltip"
 msgstr "名前、パス、プロジェクトタグでアバターを検索"
 
@@ -2099,6 +2126,9 @@ msgstr "(アセットパスなし)"
 
 msgid "label.avatar_uploader.badge.scene"
 msgstr "シーン"
+
+msgid "label.avatar_uploader.badge.unsaved_scene"
+msgstr "未保存のシーン"
 
 msgid "label.avatar_uploader.badge.prefab"
 msgstr "プレハブ"
