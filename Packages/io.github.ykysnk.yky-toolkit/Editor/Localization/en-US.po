@@ -2053,10 +2053,10 @@ msgid "label.avatar_uploader.filter.exclude_tags"
 msgstr "Exclude:"
 
 msgid "label.avatar_uploader.filter.include_tags_tooltip"
-msgstr "Show avatars that have at least one of these tags. Click a tag to toggle it."
+msgstr "Show avatars that have at least one of these tags. Click a tag to toggle it. Included tags are not saved."
 
 msgid "label.avatar_uploader.filter.exclude_tags_tooltip"
-msgstr "Hide avatars that have any of these tags. Click a tag to toggle it."
+msgstr "Hide avatars that have any of these tags. Click a tag to toggle it. Excluded tags are saved in this project."
 
 msgid "label.avatar_uploader.filter.include_chip_tooltip"
 msgstr "Include avatars with project tag '{0}'. Click again to remove it from the include filter."

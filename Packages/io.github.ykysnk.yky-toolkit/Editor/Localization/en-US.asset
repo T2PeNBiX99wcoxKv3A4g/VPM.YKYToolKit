@@ -3460,12 +3460,12 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.filter.include_tags_tooltip
-    translate: 'Show avatars that have at least one of these tags. Click a tag to toggle it.'
+    translate: 'Show avatars that have at least one of these tags. Click a tag to toggle it. Included tags are not saved.'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.filter.exclude_tags_tooltip
-    translate: 'Hide avatars that have any of these tags. Click a tag to toggle it.'
+    translate: 'Hide avatars that have any of these tags. Click a tag to toggle it. Excluded tags are saved in this project.'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

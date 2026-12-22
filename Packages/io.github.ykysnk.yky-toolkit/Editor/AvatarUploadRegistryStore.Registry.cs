@@ -28,7 +28,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (loaded != null)
                 {
                     EnsureFolders();
-                    if (RemoveLegacyPrefabEntries(loaded))
+                    var loadedChanged = EnsureRegistryCollections(loaded);
+                    if (RemoveLegacyPrefabEntries(loaded)) loadedChanged = true;
+                    if (loadedChanged)
                     {
                         EditorUtility.SetDirty(loaded);
                         AssetDatabase.SaveAssetIfDirty(loaded);

@@ -2053,10 +2053,10 @@ msgid "label.avatar_uploader.filter.exclude_tags"
 msgstr "除外:"
 
 msgid "label.avatar_uploader.filter.include_tags_tooltip"
-msgstr "選択したタグのいずれかを持つアバターを表示します。タグをクリックして切り替えます。"
+msgstr "選択したタグのいずれかを持つアバターを表示します。タグをクリックして切り替えます。含めるタグは保存されません。"
 
 msgid "label.avatar_uploader.filter.exclude_tags_tooltip"
-msgstr "選択したタグのいずれかを持つアバターを非表示にします。タグをクリックして切り替えます。"
+msgstr "選択したタグのいずれかを持つアバターを非表示にします。タグをクリックして切り替えます。除外タグはこのプロジェクトに保存されます。"
 
 msgid "label.avatar_uploader.filter.include_chip_tooltip"
 msgstr "プロジェクトタグ「{0}」を持つアバターを含めます。もう一度クリックすると含めるフィルターから外れます。"

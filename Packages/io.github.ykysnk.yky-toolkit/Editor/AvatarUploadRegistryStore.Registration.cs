@@ -216,6 +216,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 changed = true;
             }
 
+            if (registry.excludedFilterTags == null)
+            {
+                registry.excludedFilterTags = new List<string>();
+                changed = true;
+            }
+
             if (registry.entries == null)
             {
                 registry.entries = new List<AvatarUploadRegistryEntry>();

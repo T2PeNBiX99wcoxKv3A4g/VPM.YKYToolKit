@@ -2053,10 +2053,10 @@ msgid "label.avatar_uploader.filter.exclude_tags"
 msgstr "排除："
 
 msgid "label.avatar_uploader.filter.include_tags_tooltip"
-msgstr "顯示至少擁有以下任一標籤的虛擬形象。點擊標籤以切換。"
+msgstr "顯示至少擁有以下任一標籤的虛擬形象。點擊標籤以切換。包含標籤不會儲存。"
 
 msgid "label.avatar_uploader.filter.exclude_tags_tooltip"
-msgstr "隱藏擁有以下任一標籤的虛擬形象。點擊標籤以切換。"
+msgstr "隱藏擁有以下任一標籤的虛擬形象。點擊標籤以切換。排除標籤會儲存於此專案中。"
 
 msgid "label.avatar_uploader.filter.include_chip_tooltip"
 msgstr "包含擁有專案標籤「{0}」的虛擬形象。再次點擊可將其從包含篩選中移除。"

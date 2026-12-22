@@ -19,13 +19,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (IsBatchBusy() || string.IsNullOrWhiteSpace(tag)) return;
 
-            var target = exclude ? _excludedTags : _includedTags;
-            var other = exclude ? _includedTags : _excludedTags;
-            if (!target.Add(tag))
-                target.Remove(tag);
+            var wasExcluded = _excludedTags.Contains(tag);
+            if (exclude)
+            {
+                if (!_excludedTags.Add(tag))
+                    _excludedTags.Remove(tag);
+                else
+                    _includedTags.Remove(tag);
+            }
             else
-                other.Remove(tag);
+            {
+                if (!_includedTags.Add(tag))
+                    _includedTags.Remove(tag);
+                else
+                    _excludedTags.Remove(tag);
+            }
 
+            if (wasExcluded != _excludedTags.Contains(tag)) PersistExcludedTags();
             RefreshTagFilterChipStates();
             ApplyFilter();
         }
@@ -256,14 +266,37 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _registryLoaded = _registry != null;
             _thumbnailCache.Clear();
+            LoadExcludedFilterTagsFromRegistry();
             RebuildTagFilterChips();
             ApplyFilter();
+        }
+
+        private void LoadExcludedFilterTagsFromRegistry()
+        {
+            _excludedTags.Clear();
+            if (_registry?.excludedFilterTags == null) return;
+            foreach (var rawTag in _registry.excludedFilterTags)
+            {
+                var tag = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
+                if (tag.Length > 0) _excludedTags.Add(tag);
+            }
+        }
+
+        private void PersistExcludedTags()
+        {
+            if (_registry == null) return;
+            var selected = new List<string>();
+            foreach (var tag in CollectProjectTags())
+                if (_excludedTags.Contains(tag))
+                    selected.Add(tag);
+            AvatarUploadRegistryStore.SetExcludedFilterTags(selected);
         }
 
         private void RebuildTagFilterChips()
         {
             var tags = CollectProjectTags();
-            PruneTagFilterSelection(tags);
+            var excludedPruned = PruneTagFilterSelection(tags);
+            if (excludedPruned) PersistExcludedTags();
 
             _tagFilterButtons.Clear();
             _includeTagChips?.Clear();
@@ -313,10 +346,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             container.Add(chip);
         }
 
-        private void PruneTagFilterSelection(List<string> tags)
+        private bool PruneTagFilterSelection(List<string> tags)
         {
             _includedTags.RemoveWhere(tag => !ContainsTag(tags, tag));
-            _excludedTags.RemoveWhere(tag => !ContainsTag(tags, tag));
+            return _excludedTags.RemoveWhere(tag => !ContainsTag(tags, tag)) > 0;
         }
 
         private static bool ContainsTag(List<string> tags, string tag)

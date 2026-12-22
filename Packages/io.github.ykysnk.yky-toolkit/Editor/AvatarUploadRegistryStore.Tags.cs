@@ -33,6 +33,42 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
+        internal static bool SetExcludedFilterTags(IEnumerable<string>? tags)
+        {
+            try
+            {
+                var registry = EnsureRegistry();
+                var changed = EnsureRegistryCollections(registry);
+                var normalized = new List<string>();
+                if (tags != null)
+                {
+                    foreach (var rawTag in tags)
+                    {
+                        var tag = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
+                        if (tag.Length == 0) continue;
+                        if (ContainsIgnoreCase(normalized, tag)) continue;
+                        normalized.Add(tag);
+                    }
+                }
+
+                if (!StringListEquals(registry.excludedFilterTags, normalized))
+                {
+                    registry.excludedFilterTags.Clear();
+                    registry.excludedFilterTags.AddRange(normalized);
+                    changed = true;
+                }
+
+                if (changed) SaveRegistryInternal(registry);
+                return changed;
+            }
+            catch (Exception exception)
+            {
+                Utils.LogError(nameof(AvatarUploadRegistryStore),
+                    $"Failed to save excluded avatar filter tags: {exception.Message}");
+                return false;
+            }
+        }
+
         internal static bool RemoveProjectTag(string tag)
         {
             var normalized = AvatarUploaderMetadata.NormalizeProjectTag(tag);
@@ -49,6 +85,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     registry.projectTags.RemoveAt(i);
                     changed = true;
                 }
+
+                if (RemoveProjectTagFromList(registry.excludedFilterTags, normalized)) changed = true;
 
                 foreach (var entry in registry.entries)
                 {
@@ -86,6 +124,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var registry = EnsureRegistry();
                 var changed = EnsureRegistryCollections(registry);
                 if (RemoveProjectTagFromList(registry.projectTags, normalized)) changed = true;
+                if (RemoveProjectTagFromList(registry.excludedFilterTags, normalized)) changed = true;
                 if (RemoveProjectTagFromCachedEntries(registry, normalized)) changed = true;
 
                 string[] allPaths;
@@ -203,6 +242,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 // Never re-register the removed tag while scanning; clean the registry collections directly once more
                 // in case a pending editor callback touched them during this operation.
                 if (RemoveProjectTagFromList(registry.projectTags, normalized)) changed = true;
+                if (RemoveProjectTagFromList(registry.excludedFilterTags, normalized)) changed = true;
                 if (RemoveProjectTagFromCachedEntries(registry, normalized)) changed = true;
 
                 if (changed) SaveRegistryInternal(registry);

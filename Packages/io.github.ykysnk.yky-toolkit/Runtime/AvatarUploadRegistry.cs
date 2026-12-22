@@ -33,6 +33,7 @@ namespace io.github.ykysnk.ykyToolkit
         public const string AssetPath = FolderPath + "/AvatarUploadRegistry.asset";
 
         public List<string> projectTags = new();
+        public List<string> excludedFilterTags = new();
         public List<AvatarUploadRegistryEntry> entries = new();
     }
 }
