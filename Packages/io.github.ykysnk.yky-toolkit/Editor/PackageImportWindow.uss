@@ -111,10 +111,13 @@
     flex-direction: row;
     justify-content: flex-end;
     align-items: center;
+    flex-shrink: 0;
+    min-height: 23px;
     margin-top: 8px;
 }
 
 .yky-package-import__button {
+    flex-shrink: 0;
     min-width: 74px;
     margin: 0 0 0 4px;
 }

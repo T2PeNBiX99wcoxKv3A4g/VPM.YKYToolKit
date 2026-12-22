@@ -352,7 +352,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
     internal static class PackagePreviewText
     {
-        internal const int MaxPreviewChars = 40_000;
+        // Text is rendered into a single UI Toolkit Label (4 vertices per glyph), so stay well below Unity's
+        // 65535-vertex limit per VisualElement: 8000 characters allocate at most about 32000 vertices.
+        internal const int MaxPreviewChars = 8_000;
 
         internal static string DecodeSafe(byte[]? data, int maxChars, out bool truncated, out bool binary)
         {

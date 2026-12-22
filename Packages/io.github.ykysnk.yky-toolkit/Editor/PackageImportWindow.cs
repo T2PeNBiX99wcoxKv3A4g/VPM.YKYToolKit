@@ -1648,7 +1648,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             if (asset != null)
             {
-                var text = PackagePreviewText.DecodeSafe(asset, 20_000, out var truncated, out var binary);
+                var text = PackagePreviewText.DecodeSafe(asset, PackagePreviewText.MaxPreviewChars, out var truncated,
+                    out var binary);
                 if (!binary && !string.IsNullOrWhiteSpace(text))
                 {
                     if (truncated && _previewMeta != null)
@@ -1930,6 +1931,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void ShowTextPreview(string text)
         {
             if (_previewHost == null) return;
+            if (text.Length > PackagePreviewText.MaxPreviewChars)
+                text = text.Substring(0, PackagePreviewText.MaxPreviewChars);
             _previewHost.Clear();
             var scroll = new ScrollView();
             scroll.AddToClassList("yky-package-import__preview-text-scroll");
