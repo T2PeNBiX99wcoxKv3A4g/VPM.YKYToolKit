@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.8.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.2..1.8.3) - 2026-12-22
+
+### 🐛 Bug Fixes
+
+- *(avatar-uploader)* Store capture camera as a scene path - ([415213a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/415213a2cec71b2d0bb990499fb93bb62ac1c204))
+
+### ⚡ Performance
+
+- *(editor)* Reduce scanning stutter with UniTask - ([fccd34e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/fccd34e864f0f03ceb939a5d2864f572cb917002))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.8.3 - ([35d85d0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/35d85d0dc86956d78233c172c0614cafa2fbfa02))
+
+### Action
+
+- Update `CHANGELOG.md` - ([273af76](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/273af76272bfece4dc880a28efa61ea8dfac987e))
+
+
 ## [1.8.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.1..1.8.2) - 2026-12-22
 
 ### 🐛 Bug Fixes
