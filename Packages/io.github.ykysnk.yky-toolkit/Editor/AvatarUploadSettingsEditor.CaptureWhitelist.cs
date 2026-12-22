@@ -18,12 +18,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (target == null) return;
             if (EditorUtility.IsPersistent(target))
             {
-                SetThumbnailMessage(T("label.capture_whitelist.scene_only",
+                SetCaptureWhitelistMessage(T("label.capture_whitelist.scene_only",
                     "Whitelist entries must be GameObjects in a loaded scene."), MessageType.Warning);
                 RefreshCaptureWhitelistFieldState();
                 return;
             }
 
+            DeduplicateCaptureWhitelistIfNeeded();
             if (!HasCaptureWhitelistObject(target))
             {
                 _settings.captureWhitelist ??= new List<GameObject>();
@@ -39,6 +40,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             serializedObject.Update();
             RebuildCaptureWhitelistRows();
             RefreshCaptureWhitelistFieldState();
+            SetCaptureWhitelistMessage(string.Empty, MessageType.None);
+        }
+
+        private void DeduplicateCaptureWhitelistIfNeeded()
+        {
+            if (_settings == null || !_settings.HasDuplicateCaptureWhitelistEntries()) return;
+            Undo.RecordObject(_settings, "Deduplicate Capture Whitelist");
+            var removed = _settings.DeduplicateCaptureWhitelist();
+            if (removed <= 0) return;
+            EditorUtility.SetDirty(_settings);
+            if (PrefabUtility.IsPartOfPrefabInstance(_settings))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(_settings);
+            AvatarUploadRegistryStore.Register(_settings);
+            serializedObject.Update();
         }
 
         private void AutoDetectCaptureWhitelist()
@@ -48,12 +63,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (EditorUtility.IsPersistent(_settings) || !_settings.gameObject.scene.IsValid() ||
                 !_settings.gameObject.scene.isLoaded)
             {
-                SetThumbnailMessage(T("label.capture_whitelist.auto_detect_scene_only",
+                SetCaptureWhitelistMessage(T("label.capture_whitelist.auto_detect_scene_only",
                     "Select an avatar in a loaded scene to auto detect whitelist objects."), MessageType.Warning);
                 return;
             }
 
             FlushPendingChanges(_settings);
+            DeduplicateCaptureWhitelistIfNeeded();
             Undo.RecordObject(_settings, "Auto Detect Capture Whitelist");
             var added = _settings.AddAutoDetectedCaptureWhitelistObjects();
             if (added > 0)
@@ -67,7 +83,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             serializedObject.Update();
             RebuildCaptureWhitelistRows();
             RefreshCaptureWhitelistFieldState();
-            SetThumbnailMessage(added > 0
+            SetCaptureWhitelistMessage(added > 0
                     ? Tf("label.capture_whitelist.auto_detected",
                         "Added {0} auto-detected scene lighting object(s) to the whitelist.", added)
                     : T("label.capture_whitelist.auto_detect_none",

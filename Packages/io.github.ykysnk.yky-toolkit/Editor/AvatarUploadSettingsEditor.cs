@@ -59,6 +59,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private ObjectField? _captureWhitelistField;
         private Button? _captureWhitelistAddButton;
         private Button? _captureWhitelistAutoDetectButton;
+        private Label? _captureWhitelistMessageLabel;
         private VisualElement? _backgroundColorRow;
         private ColorField? _backgroundColorField;
         private Toggle? _fillBackgroundToggle;
@@ -67,6 +68,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private string _newProjectTag = string.Empty;
         private string _thumbnailMessage = string.Empty;
         private MessageType _thumbnailMessageType = MessageType.None;
+        private string _captureWhitelistMessage = string.Empty;
+        private MessageType _captureWhitelistMessageType = MessageType.None;
         private List<string> _primaryStyleLabels = new();
         private List<string> _primaryStyleIds = new();
         private List<string> _secondaryStyleLabels = new();

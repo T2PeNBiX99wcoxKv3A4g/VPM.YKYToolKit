@@ -22,12 +22,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             _thumbnailMessage = message ?? string.Empty;
             _thumbnailMessageType = messageType;
-            if (_thumbnailMessageLabel == null) return;
-            _thumbnailMessageLabel.text = _thumbnailMessage;
-            _thumbnailMessageLabel.style.display = string.IsNullOrEmpty(_thumbnailMessage)
-                ? DisplayStyle.None
-                : DisplayStyle.Flex;
-            _thumbnailMessageLabel.style.color = _thumbnailMessageType switch
+            ApplyMessage(_thumbnailMessageLabel, _thumbnailMessage, _thumbnailMessageType);
+        }
+
+        private void SetCaptureWhitelistMessage(string message, MessageType messageType)
+        {
+            _captureWhitelistMessage = message ?? string.Empty;
+            _captureWhitelistMessageType = messageType;
+            ApplyMessage(_captureWhitelistMessageLabel, _captureWhitelistMessage, _captureWhitelistMessageType);
+        }
+
+        private static void ApplyMessage(Label? label, string message, MessageType messageType)
+        {
+            if (label == null) return;
+            label.text = message;
+            label.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
+            label.style.color = messageType switch
             {
                 MessageType.Error => ErrorColor,
                 MessageType.Warning => WarningColor,

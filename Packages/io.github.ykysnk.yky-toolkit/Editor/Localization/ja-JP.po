@@ -2458,7 +2458,7 @@ msgid "label.avatar_upload_settings.label.capture_whitelist"
 msgstr "撮影ホワイトリスト"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.help"
-msgstr "シーン内で撮影や自動撮影の際、アバター以外のオブジェクトは非表示になります。サムネイルに表示したままにするには、Scene の GameObject をここに追加してください。項目をクリックすると、そのオブジェクトにジャンプします。コンポーネントを追加したとき、または 自動検出 を押すと、アバター以外のシーン内のライトと Reflection Probe が自動的にホワイトリストに追加されます。"
+msgstr "シーン内で撮影や自動撮影の際、アバター以外のオブジェクトは非表示になります。サムネイルに表示したままにするには、Scene の GameObject をここに追加してください。項目をクリックすると、そのオブジェクトにジャンプします。コンポーネントを追加したとき、または自動検出を押すと、アバター以外のシーン内のライトと Reflection Probe が自動的にホワイトリストに追加されます。"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.auto_detect"
 msgstr "自動検出"

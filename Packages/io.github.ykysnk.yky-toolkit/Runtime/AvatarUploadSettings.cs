@@ -68,10 +68,51 @@ namespace io.github.ykysnk.ykyToolkit
             NotifyRegistry();
         }
 
+        public bool HasDuplicateCaptureWhitelistEntries()
+        {
+            if (captureWhitelist == null || captureWhitelist.Count <= 1) return false;
+            var seen = new HashSet<int>();
+            foreach (var item in captureWhitelist)
+            {
+                if (item == null) continue;
+                if (!seen.Add(item.GetInstanceID())) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     Removes duplicate references from the capture whitelist while keeping the first occurrence of each
+        ///     object (and null/missing entries). Returns the number of duplicate entries removed.
+        /// </summary>
+        public int DeduplicateCaptureWhitelist()
+        {
+            if (captureWhitelist == null || captureWhitelist.Count <= 1) return 0;
+
+            var seen = new HashSet<int>();
+            var unique = new List<GameObject>(captureWhitelist.Count);
+            foreach (var item in captureWhitelist)
+            {
+                if (item == null)
+                {
+                    unique.Add(item);
+                    continue;
+                }
+
+                if (seen.Add(item.GetInstanceID())) unique.Add(item);
+            }
+
+            var removed = captureWhitelist.Count - unique.Count;
+            if (removed <= 0) return 0;
+            captureWhitelist.Clear();
+            captureWhitelist.AddRange(unique);
+            return removed;
+        }
+
         /// <summary>
         ///     Adds scene lighting objects (all Light types and ReflectionProbes) outside this avatar to the capture
-        ///     whitelist. Safe to call repeatedly; already whitelisted objects are kept and duplicates are skipped.
-        ///     Returns the number of newly added objects.
+        ///     whitelist. Safe to call repeatedly; already whitelisted objects are kept, duplicates are removed and
+        ///     duplicates of new additions are skipped. Returns the number of newly added objects.
         /// </summary>
         public int AddAutoDetectedCaptureWhitelistObjects()
         {
@@ -81,6 +122,7 @@ namespace io.github.ykysnk.ykyToolkit
             var scene = gameObject.scene;
             if (!scene.IsValid() || !scene.isLoaded) return 0;
             captureWhitelist ??= new List<GameObject>();
+            DeduplicateCaptureWhitelist();
 
             GameObject[] roots;
             try { roots = scene.GetRootGameObjects(); }

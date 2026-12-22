@@ -258,6 +258,10 @@
     margin: 4px 0 2px 0;
 }
 
+.yky-upload-settings__whitelist-message {
+    margin: 2px 0 4px 0;
+}
+
 .yky-upload-settings__fill-background {
     margin: 2px 0;
 }

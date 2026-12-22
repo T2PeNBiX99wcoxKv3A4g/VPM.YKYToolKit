@@ -148,6 +148,9 @@
             <ui:Button name="captureWhitelistAutoDetect"
                        text="label.avatar_upload_settings.label.capture_whitelist.auto_detect"
                        class="yky-button--small yky-upload-settings__whitelist-auto-detect"/>
+            <ui:Label name="captureWhitelistMessage"
+                      class="yky-upload-settings__message yky-upload-settings__whitelist-message"
+                      style="display: none;"/>
 
             <ui:VisualElement class="yky-upload-settings__divider"/>
 

@@ -108,6 +108,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _captureWhitelistAutoDetectButton = tree.Q<Button>("captureWhitelistAutoDetect");
             if (_captureWhitelistAutoDetectButton != null)
                 _captureWhitelistAutoDetectButton.clicked += AutoDetectCaptureWhitelist;
+            _captureWhitelistMessageLabel = tree.Q<Label>("captureWhitelistMessage");
 
             _fillBackgroundToggle = tree.Q<Toggle>("fillBackground");
             if (_fillBackgroundToggle != null)
