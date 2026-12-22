@@ -183,65 +183,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var index = i;
                 var target = list[i];
-                var row = captureWhitelistRowUxml.CloneTree();
-                row.AddToClassList("yky-upload-settings__whitelist-row");
-
-                var objectField = row.Q<ObjectField>("captureWhitelistObject");
-                if (objectField != null)
-                {
-                    objectField.objectType = typeof(GameObject);
-                    objectField.allowSceneObjects = true;
-                    objectField.SetValueWithoutNotify(target);
-                    var fieldLabel = objectField.Q<Label>(className: "unity-base-field__label");
-                    if (fieldLabel != null) fieldLabel.style.display = DisplayStyle.None;
-                    // The ObjectField stays enabled so it keeps the normal scene-object field appearance, but input
-                    // is blocked by preventing picking on the field and covering it with a click target.
-                    objectField.pickingMode = PickingMode.Ignore;
-                    objectField.focusable = false;
-                    foreach (var child in objectField.Children())
-                        DisablePickingRecursive(child);
-                }
-
-                var removeButton = row.Q<Button>("removeButton");
-                if (removeButton != null)
-                {
-                    removeButton.text = T("label.remove", "Remove");
-                    removeButton.clicked += () => RemoveCaptureWhitelistAt(index);
-                }
-
-                var clickTarget = row.Q<VisualElement>("clickTarget");
-                if (clickTarget != null)
-                {
-                    clickTarget.pickingMode = PickingMode.Position;
-                    clickTarget.focusable = false;
-                    clickTarget.tooltip = target != null
-                        ? (target.scene.IsValid() ? target.scene.path + " / " + target.name : target.name)
-                        : T("label.capture_whitelist.missing", "(Missing)");
-                    if (target != null)
-                    {
-                        var capturedTarget = target;
-                        clickTarget.RegisterCallback<MouseDownEvent>(evt =>
-                        {
-                            if (evt.button != 0) return;
-                            SelectCaptureWhitelistObject(capturedTarget);
-                            evt.StopPropagation();
-                        });
-                    }
-                    clickTarget.RegisterCallback<DragEnterEvent>(evt => evt.StopPropagation());
-                    clickTarget.RegisterCallback<DragPerformEvent>(evt => evt.StopPropagation());
-                }
-
-                _captureWhitelistRows.Add(row);
+                var rowContainer = captureWhitelistRowUxml.CloneTree();
+                var row = rowContainer.Q<AvatarUploadSettingsCaptureWhitelistRow>("captureWhitelistRow");
+                if (row == null) continue;
+                row.Bind(target, () => RemoveCaptureWhitelistAt(index), SelectCaptureWhitelistObject,
+                    T("label.remove", "Remove"), T("label.capture_whitelist.missing", "(Missing)"));
+                _captureWhitelistRows.Add(rowContainer);
             }
-        }
-
-        private static void DisablePickingRecursive(VisualElement element)
-        {
-            if (element == null) return;
-            element.pickingMode = PickingMode.Ignore;
-            element.focusable = false;
-            foreach (var child in element.Children())
-                DisablePickingRecursive(child);
         }
 
         private static void SelectCaptureWhitelistObject(GameObject? target)
