@@ -437,9 +437,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _treeList.virtualizationMethod = CollectionVirtualizationMethod.FixedHeight;
                 _treeList.showAlternatingRowBackgrounds = AlternatingRowBackground.None;
                 _treeList.selectionType = SelectionType.None;
+                _treeList.focusable = true;
                 _treeList.makeItem = CreateRow;
                 _treeList.bindItem = BindRow;
             }
+            tree.RegisterCallback<KeyDownEvent>(OnTreeKeyDown, TrickleDown.TrickleDown);
 
             _allButton = tree.Q<Button>("allButton");
             if (_allButton != null) _allButton.clicked += () => SetAllEnabled(StateAll);
@@ -459,6 +461,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _built = true;
             RefreshFromWizard();
+            rootVisualElement.schedule.Execute(() => _treeList?.Focus()).StartingIn(0);
         }
 
         private bool IsMultiStep => PackageImportBridge.GetWizardBool(_wizard, "m_IsMultiStepWizard");
@@ -1337,10 +1340,105 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void SelectNode(PackageImportNode node)
         {
-            if (node == null || ReferenceEquals(node, _selectedNode)) return;
+            if (node == null) return;
+            _treeList?.Focus();
+            if (ReferenceEquals(node, _selectedNode)) return;
             _selectedNode = node;
             _treeList?.RefreshItems();
             ShowNodePreview(node);
+        }
+
+        private void OnTreeKeyDown(KeyDownEvent evt)
+        {
+            if (!IsTreeFocused() || _visibleRows.Count == 0) return;
+            if ((evt.modifiers & (EventModifiers.Control | EventModifiers.Command | EventModifiers.Alt)) != 0) return;
+
+            var currentIndex = _selectedNode != null ? _visibleRows.IndexOf(_selectedNode) : -1;
+            switch (evt.keyCode)
+            {
+                case KeyCode.DownArrow:
+                    SelectVisibleRow(currentIndex < 0 ? 0 : Mathf.Min(currentIndex + 1, _visibleRows.Count - 1));
+                    break;
+                case KeyCode.UpArrow:
+                    SelectVisibleRow(currentIndex < 0 ? _visibleRows.Count - 1 : Mathf.Max(currentIndex - 1, 0));
+                    break;
+                case KeyCode.Home:
+                    SelectVisibleRow(0);
+                    break;
+                case KeyCode.End:
+                    SelectVisibleRow(_visibleRows.Count - 1);
+                    break;
+                case KeyCode.RightArrow:
+                {
+                    if (currentIndex < 0) return;
+                    var node = _visibleRows[currentIndex];
+                    if (!node.IsFolder) return;
+                    if (!node.Expanded)
+                    {
+                        node.Expanded = true;
+                        RefreshTreeSource();
+                        ScrollToVisibleRow(node);
+                    }
+                    else if (node.Children.Count > 0)
+                    {
+                        SelectVisibleRow(currentIndex + 1);
+                    }
+                    else
+                    {
+                        return;
+                    }
+                    break;
+                }
+                case KeyCode.LeftArrow:
+                {
+                    if (currentIndex < 0) return;
+                    var node = _visibleRows[currentIndex];
+                    if (node.IsFolder && node.Expanded)
+                    {
+                        node.Expanded = false;
+                        RefreshTreeSource();
+                        ScrollToVisibleRow(node);
+                    }
+                    else if (node.Parent != null && !ReferenceEquals(node.Parent, _root))
+                    {
+                        SelectVisibleRow(_visibleRows.IndexOf(node.Parent));
+                    }
+                    else
+                    {
+                        return;
+                    }
+                    break;
+                }
+                default:
+                    return;
+            }
+
+            evt.StopPropagation();
+            evt.PreventDefault();
+        }
+
+        private bool IsTreeFocused()
+        {
+            if (_treeList?.panel == null) return false;
+            var focused = _treeList.panel.focusController.focusedElement as VisualElement;
+            for (var element = focused; element != null; element = element.parent)
+                if (ReferenceEquals(element, _treeList)) return true;
+            return false;
+        }
+
+        private void SelectVisibleRow(int index)
+        {
+            if (index < 0 || index >= _visibleRows.Count) return;
+            var node = _visibleRows[index];
+            SelectNode(node);
+            _treeList?.ScrollToItem(index);
+        }
+
+        private void ScrollToVisibleRow(PackageImportNode node)
+        {
+            if (_treeList == null) return;
+            var index = _visibleRows.IndexOf(node);
+            if (index >= 0) _treeList.ScrollToItem(index);
         }
 
         private void ShowNodePreview(PackageImportNode node)
