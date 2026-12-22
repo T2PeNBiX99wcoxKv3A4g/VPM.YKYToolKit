@@ -91,8 +91,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 };
             }
 
-            _captureWhitelistRows = tree.Q<VisualElement>("captureWhitelistRows");
-            _captureWhitelistEmptyLabel = tree.Q<Label>("captureWhitelistEmpty");
+            _captureWhitelistList = tree.Q<ListView>("captureWhitelistList");
+            if (_captureWhitelistList != null)
+            {
+                _captureWhitelistList.fixedItemHeight = 22f;
+                _captureWhitelistList.virtualizationMethod = CollectionVirtualizationMethod.FixedHeight;
+                _captureWhitelistList.makeItem = CreateCaptureWhitelistRow;
+                _captureWhitelistList.bindItem = BindCaptureWhitelistRow;
+                _captureWhitelistList.LocalizeEmptyLabel();
+            }
             _captureWhitelistField = tree.Q<ObjectField>("captureWhitelistObject");
             if (_captureWhitelistField != null)
             {

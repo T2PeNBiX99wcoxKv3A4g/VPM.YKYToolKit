@@ -268,8 +268,10 @@
     margin: 2px 0 4px 0;
 }
 
-.yky-upload-settings__whitelist-rows {
-    flex-direction: column;
+.yky-upload-settings ListView.yky-upload-settings__whitelist-list {
+    height: 150px;
+    margin-top: 4px;
+    margin-bottom: 4px;
 }
 
 .yky-upload-settings__fill-background {

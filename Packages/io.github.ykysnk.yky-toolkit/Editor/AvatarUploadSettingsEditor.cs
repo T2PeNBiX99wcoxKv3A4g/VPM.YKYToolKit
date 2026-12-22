@@ -56,8 +56,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private HelpBox? _avatarRootWarning;
         private Label? _thumbnailMessageLabel;
         private ObjectField? _cameraField;
-        private VisualElement? _captureWhitelistRows;
-        private Label? _captureWhitelistEmptyLabel;
+        private ListView? _captureWhitelistList;
         private ObjectField? _captureWhitelistField;
         private Button? _captureWhitelistAddButton;
         private Button? _captureWhitelistAutoDetectButton;

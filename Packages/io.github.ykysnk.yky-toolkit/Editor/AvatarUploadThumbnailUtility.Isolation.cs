@@ -60,9 +60,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var avatarRoot = avatarRootOverride != null ? avatarRootOverride : ResolveAvatarRoot(settings);
                 if (avatarRoot != null) ActivateAvatarHierarchy(avatarRoot);
                 var whitelist = new HashSet<Transform>();
-                if (settings != null && settings.captureWhitelist != null)
+                if (settings != null)
                 {
-                    foreach (var go in settings.captureWhitelist)
+                    foreach (var go in settings.ResolveCaptureWhitelistObjects())
                     {
                         if (go == null || EditorUtility.IsPersistent(go)) continue;
                         var scene = go.scene;

@@ -4135,7 +4135,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_upload_settings.label.capture_whitelist.help
-    translate: 'Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail. Click an entry to jump to its object. When the component is added, or when you press Auto Detect, scene lights and Reflection Probes outside the avatar are added to the whitelist automatically.'
+    translate: 'Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail. Click an entry to jump to its object. When the component is added, or when you press Auto Detect, scene lights and Reflection Probes outside the avatar are added to the whitelist automatically. Entries are stored as scene hierarchy paths, so prefab variants can keep them across scenes.'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

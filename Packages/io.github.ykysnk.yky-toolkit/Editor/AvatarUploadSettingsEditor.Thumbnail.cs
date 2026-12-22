@@ -60,8 +60,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     : DisplayStyle.None;
             }
             if (_cameraField != null) _cameraField.SetValueWithoutNotify(_settings.thumbnailCamera);
+            MigrateLegacyCaptureWhitelistIfNeeded();
             DeduplicateCaptureWhitelistIfNeeded();
-            RebuildCaptureWhitelistRows();
+            RebuildCaptureWhitelistList();
             RefreshCaptureWhitelistFieldState();
             ApplyMessage(_captureWhitelistMessageLabel, _captureWhitelistMessage, _captureWhitelistMessageType);
 

@@ -2458,7 +2458,7 @@ msgid "label.avatar_upload_settings.label.capture_whitelist"
 msgstr "拍攝白名單"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.help"
-msgstr "在場景中擷取和自動擷取時，非虛擬形象物件會被隱藏。在此新增 Scene 中的 GameObject，使其在縮圖中保持可見。點擊項目可跳轉到其對應的物件。新增元件時或按下自動偵測時，虛擬形象以外的場景燈光與 Reflection Probe 會自動新增到白名單。"
+msgstr "在場景中擷取和自動擷取時，非虛擬形象物件會被隱藏。在此新增 Scene 中的 GameObject，使其在縮圖中保持可見。點擊項目可跳轉到其對應的物件。新增元件時或按下自動偵測時，虛擬形象以外的場景燈光與 Reflection Probe 會自動新增到白名單。項目以場景階層路徑儲存，因此預製體變體也能保留這些項目。"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.auto_detect"
 msgstr "自動偵測"

@@ -817,7 +817,7 @@
   "label.avatar_uploader.status.settings_scene_only": "Avatar Upload Settings は Scene の GameObject にのみ追加できます。",
   "label.avatar_uploader.status.settings_add_failed": "Avatar Upload Settings を追加できませんでした: {0}",
   "label.avatar_upload_settings.label.capture_whitelist": "撮影ホワイトリスト",
-  "label.avatar_upload_settings.label.capture_whitelist.help": "シーン内で撮影や自動撮影の際、アバター以外のオブジェクトは非表示になります。サムネイルに表示したままにするには、Scene の GameObject をここに追加してください。項目をクリックすると、そのオブジェクトにジャンプします。コンポーネントを追加したとき、または自動検出を押すと、アバター以外のシーン内のライトと Reflection Probe が自動的にホワイトリストに追加されます。",
+  "label.avatar_upload_settings.label.capture_whitelist.help": "シーン内で撮影や自動撮影の際、アバター以外のオブジェクトは非表示になります。サムネイルに表示したままにするには、Scene の GameObject をここに追加してください。項目をクリックすると、そのオブジェクトにジャンプします。コンポーネントを追加したとき、または自動検出を押すと、アバター以外のシーン内のライトと Reflection Probe が自動的にホワイトリストに追加されます。エントリはシーンの階層パスとして保存されるため、プレハブバリアントでも保持できます。",
   "label.avatar_upload_settings.label.capture_whitelist.auto_detect": "自動検出",
   "label.avatar_upload_settings.label.capture_whitelist.auto_detected": "{0} 件の自動検出されたシーン照明オブジェクトをホワイトリストに追加しました。",
   "label.avatar_upload_settings.label.capture_whitelist.auto_detect_none": "追加できる新しいシーン照明オブジェクトが見つかりませんでした。",

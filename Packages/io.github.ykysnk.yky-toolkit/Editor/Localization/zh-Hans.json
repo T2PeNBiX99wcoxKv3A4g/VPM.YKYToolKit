@@ -817,7 +817,7 @@
   "label.avatar_uploader.status.settings_scene_only": "Avatar Upload Settings 只能添加到 Scene GameObject。",
   "label.avatar_uploader.status.settings_add_failed": "无法添加 Avatar Upload Settings：{0}",
   "label.avatar_upload_settings.label.capture_whitelist": "拍摄白名单",
-  "label.avatar_upload_settings.label.capture_whitelist.help": "在场景中拍摄和自动拍摄时，非虚拟形象对象会被隐藏。在此添加 Scene 中的 GameObject，使其在缩略图中保持可见。点击条目可跳转到其对应的对象。添加组件时或按下自动检测时，头像之外的场景灯光和 Reflection Probe 会自动添加到白名单。",
+  "label.avatar_upload_settings.label.capture_whitelist.help": "在场景中拍摄和自动拍摄时，非虚拟形象对象会被隐藏。在此添加 Scene 中的 GameObject，使其在缩略图中保持可见。点击条目可跳转到其对应的对象。添加组件时或按下自动检测时，头像之外的场景灯光和 Reflection Probe 会自动添加到白名单。条目以场景层级路径保存，因此预制体变体也能保留这些条目。",
   "label.avatar_upload_settings.label.capture_whitelist.auto_detect": "自动检测",
   "label.avatar_upload_settings.label.capture_whitelist.auto_detected": "已将 {0} 个自动检测到的场景照明对象添加到白名单。",
   "label.avatar_upload_settings.label.capture_whitelist.auto_detect_none": "没有找到可添加的新场景照明对象。",

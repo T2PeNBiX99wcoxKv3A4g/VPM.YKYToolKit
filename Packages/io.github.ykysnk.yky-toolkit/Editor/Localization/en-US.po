@@ -2458,7 +2458,7 @@ msgid "label.avatar_upload_settings.label.capture_whitelist"
 msgstr "Capture Whitelist"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.help"
-msgstr "Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail. Click an entry to jump to its object. When the component is added, or when you press Auto Detect, scene lights and Reflection Probes outside the avatar are added to the whitelist automatically."
+msgstr "Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail. Click an entry to jump to its object. When the component is added, or when you press Auto Detect, scene lights and Reflection Probes outside the avatar are added to the whitelist automatically. Entries are stored as scene hierarchy paths, so prefab variants can keep them across scenes."
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.auto_detect"
 msgstr "Auto Detect"

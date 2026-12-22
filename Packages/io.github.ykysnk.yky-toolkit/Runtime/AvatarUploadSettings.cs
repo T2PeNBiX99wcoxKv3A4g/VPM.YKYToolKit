@@ -53,7 +53,17 @@ namespace io.github.ykysnk.ykyToolkit
 
         public Texture2D? thumbnail;
         public Camera? thumbnailCamera;
-        public List<GameObject> captureWhitelist = new();
+
+        /// <summary>Legacy scene-object references. Newer data is stored in <see cref="captureWhitelistPaths" />.</summary>
+        [HideInInspector] public List<GameObject> captureWhitelist = new();
+
+        /// <summary>
+        ///     Scene objects kept visible during capture, stored as scene hierarchy paths (optionally with a scene path
+        ///     prefix separated by <c>::</c>). Paths serialize into prefab assets and variants, while scene objects
+        ///     themselves cannot.
+        /// </summary>
+        [Tooltip("Scene objects to keep visible during capture, stored as scene hierarchy paths.")]
+        public List<string> captureWhitelistPaths = new();
         public bool fillBackground;
         public Color backgroundColor = Color.black;
         public bool usePostProcessing;
@@ -66,6 +76,129 @@ namespace io.github.ykysnk.ykyToolkit
             if (string.IsNullOrEmpty(avatarName) && gameObject != null) avatarName = gameObject.name;
             AddAutoDetectedCaptureWhitelistObjects();
             NotifyRegistry();
+        }
+
+        public static string BuildCaptureWhitelistPath(GameObject? target, Scene relativeScene)
+        {
+            if (target == null) return string.Empty;
+            var names = new List<string>();
+            for (var current = target.transform; current != null; current = current.parent)
+                names.Add(current.name);
+            names.Reverse();
+            var hierarchyPath = string.Join("/", names);
+            if (hierarchyPath.Length == 0) return string.Empty;
+
+            var targetScene = target.scene;
+            if (!targetScene.IsValid() || !targetScene.isLoaded) return hierarchyPath;
+            var targetScenePath = targetScene.path ?? string.Empty;
+            var relativePath = relativeScene.IsValid() && relativeScene.isLoaded
+                ? relativeScene.path ?? string.Empty
+                : string.Empty;
+            if (string.Equals(targetScenePath, relativePath, StringComparison.OrdinalIgnoreCase))
+                return hierarchyPath;
+            return targetScenePath.Length > 0 ? targetScenePath + "::" + hierarchyPath : hierarchyPath;
+        }
+
+        public GameObject? ResolveCaptureWhitelistPath(string? path)
+        {
+            return ResolveCaptureWhitelistPath(path, gameObject != null ? gameObject.scene : default);
+        }
+
+        public static GameObject? ResolveCaptureWhitelistPath(string? path, Scene primaryScene)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return null;
+            var raw = path!.Trim();
+            var scenePath = string.Empty;
+            var hierarchyPath = raw;
+            var separator = raw.IndexOf("::", StringComparison.Ordinal);
+            if (separator >= 0)
+            {
+                scenePath = raw.Substring(0, separator);
+                hierarchyPath = raw.Substring(separator + 2);
+            }
+
+            if (string.IsNullOrEmpty(hierarchyPath)) return null;
+            if (scenePath.Length > 0)
+            {
+                var exactScene = SceneManager.GetSceneByPath(scenePath);
+                var exact = FindSceneObjectByPath(exactScene, hierarchyPath);
+                if (exact != null) return exact;
+            }
+
+            if (primaryScene.IsValid() && primaryScene.isLoaded)
+            {
+                var primary = FindSceneObjectByPath(primaryScene, hierarchyPath);
+                if (primary != null) return primary;
+            }
+
+            if (scenePath.Length == 0)
+            {
+                for (var i = 0; i < SceneManager.sceneCount; i++)
+                {
+                    var scene = SceneManager.GetSceneAt(i);
+                    if (!scene.IsValid() || !scene.isLoaded) continue;
+                    if (scene == primaryScene) continue;
+                    var found = FindSceneObjectByPath(scene, hierarchyPath);
+                    if (found != null) return found;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Resolves the current whitelist paths and any legacy object references to scene GameObjects.</summary>
+        public List<GameObject> ResolveCaptureWhitelistObjects()
+        {
+            var result = new List<GameObject>();
+            var seen = new HashSet<int>();
+            var primaryScene = gameObject != null ? gameObject.scene : default;
+
+            void TryAdd(GameObject? target)
+            {
+                if (target == null) return;
+                if (seen.Add(target.GetInstanceID())) result.Add(target);
+            }
+
+            if (captureWhitelistPaths != null)
+            {
+                foreach (var path in captureWhitelistPaths)
+                    TryAdd(ResolveCaptureWhitelistPath(path, primaryScene));
+            }
+
+            if (captureWhitelist != null)
+            {
+                foreach (var legacy in captureWhitelist)
+                    TryAdd(legacy);
+            }
+
+            return result;
+        }
+
+        private static GameObject? FindSceneObjectByPath(Scene scene, string hierarchyPath)
+        {
+            if (!scene.IsValid() || !scene.isLoaded) return null;
+            var parts = hierarchyPath.Split('/');
+            if (parts.Length == 0 || string.IsNullOrEmpty(parts[0])) return null;
+
+            GameObject[] roots;
+            try { roots = scene.GetRootGameObjects(); }
+            catch (Exception) { return null; }
+
+            foreach (var root in roots)
+            {
+                if (root == null || !string.Equals(root.name, parts[0], StringComparison.Ordinal)) continue;
+                var current = root.transform;
+                for (var i = 1; i < parts.Length; i++)
+                {
+                    if (string.IsNullOrEmpty(parts[i])) return null;
+                    current = current.Find(parts[i]);
+                    if (current == null) return null;
+                }
+
+                return current.gameObject;
+            }
+
+            return null;
         }
 
         public bool HasDuplicateCaptureWhitelistEntries()
@@ -172,13 +305,14 @@ namespace io.github.ykysnk.ykyToolkit
             if (gameObject == null) return 0;
             var scene = gameObject.scene;
             if (!scene.IsValid() || !scene.isLoaded) return 0;
-            captureWhitelist ??= new List<GameObject>();
-            DeduplicateCaptureWhitelist();
+            captureWhitelistPaths ??= new List<string>();
 
             foreach (var candidate in FindAutoDetectedCaptureWhitelistObjects())
             {
-                if (candidate == null || captureWhitelist.Contains(candidate)) continue;
-                captureWhitelist.Add(candidate);
+                if (candidate == null) continue;
+                var path = BuildCaptureWhitelistPath(candidate, scene);
+                if (path.Length == 0 || captureWhitelistPaths.Contains(path)) continue;
+                captureWhitelistPaths.Add(path);
                 added++;
             }
 #endif
