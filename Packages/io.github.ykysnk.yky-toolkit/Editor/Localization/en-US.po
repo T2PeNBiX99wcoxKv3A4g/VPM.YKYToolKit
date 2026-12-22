@@ -1938,6 +1938,24 @@ msgstr "Removed project tag '{0}'."
 msgid "label.avatar_uploader.status.tag_remove_failed"
 msgstr "Could not remove project tag '{0}'."
 
+msgid "label.avatar_uploader.status.tags_export_empty"
+msgstr "There are no project tags to export."
+
+msgid "label.avatar_uploader.status.tags_exported"
+msgstr "Exported {0} project tag(s) to '{1}'."
+
+msgid "label.avatar_uploader.status.tags_export_failed"
+msgstr "Could not export project tags: {0}"
+
+msgid "label.avatar_uploader.status.tags_import_empty"
+msgstr "The selected file contains no project tags."
+
+msgid "label.avatar_uploader.status.tags_imported"
+msgstr "Imported {0} project tag(s) ({1} new)."
+
+msgid "label.avatar_uploader.status.tags_import_failed"
+msgstr "Could not import project tags: {0}"
+
 msgid "label.avatar_uploader.status.refreshed"
 msgstr "Project scanned: {0} avatars registered."
 
@@ -2081,6 +2099,24 @@ msgstr "Add Tag"
 
 msgid "label.avatar_uploader.tag.add_tooltip"
 msgstr "Add this project tag to the registry"
+
+msgid "label.avatar_uploader.tag.export"
+msgstr "Export Tags"
+
+msgid "label.avatar_uploader.tag.export_tooltip"
+msgstr "Export all project tags to a JSON file"
+
+msgid "label.avatar_uploader.tag.import"
+msgstr "Import Tags"
+
+msgid "label.avatar_uploader.tag.import_tooltip"
+msgstr "Import project tags from a JSON file into this project"
+
+msgid "label.avatar_uploader.tag.export_dialog_title"
+msgstr "Export Project Tags"
+
+msgid "label.avatar_uploader.tag.import_dialog_title"
+msgstr "Import Project Tags"
 
 msgid "label.avatar_uploader.tag.remove"
 msgstr "Remove Tag"

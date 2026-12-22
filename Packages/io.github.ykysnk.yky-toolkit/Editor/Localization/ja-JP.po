@@ -1938,6 +1938,24 @@ msgstr "プロジェクトタグ '{0}' を削除しました。"
 msgid "label.avatar_uploader.status.tag_remove_failed"
 msgstr "プロジェクトタグ '{0}' を削除できませんでした。"
 
+msgid "label.avatar_uploader.status.tags_export_empty"
+msgstr "エクスポートするプロジェクトタグがありません。"
+
+msgid "label.avatar_uploader.status.tags_exported"
+msgstr "{0} 件のプロジェクトタグを「{1}」にエクスポートしました。"
+
+msgid "label.avatar_uploader.status.tags_export_failed"
+msgstr "プロジェクトタグをエクスポートできませんでした: {0}"
+
+msgid "label.avatar_uploader.status.tags_import_empty"
+msgstr "選択したファイルにはプロジェクトタグが含まれていません。"
+
+msgid "label.avatar_uploader.status.tags_imported"
+msgstr "{0} 件のプロジェクトタグをインポートしました（新規 {1} 件）。"
+
+msgid "label.avatar_uploader.status.tags_import_failed"
+msgstr "プロジェクトタグをインポートできませんでした: {0}"
+
 msgid "label.avatar_uploader.status.refreshed"
 msgstr "プロジェクトをスキャンしました: {0} 件のアバターを登録しました。"
 
@@ -2081,6 +2099,24 @@ msgstr "タグを追加"
 
 msgid "label.avatar_uploader.tag.add_tooltip"
 msgstr "このプロジェクトタグをレジストリに追加"
+
+msgid "label.avatar_uploader.tag.export"
+msgstr "タグをエクスポート"
+
+msgid "label.avatar_uploader.tag.export_tooltip"
+msgstr "すべてのプロジェクトタグを JSON ファイルにエクスポートします"
+
+msgid "label.avatar_uploader.tag.import"
+msgstr "タグをインポート"
+
+msgid "label.avatar_uploader.tag.import_tooltip"
+msgstr "JSON ファイルからプロジェクトタグをこのプロジェクトにインポートします"
+
+msgid "label.avatar_uploader.tag.export_dialog_title"
+msgstr "プロジェクトタグのエクスポート"
+
+msgid "label.avatar_uploader.tag.import_dialog_title"
+msgstr "プロジェクトタグのインポート"
 
 msgid "label.avatar_uploader.tag.remove"
 msgstr "タグを削除"

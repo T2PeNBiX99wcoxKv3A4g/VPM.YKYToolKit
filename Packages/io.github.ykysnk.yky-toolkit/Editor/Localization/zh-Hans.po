@@ -1938,6 +1938,24 @@ msgstr "已移除项目标签 '{0}'。"
 msgid "label.avatar_uploader.status.tag_remove_failed"
 msgstr "无法移除项目标签 '{0}'。"
 
+msgid "label.avatar_uploader.status.tags_export_empty"
+msgstr "没有可导出的项目标签。"
+
+msgid "label.avatar_uploader.status.tags_exported"
+msgstr "已将 {0} 个项目标签导出到“{1}”。"
+
+msgid "label.avatar_uploader.status.tags_export_failed"
+msgstr "无法导出项目标签：{0}"
+
+msgid "label.avatar_uploader.status.tags_import_empty"
+msgstr "所选文件不包含项目标签。"
+
+msgid "label.avatar_uploader.status.tags_imported"
+msgstr "已导入 {0} 个项目标签（新增 {1} 个）。"
+
+msgid "label.avatar_uploader.status.tags_import_failed"
+msgstr "无法导入项目标签：{0}"
+
 msgid "label.avatar_uploader.status.refreshed"
 msgstr "已扫描项目：注册了 {0} 个虚拟形象。"
 
@@ -2081,6 +2099,24 @@ msgstr "添加标签"
 
 msgid "label.avatar_uploader.tag.add_tooltip"
 msgstr "将此项目标签添加到注册表"
+
+msgid "label.avatar_uploader.tag.export"
+msgstr "导出标签"
+
+msgid "label.avatar_uploader.tag.export_tooltip"
+msgstr "将所有项目标签导出到 JSON 文件"
+
+msgid "label.avatar_uploader.tag.import"
+msgstr "导入标签"
+
+msgid "label.avatar_uploader.tag.import_tooltip"
+msgstr "从 JSON 文件将项目标签导入到此项目"
+
+msgid "label.avatar_uploader.tag.export_dialog_title"
+msgstr "导出项目标签"
+
+msgid "label.avatar_uploader.tag.import_dialog_title"
+msgstr "导入项目标签"
 
 msgid "label.avatar_uploader.tag.remove"
 msgstr "移除标签"

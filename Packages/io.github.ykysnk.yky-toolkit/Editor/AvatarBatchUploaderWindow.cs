@@ -77,6 +77,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private ToolbarSearchField? _searchField;
         private TextField? _newTagField;
         private Button? _addTagButton;
+        private Button? _exportTagsButton;
+        private Button? _importTagsButton;
         private Foldout? _tagManagerFoldout;
         private VisualElement? _tagManagerList;
         private Label? _tagManagerEmptyLabel;

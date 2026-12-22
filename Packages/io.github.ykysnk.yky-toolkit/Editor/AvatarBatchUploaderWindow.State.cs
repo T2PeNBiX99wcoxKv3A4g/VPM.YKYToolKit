@@ -185,6 +185,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_searchField != null) _searchField.SetEnabled(interactive);
             if (_newTagField != null) _newTagField.SetEnabled(interactive);
             if (_addTagButton != null) _addTagButton.SetEnabled(interactive);
+            if (_exportTagsButton != null) _exportTagsButton.SetEnabled(interactive);
+            if (_importTagsButton != null) _importTagsButton.SetEnabled(interactive);
             if (_continueOnErrorToggle != null) _continueOnErrorToggle.SetEnabled(interactive);
             if (_rollbackToggle != null) _rollbackToggle.SetEnabled(interactive);
             if (_deferRetriesToggle != null) _deferRetriesToggle.SetEnabled(interactive);

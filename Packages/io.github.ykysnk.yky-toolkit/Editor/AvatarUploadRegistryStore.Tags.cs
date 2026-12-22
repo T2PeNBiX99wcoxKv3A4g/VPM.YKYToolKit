@@ -33,6 +33,47 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
+        internal static bool ImportProjectTags(IEnumerable<string>? rawTags, out int totalCount, out int addedCount, out string error)
+        {
+            totalCount = 0;
+            addedCount = 0;
+            error = string.Empty;
+            try
+            {
+                var registry = EnsureRegistry();
+                var changed = EnsureRegistryCollections(registry);
+                var normalized = new List<string>();
+                if (rawTags != null)
+                {
+                    foreach (var rawTag in rawTags)
+                    {
+                        var tag = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
+                        if (tag.Length == 0) continue;
+                        if (ContainsIgnoreCase(normalized, tag)) continue;
+                        normalized.Add(tag);
+                    }
+                }
+
+                totalCount = normalized.Count;
+                foreach (var tag in normalized)
+                {
+                    if (!ContainsIgnoreCase(registry.projectTags, tag)) addedCount++;
+                    EnsureProjectTagCore(registry, tag, out var tagChanged);
+                    if (tagChanged) changed = true;
+                }
+
+                if (changed) SaveRegistryInternal(registry);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                error = exception.Message;
+                Utils.LogError(nameof(AvatarUploadRegistryStore),
+                    $"Failed to import project tags: {exception.Message}");
+                return false;
+            }
+        }
+
         internal static bool SetExcludedFilterTags(IEnumerable<string>? tags)
         {
             try

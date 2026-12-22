@@ -1938,6 +1938,24 @@ msgstr "已移除專案標籤 '{0}'。"
 msgid "label.avatar_uploader.status.tag_remove_failed"
 msgstr "無法移除專案標籤 '{0}'。"
 
+msgid "label.avatar_uploader.status.tags_export_empty"
+msgstr "沒有可匯出的專案標籤。"
+
+msgid "label.avatar_uploader.status.tags_exported"
+msgstr "已將 {0} 個專案標籤匯出到「{1}」。"
+
+msgid "label.avatar_uploader.status.tags_export_failed"
+msgstr "無法匯出專案標籤：{0}"
+
+msgid "label.avatar_uploader.status.tags_import_empty"
+msgstr "所選檔案不包含專案標籤。"
+
+msgid "label.avatar_uploader.status.tags_imported"
+msgstr "已匯入 {0} 個專案標籤（新增 {1} 個）。"
+
+msgid "label.avatar_uploader.status.tags_import_failed"
+msgstr "無法匯入專案標籤：{0}"
+
 msgid "label.avatar_uploader.status.refreshed"
 msgstr "已掃描專案：註冊了 {0} 個虛擬形象。"
 
@@ -2081,6 +2099,24 @@ msgstr "新增標籤"
 
 msgid "label.avatar_uploader.tag.add_tooltip"
 msgstr "將此專案標籤新增到登錄"
+
+msgid "label.avatar_uploader.tag.export"
+msgstr "匯出標籤"
+
+msgid "label.avatar_uploader.tag.export_tooltip"
+msgstr "將所有專案標籤匯出到 JSON 檔案"
+
+msgid "label.avatar_uploader.tag.import"
+msgstr "匯入標籤"
+
+msgid "label.avatar_uploader.tag.import_tooltip"
+msgstr "從 JSON 檔案將專案標籤匯入到此專案"
+
+msgid "label.avatar_uploader.tag.export_dialog_title"
+msgstr "匯出專案標籤"
+
+msgid "label.avatar_uploader.tag.import_dialog_title"
+msgstr "匯入專案標籤"
 
 msgid "label.avatar_uploader.tag.remove"
 msgstr "移除標籤"

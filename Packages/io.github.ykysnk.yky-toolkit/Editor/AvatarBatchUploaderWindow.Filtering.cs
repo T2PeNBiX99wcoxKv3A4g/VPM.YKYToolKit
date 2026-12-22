@@ -107,6 +107,120 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
+        private void ExportProjectTagsToFile()
+        {
+            if (IsBatchBusy()) return;
+
+            var tags = CollectProjectTags();
+            if (tags.Count == 0)
+            {
+                SetActionStatus(AvatarUploaderText.L("label.avatar_uploader.status.tags_export_empty",
+                    "There are no project tags to export."));
+                return;
+            }
+
+            var title = AvatarUploaderText.L("label.avatar_uploader.tag.export_dialog_title",
+                "Export Project Tags");
+            var path = EditorUtility.SaveFilePanel(title, string.Empty, "project-tags.json", "json");
+            if (string.IsNullOrEmpty(path)) return;
+
+            try
+            {
+                WriteProjectTagsFile(path, tags);
+                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.tags_exported",
+                    "Exported {0} project tag(s) to '{1}'.", tags.Count, Path.GetFileName(path)));
+            }
+            catch (Exception e)
+            {
+                Utils.LogError(nameof(AvatarBatchUploaderWindow),
+                    $"Failed to export project tags: {e.Message}\n{e.StackTrace}");
+                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.tags_export_failed",
+                    "Could not export project tags: {0}", e.Message));
+            }
+        }
+
+        private void ImportProjectTagsFromFile()
+        {
+            if (IsBatchBusy()) return;
+
+            var title = AvatarUploaderText.L("label.avatar_uploader.tag.import_dialog_title",
+                "Import Project Tags");
+            var path = EditorUtility.OpenFilePanel(title, string.Empty, "json");
+            if (string.IsNullOrEmpty(path)) return;
+
+            List<string> tags;
+            try
+            {
+                tags = ReadProjectTagsFile(path);
+            }
+            catch (Exception e)
+            {
+                Utils.LogError(nameof(AvatarBatchUploaderWindow),
+                    $"Failed to read project tag file '{path}': {e.Message}\n{e.StackTrace}");
+                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.tags_import_failed",
+                    "Could not import project tags: {0}", e.Message));
+                return;
+            }
+
+            if (tags.Count == 0)
+            {
+                SetActionStatus(AvatarUploaderText.L("label.avatar_uploader.status.tags_import_empty",
+                    "The selected file contains no project tags."));
+                return;
+            }
+
+            if (!AvatarUploadRegistryStore.ImportProjectTags(tags, out var total, out var added, out var error))
+            {
+                SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.tags_import_failed",
+                    "Could not import project tags: {0}", error));
+                return;
+            }
+
+            LoadRegistry();
+            SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.tags_imported",
+                "Imported {0} project tag(s) ({1} new).", total, added));
+        }
+
+        [Serializable]
+        private sealed class ProjectTagExportFile
+        {
+            public int version = 1;
+            public List<string> tags = new();
+        }
+
+        private static void WriteProjectTagsFile(string path, List<string> tags)
+        {
+            var file = new ProjectTagExportFile
+            {
+                version = 1,
+                tags = new List<string>(tags)
+            };
+            var json = JsonUtility.ToJson(file, true);
+            File.WriteAllText(path, json, new UTF8Encoding(false));
+        }
+
+        private static List<string> ReadProjectTagsFile(string path)
+        {
+            var json = File.ReadAllText(path, Encoding.UTF8).TrimStart('\uFEFF');
+            var trimmed = json.TrimStart();
+            if (trimmed.StartsWith("[", StringComparison.Ordinal))
+                json = "{\"tags\":" + trimmed + "}";
+
+            var file = JsonUtility.FromJson<ProjectTagExportFile>(json);
+            var tags = new List<string>();
+            if (file?.tags == null) return tags;
+
+            foreach (var rawTag in file.tags)
+            {
+                var tag = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
+                if (tag.Length == 0) continue;
+                if (ContainsTag(tags, tag)) continue;
+                tags.Add(tag);
+            }
+
+            return tags;
+        }
+
         private void DeleteProjectTag(string tag)
         {
             if (IsBatchBusy() || string.IsNullOrWhiteSpace(tag)) return;

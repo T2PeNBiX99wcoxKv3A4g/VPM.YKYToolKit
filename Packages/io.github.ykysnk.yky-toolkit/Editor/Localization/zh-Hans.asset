@@ -3246,6 +3246,36 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_export_empty
+    translate: "\u6CA1\u6709\u53EF\u5BFC\u51FA\u7684\u9879\u76EE\u6807\u7B7E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_exported
+    translate: "\u5DF2\u5C06 {0} \u4E2A\u9879\u76EE\u6807\u7B7E\u5BFC\u51FA\u5230\u201C{1}\u201D\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_export_failed
+    translate: "\u65E0\u6CD5\u5BFC\u51FA\u9879\u76EE\u6807\u7B7E\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_import_empty
+    translate: "\u6240\u9009\u6587\u4EF6\u4E0D\u5305\u542B\u9879\u76EE\u6807\u7B7E\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_imported
+    translate: "\u5DF2\u5BFC\u5165 {0} \u4E2A\u9879\u76EE\u6807\u7B7E\uFF08\u65B0\u589E {1} \u4E2A\uFF09\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_import_failed
+    translate: "\u65E0\u6CD5\u5BFC\u5165\u9879\u76EE\u6807\u7B7E\uFF1A{0}"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.avatar_uploader.status.refreshed
     translate: "\u5DF2\u626B\u63CF\u9879\u76EE\uFF1A\u6CE8\u518C\u4E86 {0} \u4E2A\u865A\u62DF\u5F62\u8C61\u3002"
     tooltip: 
@@ -3483,6 +3513,36 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.tag.add_tooltip
     translate: "\u5C06\u6B64\u9879\u76EE\u6807\u7B7E\u6DFB\u52A0\u5230\u6CE8\u518C\u8868"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.export
+    translate: "\u5BFC\u51FA\u6807\u7B7E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.export_tooltip
+    translate: "\u5C06\u6240\u6709\u9879\u76EE\u6807\u7B7E\u5BFC\u51FA\u5230 JSON \u6587\u4EF6"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.import
+    translate: "\u5BFC\u5165\u6807\u7B7E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.import_tooltip
+    translate: "\u4ECE JSON \u6587\u4EF6\u5C06\u9879\u76EE\u6807\u7B7E\u5BFC\u5165\u5230\u6B64\u9879\u76EE"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.export_dialog_title
+    translate: "\u5BFC\u51FA\u9879\u76EE\u6807\u7B7E"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.import_dialog_title
+    translate: "\u5BFC\u5165\u9879\u76EE\u6807\u7B7E"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

@@ -139,6 +139,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     "New project tag (shared by all avatars in this project)");
             _addTagButton = tree.Q<Button>("addTag");
             if (_addTagButton != null) _addTagButton.clicked += AddProjectTag;
+            _exportTagsButton = tree.Q<Button>("exportTags");
+            if (_exportTagsButton != null) _exportTagsButton.clicked += ExportProjectTagsToFile;
+            _importTagsButton = tree.Q<Button>("importTags");
+            if (_importTagsButton != null) _importTagsButton.clicked += ImportProjectTagsFromFile;
             _tagManagerFoldout = tree.Q<Foldout>("tagManagerFoldout");
             _tagManagerList = tree.Q<VisualElement>("tagManagerList");
             _tagManagerEmptyLabel = tree.Q<Label>("tagManagerEmpty");

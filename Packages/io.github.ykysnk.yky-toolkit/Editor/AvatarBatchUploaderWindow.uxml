@@ -41,6 +41,12 @@
                 <ui:Button name="addTag" text="label.avatar_uploader.tag.add"
                            tooltip="label.avatar_uploader.tag.add_tooltip"
                            class="abu-add-tag-button localize-tooltip"/>
+                <ui:Button name="exportTags" text="label.avatar_uploader.tag.export"
+                           tooltip="label.avatar_uploader.tag.export_tooltip"
+                           class="abu-tag-action-button localize-tooltip"/>
+                <ui:Button name="importTags" text="label.avatar_uploader.tag.import"
+                           tooltip="label.avatar_uploader.tag.import_tooltip"
+                           class="abu-tag-action-button localize-tooltip"/>
             </ui:VisualElement>
             <ui:Foldout name="tagManagerFoldout" value="false" class="yky-foldout-card abu-tag-manager-foldout">
                 <ui:VisualElement name="tagManagerList" class="abu-tag-manager-list"/>

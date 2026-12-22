@@ -165,6 +165,11 @@
     margin: 0;
 }
 
+.abu-tag-action-button {
+    flex-shrink: 0;
+    margin: 0 0 0 4px;
+}
+
 .abu-tag-manager-foldout {
     margin: 4px 0 0 0;
 }

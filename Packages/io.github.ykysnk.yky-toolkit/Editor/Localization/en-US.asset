@@ -3269,6 +3269,36 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_export_empty
+    translate: 'There are no project tags to export.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_exported
+    translate: 'Exported {0} project tag(s) to ''{1}''.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_export_failed
+    translate: 'Could not export project tags: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_import_empty
+    translate: 'The selected file contains no project tags.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_imported
+    translate: 'Imported {0} project tag(s) ({1} new).'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.status.tags_import_failed
+    translate: 'Could not import project tags: {0}'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.avatar_uploader.status.refreshed
     translate: 'Project scanned: {0} avatars registered.'
     tooltip: 
@@ -3506,6 +3536,36 @@ MonoBehaviour:
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.tag.add_tooltip
     translate: Add this project tag to the registry
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.export
+    translate: 'Export Tags'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.export_tooltip
+    translate: 'Export all project tags to a JSON file'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.import
+    translate: 'Import Tags'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.import_tooltip
+    translate: 'Import project tags from a JSON file into this project'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.export_dialog_title
+    translate: 'Export Project Tags'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.tag.import_dialog_title
+    translate: 'Import Project Tags'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
