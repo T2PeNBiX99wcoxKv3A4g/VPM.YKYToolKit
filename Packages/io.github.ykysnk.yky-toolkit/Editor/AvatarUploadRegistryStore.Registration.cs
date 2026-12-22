@@ -157,8 +157,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static void MarkSettingsDirty(AvatarUploadSettings settings)
         {
             EditorUtility.SetDirty(settings);
-            if (!EditorUtility.IsPersistent(settings) && PrefabUtility.IsPartOfPrefabInstance(settings))
+            if (EditorUtility.IsPersistent(settings)) return;
+            if (PrefabUtility.IsPartOfPrefabInstance(settings))
                 PrefabUtility.RecordPrefabInstancePropertyModifications(settings);
+
+            // Tag hashes are normalized when a component loads, so make sure the loaded scene shows as dirty and the
+            // updated hashes are saved with it.
+            if (settings.gameObject != null)
+            {
+                var scene = settings.gameObject.scene;
+                if (scene.IsValid() && scene.isLoaded && !EditorSceneManager.IsPreviewScene(scene))
+                    EditorSceneManager.MarkSceneDirty(scene);
+            }
         }
 
         private static void EnsureIdForTemporaryObject(AvatarUploadSettings settings)
