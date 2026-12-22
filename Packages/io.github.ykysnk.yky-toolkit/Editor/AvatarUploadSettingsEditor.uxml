@@ -145,6 +145,9 @@
                 <ui:Button name="captureWhitelistAdd" text="label.avatar_upload_settings.label.add"
                            class="yky-button--small yky-upload-settings__row-button"/>
             </ui:VisualElement>
+            <ui:Button name="captureWhitelistAutoDetect"
+                       text="label.avatar_upload_settings.label.capture_whitelist.auto_detect"
+                       class="yky-button--small yky-upload-settings__whitelist-auto-detect"/>
 
             <ui:VisualElement class="yky-upload-settings__divider"/>
 

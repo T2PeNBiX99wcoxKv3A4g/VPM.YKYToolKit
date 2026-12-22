@@ -64,36 +64,61 @@ namespace io.github.ykysnk.ykyToolkit
         private void Reset()
         {
             if (string.IsNullOrEmpty(avatarName) && gameObject != null) avatarName = gameObject.name;
-            AutoAddSceneDirectionalLights();
+            AddAutoDetectedCaptureWhitelistObjects();
             NotifyRegistry();
         }
 
-        private void AutoAddSceneDirectionalLights()
+        /// <summary>
+        ///     Adds scene lighting objects (all Light types and ReflectionProbes) outside this avatar to the capture
+        ///     whitelist. Safe to call repeatedly; already whitelisted objects are kept and duplicates are skipped.
+        ///     Returns the number of newly added objects.
+        /// </summary>
+        public int AddAutoDetectedCaptureWhitelistObjects()
         {
+            var added = 0;
 #if UNITY_EDITOR
-            if (gameObject == null) return;
+            if (gameObject == null) return 0;
             var scene = gameObject.scene;
-            if (!scene.IsValid() || !scene.isLoaded) return;
+            if (!scene.IsValid() || !scene.isLoaded) return 0;
             captureWhitelist ??= new List<GameObject>();
 
             GameObject[] roots;
             try { roots = scene.GetRootGameObjects(); }
-            catch (Exception) { return; }
+            catch (Exception) { return 0; }
+
+            void TryAdd(GameObject? candidate)
+            {
+                if (candidate == null) return;
+                if (candidate == gameObject || candidate.transform.IsChildOf(transform)) return;
+                if (captureWhitelist.Contains(candidate)) return;
+                captureWhitelist.Add(candidate);
+                added++;
+            }
+
             foreach (var root in roots)
             {
                 if (root == null) continue;
+
                 Light[] lights;
                 try { lights = root.GetComponentsInChildren<Light>(true); }
-                catch (Exception) { continue; }
+                catch (Exception) { lights = Array.Empty<Light>(); }
                 foreach (var light in lights)
                 {
-                    if (light == null || light.type != LightType.Directional) continue;
-                    var lightObject = light.gameObject;
-                    if (lightObject == null || captureWhitelist.Contains(lightObject)) continue;
-                    captureWhitelist.Add(lightObject);
+                    if (light == null) continue;
+                    TryAdd(light.gameObject);
+                }
+
+                ReflectionProbe[] probes;
+                try { probes = root.GetComponentsInChildren<ReflectionProbe>(true); }
+                catch (Exception) { probes = Array.Empty<ReflectionProbe>(); }
+                foreach (var probe in probes)
+                {
+                    if (probe == null) continue;
+                    TryAdd(probe.gameObject);
                 }
             }
 #endif
+            return added;
         }
 
         private void OnEnable() => NotifyRegistry();

@@ -2458,7 +2458,19 @@ msgid "label.avatar_upload_settings.label.capture_whitelist"
 msgstr "拍摄白名单"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.help"
-msgstr "在场景中拍摄和自动拍摄时，非虚拟形象对象会被隐藏。在此添加 Scene 中的 GameObject，使其在缩略图中保持可见。点击条目可跳转到其对应的对象。添加组件时，同一场景中的 Directional Light 对象会自动添加到白名单。"
+msgstr "在场景中拍摄和自动拍摄时，非虚拟形象对象会被隐藏。在此添加 Scene 中的 GameObject，使其在缩略图中保持可见。点击条目可跳转到其对应的对象。添加组件时或按下自动检测时，头像之外的场景灯光和 Reflection Probe 会自动添加到白名单。"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.auto_detect"
+msgstr "自动检测"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.auto_detected"
+msgstr "已将 {0} 个自动检测到的场景照明对象添加到白名单。"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.auto_detect_none"
+msgstr "没有找到可添加的新场景照明对象。"
+
+msgid "label.avatar_upload_settings.label.capture_whitelist.auto_detect_scene_only"
+msgstr "请在已加载的场景中选择虚拟形象以自动检测白名单对象。"
 
 msgid "label.avatar_upload_settings.label.capture_whitelist.object"
 msgstr "Scene 对象"

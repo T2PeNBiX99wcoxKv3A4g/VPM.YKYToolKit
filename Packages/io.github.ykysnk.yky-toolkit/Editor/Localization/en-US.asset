@@ -4135,7 +4135,27 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_upload_settings.label.capture_whitelist.help
-    translate: Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail. Click an entry to jump to its object. Directional Light objects in the same scene are added to the whitelist automatically when the component is added.
+    translate: 'Non-avatar objects are hidden during Capture In Scene and auto capture. Add scene GameObjects here to keep them visible in the thumbnail. Click an entry to jump to its object. When the component is added, or when you press Auto Detect, scene lights and Reflection Probes outside the avatar are added to the whitelist automatically.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.auto_detect
+    translate: 'Auto Detect'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.auto_detected
+    translate: 'Added {0} auto-detected scene lighting object(s) to the whitelist.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.auto_detect_none
+    translate: 'No new scene lighting objects were found to add.'
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.auto_detect_scene_only
+    translate: 'Select an avatar in a loaded scene to auto detect whitelist objects.'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

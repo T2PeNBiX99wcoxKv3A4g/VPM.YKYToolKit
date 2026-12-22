@@ -4112,7 +4112,27 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_upload_settings.label.capture_whitelist.help
-    translate: "\u5728\u5834\u666F\u4E2D\u64F7\u53D6\u548C\u81EA\u52D5\u64F7\u53D6\u6642\uFF0C\u975E\u865B\u64EC\u5F62\u8C61\u7269\u4EF6\u6703\u88AB\u96B1\u85CF\u3002\u5728\u6B64\u65B0\u589E Scene \u4E2D\u7684 GameObject\uFF0C\u4F7F\u5176\u5728\u7E2E\u5716\u4E2D\u4FDD\u6301\u53EF\u898B\u3002\u9EDE\u64CA\u9805\u76EE\u53EF\u8DF3\u8F49\u5230\u5176\u5C0D\u61C9\u7684\u7269\u4EF6\u3002\u65B0\u589E\u5143\u4EF6\u6642\uFF0C\u540C\u4E00\u5834\u666F\u4E2D\u7684 Directional Light \u7269\u4EF6\u6703\u81EA\u52D5\u65B0\u589E\u5230\u767D\u540D\u55AE\u3002"
+    translate: "\u5728\u5834\u666F\u4E2D\u64F7\u53D6\u548C\u81EA\u52D5\u64F7\u53D6\u6642\uFF0C\u975E\u865B\u64EC\u5F62\u8C61\u7269\u4EF6\u6703\u88AB\u96B1\u85CF\u3002\u5728\u6B64\u65B0\u589E Scene \u4E2D\u7684 GameObject\uFF0C\u4F7F\u5176\u5728\u7E2E\u5716\u4E2D\u4FDD\u6301\u53EF\u898B\u3002\u9EDE\u64CA\u9805\u76EE\u53EF\u8DF3\u8F49\u5230\u5176\u5C0D\u61C9\u7684\u7269\u4EF6\u3002\u65B0\u589E\u5143\u4EF6\u6642\u6216\u6309\u4E0B\u81EA\u52D5\u5075\u6E2C\u6642\uFF0C\u865B\u64EC\u5F62\u8C61\u4EE5\u5916\u7684\u5834\u666F\u71C8\u5149\u8207 Reflection Probe \u6703\u81EA\u52D5\u65B0\u589E\u5230\u767D\u540D\u55AE\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.auto_detect
+    translate: "\u81EA\u52D5\u5075\u6E2C"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.auto_detected
+    translate: "\u5DF2\u5C07 {0} \u500B\u81EA\u52D5\u5075\u6E2C\u5230\u7684\u5834\u666F\u7167\u660E\u7269\u4EF6\u65B0\u589E\u5230\u767D\u540D\u55AE\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.auto_detect_none
+    translate: "\u627E\u4E0D\u5230\u53EF\u65B0\u589E\u7684\u65B0\u5834\u666F\u7167\u660E\u7269\u4EF6\u3002"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.avatar_upload_settings.label.capture_whitelist.auto_detect_scene_only
+    translate: "\u8ACB\u5728\u5DF2\u8F09\u5165\u7684\u5834\u666F\u4E2D\u9078\u53D6\u865B\u64EC\u5F62\u8C61\u4EE5\u81EA\u52D5\u5075\u6E2C\u767D\u540D\u55AE\u7269\u4EF6\u3002"
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

@@ -58,6 +58,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private VisualElement? _captureWhitelistRows;
         private ObjectField? _captureWhitelistField;
         private Button? _captureWhitelistAddButton;
+        private Button? _captureWhitelistAutoDetectButton;
         private VisualElement? _backgroundColorRow;
         private ColorField? _backgroundColorField;
         private Toggle? _fillBackgroundToggle;

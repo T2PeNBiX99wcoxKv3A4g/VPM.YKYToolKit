@@ -41,6 +41,40 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RefreshCaptureWhitelistFieldState();
         }
 
+        private void AutoDetectCaptureWhitelist()
+        {
+            if (_settings == null) return;
+
+            if (EditorUtility.IsPersistent(_settings) || !_settings.gameObject.scene.IsValid() ||
+                !_settings.gameObject.scene.isLoaded)
+            {
+                SetThumbnailMessage(T("label.capture_whitelist.auto_detect_scene_only",
+                    "Select an avatar in a loaded scene to auto detect whitelist objects."), MessageType.Warning);
+                return;
+            }
+
+            FlushPendingChanges(_settings);
+            Undo.RecordObject(_settings, "Auto Detect Capture Whitelist");
+            var added = _settings.AddAutoDetectedCaptureWhitelistObjects();
+            if (added > 0)
+            {
+                EditorUtility.SetDirty(_settings);
+                if (PrefabUtility.IsPartOfPrefabInstance(_settings))
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(_settings);
+                AvatarUploadRegistryStore.Register(_settings);
+            }
+
+            serializedObject.Update();
+            RebuildCaptureWhitelistRows();
+            RefreshCaptureWhitelistFieldState();
+            SetThumbnailMessage(added > 0
+                    ? Tf("label.capture_whitelist.auto_detected",
+                        "Added {0} auto-detected scene lighting object(s) to the whitelist.", added)
+                    : T("label.capture_whitelist.auto_detect_none",
+                        "No new scene lighting objects were found to add."),
+                MessageType.None);
+        }
+
         private void RemoveCaptureWhitelistAt(int index)
         {
             if (_settings == null || _settings.captureWhitelist == null) return;
@@ -148,6 +182,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void RefreshCaptureWhitelistFieldState()
         {
             if (_captureWhitelistAddButton != null) _captureWhitelistAddButton.SetEnabled(_settings != null);
+            if (_captureWhitelistAutoDetectButton != null)
+                _captureWhitelistAutoDetectButton.SetEnabled(_settings != null);
         }
 
         private bool HasCaptureWhitelistObject(GameObject target)

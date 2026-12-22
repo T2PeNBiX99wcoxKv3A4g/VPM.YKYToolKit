@@ -253,6 +253,11 @@
     bottom: 0;
 }
 
+.yky-upload-settings__whitelist-auto-detect {
+    align-self: flex-start;
+    margin: 4px 0 2px 0;
+}
+
 .yky-upload-settings__fill-background {
     margin: 2px 0;
 }
