@@ -309,6 +309,12 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "io.github.ykysnk.ui-toolkit-patches": {
+      "version": "file:io.github.ykysnk.ui-toolkit-patches",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "io.github.ykysnk.utils": {
       "version": "file:io.github.ykysnk.utils",
       "depth": 0,

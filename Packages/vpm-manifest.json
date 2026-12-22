@@ -32,6 +32,9 @@
     },
     "nadena.dev.modular-avatar": {
       "version": "1.20.1"
+    },
+    "io.github.ykysnk.ui-toolkit-patches": {
+      "version": "0.1.2"
     }
   },
   "locked": {
@@ -113,6 +116,13 @@
       "version": "1.20.1",
       "dependencies": {
         "nadena.dev.ndmf": ">=1.15.0-beta.1 <2.0.0-a"
+      }
+    },
+    "io.github.ykysnk.ui-toolkit-patches": {
+      "version": "0.3.0",
+      "dependencies": {
+        "io.github.ykysnk.localization": ">=1.1.0",
+        "io.github.ykysnk.utils": ">=1.5.0"
       }
     }
   }
