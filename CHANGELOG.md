@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.8.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.1..1.8.2) - 2026-12-22
+
+### 🐛 Bug Fixes
+
+- *(avatar-uploader)* Store capture whitelist as scene paths and use ListView - ([ce80813](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ce8081316e3c749e6a979e954893735bed3c1a1a))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.8.2 - ([11af81b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/11af81bd5ead9e54a832c9e203cff4705fcb9e2c))
+- Update ui-toolkit-patches manifest version - ([7c10496](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/7c1049691417b20a492f1069b2f783387f3d6b69))
+- Add ui-toolkit-patches to project package manifests - ([e497f8c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/e497f8cad18bca8a4f5d75c02fe084bafdd2bce0))
+
+### Action
+
+- Update `CHANGELOG.md` - ([ece3908](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ece3908d01db123b8488a6d795ea8caf0d747fe3))
+
+
 ## [1.8.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.0..1.8.1) - 2026-12-22
 
 ### 🐛 Bug Fixes
