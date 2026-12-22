@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.7.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.6.3..1.7.0) - 2026-12-22
+
+### ⛰️  Features
+
+- *(avatar-uploader)* Add project tag export and import - ([c483f0a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/c483f0ac73663f112b709fb6dcce84eaa901100c))
+- *(avatar-uploader)* Persist excluded filter tags per project - ([3691c52](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3691c524c76a06d9fff42e324186ec768daa7005))
+- *(avatar-uploader)* Show scene names and add multi-select tag filters - ([a116c18](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a116c18a98562cbb2562580ddb72da1d1480dbaa))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.7.0 - ([d7adf8e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/d7adf8e82e2c7429d1cac4dd364f7ad2544797e6))
+
+### Action
+
+- Update `CHANGELOG.md` - ([45155c7](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/45155c7221089070394ee90f6aed35c7dff94307))
+
+
 ## [1.6.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.6.2..1.6.3) - 2026-12-22
 
 ### ⛰️  Features
