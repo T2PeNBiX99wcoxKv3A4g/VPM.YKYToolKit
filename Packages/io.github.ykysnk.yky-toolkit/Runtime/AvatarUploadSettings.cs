@@ -110,31 +110,28 @@ namespace io.github.ykysnk.ykyToolkit
         }
 
         /// <summary>
-        ///     Adds scene lighting objects (all Light types and ReflectionProbes) outside this avatar to the capture
-        ///     whitelist. Safe to call repeatedly; already whitelisted objects are kept, duplicates are removed and
-        ///     duplicates of new additions are skipped. Returns the number of newly added objects.
+        ///     Finds scene lighting objects (all Light types and ReflectionProbes) outside this avatar that can be added
+        ///     to the capture whitelist.
         /// </summary>
-        public int AddAutoDetectedCaptureWhitelistObjects()
+        public List<GameObject> FindAutoDetectedCaptureWhitelistObjects()
         {
-            var added = 0;
+            var candidates = new List<GameObject>();
 #if UNITY_EDITOR
-            if (gameObject == null) return 0;
+            if (gameObject == null) return candidates;
             var scene = gameObject.scene;
-            if (!scene.IsValid() || !scene.isLoaded) return 0;
-            captureWhitelist ??= new List<GameObject>();
-            DeduplicateCaptureWhitelist();
+            if (!scene.IsValid() || !scene.isLoaded) return candidates;
 
             GameObject[] roots;
             try { roots = scene.GetRootGameObjects(); }
-            catch (Exception) { return 0; }
+            catch (Exception) { return candidates; }
 
+            var seen = new HashSet<int>();
             void TryAdd(GameObject? candidate)
             {
                 if (candidate == null) return;
                 if (candidate == gameObject || candidate.transform.IsChildOf(transform)) return;
-                if (captureWhitelist.Contains(candidate)) return;
-                captureWhitelist.Add(candidate);
-                added++;
+                if (!seen.Add(candidate.GetInstanceID())) return;
+                candidates.Add(candidate);
             }
 
             foreach (var root in roots)
@@ -158,6 +155,31 @@ namespace io.github.ykysnk.ykyToolkit
                     if (probe == null) continue;
                     TryAdd(probe.gameObject);
                 }
+            }
+#endif
+            return candidates;
+        }
+
+        /// <summary>
+        ///     Adds scene lighting objects (all Light types and ReflectionProbes) outside this avatar to the capture
+        ///     whitelist. Safe to call repeatedly; already whitelisted objects are kept, duplicates are removed and
+        ///     duplicates of new additions are skipped. Returns the number of newly added objects.
+        /// </summary>
+        public int AddAutoDetectedCaptureWhitelistObjects()
+        {
+            var added = 0;
+#if UNITY_EDITOR
+            if (gameObject == null) return 0;
+            var scene = gameObject.scene;
+            if (!scene.IsValid() || !scene.isLoaded) return 0;
+            captureWhitelist ??= new List<GameObject>();
+            DeduplicateCaptureWhitelist();
+
+            foreach (var candidate in FindAutoDetectedCaptureWhitelistObjects())
+            {
+                if (candidate == null || captureWhitelist.Contains(candidate)) continue;
+                captureWhitelist.Add(candidate);
+                added++;
             }
 #endif
             return added;

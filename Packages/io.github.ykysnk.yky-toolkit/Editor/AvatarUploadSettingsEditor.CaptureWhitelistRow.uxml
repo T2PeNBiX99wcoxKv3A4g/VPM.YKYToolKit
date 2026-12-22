@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="project://database/Packages/io.github.ykysnk.yky-toolkit/Editor/AvatarUploadSettingsEditor.uss?fileID=7433441132597879392&amp;guid=12f75526a03245239944d3c7b1c19390&amp;type=3#AvatarUploadSettingsEditor"/>
+    <ui:VisualElement name="captureWhitelistRow" class="yky-upload-settings__list-row">
+        <ui:VisualElement name="fieldWrapper" class="yky-upload-settings__whitelist-row-field">
+            <uie:ObjectField name="captureWhitelistObject" class="yky-upload-settings__whitelist-row-object"/>
+            <ui:VisualElement name="clickTarget" class="yky-upload-settings__whitelist-click-target"/>
+        </ui:VisualElement>
+        <ui:Button name="removeButton" class="yky-button--small yky-upload-settings__row-button"/>
+    </ui:VisualElement>
+</ui:UXML>

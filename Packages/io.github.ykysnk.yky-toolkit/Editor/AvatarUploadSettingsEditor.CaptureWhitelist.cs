@@ -24,17 +24,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            DeduplicateCaptureWhitelistIfNeeded();
-            if (!HasCaptureWhitelistObject(target))
+            ApplyCaptureWhitelistChange("Add Capture Whitelist Object", property =>
             {
-                _settings.captureWhitelist ??= new List<GameObject>();
-                Undo.RecordObject(_settings, "Add Capture Whitelist Object");
-                _settings.captureWhitelist.Add(target);
-                EditorUtility.SetDirty(_settings);
-                if (PrefabUtility.IsPartOfPrefabInstance(_settings))
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(_settings);
-                AvatarUploadRegistryStore.Register(_settings);
-            }
+                DeduplicateCaptureWhitelistProperty(property);
+                if (CaptureWhitelistPropertyContains(property, target)) return;
+                var index = property.arraySize;
+                property.InsertArrayElementAtIndex(index);
+                property.GetArrayElementAtIndex(index).objectReferenceValue = target;
+            });
 
             _captureWhitelistField.SetValueWithoutNotify(null);
             serializedObject.Update();
@@ -43,16 +40,82 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             SetCaptureWhitelistMessage(string.Empty, MessageType.None);
         }
 
-        private void DeduplicateCaptureWhitelistIfNeeded()
+        private bool ApplyCaptureWhitelistChange(string undoName, Action<SerializedProperty> mutate)
         {
-            if (_settings == null || !_settings.HasDuplicateCaptureWhitelistEntries()) return;
-            Undo.RecordObject(_settings, "Deduplicate Capture Whitelist");
-            var removed = _settings.DeduplicateCaptureWhitelist();
-            if (removed <= 0) return;
+            if (_settings == null || serializedObject == null) return false;
+            serializedObject.Update();
+            var property = serializedObject.FindProperty("captureWhitelist");
+            if (property == null || !property.isArray) return false;
+            mutate(property);
+            if (!serializedObject.hasModifiedProperties) return false;
+
+            Undo.RecordObject(_settings, undoName);
+            if (!serializedObject.ApplyModifiedProperties()) return false;
             EditorUtility.SetDirty(_settings);
             if (PrefabUtility.IsPartOfPrefabInstance(_settings))
                 PrefabUtility.RecordPrefabInstancePropertyModifications(_settings);
             AvatarUploadRegistryStore.Register(_settings);
+            return true;
+        }
+
+        private static bool PropertyHasDuplicateReferences(SerializedProperty property)
+        {
+            var seen = new HashSet<int>();
+            for (var i = 0; i < property.arraySize; i++)
+            {
+                var item = property.GetArrayElementAtIndex(i).objectReferenceValue;
+                if (item == null) continue;
+                if (!seen.Add(item.GetInstanceID())) return true;
+            }
+
+            return false;
+        }
+
+        private static bool DeduplicateCaptureWhitelistProperty(SerializedProperty property)
+        {
+            var removed = false;
+            var seen = new HashSet<int>();
+            for (var i = property.arraySize - 1; i >= 0; i--)
+            {
+                var item = property.GetArrayElementAtIndex(i).objectReferenceValue;
+                if (item == null) continue;
+                if (seen.Add(item.GetInstanceID())) continue;
+                RemovePropertyArrayElement(property, i);
+                removed = true;
+            }
+
+            return removed;
+        }
+
+        private static bool CaptureWhitelistPropertyContains(SerializedProperty property, GameObject target)
+        {
+            if (target == null) return false;
+            var targetId = target.GetInstanceID();
+            for (var i = 0; i < property.arraySize; i++)
+            {
+                var item = property.GetArrayElementAtIndex(i).objectReferenceValue;
+                if (item != null && item.GetInstanceID() == targetId) return true;
+            }
+
+            return false;
+        }
+
+        private static void RemovePropertyArrayElement(SerializedProperty property, int index)
+        {
+            if (property == null || index < 0 || index >= property.arraySize) return;
+            var size = property.arraySize;
+            property.DeleteArrayElementAtIndex(index);
+            // Deleting an ObjectReference array element first clears the reference; remove the null slot too.
+            if (property.arraySize == size) property.DeleteArrayElementAtIndex(index);
+        }
+
+        private void DeduplicateCaptureWhitelistIfNeeded()
+        {
+            if (_settings == null || serializedObject == null) return;
+            serializedObject.Update();
+            var property = serializedObject.FindProperty("captureWhitelist");
+            if (property == null || !property.isArray || !PropertyHasDuplicateReferences(property)) return;
+            ApplyCaptureWhitelistChange("Deduplicate Capture Whitelist", p => DeduplicateCaptureWhitelistProperty(p));
             serializedObject.Update();
         }
 
@@ -69,16 +132,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             FlushPendingChanges(_settings);
-            DeduplicateCaptureWhitelistIfNeeded();
-            Undo.RecordObject(_settings, "Auto Detect Capture Whitelist");
-            var added = _settings.AddAutoDetectedCaptureWhitelistObjects();
-            if (added > 0)
+            var candidates = _settings.FindAutoDetectedCaptureWhitelistObjects();
+            var added = 0;
+            ApplyCaptureWhitelistChange("Auto Detect Capture Whitelist", property =>
             {
-                EditorUtility.SetDirty(_settings);
-                if (PrefabUtility.IsPartOfPrefabInstance(_settings))
-                    PrefabUtility.RecordPrefabInstancePropertyModifications(_settings);
-                AvatarUploadRegistryStore.Register(_settings);
-            }
+                DeduplicateCaptureWhitelistProperty(property);
+                foreach (var candidate in candidates)
+                {
+                    if (candidate == null) continue;
+                    if (CaptureWhitelistPropertyContains(property, candidate)) continue;
+                    var index = property.arraySize;
+                    property.InsertArrayElementAtIndex(index);
+                    property.GetArrayElementAtIndex(index).objectReferenceValue = candidate;
+                    added++;
+                }
+            });
 
             serializedObject.Update();
             RebuildCaptureWhitelistRows();
@@ -93,14 +161,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void RemoveCaptureWhitelistAt(int index)
         {
-            if (_settings == null || _settings.captureWhitelist == null) return;
-            if (index < 0 || index >= _settings.captureWhitelist.Count) return;
-            Undo.RecordObject(_settings, "Remove Capture Whitelist Object");
-            _settings.captureWhitelist.RemoveAt(index);
-            EditorUtility.SetDirty(_settings);
-            if (PrefabUtility.IsPartOfPrefabInstance(_settings))
-                PrefabUtility.RecordPrefabInstancePropertyModifications(_settings);
-            AvatarUploadRegistryStore.Register(_settings);
+            if (_settings == null) return;
+            ApplyCaptureWhitelistChange("Remove Capture Whitelist Object",
+                property => RemovePropertyArrayElement(property, index));
             serializedObject.Update();
             RebuildCaptureWhitelistRows();
             RefreshCaptureWhitelistFieldState();
@@ -111,62 +174,63 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_captureWhitelistRows == null || _settings == null) return;
             _captureWhitelistRows.Clear();
             var list = _settings.captureWhitelist;
-            if (list == null || list.Count == 0)
-            {
-                _captureWhitelistRows.Add(CreateHintLabel(T("label.capture_whitelist.empty",
-                    "No whitelist objects.")));
-                return;
-            }
+            var hasItems = list != null && list.Count > 0;
+            if (_captureWhitelistEmptyLabel != null)
+                _captureWhitelistEmptyLabel.style.display = hasItems ? DisplayStyle.None : DisplayStyle.Flex;
+            if (!hasItems || captureWhitelistRowUxml == null) return;
 
-            for (var i = 0; i < list.Count; i++)
+            for (var i = 0; i < list!.Count; i++)
             {
                 var index = i;
                 var target = list[i];
-                var row = CreateListRow();
+                var row = captureWhitelistRowUxml.CloneTree();
+                row.AddToClassList("yky-upload-settings__whitelist-row");
 
-                var fieldWrapper = new VisualElement();
-                fieldWrapper.AddToClassList("yky-upload-settings__whitelist-row-field");
-
-                var objectField = new ObjectField
+                var objectField = row.Q<ObjectField>("captureWhitelistObject");
+                if (objectField != null)
                 {
-                    objectType = typeof(GameObject),
-                    allowSceneObjects = true,
-                    value = target
-                };
-                objectField.AddToClassList("yky-upload-settings__whitelist-row-object");
-                var fieldLabel = objectField.Q<Label>(className: "unity-base-field__label");
-                if (fieldLabel != null) fieldLabel.style.display = DisplayStyle.None;
-                // The ObjectField itself stays enabled so it keeps the normal scene-object field appearance, but
-                // input is blocked by preventing picking on the field and covering it with a click target.
-                objectField.pickingMode = PickingMode.Ignore;
-                objectField.focusable = false;
-                foreach (var child in objectField.Children())
-                    DisablePickingRecursive(child);
-                fieldWrapper.Add(objectField);
-
-                var clickTarget = new VisualElement();
-                clickTarget.AddToClassList("yky-upload-settings__whitelist-click-target");
-                clickTarget.pickingMode = PickingMode.Position;
-                clickTarget.focusable = false;
-                clickTarget.tooltip = target != null
-                    ? (target.scene.IsValid() ? target.scene.path + " / " + target.name : target.name)
-                    : T("label.capture_whitelist.missing", "(Missing)");
-                if (target != null)
-                {
-                    var capturedTarget = target;
-                    clickTarget.RegisterCallback<MouseDownEvent>(evt =>
-                    {
-                        if (evt.button != 0) return;
-                        SelectCaptureWhitelistObject(capturedTarget);
-                        evt.StopPropagation();
-                    });
+                    objectField.objectType = typeof(GameObject);
+                    objectField.allowSceneObjects = true;
+                    objectField.SetValueWithoutNotify(target);
+                    var fieldLabel = objectField.Q<Label>(className: "unity-base-field__label");
+                    if (fieldLabel != null) fieldLabel.style.display = DisplayStyle.None;
+                    // The ObjectField stays enabled so it keeps the normal scene-object field appearance, but input
+                    // is blocked by preventing picking on the field and covering it with a click target.
+                    objectField.pickingMode = PickingMode.Ignore;
+                    objectField.focusable = false;
+                    foreach (var child in objectField.Children())
+                        DisablePickingRecursive(child);
                 }
-                clickTarget.RegisterCallback<DragEnterEvent>(evt => evt.StopPropagation());
-                clickTarget.RegisterCallback<DragPerformEvent>(evt => evt.StopPropagation());
-                fieldWrapper.Add(clickTarget);
-                row.Add(fieldWrapper);
 
-                row.Add(CreateRowButton(() => RemoveCaptureWhitelistAt(index), T("label.remove", "Remove")));
+                var removeButton = row.Q<Button>("removeButton");
+                if (removeButton != null)
+                {
+                    removeButton.text = T("label.remove", "Remove");
+                    removeButton.clicked += () => RemoveCaptureWhitelistAt(index);
+                }
+
+                var clickTarget = row.Q<VisualElement>("clickTarget");
+                if (clickTarget != null)
+                {
+                    clickTarget.pickingMode = PickingMode.Position;
+                    clickTarget.focusable = false;
+                    clickTarget.tooltip = target != null
+                        ? (target.scene.IsValid() ? target.scene.path + " / " + target.name : target.name)
+                        : T("label.capture_whitelist.missing", "(Missing)");
+                    if (target != null)
+                    {
+                        var capturedTarget = target;
+                        clickTarget.RegisterCallback<MouseDownEvent>(evt =>
+                        {
+                            if (evt.button != 0) return;
+                            SelectCaptureWhitelistObject(capturedTarget);
+                            evt.StopPropagation();
+                        });
+                    }
+                    clickTarget.RegisterCallback<DragEnterEvent>(evt => evt.StopPropagation());
+                    clickTarget.RegisterCallback<DragPerformEvent>(evt => evt.StopPropagation());
+                }
+
                 _captureWhitelistRows.Add(row);
             }
         }
@@ -200,14 +264,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_captureWhitelistAddButton != null) _captureWhitelistAddButton.SetEnabled(_settings != null);
             if (_captureWhitelistAutoDetectButton != null)
                 _captureWhitelistAutoDetectButton.SetEnabled(_settings != null);
-        }
-
-        private bool HasCaptureWhitelistObject(GameObject target)
-        {
-            if (_settings == null || _settings.captureWhitelist == null || target == null) return false;
-            foreach (var item in _settings.captureWhitelist)
-                if (item == target) return true;
-            return false;
         }
 
     }

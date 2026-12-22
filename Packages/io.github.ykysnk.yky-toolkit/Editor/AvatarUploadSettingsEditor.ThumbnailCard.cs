@@ -92,6 +92,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             _captureWhitelistRows = tree.Q<VisualElement>("captureWhitelistRows");
+            _captureWhitelistEmptyLabel = tree.Q<Label>("captureWhitelistEmpty");
             _captureWhitelistField = tree.Q<ObjectField>("captureWhitelistObject");
             if (_captureWhitelistField != null)
             {

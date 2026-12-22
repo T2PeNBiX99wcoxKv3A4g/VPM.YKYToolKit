@@ -22,6 +22,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const string ThumbnailCameraName = "Avatar Upload Thumbnail Camera";
 
         [SerializeField] private VisualTreeAsset? uxml;
+        [SerializeField] private VisualTreeAsset? captureWhitelistRowUxml;
 
         private static readonly Color WarningColor = new(0.96f, 0.70f, 0.24f, 1f);
         private static readonly Color ErrorColor = new(0.97f, 0.36f, 0.36f, 1f);
@@ -56,6 +57,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _thumbnailMessageLabel;
         private ObjectField? _cameraField;
         private VisualElement? _captureWhitelistRows;
+        private Label? _captureWhitelistEmptyLabel;
         private ObjectField? _captureWhitelistField;
         private Button? _captureWhitelistAddButton;
         private Button? _captureWhitelistAutoDetectButton;

@@ -137,7 +137,10 @@
             </ui:VisualElement>
             <ui:Label text="label.avatar_upload_settings.label.capture_whitelist.help"
                       class="yky-hint yky-upload-settings__hint"/>
-            <ui:VisualElement name="captureWhitelistRows"/>
+            <ui:VisualElement name="captureWhitelistRows" class="yky-upload-settings__whitelist-rows"/>
+            <ui:Label name="captureWhitelistEmpty" text="label.avatar_upload_settings.label.capture_whitelist.empty"
+                      class="yky-hint yky-upload-settings__hint yky-upload-settings__hint--flush"
+                      style="display: none;"/>
             <ui:VisualElement class="yky-upload-settings__input-row">
                 <uie:ObjectField name="captureWhitelistObject"
                                  label="label.avatar_upload_settings.label.capture_whitelist.object"
