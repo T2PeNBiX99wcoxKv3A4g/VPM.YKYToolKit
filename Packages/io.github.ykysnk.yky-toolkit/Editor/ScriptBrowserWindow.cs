@@ -67,6 +67,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private UniTask<ScriptBrowserScanResult> _scanTask;
         private bool _scanTaskPending;
         private int _scanProgressId = -1;
+        private ScanProgressGate? _scanProgressGate;
         private CancellationTokenSource? _filterCancel;
         private int _filterVersion;
         private bool _searchDebounceActive;

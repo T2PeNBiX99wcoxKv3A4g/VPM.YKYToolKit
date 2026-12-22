@@ -186,6 +186,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var progressTitle = ScriptBrowserText.L(TitleKey, TitleFallback);
             _scanProgressId = Progress.Start(progressTitle, collectingText, Progress.Options.Managed);
             var progressId = _scanProgressId;
+            var progressGate = new ScanProgressGate(progressId);
+            _scanProgressGate = progressGate;
             if (progressId >= 0)
             {
                 Progress.RegisterCancelCallback(progressId, () =>
@@ -199,13 +201,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _scanTaskPending = true;
             _scanTask = UniTask.RunOnThreadPool(
-                () => ScanInBackground(scanner, projectRoot, token, progressId, collectingText, scanningFormat),
+                () => ScanInBackground(scanner, projectRoot, token, progressGate, collectingText, scanningFormat),
                 configureAwait: false);
             EditorApplication.update += PollScanTask;
         }
 
         private static ScriptBrowserScanResult ScanInBackground(ScriptBrowserScanner scanner, string projectRoot,
-            CancellationToken token, int progressId, string collectingText, string scanningFormat)
+            CancellationToken token, ScanProgressGate progressGate, string collectingText, string scanningFormat)
         {
             var previousPriority = System.Threading.ThreadPriority.Normal;
             var priorityChanged = false;
@@ -224,12 +226,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 return scanner.Scan(projectRoot, token, (stage, current, total, path) =>
                 {
+                    if (!progressGate.Active) return;
+                    var progressId = progressGate.ProgressId;
                     if (progressId < 0) return;
                     if (stage == 0)
                     {
                         try
                         {
-                            Progress.Report(progressId, 0.03f, collectingText);
+                            if (progressGate.Active) Progress.Report(progressId, 0.03f, collectingText);
                         }
                         catch (Exception)
                         {
@@ -252,7 +256,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var value = total > 0 ? (float)current / total : 0f;
                     try
                     {
-                        Progress.Report(progressId, Mathf.Clamp01(value), description);
+                        if (progressGate.Active)
+                            Progress.Report(progressId, Mathf.Clamp01(value), description);
                     }
                     catch (Exception)
                     {
@@ -276,6 +281,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void CancelScanProgress()
         {
+            var gate = _scanProgressGate;
+            _scanProgressGate = null;
+            if (gate != null) gate.Active = false;
+
             var progressId = _scanProgressId;
             _scanProgressId = -1;
             if (progressId < 0) return;
@@ -341,6 +350,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     Utils.LogError(nameof(ScriptBrowserWindow), $"Script scan failed: {e}");
                 }
             }
+
+            var gate = _scanProgressGate;
+            _scanProgressGate = null;
+            if (gate != null) gate.Active = false;
 
             var progressId = _scanProgressId;
             _scanProgressId = -1;
@@ -648,6 +661,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             else
                 _emptyListLabel.text = ScriptBrowserText.L("label.script_browser.empty.no_results",
                     "No scripts match the current folder and search filters.");
+        }
+
+        private sealed class ScanProgressGate
+        {
+            internal ScanProgressGate(int progressId)
+            {
+                ProgressId = progressId;
+            }
+
+            internal int ProgressId { get; }
+            internal volatile bool Active = true;
         }
 
         private sealed class ScriptBrowserFilterResult
