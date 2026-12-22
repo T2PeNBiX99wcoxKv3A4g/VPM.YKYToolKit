@@ -6,6 +6,7 @@ using io.github.ykysnk.Localization.Editor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Progress = UnityEditor.Progress;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
@@ -28,7 +29,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private bool _hasScanned;
         private EventLeakScanner? _scanner;
         private bool _scanning;
-        private double _nextProgressUiTime;
+        private int _progressId = -1;
+        private double _nextProgressTime;
 
         private Toggle? _openScenesToggle;
         private Toggle? _selectedAssetsToggle;
@@ -43,17 +45,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _scanButton;
         private Button? _copyButton;
         private Button? _clearButton;
-        private VisualElement? _progressRow;
-        private Label? _progressLabel;
-        private VisualElement? _progressFill;
-        private Button? _cancelScanButton;
 
         private void OnDestroy()
         {
             EditorApplication.update -= DriveScan;
-            _scanner?.RequestCancel();
+            if (_scanner != null) _scanner.RequestCancel();
             _scanner = null;
             _scanning = false;
+            CancelEventLeakProgress();
         }
 
         private void CreateGUI()
@@ -100,11 +99,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _clearButton = tree.Q<Button>("clearButton");
             _copyButton.clicked += CopyReport;
             _clearButton.clicked += ClearResults;
-            _progressRow = tree.Q<VisualElement>("progressRow");
-            _progressLabel = tree.Q<Label>("progressLabel");
-            _progressFill = tree.Q<VisualElement>("progressFill");
-            _cancelScanButton = tree.Q<Button>("cancelScan");
-            _cancelScanButton.clicked += CancelScan;
 
             UpdateSummary();
             UpdateEmptyState();
@@ -142,25 +136,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             scanner.Begin(scope);
             _scanner = scanner;
             _scanning = true;
-            _nextProgressUiTime = 0.0;
-            if (_progressRow != null) _progressRow.style.display = DisplayStyle.Flex;
+            _nextProgressTime = 0.0;
             UpdateScanControls();
-            UpdateScanProgressUi(true);
-            EditorApplication.update += DriveScan;
-        }
 
-        private void CancelScan()
-        {
-            if (_scanner == null) return;
-            _scanner.RequestCancel();
-            if (_cancelScanButton != null) _cancelScanButton.SetEnabled(false);
+            var progressTitle = EventLeakText.L(TitleKey, TitleFallback);
+            var preparingText = EventLeakText.L("label.event_leak.status.preparing", "Preparing scan...");
+            _progressId = Progress.Start(progressTitle, preparingText, Progress.Options.Managed);
+            var progressId = _progressId;
+            if (progressId >= 0)
+            {
+                Progress.RegisterCancelCallback(progressId, () =>
+                {
+                    if (_scanner == null || EditorApplication.isCompiling || EditorApplication.isUpdating)
+                        return false;
+                    _scanner.RequestCancel();
+                    return true;
+                });
+            }
+
+            UpdateEventLeakProgress(true);
+            EditorApplication.update += DriveScan;
         }
 
         private void DriveScan()
         {
             if (_scanner == null) return;
 
-            UpdateScanProgressUi();
+            UpdateEventLeakProgress();
             if (!_scanner.Step(6.0)) return;
             FinishScan();
         }
@@ -172,10 +174,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _scanner = null;
             _scanning = false;
 
-            if (_progressRow != null) _progressRow.style.display = DisplayStyle.None;
+            var result = scanner?.Result ?? new EventLeakScanResult();
+            FinishEventLeakProgress(result.Cancelled ? Progress.Status.Canceled : Progress.Status.Succeeded);
             UpdateScanControls();
 
-            var result = scanner?.Result ?? new EventLeakScanResult();
             _result = result;
             _hasScanned = true;
             _allFindings.Clear();
@@ -202,45 +204,65 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_copyButton != null) _copyButton.SetEnabled(idle);
             if (_clearButton != null) _clearButton.SetEnabled(idle);
             if (_severityFilter != null) _severityFilter.SetEnabled(idle);
-            if (_cancelScanButton != null) _cancelScanButton.SetEnabled(_scanning);
         }
 
-        private void UpdateScanProgressUi(bool force = false)
+        private void UpdateEventLeakProgress(bool force = false)
         {
-            if (_scanner == null || _progressLabel == null) return;
+            if (_scanner == null || _progressId < 0) return;
 
             var now = EditorApplication.timeSinceStartup;
-            if (!force && now < _nextProgressUiTime) return;
-            _nextProgressUiTime = now + 0.05;
+            if (!force && now < _nextProgressTime) return;
+            _nextProgressTime = now + 0.05;
 
             if (_scanner.ProgressStage == 0)
             {
-                _progressLabel.text = EventLeakText.L("label.event_leak.status.preparing", "Preparing scan...");
-                SetProgress(0.03f);
+                Progress.Report(_progressId, 0.03f,
+                    EventLeakText.L("label.event_leak.status.preparing", "Preparing scan..."));
                 return;
             }
 
             if (_scanner.ProgressStage >= 2)
             {
-                _progressLabel.text = EventLeakText.L("label.event_leak.status.validating",
-                    "Checking listener methods and types...");
-                SetProgress(0.9f);
+                Progress.Report(_progressId, 0.9f,
+                    EventLeakText.L("label.event_leak.status.validating",
+                        "Checking listener methods and types..."));
                 return;
             }
 
             var info = _scanner.ProgressInfo;
             var current = _scanner.ProgressCurrent;
             var total = _scanner.ProgressTotal;
-            _progressLabel.text = string.IsNullOrEmpty(info)
+            var description = string.IsNullOrEmpty(info)
                 ? EventLeakText.L("label.event_leak.status.scanning_generic", "Scanning...")
                 : EventLeakText.Lf("label.event_leak.status.scanning", "Scanning {0} ({1}/{2})", info, current, total);
-            SetProgress(total > 0 ? (float)current / total : 0f);
+            Progress.Report(_progressId, total > 0 ? (float)current / total : 0f, description);
         }
 
-        private void SetProgress(float value)
+        private void CancelEventLeakProgress()
         {
-            if (_progressFill == null) return;
-            _progressFill.style.width = Length.Percent(Mathf.Clamp01(value) * 100f);
+            FinishEventLeakProgress(Progress.Status.Canceled);
+        }
+
+        private void FinishEventLeakProgress(Progress.Status status)
+        {
+            var progressId = _progressId;
+            _progressId = -1;
+            if (progressId < 0) return;
+            try
+            {
+                Progress.UnregisterCancelCallback(progressId);
+            }
+            catch (Exception)
+            {
+            }
+
+            try
+            {
+                Progress.Finish(progressId, status);
+            }
+            catch (Exception)
+            {
+            }
         }
 
         private static VisualElement CreateFindingRow()

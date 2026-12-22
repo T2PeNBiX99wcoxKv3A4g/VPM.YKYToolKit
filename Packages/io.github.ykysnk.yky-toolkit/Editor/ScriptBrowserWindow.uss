@@ -201,41 +201,7 @@
     white-space: normal;
 }
 
-/* ---------- progress row and status ---------- */
-
-.script-browser__progress-row {
-    display: none;
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 0;
-    margin-top: 4px;
-}
-
-.script-browser__progress-label {
-    font-size: 10px;
-    color: rgb(158, 173, 199);
-    white-space: normal;
-    flex-grow: 1;
-    flex-shrink: 1;
-}
-
-.script-browser__progress-track {
-    width: 160px;
-    height: 10px;
-    margin-left: 8px;
-    margin-right: 8px;
-    background-color: rgba(255, 255, 255, 0.12);
-}
-
-.script-browser__progress-fill {
-    height: 100%;
-    width: 0%;
-    background-color: rgba(89, 158, 255, 0.9);
-}
-
-.script-browser__cancel-scan {
-    min-width: 72px;
-}
+/* ---------- status ---------- */
 
 .script-browser__status {
     flex-shrink: 0;

@@ -13,6 +13,7 @@ using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
+using Progress = UnityEditor.Progress;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
@@ -170,26 +171,41 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _scanCancel = new CancellationTokenSource();
             var token = _scanCancel.Token;
             var scanner = _scanner;
+            var cancel = _scanCancel;
 
             _scanning = true;
-            _nextProgressUiTime = 0.0;
             _scanStopwatch.Restart();
             if (_refreshButton != null) _refreshButton.SetEnabled(false);
-            if (_progressRow != null) _progressRow.style.display = DisplayStyle.Flex;
-            if (_cancelScanButton != null) _cancelScanButton.SetEnabled(true);
-            if (_statusLabel != null)
-                _statusLabel.text = ScriptBrowserText.L("label.script_browser.status.collecting",
-                    "Collecting script files from Assets/ and Packages/...");
 
-            UpdateScanProgressUi(true);
+            var collectingText = ScriptBrowserText.L("label.script_browser.status.collecting",
+                "Collecting script files from Assets/ and Packages/...");
+            var scanningFormat = ScriptBrowserText.L("label.script_browser.status.scanning_file",
+                "Analyzing {0} ({1}/{2})");
+            if (_statusLabel != null) _statusLabel.text = collectingText;
+
+            var progressTitle = ScriptBrowserText.L(TitleKey, TitleFallback);
+            _scanProgressId = Progress.Start(progressTitle, collectingText, Progress.Options.Managed);
+            var progressId = _scanProgressId;
+            if (progressId >= 0)
+            {
+                Progress.RegisterCancelCallback(progressId, () =>
+                {
+                    if (cancel.IsCancellationRequested || EditorApplication.isCompiling ||
+                        EditorApplication.isUpdating) return false;
+                    cancel.Cancel();
+                    return true;
+                });
+            }
+
             _scanTaskPending = true;
-            _scanTask = UniTask.RunOnThreadPool(() => ScanInBackground(scanner, projectRoot, token),
+            _scanTask = UniTask.RunOnThreadPool(
+                () => ScanInBackground(scanner, projectRoot, token, progressId, collectingText, scanningFormat),
                 configureAwait: false);
             EditorApplication.update += PollScanTask;
         }
 
         private static ScriptBrowserScanResult ScanInBackground(ScriptBrowserScanner scanner, string projectRoot,
-            CancellationToken token)
+            CancellationToken token, int progressId, string collectingText, string scanningFormat)
         {
             var previousPriority = System.Threading.ThreadPriority.Normal;
             var priorityChanged = false;
@@ -206,7 +222,42 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             try
             {
-                return scanner.Scan(projectRoot, token);
+                return scanner.Scan(projectRoot, token, (stage, current, total, path) =>
+                {
+                    if (progressId < 0) return;
+                    if (stage == 0)
+                    {
+                        try
+                        {
+                            Progress.Report(progressId, 0.03f, collectingText);
+                        }
+                        catch (Exception)
+                        {
+                        }
+
+                        return;
+                    }
+
+                    string description;
+                    try
+                    {
+                        description = string.Format(CultureInfo.InvariantCulture, scanningFormat, path, current, total);
+                    }
+                    catch (FormatException)
+                    {
+                        description = string.Format(CultureInfo.InvariantCulture, "Analyzing {0} ({1}/{2})",
+                            path, current, total);
+                    }
+
+                    var value = total > 0 ? (float)current / total : 0f;
+                    try
+                    {
+                        Progress.Report(progressId, Mathf.Clamp01(value), description);
+                    }
+                    catch (Exception)
+                    {
+                    }
+                });
             }
             finally
             {
@@ -223,41 +274,32 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private void UpdateScanProgressUi(bool force = false)
+        private void CancelScanProgress()
         {
-            if (_scanner == null || _progressLabel == null) return;
-
-            var now = EditorApplication.timeSinceStartup;
-            if (!force && now < _nextProgressUiTime) return;
-            _nextProgressUiTime = now + 0.05;
-
-            if (_scanner.ProgressStage == 0)
+            var progressId = _scanProgressId;
+            _scanProgressId = -1;
+            if (progressId < 0) return;
+            try
             {
-                _progressLabel.text = ScriptBrowserText.L("label.script_browser.status.collecting",
-                    "Collecting script files from Assets/ and Packages/...");
-                SetProgress(0.03f);
-                return;
+                Progress.UnregisterCancelCallback(progressId);
+            }
+            catch (Exception)
+            {
             }
 
-            var current = _scanner.ProgressCurrent;
-            var total = _scanner.ProgressTotal;
-            var path = _scanner.ProgressPath;
-            _progressLabel.text = ScriptBrowserText.Lf("label.script_browser.status.scanning_file",
-                "Analyzing {0} ({1}/{2})", path, current, total);
-            SetProgress(total > 0 ? (float)current / total : 0f);
-        }
-
-        private void SetProgress(float value)
-        {
-            if (_progressFill == null) return;
-            _progressFill.style.width = Length.Percent(Mathf.Clamp01(value) * 100f);
+            try
+            {
+                Progress.Finish(progressId, Progress.Status.Canceled);
+            }
+            catch (Exception)
+            {
+            }
         }
 
         private void PollScanTask()
         {
             if (!_scanTaskPending) return;
 
-            UpdateScanProgressUi();
             var status = _scanTask.Status;
             if (status == UniTaskStatus.Pending) return;
 
@@ -276,7 +318,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _scanCancel = null;
             }
 
-            if (_progressRow != null) _progressRow.style.display = DisplayStyle.None;
             if (_refreshButton != null) _refreshButton.SetEnabled(true);
 
             ScriptBrowserScanResult result;
@@ -298,6 +339,32 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 catch (Exception e)
                 {
                     Utils.LogError(nameof(ScriptBrowserWindow), $"Script scan failed: {e}");
+                }
+            }
+
+            var progressId = _scanProgressId;
+            _scanProgressId = -1;
+            if (progressId >= 0)
+            {
+                try
+                {
+                    Progress.UnregisterCancelCallback(progressId);
+                }
+                catch (Exception)
+                {
+                }
+
+                try
+                {
+                    var progressStatus = result.Failed
+                        ? Progress.Status.Failed
+                        : result.Cancelled
+                            ? Progress.Status.Canceled
+                            : Progress.Status.Succeeded;
+                    Progress.Finish(progressId, progressStatus);
+                }
+                catch (Exception)
+                {
                 }
             }
 

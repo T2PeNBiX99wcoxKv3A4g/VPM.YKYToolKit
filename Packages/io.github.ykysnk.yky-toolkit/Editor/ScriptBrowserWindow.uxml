@@ -71,14 +71,6 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <ui:VisualElement name="progressRow" class="script-browser__progress-row">
-            <ui:Label name="progressLabel" class="script-browser__progress-label"/>
-            <ui:VisualElement class="script-browser__progress-track">
-                <ui:VisualElement name="progressFill" class="script-browser__progress-fill"/>
-            </ui:VisualElement>
-            <ui:Button name="cancelScan" text="label.cancel" class="script-browser__cancel-scan"/>
-        </ui:VisualElement>
-
         <ui:Label name="status" class="yky-hint script-browser__status"/>
     </ui:VisualElement>
 </ui:UXML>

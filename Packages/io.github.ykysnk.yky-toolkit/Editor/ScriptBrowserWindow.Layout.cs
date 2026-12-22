@@ -88,12 +88,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _detailContent = tree.Q<VisualElement>("detailContent");
             _detailEmptyLabel = tree.Q<Label>("detailEmptyLabel");
 
-            _progressRow = tree.Q<VisualElement>("progressRow");
-            _progressLabel = tree.Q<Label>("progressLabel");
-            _progressFill = tree.Q<VisualElement>("progressFill");
-            _cancelScanButton = tree.Q<Button>("cancelScan");
-            _cancelScanButton.clicked += () => _scanCancel?.Cancel();
-
             _statusLabel = tree.Q<Label>("status");
 
             UpdateDetail(null);

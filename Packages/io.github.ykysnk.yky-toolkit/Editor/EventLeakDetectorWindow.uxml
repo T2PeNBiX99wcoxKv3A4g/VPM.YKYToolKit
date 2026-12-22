@@ -23,15 +23,6 @@
             <ui:Button name="clearButton" text="label.event_leak.action.clear"/>
         </ui:VisualElement>
 
-        <ui:VisualElement name="progressRow" class="event-leak__progress-row">
-            <ui:Label name="progressLabel" class="event-leak__progress-label"/>
-            <ui:VisualElement class="event-leak__progress-track">
-                <ui:VisualElement name="progressFill" class="event-leak__progress-fill"/>
-            </ui:VisualElement>
-            <ui:Button name="cancelScan" text="label.cancel"
-                       class="event-leak__cancel-scan"/>
-        </ui:VisualElement>
-
         <ui:VisualElement class="event-leak__summary">
             <ui:Label name="summaryLabel" text="label.event_leak.summary.initial"
                       class="event-leak__summary-label"/>

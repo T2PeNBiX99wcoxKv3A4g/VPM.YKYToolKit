@@ -62,14 +62,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _copyPathButton;
         private Button? _copySummaryButton;
         private Button? _refreshButton;
-        private VisualElement? _progressRow;
-        private Label? _progressLabel;
-        private VisualElement? _progressFill;
-        private Button? _cancelScanButton;
         private ScriptBrowserScanner? _scanner;
         private CancellationTokenSource? _scanCancel;
         private UniTask<ScriptBrowserScanResult> _scanTask;
         private bool _scanTaskPending;
+        private int _scanProgressId = -1;
         private CancellationTokenSource? _filterCancel;
         private int _filterVersion;
         private bool _searchDebounceActive;
@@ -77,7 +74,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private string _pendingQuery = string.Empty;
         private readonly Stopwatch _scanStopwatch = new();
         private bool _scanning;
-        private double _nextProgressUiTime;
 
         private void OnDestroy()
         {
@@ -92,6 +88,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _scanCancel.Dispose();
                 _scanCancel = null;
             }
+
+            CancelScanProgress();
 
             if (_filterCancel != null)
             {

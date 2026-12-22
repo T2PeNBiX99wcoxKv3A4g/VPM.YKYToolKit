@@ -30,6 +30,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private bool _cancelled;
         private int _loggedFailures;
         private int _totalReadFailures;
+        private Action<int, int, int, string>? _progressCallback;
+        private readonly Stopwatch _progressClock = new();
+        private long _lastProgressReportMs;
 
         /// <summary>0 while collecting files, 1 while analyzing them.</summary>
         internal volatile int ProgressStage;
@@ -50,13 +53,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal List<string> Errors { get; } = new();
 
         /// <summary>Scans every <c>.cs</c> file under Assets and Packages and returns entries and folder trees.</summary>
-        internal ScriptBrowserScanResult Scan(string projectRoot, CancellationToken cancellationToken = default)
+        internal ScriptBrowserScanResult Scan(string projectRoot, CancellationToken cancellationToken = default,
+            Action<int, int, int, string>? progress = null)
         {
             var result = new ScriptBrowserScanResult();
             _result = result;
             _cancelled = cancellationToken.IsCancellationRequested;
             _loggedFailures = 0;
             _totalReadFailures = 0;
+            _progressCallback = progress;
+            _progressClock.Restart();
+            _lastProgressReportMs = long.MinValue / 2;
             _asmdefs.Clear();
             _embeddedPackages.Clear();
             Warnings.Clear();
@@ -65,6 +72,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             ProgressCurrent = 0;
             ProgressTotal = 0;
             ProgressPath = string.Empty;
+            ReportProgress(0, 0, 0, string.Empty, true);
 
             try
             {
@@ -90,6 +98,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         var file = files[i];
                         ProgressCurrent = i + 1;
                         ProgressPath = file.AssetPath;
+                        ReportProgress(1, i + 1, total, file.AssetPath);
                         result.Entries.Add(AnalyzeFile(file));
                         if (breath.ElapsedMilliseconds >= 12)
                         {
@@ -244,6 +253,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
 
                 var current = stack.Pop();
+                ReportProgress(0, files.Count, 0, current.VirtualPath);
                 List<string>? childFiles = null;
                 try
                 {
@@ -565,6 +575,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             var compare = string.Compare(a.AssetPath, b.AssetPath, StringComparison.OrdinalIgnoreCase);
             return compare != 0 ? compare : string.Compare(a.AssetPath, b.AssetPath, StringComparison.Ordinal);
+        }
+
+        private void ReportProgress(int stage, int current, int total, string path, bool force = false)
+        {
+            var callback = _progressCallback;
+            if (callback == null) return;
+            var now = _progressClock.ElapsedMilliseconds;
+            if (!force && now - _lastProgressReportMs < 50) return;
+            _lastProgressReportMs = now;
+            try
+            {
+                callback(stage, current, total, path ?? string.Empty);
+            }
+            catch (Exception)
+            {
+                // Progress reporting is best-effort and must never abort a scan.
+            }
         }
 
         private void RecordFailure(string path, Exception exception)
