@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.8.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.0..1.8.1) - 2026-12-22
+
+### 🐛 Bug Fixes
+
+- *(avatar-uploader)* Preserve prefab variant whitelist edits and use UXML row template - ([3a27822](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3a2782258557c88c17de47a8b4e011fc565f83f9))
+
+### 🚜 Refactor
+
+- *(avatar-uploader)* Wrap capture whitelist row in custom UXML control - ([566b5ce](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/566b5ce7eabaf54322769f7f2f9aa72166115b3d))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.8.1 - ([c1bc55c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/c1bc55c157c1166d40e7388573cad91f8d786ce8))
+
+### Action
+
+- Update `CHANGELOG.md` - ([099af81](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/099af814da6a727f0ebcc2927fd8097e11034088))
+
+
 ## [1.8.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.7.0..1.8.0) - 2026-12-22
 
 ### ⛰️  Features
