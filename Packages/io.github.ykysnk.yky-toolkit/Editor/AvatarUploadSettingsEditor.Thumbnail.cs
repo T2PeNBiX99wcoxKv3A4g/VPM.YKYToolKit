@@ -17,6 +17,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (!_built || _settings == null) return;
 
+            MigrateLegacyThumbnailCameraIfNeeded();
+            var thumbnailCamera = _settings.ResolveThumbnailCamera();
+
             if (_thumbnailImage != null)
             {
                 _thumbnailImage.image = _settings.thumbnail;
@@ -43,23 +46,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     _thumbnailPathLabel.text = string.Empty;
                 }
             }
-            if (_captureButton != null) _captureButton.SetEnabled(_settings.thumbnailCamera != null);
+            if (_captureButton != null) _captureButton.SetEnabled(thumbnailCamera != null);
             if (_clearButton != null) _clearButton.SetEnabled(_settings.thumbnail != null);
             if (_cameraInfo != null)
             {
                 _cameraInfo.text = T("label.thumbnail.camera_required",
                     "Assign a Capture Camera or create one in the scene outside the avatar before capturing.");
-                _cameraInfo.style.display = _settings.thumbnailCamera == null ? DisplayStyle.Flex : DisplayStyle.None;
+                _cameraInfo.style.display = thumbnailCamera == null ? DisplayStyle.Flex : DisplayStyle.None;
             }
             if (_cameraInsideAvatarWarning != null)
             {
                 _cameraInsideAvatarWarning.text = T("label.thumbnail.camera_inside_avatar",
                     "This camera is inside the avatar and will be included in the uploaded avatar. Use a scene camera outside the avatar instead.");
-                _cameraInsideAvatarWarning.style.display = IsCameraInsideAvatar(_settings, _settings.thumbnailCamera)
+                _cameraInsideAvatarWarning.style.display = IsCameraInsideAvatar(_settings, thumbnailCamera)
                     ? DisplayStyle.Flex
                     : DisplayStyle.None;
             }
-            if (_cameraField != null) _cameraField.SetValueWithoutNotify(_settings.thumbnailCamera);
+            if (_cameraField != null) _cameraField.SetValueWithoutNotify(thumbnailCamera);
             MigrateLegacyCaptureWhitelistIfNeeded();
             DeduplicateCaptureWhitelistIfNeeded();
             RebuildCaptureWhitelistList();
@@ -139,12 +142,43 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             EditorUtility.SetDirty(cameraTransform);
 
             Undo.RecordObject(settings, "Assign Avatar Thumbnail Camera");
-            settings.thumbnailCamera = camera;
+            settings.thumbnailCameraPath = camera != null
+                ? AvatarUploadSettings.BuildSceneObjectPath(camera.gameObject, settings.gameObject.scene)
+                : string.Empty;
+            settings.thumbnailCamera = null;
             EditorUtility.SetDirty(settings);
             if (PrefabUtility.IsPartOfPrefabInstance(settings))
                 PrefabUtility.RecordPrefabInstancePropertyModifications(settings);
             AvatarUploadRegistryStore.Register(settings);
+            CleanupLegacyPrefabPropertyModifications("thumbnailCamera");
             SetThumbnailMessage(string.Empty, MessageType.None);
+        }
+
+        private void MigrateLegacyThumbnailCameraIfNeeded()
+        {
+            if (_settings == null || serializedObject == null) return;
+            serializedObject.Update();
+            var legacyProperty = serializedObject.FindProperty("thumbnailCamera");
+            var pathProperty = serializedObject.FindProperty("thumbnailCameraPath");
+            if (legacyProperty == null || pathProperty == null) return;
+
+            if (legacyProperty.objectReferenceValue is Camera legacyCamera)
+            {
+                var path = AvatarUploadSettings.BuildSceneObjectPath(legacyCamera.gameObject,
+                    _settings.gameObject != null ? _settings.gameObject.scene : default);
+                if (string.IsNullOrEmpty(pathProperty.stringValue) && path.Length > 0)
+                    pathProperty.stringValue = path;
+                legacyProperty.objectReferenceValue = null;
+                Undo.RecordObject(_settings, "Migrate Thumbnail Camera");
+                serializedObject.ApplyModifiedProperties();
+                EditorUtility.SetDirty(_settings);
+                if (PrefabUtility.IsPartOfPrefabInstance(_settings))
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(_settings);
+                AvatarUploadRegistryStore.Register(_settings);
+                serializedObject.Update();
+            }
+
+            CleanupLegacyPrefabPropertyModifications("thumbnailCamera");
         }
 
         private static void PositionCaptureCamera(AvatarUploadSettings settings, Transform cameraTransform)

@@ -1906,7 +1906,7 @@ msgid "label.avatar_upload_settings.label.thumbnail.create_camera"
 msgstr "シーンの撮影カメラを作成"
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera_note"
-msgstr "撮影カメラの Transform と背景/ポストプロセッシング設定は、このコンポーネントに保存されます。撮影カメラはアバター外のシーンに配置できます。アバター内のカメラはアバターと共にアップロードされます。"
+msgstr "撮影カメラの Transform と背景/ポストプロセッシング設定は、このコンポーネントに保存されます。撮影カメラはアバター外のシーンに配置できます。アバター内のカメラはアバターと共にアップロードされます。撮影カメラはシーン階層パスとして保存されるため、プレハブバリアントでも保持できます。"
 
 msgid "label.avatar_upload_settings.label.thumbnail.select_dialog_title"
 msgstr "サムネイル画像を選択"

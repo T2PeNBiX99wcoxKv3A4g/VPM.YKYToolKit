@@ -71,13 +71,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static bool CaptureFromScene(AvatarUploadSettings settings)
         {
             if (settings == null || settings.gameObject == null) return false;
-            var sourceCamera = settings.thumbnailCamera;
-            if (sourceCamera == null)
-            {
-                Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
-                    "Cannot capture the avatar thumbnail because no Capture Camera is assigned.");
-                return false;
-            }
 
             var previewScene = default(Scene);
             GameObject? previewRoot = null;
@@ -91,23 +84,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     {
                         Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
                             "Cannot capture the avatar thumbnail: the component is not stored in a prefab asset.");
-                        return false;
-                    }
-
-                    var sourceRoot = settings.transform.root;
-                    var cameraTransform = sourceCamera.transform;
-                    if (cameraTransform == null || !cameraTransform.IsChildOf(sourceRoot))
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
-                            "Cannot capture the avatar thumbnail: the Capture Camera must be a child of the prefab root.");
-                        return false;
-                    }
-
-                    var indexPath = BuildIndexPath(sourceRoot, cameraTransform);
-                    if (indexPath == null)
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
-                            "Cannot capture the avatar thumbnail: could not resolve the Capture Camera path inside the prefab.");
                         return false;
                     }
 
@@ -134,12 +110,37 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         return false;
                     }
 
-                    var cloneCameraTransform = ResolveTransformByIndexPath(previewRoot.transform, indexPath);
+                    Transform? cloneCameraTransform = null;
+                    var cloneCamera = cloneSettings.ResolveThumbnailCamera();
+                    if (cloneCamera != null)
+                    {
+                        cloneCameraTransform = cloneCamera.transform;
+                    }
+                    else if (settings.thumbnailCamera != null)
+                    {
+                        var sourceRoot = settings.transform.root;
+                        var legacyTransform = settings.thumbnailCamera.transform;
+                        if (legacyTransform != null && legacyTransform.IsChildOf(sourceRoot))
+                        {
+                            var indexPath = BuildIndexPath(sourceRoot, legacyTransform);
+                            if (indexPath != null)
+                                cloneCameraTransform = ResolveTransformByIndexPath(previewRoot.transform, indexPath);
+                        }
+                    }
+
                     camera = cloneCameraTransform != null ? cloneCameraTransform.GetComponent<Camera>() : null;
                     if (camera == null)
                     {
                         Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
                             "Cannot capture the avatar thumbnail: the Capture Camera could not be resolved in the prefab preview.");
+                        return false;
+                    }
+
+                    if (camera.transform != previewRoot.transform &&
+                        !camera.transform.IsChildOf(previewRoot.transform))
+                    {
+                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                            "Cannot capture the avatar thumbnail: the Capture Camera must be a child of the prefab root.");
                         return false;
                     }
 
@@ -150,14 +151,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
                 else
                 {
-                    if (EditorUtility.IsPersistent(sourceCamera.gameObject))
+                    camera = settings.ResolveThumbnailCamera();
+                    if (camera == null)
+                    {
+                        Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
+                            "Cannot capture the avatar thumbnail because no Capture Camera is assigned.");
+                        return false;
+                    }
+
+                    if (EditorUtility.IsPersistent(camera.gameObject))
                     {
                         Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
                             "Cannot capture the avatar thumbnail: the Capture Camera must be a camera in a loaded scene, not a prefab asset.");
                         return false;
                     }
 
-                    var cameraScene = sourceCamera.gameObject.scene;
+                    var cameraScene = camera.gameObject.scene;
                     if (!cameraScene.IsValid() || !cameraScene.isLoaded)
                     {
                         Utils.LogWarning(nameof(AvatarUploadThumbnailUtility),
@@ -165,7 +174,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         return false;
                     }
 
-                    camera = sourceCamera;
                     return CaptureSceneCamera(settings, camera, ResolveAvatarRoot(settings));
                 }
             }

@@ -1906,7 +1906,7 @@ msgid "label.avatar_upload_settings.label.thumbnail.create_camera"
 msgstr "Create Scene Capture Camera"
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera_note"
-msgstr "The Capture Camera transform and the background/post-processing options are saved with this component. The capture camera can live in the scene outside the avatar; cameras inside the avatar are uploaded with it."
+msgstr "The Capture Camera transform and the background/post-processing options are saved with this component. The capture camera can live in the scene outside the avatar; cameras inside the avatar are uploaded with it. The Capture Camera is stored as a scene hierarchy path, so prefab variants can keep it."
 
 msgid "label.avatar_upload_settings.label.thumbnail.select_dialog_title"
 msgstr "Select Thumbnail Image"

@@ -633,7 +633,7 @@
   "label.avatar_upload_settings.label.thumbnail.camera_required": "擷取前請指派擷取相機，或在虛擬形象外的場景中建立一個。",
   "label.avatar_upload_settings.label.thumbnail.camera": "擷取相機",
   "label.avatar_upload_settings.label.thumbnail.create_camera": "建立場景擷取相機",
-  "label.avatar_upload_settings.label.thumbnail.camera_note": "擷取相機的 Transform 與背景/後製選項會隨此元件儲存。擷取相機可以放在虛擬形象外的場景中；虛擬形象內的相機會隨虛擬形象一起上傳。",
+  "label.avatar_upload_settings.label.thumbnail.camera_note": "擷取相機的 Transform 與背景/後製選項會隨此元件儲存。擷取相機可以放在虛擬形象外的場景中；虛擬形象內的相機會隨虛擬形象一起上傳。擷取相機以場景階層路徑儲存，因此預製體變體也能保留。",
   "label.avatar_upload_settings.label.thumbnail.select_dialog_title": "選擇縮圖圖片",
   "label.avatar_upload_settings.label.thumbnail.import_failed": "匯入所選圖片失敗。請查看 Console 瞭解詳情。",
   "label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode": "請選擇場景中的虛擬形象（或在預製體模式中開啟預製體）以建立場景擷取相機。",

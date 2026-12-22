@@ -633,7 +633,7 @@
   "label.avatar_upload_settings.label.thumbnail.camera_required": "Assign a Capture Camera or create one in the scene outside the avatar before capturing.",
   "label.avatar_upload_settings.label.thumbnail.camera": "Capture Camera",
   "label.avatar_upload_settings.label.thumbnail.create_camera": "Create Scene Capture Camera",
-  "label.avatar_upload_settings.label.thumbnail.camera_note": "The Capture Camera transform and the background/post-processing options are saved with this component. The capture camera can live in the scene outside the avatar; cameras inside the avatar are uploaded with it.",
+  "label.avatar_upload_settings.label.thumbnail.camera_note": "The Capture Camera transform and the background/post-processing options are saved with this component. The capture camera can live in the scene outside the avatar; cameras inside the avatar are uploaded with it. The Capture Camera is stored as a scene hierarchy path, so prefab variants can keep it.",
   "label.avatar_upload_settings.label.thumbnail.select_dialog_title": "Select Thumbnail Image",
   "label.avatar_upload_settings.label.thumbnail.import_failed": "Failed to import the selected image. Check the Console for details.",
   "label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode": "Select an avatar in the scene (or open the prefab in Prefab Mode) to create a scene capture camera.",

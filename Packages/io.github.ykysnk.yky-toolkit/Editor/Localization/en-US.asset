@@ -3215,7 +3215,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_upload_settings.label.thumbnail.camera_note
-    translate: The Capture Camera transform and the background/post-processing options are saved with this component. The capture camera can live in the scene outside the avatar; cameras inside the avatar are uploaded with it.
+    translate: 'The Capture Camera transform and the background/post-processing options are saved with this component. The capture camera can live in the scene outside the avatar; cameras inside the avatar are uploaded with it. The Capture Camera is stored as a scene hierarchy path, so prefab variants can keep it.'
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip

@@ -68,11 +68,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 _cameraField.objectType = typeof(Camera);
                 _cameraField.allowSceneObjects = true;
-                _cameraField.SetValueWithoutNotify(settings.thumbnailCamera);
+                _cameraField.SetValueWithoutNotify(settings.ResolveThumbnailCamera());
                 _cameraField.RegisterValueChangedCallback(evt =>
                 {
                     var camera = evt.newValue as Camera;
-                    ApplyChange(so => so.FindProperty("thumbnailCamera").objectReferenceValue = camera);
+                    var path = camera != null
+                        ? AvatarUploadSettings.BuildSceneObjectPath(camera.gameObject,
+                            settings.gameObject != null ? settings.gameObject.scene : default)
+                        : string.Empty;
+                    ApplyChange(so =>
+                    {
+                        var pathProperty = so.FindProperty("thumbnailCameraPath");
+                        if (pathProperty != null) pathProperty.stringValue = path;
+                        var legacyProperty = so.FindProperty("thumbnailCamera");
+                        if (legacyProperty != null) legacyProperty.objectReferenceValue = null;
+                    });
+                    CleanupLegacyPrefabPropertyModifications("thumbnailCamera");
                     RefreshThumbnailUi();
                 });
             }

@@ -52,7 +52,16 @@ namespace io.github.ykysnk.ykyToolkit
         public List<string> vrchatTags = new();
 
         public Texture2D? thumbnail;
-        public Camera? thumbnailCamera;
+
+        /// <summary>Legacy capture camera reference. Newer data is stored in <see cref="thumbnailCameraPath" />.</summary>
+        [HideInInspector] public Camera? thumbnailCamera;
+
+        /// <summary>
+        ///     Capture camera stored as a scene hierarchy path (optionally with a scene path prefix separated by
+        ///     <c>::</c>). Paths serialize into prefab assets and variants, while scene cameras themselves cannot.
+        /// </summary>
+        [Tooltip("Capture camera stored as a scene hierarchy path so prefab variants can keep it.")]
+        public string thumbnailCameraPath = "";
 
         /// <summary>Legacy scene-object references. Newer data is stored in <see cref="captureWhitelistPaths" />.</summary>
         [HideInInspector] public List<GameObject> captureWhitelist = new();
@@ -78,7 +87,7 @@ namespace io.github.ykysnk.ykyToolkit
             NotifyRegistry();
         }
 
-        public static string BuildCaptureWhitelistPath(GameObject? target, Scene relativeScene)
+        public static string BuildSceneObjectPath(GameObject? target, Scene relativeScene)
         {
             if (target == null) return string.Empty;
             var names = new List<string>();
@@ -99,12 +108,15 @@ namespace io.github.ykysnk.ykyToolkit
             return targetScenePath.Length > 0 ? targetScenePath + "::" + hierarchyPath : hierarchyPath;
         }
 
-        public GameObject? ResolveCaptureWhitelistPath(string? path)
-        {
-            return ResolveCaptureWhitelistPath(path, gameObject != null ? gameObject.scene : default);
-        }
+        public static string BuildCaptureWhitelistPath(GameObject? target, Scene relativeScene) =>
+            BuildSceneObjectPath(target, relativeScene);
 
-        public static GameObject? ResolveCaptureWhitelistPath(string? path, Scene primaryScene)
+        public GameObject? ResolveCaptureWhitelistPath(string? path) => ResolveObjectPath(path);
+
+        public static GameObject? ResolveCaptureWhitelistPath(string? path, Scene primaryScene) =>
+            ResolveSceneObjectPath(path, primaryScene);
+
+        public static GameObject? ResolveSceneObjectPath(string? path, Scene primaryScene)
         {
             if (string.IsNullOrWhiteSpace(path)) return null;
             var raw = path!.Trim();
@@ -146,12 +158,55 @@ namespace io.github.ykysnk.ykyToolkit
             return null;
         }
 
+        /// <summary>Resolves a path against the loaded scenes, then against this prefab asset's root if needed.</summary>
+        private GameObject? ResolveObjectPath(string? path)
+        {
+            var primaryScene = gameObject != null ? gameObject.scene : default;
+            var resolved = ResolveSceneObjectPath(path, primaryScene);
+            if (resolved != null || gameObject == null || string.IsNullOrWhiteSpace(path)) return resolved;
+
+            var raw = path!.Trim();
+            var hierarchyPath = raw;
+            var separator = raw.IndexOf("::", StringComparison.Ordinal);
+            if (separator >= 0) hierarchyPath = raw.Substring(separator + 2);
+            return FindTransformObjectByPath(transform.root, hierarchyPath);
+        }
+
+        public Camera? ResolveThumbnailCamera()
+        {
+            if (!string.IsNullOrWhiteSpace(thumbnailCameraPath))
+            {
+                var go = ResolveObjectPath(thumbnailCameraPath);
+                return go != null ? go.GetComponent<Camera>() : null;
+            }
+
+            return thumbnailCamera;
+        }
+
+        private static GameObject? FindTransformObjectByPath(Transform? root, string hierarchyPath)
+        {
+            if (root == null) return null;
+            var parts = hierarchyPath.Split('/');
+            if (parts.Length == 0) return null;
+
+            var current = root;
+            var start = 0;
+            if (string.Equals(root.name, parts[0], StringComparison.Ordinal)) start = 1;
+            for (var i = start; i < parts.Length; i++)
+            {
+                if (string.IsNullOrEmpty(parts[i])) return null;
+                current = current.Find(parts[i]);
+                if (current == null) return null;
+            }
+
+            return current.gameObject;
+        }
+
         /// <summary>Resolves the current whitelist paths and any legacy object references to scene GameObjects.</summary>
         public List<GameObject> ResolveCaptureWhitelistObjects()
         {
             var result = new List<GameObject>();
             var seen = new HashSet<int>();
-            var primaryScene = gameObject != null ? gameObject.scene : default;
 
             void TryAdd(GameObject? target)
             {
@@ -162,7 +217,7 @@ namespace io.github.ykysnk.ykyToolkit
             if (captureWhitelistPaths != null)
             {
                 foreach (var path in captureWhitelistPaths)
-                    TryAdd(ResolveCaptureWhitelistPath(path, primaryScene));
+                    TryAdd(ResolveObjectPath(path));
             }
 
             if (captureWhitelist != null)
@@ -310,7 +365,7 @@ namespace io.github.ykysnk.ykyToolkit
             foreach (var candidate in FindAutoDetectedCaptureWhitelistObjects())
             {
                 if (candidate == null) continue;
-                var path = BuildCaptureWhitelistPath(candidate, scene);
+                var path = BuildSceneObjectPath(candidate, scene);
                 if (path.Length == 0 || captureWhitelistPaths.Contains(path)) continue;
                 captureWhitelistPaths.Add(path);
                 added++;

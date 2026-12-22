@@ -1906,7 +1906,7 @@ msgid "label.avatar_upload_settings.label.thumbnail.create_camera"
 msgstr "创建场景拍摄相机"
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera_note"
-msgstr "拍摄相机的 Transform 以及背景/后处理选项会随此组件保存。拍摄相机可以放在虚拟形象外的场景中；虚拟形象内的相机会随虚拟形象一起上传。"
+msgstr "拍摄相机的 Transform 以及背景/后处理选项会随此组件保存。拍摄相机可以放在虚拟形象外的场景中；虚拟形象内的相机会随虚拟形象一起上传。拍摄相机以场景层级路径保存，因此预制体变体也能保留。"
 
 msgid "label.avatar_upload_settings.label.thumbnail.select_dialog_title"
 msgstr "选择缩略图图片"

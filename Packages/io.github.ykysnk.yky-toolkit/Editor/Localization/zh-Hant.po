@@ -1906,7 +1906,7 @@ msgid "label.avatar_upload_settings.label.thumbnail.create_camera"
 msgstr "建立場景擷取相機"
 
 msgid "label.avatar_upload_settings.label.thumbnail.camera_note"
-msgstr "擷取相機的 Transform 與背景/後製選項會隨此元件儲存。擷取相機可以放在虛擬形象外的場景中；虛擬形象內的相機會隨虛擬形象一起上傳。"
+msgstr "擷取相機的 Transform 與背景/後製選項會隨此元件儲存。擷取相機可以放在虛擬形象外的場景中；虛擬形象內的相機會隨虛擬形象一起上傳。擷取相機以場景階層路徑儲存，因此預製體變體也能保留。"
 
 msgid "label.avatar_upload_settings.label.thumbnail.select_dialog_title"
 msgstr "選擇縮圖圖片"

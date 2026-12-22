@@ -96,7 +96,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 ThrowIfImmediateAbort(token);
 
-                if (_state != null && _state.autoCaptureThumbnail && settings.thumbnailCamera != null &&
+                if (_state != null && _state.autoCaptureThumbnail && settings.ResolveThumbnailCamera() != null &&
                     !WasAutoCaptureAttempted(entryId))
                 {
                     _currentMessage = $"Capturing thumbnail for {avatarName}...";

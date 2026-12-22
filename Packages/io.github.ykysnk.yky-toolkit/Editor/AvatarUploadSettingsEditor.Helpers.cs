@@ -45,6 +45,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             };
         }
 
+        private void CleanupLegacyPrefabPropertyModifications(string propertyName)
+        {
+            if (_settings == null || string.IsNullOrEmpty(propertyName) ||
+                !PrefabUtility.IsPartOfPrefabInstance(_settings)) return;
+            var modifications = PrefabUtility.GetPropertyModifications(_settings);
+            if (modifications == null || modifications.Length == 0) return;
+            var kept = new List<PropertyModification>(modifications.Length);
+            var changed = false;
+            foreach (var modification in modifications)
+            {
+                if (string.Equals(modification.propertyPath, propertyName, StringComparison.Ordinal))
+                {
+                    changed = true;
+                    continue;
+                }
+
+                kept.Add(modification);
+            }
+
+            if (changed) PrefabUtility.SetPropertyModifications(_settings, kept.ToArray());
+        }
+
         private void BindPlatformToggle(Toggle? toggle, string propertyName, bool value)
         {
             if (toggle == null) return;

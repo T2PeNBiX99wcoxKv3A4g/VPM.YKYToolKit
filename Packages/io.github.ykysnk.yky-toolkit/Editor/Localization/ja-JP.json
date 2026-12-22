@@ -633,7 +633,7 @@
   "label.avatar_upload_settings.label.thumbnail.camera_required": "撮影する前に撮影カメラを割り当てるか、アバター外のシーンに作成してください。",
   "label.avatar_upload_settings.label.thumbnail.camera": "撮影カメラ",
   "label.avatar_upload_settings.label.thumbnail.create_camera": "シーンの撮影カメラを作成",
-  "label.avatar_upload_settings.label.thumbnail.camera_note": "撮影カメラの Transform と背景/ポストプロセッシング設定は、このコンポーネントに保存されます。撮影カメラはアバター外のシーンに配置できます。アバター内のカメラはアバターと共にアップロードされます。",
+  "label.avatar_upload_settings.label.thumbnail.camera_note": "撮影カメラの Transform と背景/ポストプロセッシング設定は、このコンポーネントに保存されます。撮影カメラはアバター外のシーンに配置できます。アバター内のカメラはアバターと共にアップロードされます。撮影カメラはシーン階層パスとして保存されるため、プレハブバリアントでも保持できます。",
   "label.avatar_upload_settings.label.thumbnail.select_dialog_title": "サムネイル画像を選択",
   "label.avatar_upload_settings.label.thumbnail.import_failed": "選択した画像のインポートに失敗しました。詳細はコンソールを確認してください。",
   "label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode": "シーン撮影カメラを作成するには、シーン内のアバターを選択するか、プレハブをプレハブモードで開いてください。",

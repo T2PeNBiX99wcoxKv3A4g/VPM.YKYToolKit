@@ -633,7 +633,7 @@
   "label.avatar_upload_settings.label.thumbnail.camera_required": "拍摄前请分配拍摄相机，或在虚拟形象外的场景中创建一个。",
   "label.avatar_upload_settings.label.thumbnail.camera": "拍摄相机",
   "label.avatar_upload_settings.label.thumbnail.create_camera": "创建场景拍摄相机",
-  "label.avatar_upload_settings.label.thumbnail.camera_note": "拍摄相机的 Transform 以及背景/后处理选项会随此组件保存。拍摄相机可以放在虚拟形象外的场景中；虚拟形象内的相机会随虚拟形象一起上传。",
+  "label.avatar_upload_settings.label.thumbnail.camera_note": "拍摄相机的 Transform 以及背景/后处理选项会随此组件保存。拍摄相机可以放在虚拟形象外的场景中；虚拟形象内的相机会随虚拟形象一起上传。拍摄相机以场景层级路径保存，因此预制体变体也能保留。",
   "label.avatar_upload_settings.label.thumbnail.select_dialog_title": "选择缩略图图片",
   "label.avatar_upload_settings.label.thumbnail.import_failed": "导入所选图片失败。请查看 Console 了解详情。",
   "label.avatar_upload_settings.label.thumbnail.create_camera_prefab_mode": "请选择场景中的虚拟形象（或在预制体模式中打开预制体）以创建场景拍摄相机。",
