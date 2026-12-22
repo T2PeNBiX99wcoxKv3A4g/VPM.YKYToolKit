@@ -45,6 +45,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _scanButton;
         private Button? _copyButton;
         private Button? _clearButton;
+        private VisualElement? _scanningBanner;
 
         private void OnDestroy()
         {
@@ -99,6 +100,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _clearButton = tree.Q<Button>("clearButton");
             _copyButton.clicked += CopyReport;
             _clearButton.clicked += ClearResults;
+            _scanningBanner = tree.Q<VisualElement>("scanningBanner");
+            var scanningBannerLabel = tree.Q<Label>("scanningBannerLabel");
+            if (scanningBannerLabel != null)
+                scanningBannerLabel.text = EventLeakText.L("label.event_leak.status.scanning_banner",
+                    "Scanning in progress — see the Unity progress bar in the bottom-right corner.");
 
             UpdateSummary();
             UpdateEmptyState();
@@ -197,6 +203,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void UpdateScanControls()
         {
             var idle = !_scanning;
+            if (_scanningBanner != null)
+                _scanningBanner.style.display = _scanning ? DisplayStyle.Flex : DisplayStyle.None;
             if (_scanButton != null) _scanButton.SetEnabled(idle);
             if (_openScenesToggle != null) _openScenesToggle.SetEnabled(idle);
             if (_selectedAssetsToggle != null) _selectedAssetsToggle.SetEnabled(idle);

@@ -176,6 +176,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _scanning = true;
             _scanStopwatch.Restart();
             if (_refreshButton != null) _refreshButton.SetEnabled(false);
+            if (_scanningBanner != null) _scanningBanner.style.display = DisplayStyle.Flex;
 
             var collectingText = ScriptBrowserText.L("label.script_browser.status.collecting",
                 "Collecting script files from Assets/ and Packages/...");
@@ -328,6 +329,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             if (_refreshButton != null) _refreshButton.SetEnabled(true);
+            if (_scanningBanner != null) _scanningBanner.style.display = DisplayStyle.None;
 
             ScriptBrowserScanResult result;
             if (status == UniTaskStatus.Succeeded)

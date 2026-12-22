@@ -23,6 +23,10 @@
             <ui:Button name="clearButton" text="label.event_leak.action.clear"/>
         </ui:VisualElement>
 
+        <ui:VisualElement name="scanningBanner" class="event-leak__scanning-banner">
+            <ui:Label name="scanningBannerLabel" class="event-leak__scanning-banner-label"/>
+        </ui:VisualElement>
+
         <ui:VisualElement class="event-leak__summary">
             <ui:Label name="summaryLabel" text="label.event_leak.summary.initial"
                       class="event-leak__summary-label"/>

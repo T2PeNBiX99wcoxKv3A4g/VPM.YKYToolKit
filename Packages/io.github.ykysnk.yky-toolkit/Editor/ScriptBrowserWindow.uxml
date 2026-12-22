@@ -12,6 +12,10 @@
             <ui:Label name="counts" class="script-browser__counts"/>
         </ui:VisualElement>
 
+        <ui:VisualElement name="scanningBanner" class="script-browser__scanning-banner">
+            <ui:Label name="scanningBannerLabel" class="script-browser__scanning-banner-label"/>
+        </ui:VisualElement>
+
         <ui:VisualElement class="script-browser__scope-row">
             <ui:Label text="label.script_browser.scope.label" class="script-browser__scope-label"/>
             <ui:VisualElement name="scopePopupHost" class="script-browser__scope-popup-host"/>
