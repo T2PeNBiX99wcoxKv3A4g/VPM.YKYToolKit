@@ -32,6 +32,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void OnEnable()
         {
             _registry = target as AvatarUploadRegistry;
+            if (_registry != null)
+            {
+                AvatarUploadRegistryStore.EnsureRegistry();
+                _registry = target as AvatarUploadRegistry;
+            }
+
             AvatarUploadRegistryStore.Changed += OnRegistryChanged;
         }
 
@@ -148,11 +154,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private void DeleteTag(string tag)
+        private void DeleteTag(string hash)
         {
             try
             {
-                AvatarUploadRegistryStore.RemoveProjectTagEverywhere(tag);
+                AvatarUploadRegistryStore.RemoveProjectTag(hash);
                 AvatarUploadRegistryStore.SaveRegistry();
                 serializedObject.Update();
                 RefreshUi();
@@ -160,7 +166,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             catch (Exception exception)
             {
                 Utils.LogError(nameof(AvatarUploadRegistryEditor),
-                    $"Failed to remove project tag '{tag}': {exception.Message}");
+                    $"Failed to remove project tag '{hash}': {exception.Message}");
             }
         }
 
@@ -232,7 +238,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var shown = 0;
             foreach (var raw in tags)
             {
-                var tag = AvatarUploaderMetadata.NormalizeProjectTag(raw);
+                var hash = (raw ?? string.Empty).Trim();
+                if (hash.Length == 0) continue;
+                var tag = AvatarUploadRegistryStore.GetProjectTagName(_registry, hash);
                 if (tag.Length == 0) continue;
                 shown++;
 
@@ -249,8 +257,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     if (entry == null || entry.cachedProjectTags == null) continue;
                     foreach (var entryTag in entry.cachedProjectTags)
                     {
-                        if (!string.Equals(AvatarUploaderMetadata.NormalizeProjectTag(entryTag), tag,
-                                StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!string.Equals(entryTag, hash, StringComparison.OrdinalIgnoreCase)) continue;
                         count++;
                         break;
                     }
@@ -261,8 +268,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 countLabel.AddToClassList("yky-upload-registry__tag-count");
                 row.Add(countLabel);
 
-                var capturedTag = tag;
-                var button = new Button(() => DeleteTag(capturedTag))
+                var capturedHash = hash;
+                var button = new Button(() => DeleteTag(capturedHash))
                 {
                     text = L("label.avatar_uploader.tag.delete", "Delete")
                 };
@@ -314,7 +321,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private static VisualElement CreateEntryRow(AvatarUploadRegistryEntry entry)
+        private VisualElement CreateEntryRow(AvatarUploadRegistryEntry entry)
         {
             var row = new VisualElement();
             row.AddToClassList("yky-inspector-entry-row");
@@ -372,7 +379,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var tagParts = new List<string>();
                 foreach (var rawTag in entry.cachedProjectTags)
                 {
-                    var tag = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
+                    var tag = AvatarUploadRegistryStore.GetProjectTagName(_registry, rawTag);
                     if (tag.Length > 0) tagParts.Add("#" + tag);
                 }
 

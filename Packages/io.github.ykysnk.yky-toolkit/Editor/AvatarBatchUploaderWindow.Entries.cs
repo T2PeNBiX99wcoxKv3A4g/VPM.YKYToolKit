@@ -298,13 +298,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return AvatarUploaderText.Lf("label.avatar_uploader.row.scene_path", "{0} · {1}", path, entry.hierarchyPath);
         }
 
-        private static string FormatEntryTags(AvatarUploadRegistryEntry entry, string separator, string prefix)
+        private string FormatEntryTags(AvatarUploadRegistryEntry entry, string separator, string prefix)
         {
             if (entry.cachedProjectTags == null || entry.cachedProjectTags.Count == 0) return string.Empty;
             var tags = new List<string>();
-            foreach (var tag in entry.cachedProjectTags)
-                if (!string.IsNullOrWhiteSpace(tag))
-                    tags.Add(prefix + tag.Trim());
+            foreach (var tagHash in entry.cachedProjectTags)
+            {
+                var tagName = AvatarUploadRegistryStore.GetProjectTagName(_registry, tagHash);
+                if (!string.IsNullOrWhiteSpace(tagName))
+                    tags.Add(prefix + tagName);
+            }
+
             return string.Join(separator, tags);
         }
 

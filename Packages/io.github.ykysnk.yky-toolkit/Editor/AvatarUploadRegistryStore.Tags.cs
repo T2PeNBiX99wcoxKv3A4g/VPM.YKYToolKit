@@ -1,7 +1,6 @@
 #if YKYTOOLKIT_VRC_AVATARS
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -13,23 +12,30 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 {
     internal static partial class AvatarUploadRegistryStore
     {
+        /// <summary>
+        ///     Adds a project tag definition if needed and returns its stable hash. Project tag references stored on
+        ///     avatars are hashes, while the registry keeps the display name alongside each hash.
+        /// </summary>
         internal static string EnsureProjectTag(string? rawTag)
         {
             var normalized = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
             if (normalized.Length == 0) return string.Empty;
 
+            var hash = AvatarUploaderMetadata.HashProjectTag(normalized);
+            if (hash.Length == 0) return string.Empty;
+
             try
             {
                 var registry = EnsureRegistry();
-                var canonical = EnsureProjectTagCore(registry, normalized, out var changed);
+                var canonical = EnsureProjectTagDefinitionCore(registry, normalized, out var changed);
                 if (changed) SaveRegistryInternal(registry);
-                return canonical;
+                return canonical.Length > 0 ? canonical : hash;
             }
             catch (Exception exception)
             {
                 Utils.LogError(nameof(AvatarUploadRegistryStore),
                     $"Failed to register project tag '{normalized}': {exception.Message}");
-                return normalized;
+                return hash;
             }
         }
 
@@ -42,23 +48,26 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var registry = EnsureRegistry();
                 var changed = EnsureRegistryCollections(registry);
-                var normalized = new List<string>();
+                var importedNames = new List<string>();
+                var seenHashes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 if (rawTags != null)
                 {
                     foreach (var rawTag in rawTags)
                     {
-                        var tag = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
-                        if (tag.Length == 0) continue;
-                        if (ContainsIgnoreCase(normalized, tag)) continue;
-                        normalized.Add(tag);
+                        var name = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
+                        if (name.Length == 0) continue;
+                        var hash = AvatarUploaderMetadata.HashProjectTag(name);
+                        if (hash.Length == 0 || !seenHashes.Add(hash)) continue;
+                        importedNames.Add(name);
                     }
                 }
 
-                totalCount = normalized.Count;
-                foreach (var tag in normalized)
+                totalCount = importedNames.Count;
+                foreach (var name in importedNames)
                 {
-                    if (!ContainsIgnoreCase(registry.projectTags, tag)) addedCount++;
-                    EnsureProjectTagCore(registry, tag, out var tagChanged);
+                    var hash = AvatarUploaderMetadata.HashProjectTag(name);
+                    if (FindProjectTagIndex(registry, hash) < 0) addedCount++;
+                    EnsureProjectTagDefinitionCore(registry, name, out var tagChanged);
                     if (tagChanged) changed = true;
                 }
 
@@ -85,10 +94,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     foreach (var rawTag in tags)
                     {
-                        var tag = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
-                        if (tag.Length == 0) continue;
-                        if (ContainsIgnoreCase(normalized, tag)) continue;
-                        normalized.Add(tag);
+                        if (!TryResolveKnownProjectTagHash(registry, rawTag, out var hash)) continue;
+                        if (ContainsIgnoreCase(normalized, hash)) continue;
+                        normalized.Add(hash);
                     }
                 }
 
@@ -110,224 +118,295 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        internal static bool RemoveProjectTag(string tag)
+        /// <summary>
+        ///     Removes a project tag definition and cached references from the registry, and removes it from components in
+        ///     currently loaded scenes. Closed scenes are not opened; their components drop the stale hash when loaded.
+        /// </summary>
+        internal static bool RemoveProjectTag(string tagOrHash)
         {
-            var normalized = AvatarUploaderMetadata.NormalizeProjectTag(tag);
-            if (normalized.Length == 0) return false;
+            var hash = AvatarUploaderMetadata.ToProjectTagHash(tagOrHash);
+            if (hash.Length == 0) return false;
 
             try
             {
                 var registry = EnsureRegistry();
                 var changed = EnsureRegistryCollections(registry);
+                var removedFromRegistry = false;
                 for (var i = registry.projectTags.Count - 1; i >= 0; i--)
                 {
-                    var existing = AvatarUploaderMetadata.NormalizeProjectTag(registry.projectTags[i]);
-                    if (!string.Equals(existing, normalized, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!string.Equals(registry.projectTags[i], hash, StringComparison.OrdinalIgnoreCase)) continue;
                     registry.projectTags.RemoveAt(i);
-                    changed = true;
+                    if (i < registry.projectTagNames.Count) registry.projectTagNames.RemoveAt(i);
+                    removedFromRegistry = true;
                 }
 
-                if (RemoveProjectTagFromList(registry.excludedFilterTags, normalized)) changed = true;
+                if (RemoveProjectTagFromList(registry.excludedFilterTags, hash)) changed = true;
+                if (RemoveProjectTagFromCachedEntries(registry, hash)) changed = true;
+                if (removedFromRegistry) changed = true;
 
+                var removedFromLoadedScenes = RemoveProjectTagFromLoadedScenes(hash);
+                if (changed) SaveRegistryInternal(registry);
+                return changed || removedFromLoadedScenes;
+            }
+            catch (Exception exception)
+            {
+                Utils.LogError(nameof(AvatarUploadRegistryStore),
+                    $"Failed to remove project tag '{hash}': {exception.Message}");
+                return false;
+            }
+        }
+
+        internal static string GetProjectTagName(AvatarUploadRegistry? registry, string? hash)
+        {
+            if (registry == null || string.IsNullOrWhiteSpace(hash)) return string.Empty;
+            var index = FindProjectTagIndex(registry, hash);
+            if (index < 0) return string.Empty;
+            if (registry.projectTagNames != null && index < registry.projectTagNames.Count)
+            {
+                var name = AvatarUploaderMetadata.NormalizeProjectTag(registry.projectTagNames[index]);
+                if (name.Length > 0) return name;
+            }
+
+            return registry.projectTags[index] ?? string.Empty;
+        }
+
+        internal static bool TryResolveKnownProjectTagHash(AvatarUploadRegistry? registry, string? rawValueOrHash,
+            out string hash)
+        {
+            hash = string.Empty;
+            if (registry == null || registry.projectTags == null || string.IsNullOrWhiteSpace(rawValueOrHash))
+                return false;
+            var candidate = AvatarUploaderMetadata.ToProjectTagHash(rawValueOrHash);
+            if (candidate.Length == 0 || FindProjectTagIndex(registry, candidate) < 0) return false;
+            hash = candidate;
+            return true;
+        }
+
+        internal static int FindProjectTagIndex(AvatarUploadRegistry? registry, string? hash)
+        {
+            if (registry == null || registry.projectTags == null || string.IsNullOrWhiteSpace(hash)) return -1;
+            var key = hash!.Trim();
+            for (var i = 0; i < registry.projectTags.Count; i++)
+            {
+                if (string.Equals(registry.projectTags[i], key, StringComparison.OrdinalIgnoreCase)) return i;
+            }
+
+            return -1;
+        }
+
+        internal static List<string> NormalizeProjectTagReferences(AvatarUploadRegistry registry,
+            IEnumerable<string>? rawTags)
+        {
+            var result = new List<string>();
+            if (rawTags == null) return result;
+            foreach (var rawTag in rawTags)
+            {
+                if (!TryResolveKnownProjectTagHash(registry, rawTag, out var hash)) continue;
+                if (ContainsIgnoreCase(result, hash)) continue;
+                result.Add(hash);
+            }
+
+            return result;
+        }
+
+        private static string EnsureProjectTagDefinitionCore(AvatarUploadRegistry registry, string? rawTag,
+            out bool changed)
+        {
+            changed = false;
+            var normalized = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
+            if (normalized.Length == 0) return string.Empty;
+            var hash = AvatarUploaderMetadata.HashProjectTag(normalized);
+            if (hash.Length == 0) return string.Empty;
+
+            var index = FindProjectTagIndex(registry, hash);
+            if (index >= 0)
+            {
+                if (index >= registry.projectTagNames.Count) return registry.projectTags[index] ?? hash;
+                return registry.projectTags[index] ?? hash;
+            }
+
+            registry.projectTags.Add(hash);
+            registry.projectTagNames.Add(normalized);
+            changed = true;
+            return hash;
+        }
+
+        /// <summary>
+        ///     Migrates legacy plain-text tag storage to hashes and keeps registry tag lists and cached entries aligned.
+        /// </summary>
+        private static bool EnsureProjectTagStorage(AvatarUploadRegistry registry)
+        {
+            var originalTags = registry.projectTags ?? new List<string>();
+            var originalNames = registry.projectTagNames ?? new List<string>();
+            var hashes = new List<string>();
+            var names = new List<string>();
+            var known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            for (var i = 0; i < originalTags.Count; i++)
+            {
+                var rawTag = originalTags[i];
+                var rawName = i < originalNames.Count ? originalNames[i] : null;
+                string hash;
+                string name;
+                if (AvatarUploaderMetadata.IsProjectTagHash(rawTag))
+                {
+                    hash = rawTag!.Trim().ToLowerInvariant();
+                    name = AvatarUploaderMetadata.NormalizeProjectTag(rawName);
+                    if (name.Length == 0) name = hash;
+                }
+                else
+                {
+                    name = AvatarUploaderMetadata.NormalizeProjectTag(rawName);
+                    if (name.Length == 0) name = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
+                    hash = AvatarUploaderMetadata.HashProjectTag(name);
+                }
+
+                if (hash.Length == 0 || name.Length == 0) continue;
+                if (known.ContainsKey(hash)) continue;
+                hashes.Add(hash);
+                names.Add(name);
+                known[hash] = name;
+            }
+
+            var changed = false;
+            if (!StringListEquals(registry.projectTags, hashes) ||
+                !StringListEquals(registry.projectTagNames, names))
+            {
+                registry.projectTags.Clear();
+                registry.projectTags.AddRange(hashes);
+                registry.projectTagNames.Clear();
+                registry.projectTagNames.AddRange(names);
+                changed = true;
+            }
+
+            var normalizedExcluded = new List<string>();
+            if (registry.excludedFilterTags != null)
+            {
+                foreach (var rawTag in registry.excludedFilterTags)
+                {
+                    if (!TryResolveHashFromMap(known, rawTag, out var hash)) continue;
+                    if (ContainsIgnoreCase(normalizedExcluded, hash)) continue;
+                    normalizedExcluded.Add(hash);
+                }
+            }
+
+            if (registry.excludedFilterTags == null ||
+                !StringListEquals(registry.excludedFilterTags, normalizedExcluded))
+            {
+                registry.excludedFilterTags ??= new List<string>();
+                registry.excludedFilterTags.Clear();
+                registry.excludedFilterTags.AddRange(normalizedExcluded);
+                changed = true;
+            }
+
+            if (registry.entries != null)
+            {
                 foreach (var entry in registry.entries)
                 {
-                    if (entry == null || entry.cachedProjectTags == null) continue;
-                    for (var i = entry.cachedProjectTags.Count - 1; i >= 0; i--)
+                    if (entry == null) continue;
+                    var normalizedTags = new List<string>();
+                    if (entry.cachedProjectTags != null)
                     {
-                        var cached = AvatarUploaderMetadata.NormalizeProjectTag(entry.cachedProjectTags[i]);
-                        if (!string.Equals(cached, normalized, StringComparison.OrdinalIgnoreCase)) continue;
-                        entry.cachedProjectTags.RemoveAt(i);
+                        foreach (var rawTag in entry.cachedProjectTags)
+                        {
+                            if (!TryResolveHashFromMap(known, rawTag, out var hash)) continue;
+                            if (ContainsIgnoreCase(normalizedTags, hash)) continue;
+                            normalizedTags.Add(hash);
+                        }
+                    }
+
+                    if (entry.cachedProjectTags == null ||
+                        !StringListEquals(entry.cachedProjectTags, normalizedTags))
+                    {
+                        entry.cachedProjectTags ??= new List<string>();
+                        entry.cachedProjectTags.Clear();
+                        entry.cachedProjectTags.AddRange(normalizedTags);
                         changed = true;
                     }
                 }
+            }
 
-                if (changed) SaveRegistryInternal(registry);
-                return changed;
-            }
-            catch (Exception exception)
+            if (registry.projectTagFormatVersion != AvatarUploadRegistry.CurrentProjectTagFormatVersion)
             {
-                Utils.LogError(nameof(AvatarUploadRegistryStore),
-                    $"Failed to remove project tag '{normalized}': {exception.Message}");
-                return false;
+                registry.projectTagFormatVersion = AvatarUploadRegistry.CurrentProjectTagFormatVersion;
+                changed = true;
             }
+
+            return changed;
         }
 
-        internal static bool RemoveProjectTagEverywhere(string tag)
+        private static bool TryResolveHashFromMap(Dictionary<string, string> known, string? rawValueOrHash,
+            out string hash)
         {
-            var normalized = AvatarUploaderMetadata.NormalizeProjectTag(tag);
-            if (normalized.Length == 0) return false;
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return false;
-            if (_inRegistration) return false;
+            hash = string.Empty;
+            if (string.IsNullOrWhiteSpace(rawValueOrHash)) return false;
+            var candidate = AvatarUploaderMetadata.ToProjectTagHash(rawValueOrHash);
+            if (candidate.Length == 0 || !known.ContainsKey(candidate)) return false;
+            hash = candidate;
+            return true;
+        }
 
-            _inRegistration = true;
-            try
+        private static bool RemoveProjectTagFromLoadedScenes(string hash)
+        {
+            var removed = false;
+            for (var i = 0; i < SceneManager.sceneCount; i++)
             {
-                var registry = EnsureRegistry();
-                var changed = EnsureRegistryCollections(registry);
-                if (RemoveProjectTagFromList(registry.projectTags, normalized)) changed = true;
-                if (RemoveProjectTagFromList(registry.excludedFilterTags, normalized)) changed = true;
-                if (RemoveProjectTagFromCachedEntries(registry, normalized)) changed = true;
+                var scene = SceneManager.GetSceneAt(i);
+                if (!scene.IsValid() || !scene.isLoaded) continue;
+                if (EditorSceneManager.IsPreviewScene(scene)) continue;
 
-                string[] allPaths;
+                GameObject[] roots;
                 try
                 {
-                    allPaths = AssetDatabase.GetAllAssetPaths();
+                    roots = scene.GetRootGameObjects();
                 }
-                catch (Exception exception)
+                catch (Exception)
                 {
-                    Utils.LogWarning(nameof(AvatarUploadRegistryStore),
-                        $"Failed to enumerate project assets while removing project tag '{normalized}': {exception.Message}");
-                    allPaths = Array.Empty<string>();
+                    continue;
                 }
 
-                var loadedScenePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                var sceneCount = SceneManager.sceneCount;
-                for (var i = 0; i < sceneCount; i++)
+                foreach (var root in roots)
                 {
-                    var scene = SceneManager.GetSceneAt(i);
-                    if (!scene.IsValid() || !scene.isLoaded) continue;
-                    if (EditorSceneManager.IsPreviewScene(scene)) continue;
-
-                    var scenePath = scene.path ?? string.Empty;
-                    var sceneTrackable = scenePath.Length > 0;
-                    if (sceneTrackable) loadedScenePaths.Add(scenePath);
-
-                    // Preserve the user's pending edit before changing component tag lists.
-                    SaveSceneIfDirty(scene, "before removing project tag");
-                    var sceneChanged = false;
-                    GameObject[] roots;
-                    try
+                    if (root == null) continue;
+                    var components = root.GetComponentsInChildren<AvatarUploadSettings>(true);
+                    foreach (var component in components)
                     {
-                        roots = scene.GetRootGameObjects();
-                    }
-                    catch (Exception exception)
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadRegistryStore), $"Could not inspect open scene '{scenePath}': {exception.Message}");
-                        continue;
-                    }
-
-                    foreach (var root in roots)
-                    {
-                        if (root == null) continue;
-                        var components = root.GetComponentsInChildren<AvatarUploadSettings>(true);
-                        foreach (var component in components)
-                        {
-                            if (!RemoveProjectTagFromComponent(component, normalized)) continue;
-                            sceneChanged = true;
-                            changed = true;
-                        }
-                    }
-
-                    if (sceneTrackable && sceneChanged) SaveSceneIfDirty(scene, "after removing project tag");
-                }
-
-                // Scan the remaining saved scenes additively one at a time so project tags are removed from
-                // components that live in scenes which are not currently open.
-                foreach (var path in allPaths)
-                {
-                    if (string.IsNullOrEmpty(path)) continue;
-                    if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (!path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (loadedScenePaths.Contains(path)) continue;
-
-                    Scene openedScene = default;
-                    var openedHere = false;
-                    try
-                    {
-                        openedScene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-                        if (!openedScene.IsValid() || !openedScene.isLoaded) continue;
-                        openedHere = true;
-
-                        var sceneChanged = false;
-                        foreach (var root in openedScene.GetRootGameObjects())
-                        {
-                            if (root == null) continue;
-                            var components = root.GetComponentsInChildren<AvatarUploadSettings>(true);
-                            foreach (var component in components)
-                            {
-                                if (!RemoveProjectTagFromComponent(component, normalized)) continue;
-                                sceneChanged = true;
-                                changed = true;
-                            }
-                        }
-
-                        if (sceneChanged)
-                        {
-                            EditorSceneManager.MarkSceneDirty(openedScene);
-                            SaveSceneIfDirty(openedScene, "after removing project tag");
-                        }
-                    }
-                    catch (Exception exception)
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadRegistryStore),
-                            $"Could not scan closed scene '{path}' while removing project tag: {exception.Message}");
-                    }
-                    finally
-                    {
-                        if (openedHere && openedScene.IsValid() && openedScene.isLoaded)
-                        {
-                            try
-                            {
-                                EditorSceneManager.CloseScene(openedScene, true);
-                            }
-                            catch (Exception exception)
-                            {
-                                Utils.LogWarning(nameof(AvatarUploadRegistryStore),
-                                    $"Could not close scene '{path}' after removing project tag: {exception.Message}");
-                            }
-                            ReleaseMemoryAfterSceneChange();
-                        }
+                        if (!RemoveProjectTagFromComponent(component, hash)) continue;
+                        removed = true;
                     }
                 }
+            }
 
-                // Never re-register the removed tag while scanning; clean the registry collections directly once more
-                // in case a pending editor callback touched them during this operation.
-                if (RemoveProjectTagFromList(registry.projectTags, normalized)) changed = true;
-                if (RemoveProjectTagFromList(registry.excludedFilterTags, normalized)) changed = true;
-                if (RemoveProjectTagFromCachedEntries(registry, normalized)) changed = true;
-
-                if (changed) SaveRegistryInternal(registry);
-                return changed;
-            }
-            catch (Exception exception)
-            {
-                Utils.LogError(nameof(AvatarUploadRegistryStore),
-                    $"Failed to remove project tag '{normalized}' everywhere: {exception.Message}");
-                return false;
-            }
-            finally
-            {
-                _inRegistration = false;
-            }
+            return removed;
         }
 
-        private static bool RemoveProjectTagFromComponent(AvatarUploadSettings? component, string normalizedTag)
+        private static bool RemoveProjectTagFromComponent(AvatarUploadSettings? component, string hash)
         {
             if (component == null || component.projectTags == null) return false;
             var removed = false;
             for (var i = component.projectTags.Count - 1; i >= 0; i--)
             {
-                var existing = AvatarUploaderMetadata.NormalizeProjectTag(component.projectTags[i]);
-                if (!string.Equals(existing, normalizedTag, StringComparison.OrdinalIgnoreCase)) continue;
+                var existing = AvatarUploaderMetadata.ToProjectTagHash(component.projectTags[i]);
+                if (!string.Equals(existing, hash, StringComparison.OrdinalIgnoreCase)) continue;
                 component.projectTags.RemoveAt(i);
                 removed = true;
             }
 
             if (!removed) return false;
             MarkSettingsDirty(component);
-            Scene scene = component.gameObject != null ? component.gameObject.scene : default;
+            var scene = component.gameObject != null ? component.gameObject.scene : default;
             if (scene.IsValid()) EditorSceneManager.MarkSceneDirty(scene);
             return true;
         }
 
-        private static bool RemoveProjectTagFromList(List<string>? tags, string normalizedTag)
+        private static bool RemoveProjectTagFromList(List<string>? tags, string hash)
         {
-            if (tags == null) return false;
             var removed = false;
+            if (tags == null) return false;
             for (var i = tags.Count - 1; i >= 0; i--)
             {
-                var existing = AvatarUploaderMetadata.NormalizeProjectTag(tags[i]);
-                if (!string.Equals(existing, normalizedTag, StringComparison.OrdinalIgnoreCase)) continue;
+                var existing = AvatarUploaderMetadata.ToProjectTagHash(tags[i]);
+                if (!string.Equals(existing, hash, StringComparison.OrdinalIgnoreCase)) continue;
                 tags.RemoveAt(i);
                 removed = true;
             }
@@ -335,19 +414,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return removed;
         }
 
-        private static bool RemoveProjectTagFromCachedEntries(AvatarUploadRegistry registry, string normalizedTag)
+        private static bool RemoveProjectTagFromCachedEntries(AvatarUploadRegistry registry, string hash)
         {
             var removed = false;
             if (registry.entries == null) return false;
             foreach (var entry in registry.entries)
             {
                 if (entry == null) continue;
-                if (RemoveProjectTagFromList(entry.cachedProjectTags, normalizedTag)) removed = true;
+                if (RemoveProjectTagFromList(entry.cachedProjectTags, hash)) removed = true;
             }
 
             return removed;
         }
-
     }
 }
 #endif

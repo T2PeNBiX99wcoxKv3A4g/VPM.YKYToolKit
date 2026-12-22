@@ -57,6 +57,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 var registry = ScriptableObject.CreateInstance<AvatarUploadRegistry>();
                 registry.name = "AvatarUploadRegistry";
+                registry.projectTagFormatVersion = AvatarUploadRegistry.CurrentProjectTagFormatVersion;
                 AssetDatabase.CreateAsset(registry, AvatarUploadRegistry.AssetPath);
                 EditorUtility.SetDirty(registry);
                 AssetDatabase.SaveAssetIfDirty(registry);

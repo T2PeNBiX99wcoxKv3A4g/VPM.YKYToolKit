@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
@@ -7,6 +10,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal static class AvatarUploaderMetadata
     {
         internal const string AuthorTagPrefix = "author_tag_";
+        internal const int ProjectTagHashLength = 64;
         internal const string ContentSex = "content_sex";
         internal const string ContentAdult = "content_adult";
         internal const string ContentViolence = "content_violence";
@@ -67,7 +71,62 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static string NormalizeProjectTag(string? raw)
         {
             var trimmed = (raw ?? string.Empty).Trim();
-            return trimmed.Length == 0 ? string.Empty : trimmed;
+            if (trimmed.Length == 0) return string.Empty;
+
+            // Drop control characters so odd pasted text cannot break serialized data or UI rows.
+            StringBuilder? builder = null;
+            for (var i = 0; i < trimmed.Length; i++)
+            {
+                var c = trimmed[i];
+                if (!char.IsControl(c))
+                {
+                    builder?.Append(c);
+                    continue;
+                }
+
+                if (builder == null)
+                {
+                    builder = new StringBuilder(trimmed.Length);
+                    builder.Append(trimmed, 0, i);
+                }
+            }
+
+            var result = builder != null ? builder.ToString() : trimmed;
+            return result.Trim();
+        }
+
+        internal static bool IsProjectTagHash(string? value)
+        {
+            if (string.IsNullOrEmpty(value) || value!.Length != ProjectTagHashLength) return false;
+            for (var i = 0; i < value.Length; i++)
+            {
+                var c = value[i];
+                if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) continue;
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>Hashes the normalized, case-folded tag name into a stable lowercase SHA-256 hex string.</summary>
+        internal static string HashProjectTag(string? rawTag)
+        {
+            var normalized = NormalizeProjectTag(rawTag);
+            if (normalized.Length == 0) return string.Empty;
+
+            var bytes = Encoding.UTF8.GetBytes(normalized.ToLowerInvariant());
+            using var sha = SHA256.Create();
+            var hash = sha.ComputeHash(bytes);
+            var builder = new StringBuilder(hash.Length * 2);
+            foreach (var b in hash) builder.Append(b.ToString("x2", CultureInfo.InvariantCulture));
+            return builder.ToString();
+        }
+
+        /// <summary>Returns an existing hash unchanged (lowercased) or hashes a legacy display name.</summary>
+        internal static string ToProjectTagHash(string? rawValueOrName)
+        {
+            if (IsProjectTagHash(rawValueOrName)) return rawValueOrName!.Trim().ToLowerInvariant();
+            return HashProjectTag(rawValueOrName);
         }
     }
 }

@@ -77,7 +77,7 @@ namespace io.github.ykysnk.ykyToolkit
         public Color backgroundColor = Color.black;
         public bool usePostProcessing;
 
-        [Tooltip("Project-local category tags used only to filter the batch uploader. Stored in the project registry.")]
+        [Tooltip("Project-local category tag hashes used only to filter the batch uploader. Stored in the project registry.")]
         public List<string> projectTags = new();
 
         private void Reset()

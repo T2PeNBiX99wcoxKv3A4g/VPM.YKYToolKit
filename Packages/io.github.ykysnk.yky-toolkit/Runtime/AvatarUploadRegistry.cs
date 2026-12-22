@@ -31,9 +31,20 @@ namespace io.github.ykysnk.ykyToolkit
         public const string FolderPath = "Assets/YKYToolkit/AvatarUploader";
         public const string ThumbnailsFolderPath = FolderPath + "/Thumbnails";
         public const string AssetPath = FolderPath + "/AvatarUploadRegistry.asset";
+        public const int CurrentProjectTagFormatVersion = 2;
 
+        /// <summary>Stable SHA-256 hashes of the project tags, in the same order as <see cref="projectTagNames" />.</summary>
         public List<string> projectTags = new();
+
+        /// <summary>Display names parallel to <see cref="projectTags" />.</summary>
+        public List<string> projectTagNames = new();
+
+        /// <summary>Hashes of project tags hidden by the batch uploader's exclude filter.</summary>
         public List<string> excludedFilterTags = new();
+
+        /// <summary>0/1 in older assets whose tag fields still held plain display names.</summary>
+        public int projectTagFormatVersion = 0;
+
         public List<AvatarUploadRegistryEntry> entries = new();
     }
 }

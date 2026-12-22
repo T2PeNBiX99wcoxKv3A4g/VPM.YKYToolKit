@@ -77,17 +77,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void RebuildProjectTagRows()
         {
             if (_settings == null) return;
+            var registry = AvatarUploadRegistryStore.EnsureRegistry();
             if (_projectAssignedRows != null)
             {
                 _projectAssignedRows.Clear();
                 var assigned = _settings.projectTags ?? new List<string>();
                 foreach (var raw in assigned)
                 {
-                    var tag = AvatarUploaderMetadata.NormalizeProjectTag(raw);
+                    if (!AvatarUploadRegistryStore.TryResolveKnownProjectTagHash(registry, raw, out var hash)) continue;
+                    var tag = AvatarUploadRegistryStore.GetProjectTagName(registry, hash);
                     if (tag.Length == 0) continue;
                     var row = CreateListRow();
                     row.Add(CreateListRowLabel(tag));
-                    row.Add(CreateRowButton(() => RemoveProjectTagFromComponent(tag), T("label.remove", "Remove")));
+                    row.Add(CreateRowButton(() => RemoveProjectTagFromComponent(hash), T("label.remove", "Remove")));
                     _projectAssignedRows.Add(row);
                 }
             }
@@ -95,20 +97,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_projectAvailableRows != null)
             {
                 _projectAvailableRows.Clear();
-                var registry = AvatarUploadRegistryStore.EnsureRegistry();
                 var globalTags = registry != null ? registry.projectTags : null;
                 if (globalTags != null && globalTags.Count > 0)
                 {
                     var anyAvailable = false;
-                    foreach (var raw in globalTags)
+                    foreach (var rawHash in globalTags)
                     {
-                        var tag = AvatarUploaderMetadata.NormalizeProjectTag(raw);
+                        if (!AvatarUploaderMetadata.IsProjectTagHash(rawHash)) continue;
+                        var hash = rawHash.Trim();
+                        var tag = AvatarUploadRegistryStore.GetProjectTagName(registry, hash);
                         if (tag.Length == 0) continue;
-                        if (HasProjectTag(_settings.projectTags, tag)) continue;
+                        if (HasProjectTag(_settings.projectTags, hash)) continue;
                         anyAvailable = true;
                         var row = CreateListRow();
                         row.Add(CreateListRowLabel(tag));
-                        row.Add(CreateRowButton(() => AddProjectTagToComponent(tag), T("label.add", "Add")));
+                        row.Add(CreateRowButton(() => AddProjectTagToComponent(hash), T("label.add", "Add")));
                         _projectAvailableRows.Add(row);
                     }
 
@@ -131,30 +134,31 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_settings == null) return;
             var normalized = AvatarUploaderMetadata.NormalizeProjectTag(_newProjectTag);
             if (normalized.Length == 0) return;
-            var canonical = AvatarUploadRegistryStore.EnsureProjectTag(normalized);
-            if (canonical.Length == 0) canonical = normalized;
-            AddProjectTagToComponent(canonical);
+            var hash = AvatarUploadRegistryStore.EnsureProjectTag(normalized);
+            if (hash.Length == 0) return;
+            AddProjectTagToComponent(hash);
             _newProjectTag = string.Empty;
             if (_projectTagInput != null) _projectTagInput.SetValueWithoutNotify(string.Empty);
             RefreshAddButtonStates();
         }
 
-        private void AddProjectTagToComponent(string tag)
+        private void AddProjectTagToComponent(string hash)
         {
             if (_settings == null) return;
-            var normalized = AvatarUploaderMetadata.NormalizeProjectTag(tag);
-            if (normalized.Length == 0 || HasProjectTag(_settings.projectTags, normalized)) return;
+            if (!AvatarUploaderMetadata.IsProjectTagHash(hash)) return;
+            hash = hash.Trim().ToLowerInvariant();
+            if (HasProjectTag(_settings.projectTags, hash)) return;
             ApplyChange(so =>
             {
                 var prop = so.FindProperty("projectTags");
                 var index = prop.arraySize;
                 prop.InsertArrayElementAtIndex(index);
-                prop.GetArrayElementAtIndex(index).stringValue = normalized;
+                prop.GetArrayElementAtIndex(index).stringValue = hash;
             });
             RebuildProjectTagRows();
         }
 
-        private void RemoveProjectTagFromComponent(string tag)
+        private void RemoveProjectTagFromComponent(string hash)
         {
             if (_settings == null) return;
             ApplyChange(so =>
@@ -162,9 +166,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var prop = so.FindProperty("projectTags");
                 for (var i = prop.arraySize - 1; i >= 0; i--)
                 {
-                    var value = AvatarUploaderMetadata.NormalizeProjectTag(
+                    var value = AvatarUploaderMetadata.ToProjectTagHash(
                         prop.GetArrayElementAtIndex(i).stringValue);
-                    if (!string.Equals(value, tag, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!string.Equals(value, hash, StringComparison.OrdinalIgnoreCase)) continue;
                     prop.DeleteArrayElementAtIndex(i);
                     break;
                 }
@@ -172,14 +176,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RebuildProjectTagRows();
         }
 
-        private static bool HasProjectTag(List<string>? tags, string tag)
+        private static bool HasProjectTag(List<string>? tags, string hash)
         {
             if (tags == null) return false;
             foreach (var raw in tags)
             {
-                var existing = AvatarUploaderMetadata.NormalizeProjectTag(raw);
-                if (string.Equals(existing, tag, StringComparison.OrdinalIgnoreCase)) return true;
+                var existing = AvatarUploaderMetadata.ToProjectTagHash(raw);
+                if (string.Equals(existing, hash, StringComparison.OrdinalIgnoreCase)) return true;
             }
+
             return false;
         }
 

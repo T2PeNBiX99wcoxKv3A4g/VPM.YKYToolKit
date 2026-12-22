@@ -82,28 +82,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
             }
 
-            var canonicalTags = new List<string>();
-            if (settings.projectTags != null)
+            // Loaded components only keep project tags that still exist in the registry. Legacy display names are
+            // migrated to hashes here, and stale hashes from deleted tags are dropped without opening other scenes.
+            var canonicalTags = NormalizeProjectTagReferences(registry, settings.projectTags);
+            if (settings.projectTags == null || !StringListEquals(settings.projectTags, canonicalTags))
             {
-                foreach (var rawTag in settings.projectTags)
-                {
-                    var canonical = EnsureProjectTagCore(registry, rawTag, out var tagChanged);
-                    if (tagChanged) registryChanged = true;
-                    if (canonical.Length == 0) continue;
-                    if (ContainsIgnoreCase(canonicalTags, canonical)) continue;
-                    canonicalTags.Add(canonical);
-                }
-
-                if (!StringListEquals(settings.projectTags, canonicalTags))
-                {
-                    settings.projectTags.Clear();
-                    settings.projectTags.AddRange(canonicalTags);
-                    settingsChanged = true;
-                }
-            }
-            else
-            {
-                settings.projectTags = canonicalTags;
+                settings.projectTags ??= new List<string>();
+                settings.projectTags.Clear();
+                settings.projectTags.AddRange(canonicalTags);
                 settingsChanged = true;
             }
 
@@ -182,37 +168,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             EditorUtility.SetDirty(settings);
         }
 
-        private static string EnsureProjectTagCore(AvatarUploadRegistry registry, string? rawTag, out bool changed)
-        {
-            changed = EnsureRegistryCollections(registry);
-            var normalized = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
-            if (normalized.Length == 0) return string.Empty;
-
-            for (var i = 0; i < registry.projectTags.Count; i++)
-            {
-                var existing = AvatarUploaderMetadata.NormalizeProjectTag(registry.projectTags[i]);
-                if (existing.Length == 0) continue;
-                if (!string.Equals(existing, normalized, StringComparison.OrdinalIgnoreCase)) continue;
-                if (!string.Equals(registry.projectTags[i], existing, StringComparison.Ordinal))
-                {
-                    registry.projectTags[i] = existing;
-                    changed = true;
-                }
-
-                return existing;
-            }
-
-            registry.projectTags.Add(normalized);
-            changed = true;
-            return normalized;
-        }
-
         private static bool EnsureRegistryCollections(AvatarUploadRegistry registry)
         {
             var changed = false;
             if (registry.projectTags == null)
             {
                 registry.projectTags = new List<string>();
+                changed = true;
+            }
+
+            if (registry.projectTagNames == null)
+            {
+                registry.projectTagNames = new List<string>();
                 changed = true;
             }
 
@@ -228,6 +195,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 changed = true;
             }
 
+            if (EnsureProjectTagStorage(registry)) changed = true;
             return changed;
         }
 

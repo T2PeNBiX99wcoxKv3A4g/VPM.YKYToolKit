@@ -15,27 +15,27 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 {
     internal sealed partial class AvatarBatchUploaderWindow : EditorWindow
     {
-        private void ToggleTagFilter(string tag, bool exclude)
+        private void ToggleTagFilter(string tagHash, bool exclude)
         {
-            if (IsBatchBusy() || string.IsNullOrWhiteSpace(tag)) return;
+            if (IsBatchBusy() || string.IsNullOrWhiteSpace(tagHash)) return;
 
-            var wasExcluded = _excludedTags.Contains(tag);
+            var wasExcluded = _excludedTags.Contains(tagHash);
             if (exclude)
             {
-                if (!_excludedTags.Add(tag))
-                    _excludedTags.Remove(tag);
+                if (!_excludedTags.Add(tagHash))
+                    _excludedTags.Remove(tagHash);
                 else
-                    _includedTags.Remove(tag);
+                    _includedTags.Remove(tagHash);
             }
             else
             {
-                if (!_includedTags.Add(tag))
-                    _includedTags.Remove(tag);
+                if (!_includedTags.Add(tagHash))
+                    _includedTags.Remove(tagHash);
                 else
-                    _excludedTags.Remove(tag);
+                    _excludedTags.Remove(tagHash);
             }
 
-            if (wasExcluded != _excludedTags.Contains(tag)) PersistExcludedTags();
+            if (wasExcluded != _excludedTags.Contains(tagHash)) PersistExcludedTags();
             RefreshTagFilterChipStates();
             ApplyFilter();
         }
@@ -54,9 +54,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private sealed class TagFilterChip
         {
-            public TagFilterChip(string tag, bool exclude)
+            public TagFilterChip(string tagHash, bool exclude)
             {
-                Tag = tag;
+                Tag = tagHash;
                 Exclude = exclude;
             }
 
@@ -85,8 +85,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             try
             {
-                var tag = AvatarUploadRegistryStore.EnsureProjectTag(raw);
-                if (string.IsNullOrEmpty(tag))
+                var hash = AvatarUploadRegistryStore.EnsureProjectTag(raw);
+                if (string.IsNullOrEmpty(hash))
                 {
                     SetActionStatus(AvatarUploaderText.L("label.avatar_uploader.status.tag_empty", "Enter a tag name first."));
                     return;
@@ -95,8 +95,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 AvatarUploadRegistryStore.SaveRegistry();
                 _newTagField.value = string.Empty;
                 LoadRegistry();
+                var tagName = AvatarUploadRegistryStore.GetProjectTagName(_registry, hash);
+                if (string.IsNullOrEmpty(tagName)) tagName = raw;
                 SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.tag_added",
-                    "Added project tag '{0}'.", tag));
+                    "Added project tag '{0}'.", tagName));
             }
             catch (Exception e)
             {
@@ -111,7 +113,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (IsBatchBusy()) return;
 
-            var tags = CollectProjectTags();
+            var tagHashes = CollectProjectTags();
+            var tags = ResolveProjectTagNames(tagHashes);
             if (tags.Count == 0)
             {
                 SetActionStatus(AvatarUploaderText.L("label.avatar_uploader.status.tags_export_empty",
@@ -221,27 +224,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return tags;
         }
 
-        private void DeleteProjectTag(string tag)
+        private void DeleteProjectTag(string tagHash)
         {
-            if (IsBatchBusy() || string.IsNullOrWhiteSpace(tag)) return;
+            if (IsBatchBusy() || string.IsNullOrWhiteSpace(tagHash)) return;
 
-            var target = tag.Trim();
+            var displayName = AvatarUploadRegistryStore.GetProjectTagName(_registry, tagHash);
+            if (string.IsNullOrEmpty(displayName)) displayName = tagHash;
             try
             {
-                var removed = AvatarUploadRegistryStore.RemoveProjectTagEverywhere(target);
+                var removed = AvatarUploadRegistryStore.RemoveProjectTag(tagHash);
                 LoadRegistry();
                 SetActionStatus(removed
                     ? AvatarUploaderText.Lf("label.avatar_uploader.status.tag_removed_everywhere",
-                        "Removed project tag '{0}' from all avatars and scenes.", target)
+                        "Removed project tag '{0}'. Other scenes are cleaned when their components load.", displayName)
                     : AvatarUploaderText.Lf("label.avatar_uploader.status.tag_remove_failed",
-                        "Could not remove project tag '{0}'.", target));
+                        "Could not remove project tag '{0}'.", displayName));
             }
             catch (Exception e)
             {
                 Utils.LogError(nameof(AvatarBatchUploaderWindow),
-                    $"Failed to remove project tag '{target}' everywhere: {e.Message}\n{e.StackTrace}");
+                    $"Failed to remove project tag '{displayName}': {e.Message}\n{e.StackTrace}");
                 SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.tag_remove_failed",
-                    "Could not remove project tag '{0}'.", target));
+                    "Could not remove project tag '{0}'.", displayName));
             }
         }
 
@@ -266,22 +270,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _tagManagerList.style.display = DisplayStyle.Flex;
             _tagManagerEmptyLabel.style.display = DisplayStyle.None;
 
-            foreach (var tag in tags)
+            foreach (var tagHash in tags)
             {
-                var captured = tag;
+                var capturedHash = tagHash;
+                var tagName = AvatarUploadRegistryStore.GetProjectTagName(_registry, tagHash);
+                if (string.IsNullOrEmpty(tagName)) tagName = tagHash;
                 var row = new VisualElement();
                 row.AddToClassList("abu-tag-row-item");
 
-                var tagLabel = new Label(tag);
+                var tagLabel = new Label(tagName);
                 tagLabel.AddToClassList("abu-tag-row-label");
                 row.Add(tagLabel);
 
                 var countLabel = new Label(AvatarUploaderText.Lf("label.avatar_uploader.tag.manager_count",
-                    "{0} avatars", CountEntriesWithTag(tag)));
+                    "{0} avatars", CountEntriesWithTag(tagHash)));
                 countLabel.AddToClassList("abu-tag-row-count");
                 row.Add(countLabel);
 
-                var deleteButton = new Button(() => DeleteProjectTag(captured))
+                var deleteButton = new Button(() => DeleteProjectTag(capturedHash))
                 {
                     text = AvatarUploaderText.L("label.avatar_uploader.tag.delete", "Delete")
                 };
@@ -289,7 +295,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 deleteButton.AddToClassList("abu-tag-delete-button");
                 deleteButton.tooltip = AvatarUploaderText.Lf("label.avatar_uploader.tag.delete_tooltip",
                     "Remove project tag '{0}' from the registry and from all avatar upload settings in project scenes.",
-                    tag);
+                    tagName);
                 _tagDeleteButtons.Add(deleteButton);
                 row.Add(deleteButton);
 
@@ -391,8 +397,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_registry?.excludedFilterTags == null) return;
             foreach (var rawTag in _registry.excludedFilterTags)
             {
-                var tag = AvatarUploaderMetadata.NormalizeProjectTag(rawTag);
-                if (tag.Length > 0) _excludedTags.Add(tag);
+                if (!AvatarUploadRegistryStore.TryResolveKnownProjectTagHash(_registry, rawTag, out var tagHash))
+                    continue;
+                _excludedTags.Add(tagHash);
             }
         }
 
@@ -400,9 +407,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (_registry == null) return;
             var selected = new List<string>();
-            foreach (var tag in CollectProjectTags())
-                if (_excludedTags.Contains(tag))
-                    selected.Add(tag);
+            foreach (var tagHash in CollectProjectTags())
+                if (_excludedTags.Contains(tagHash))
+                    selected.Add(tagHash);
             AvatarUploadRegistryStore.SetExcludedFilterTags(selected);
         }
 
@@ -430,31 +437,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            foreach (var tag in tags)
+            foreach (var tagHash in tags)
             {
+                var tagName = AvatarUploadRegistryStore.GetProjectTagName(_registry, tagHash);
+                if (string.IsNullOrEmpty(tagName)) tagName = tagHash;
                 var chipText = AvatarUploaderText.Lf("label.avatar_uploader.filter.tag_count", "{0} ({1})",
-                    tag, CountEntriesWithTag(tag));
-                AddTagFilterChip(_includeTagChips, tag, false, chipText);
-                AddTagFilterChip(_excludeTagChips, tag, true, chipText);
+                    tagName, CountEntriesWithTag(tagHash));
+                AddTagFilterChip(_includeTagChips, tagHash, tagName, false, chipText);
+                AddTagFilterChip(_excludeTagChips, tagHash, tagName, true, chipText);
             }
 
             RefreshTagFilterChipStates();
             RebuildTagManager();
         }
 
-        private void AddTagFilterChip(VisualElement? container, string tag, bool exclude, string text)
+        private void AddTagFilterChip(VisualElement? container, string tagHash, string tagName, bool exclude, string text)
         {
             if (container == null) return;
 
-            var chip = new Button(() => ToggleTagFilter(tag, exclude)) { text = text };
+            var chip = new Button(() => ToggleTagFilter(tagHash, exclude)) { text = text };
             chip.AddToClassList("abu-tag-chip");
             chip.AddToClassList(exclude ? "abu-tag-chip--exclude" : "abu-tag-chip--include");
             chip.tooltip = exclude
                 ? AvatarUploaderText.Lf("label.avatar_uploader.filter.exclude_chip_tooltip",
-                    "Exclude avatars with project tag '{0}'. Click again to remove it from the exclude filter.", tag)
+                    "Exclude avatars with project tag '{0}'. Click again to remove it from the exclude filter.", tagName)
                 : AvatarUploaderText.Lf("label.avatar_uploader.filter.include_chip_tooltip",
-                    "Include avatars with project tag '{0}'. Click again to remove it from the include filter.", tag);
-            chip.userData = new TagFilterChip(tag, exclude);
+                    "Include avatars with project tag '{0}'. Click again to remove it from the include filter.", tagName);
+            chip.userData = new TagFilterChip(tagHash, exclude);
             chip.SetEnabled(!IsBatchBusy());
             _tagFilterButtons.Add(chip);
             container.Add(chip);
@@ -478,7 +487,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (tags.Count == 0 || entry.cachedProjectTags == null) return false;
             foreach (var candidate in entry.cachedProjectTags)
-                if (tags.Contains(candidate))
+                if (tags.Contains(AvatarUploaderMetadata.ToProjectTagHash(candidate)))
                     return true;
             return false;
         }
@@ -486,9 +495,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private string FormatTagFilterNames(HashSet<string> tags)
         {
             var names = new List<string>();
-            foreach (var tag in CollectProjectTags())
-                if (tags.Contains(tag))
-                    names.Add(tag);
+            foreach (var tagHash in CollectProjectTags())
+            {
+                if (!tags.Contains(tagHash)) continue;
+                var tagName = AvatarUploadRegistryStore.GetProjectTagName(_registry, tagHash);
+                names.Add(string.IsNullOrEmpty(tagName) ? tagHash : tagName);
+            }
+
             return string.Join(", ", names);
         }
 
@@ -499,54 +512,66 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             void AddTag(string? raw)
             {
                 if (string.IsNullOrWhiteSpace(raw)) return;
-                var trimmed = raw!.Trim();
+                var hash = raw!.Trim();
+                if (!AvatarUploaderMetadata.IsProjectTagHash(hash)) return;
                 foreach (var existing in tags)
-                    if (string.Equals(existing, trimmed, StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(existing, hash, StringComparison.OrdinalIgnoreCase))
                         return;
-                tags.Add(trimmed);
+                tags.Add(hash);
             }
 
             if (_registry != null && _registry.projectTags != null)
                 foreach (var tag in _registry.projectTags)
                     AddTag(tag);
 
-            // Cached tags that are no longer listed in the registry still stay filterable until the next scan.
-            foreach (var entry in _allEntries)
-            {
-                if (entry.cachedProjectTags == null) continue;
-                foreach (var tag in entry.cachedProjectTags)
-                    AddTag(tag);
-            }
-
             return tags;
         }
 
-        private int CountEntriesWithTag(string tag)
+        private List<string> ResolveProjectTagNames(List<string> tagHashes)
+        {
+            var names = new List<string>();
+            foreach (var tagHash in tagHashes)
+            {
+                var tagName = AvatarUploadRegistryStore.GetProjectTagName(_registry, tagHash);
+                if (tagName.Length > 0) names.Add(tagName);
+            }
+
+            return names;
+        }
+
+        private int CountEntriesWithTag(string tagHash)
         {
             var count = 0;
             foreach (var entry in _allEntries)
-                if (HasProjectTag(entry, tag))
+                if (HasProjectTag(entry, tagHash))
                     count++;
             return count;
         }
 
-        private static bool HasProjectTag(AvatarUploadRegistryEntry entry, string tag)
+        private static bool HasProjectTag(AvatarUploadRegistryEntry entry, string tagHash)
         {
             if (entry.cachedProjectTags == null) return false;
             foreach (var candidate in entry.cachedProjectTags)
-                if (string.Equals(candidate, tag, StringComparison.OrdinalIgnoreCase))
-                    return true;
+            {
+                var normalized = AvatarUploaderMetadata.ToProjectTagHash(candidate);
+                if (string.Equals(normalized, tagHash, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+
             return false;
         }
 
-        private static bool MatchesSearch(AvatarUploadRegistryEntry entry, string query)
+        private bool MatchesSearch(AvatarUploadRegistryEntry entry, string query)
         {
             if (ContainsText(entry.cachedAvatarName, query) || ContainsText(entry.assetPath, query) ||
                 ContainsText(entry.hierarchyPath, query) || ContainsText(entry.id, query)) return true;
             if (entry.cachedProjectTags == null) return false;
             foreach (var tag in entry.cachedProjectTags)
-                if (ContainsText(tag, query))
-                    return true;
+            {
+                if (ContainsText(tag, query)) return true;
+                var tagName = AvatarUploadRegistryStore.GetProjectTagName(_registry, tag);
+                if (ContainsText(tagName, query)) return true;
+            }
+
             return false;
         }
 
