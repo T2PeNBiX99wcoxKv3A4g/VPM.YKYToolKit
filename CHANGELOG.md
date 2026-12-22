@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.6.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.6.2..1.6.3) - 2026-12-22
+
+### ⛰️  Features
+
+- *(package-import)* Add C# and JSON syntax highlighting to text preview - ([8da4912](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8da49124087dba446452a48b9e84e1696674751b))
+- *(package-import)* Support keyboard navigation in package tree - ([5ce6fb6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/5ce6fb6239a86c4d69c0207bce615f4783725299))
+
+### 🐛 Bug Fixes
+
+- *(package-import)* Cap text preview size and keep footer visible - ([b45cd3a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b45cd3ac982ecdc6e3f6dfccfa4c1a4627a1e7aa))
+
+### ⚙️ Miscellaneous Tasks
+
+- Release 1.6.3 - ([2de1ed0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2de1ed09ccc497eb96997d7020a029136ab88707))
+
+### Action
+
+- Update `CHANGELOG.md` - ([eb4c902](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/eb4c902711353feabb62b1b893c8cd5a46276c71))
+
+
 ## [1.6.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.6.1..1.6.2) - 2026-12-21
 
 ### ⛰️  Features
