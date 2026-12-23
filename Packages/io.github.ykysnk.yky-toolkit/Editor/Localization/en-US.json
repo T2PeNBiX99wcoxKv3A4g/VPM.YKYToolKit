@@ -1081,5 +1081,6 @@
   "label.package_security_rules.delete_rule": "Delete",
   "label.package_security_rules.status_rule_deleted": "Deleted rule.",
   "label.package_security_rules.status_delete_failed": "Delete failed: {0}",
-  "label.ui_toolkit_patches.imgui_warning": "This inspector is running in IMGUI because this editor context does not support UI Toolkit. Install UI Toolkit Patches to use the full UI Toolkit inspector in places that do not support UI Toolkit."
+  "label.ui_toolkit_patches.imgui_warning": "This editor context does not support UI Toolkit, so it is displayed in IMGUI. You can install UI Toolkit Patches to use the full UI Toolkit inspector.",
+  "label.ui_toolkit_patches.install": "Install"
 }

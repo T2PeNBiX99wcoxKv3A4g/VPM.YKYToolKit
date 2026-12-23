@@ -11,10 +11,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal static class UiToolkitPatchesSupport
     {
         private const string WarningKey = "label.ui_toolkit_patches.imgui_warning";
+        private const string InstallKey = "label.ui_toolkit_patches.install";
+        private const string InstallUrl = "https://t2penbix99wcoxkv3a4g.github.io/VPM/";
 
         internal static void DrawImGuiWarning()
         {
-            EditorGUILayout.HelpBox(WarningKey.S(), MessageType.Warning);
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                EditorGUILayout.LabelField(WarningKey.S(), EditorStyles.wordWrappedLabel);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.FlexibleSpace();
+                    if (GUILayout.Button(InstallKey.S(), GUILayout.Width(120f)))
+                        Application.OpenURL(InstallUrl);
+                }
+            }
         }
     }
 }

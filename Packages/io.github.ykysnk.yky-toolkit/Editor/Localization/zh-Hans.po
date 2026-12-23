@@ -3250,5 +3250,7 @@ msgid "label.package_security_rules.status_delete_failed"
 msgstr "删除失败：{0}"
 
 msgid "label.ui_toolkit_patches.imgui_warning"
-msgstr "当前编辑器上下文不支持 UI Toolkit，因此正在使用 IMGUI 显示。安装 UI Toolkit Patches 可在不支持 UI Toolkit 的地方使用完整的 UI Toolkit 检视器。"
+msgstr "当前编辑器上下文不支持 UI Toolkit，因此以 IMGUI 显示。安装 UI Toolkit Patches 后可使用完整的 UI Toolkit 检视器。"
 
+msgid "label.ui_toolkit_patches.install"
+msgstr "安装"

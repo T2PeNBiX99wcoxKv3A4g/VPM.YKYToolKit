@@ -1081,5 +1081,6 @@
   "label.package_security_rules.delete_rule": "削除",
   "label.package_security_rules.status_rule_deleted": "ルールを削除しました。",
   "label.package_security_rules.status_delete_failed": "削除に失敗しました: {0}",
-  "label.ui_toolkit_patches.imgui_warning": "このエディターコンテキストは UI Toolkit に対応していないため、IMGUI で表示しています。UI Toolkit 非対応の場所で UI Toolkit インスペクターを使用するには、UI Toolkit Patches をインストールしてください。"
+  "label.ui_toolkit_patches.imgui_warning": "このエディターコンテキストは UI Toolkit に対応していないため IMGUI で表示されています。UI Toolkit Patches をインストールすると、完全な UI Toolkit インスペクターを使用できます。",
+  "label.ui_toolkit_patches.install": "インストール"
 }
