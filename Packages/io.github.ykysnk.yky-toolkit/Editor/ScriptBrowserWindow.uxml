@@ -29,12 +29,9 @@
         <ui:VisualElement class="yky-columns script-browser__main">
             <ui:VisualElement class="script-browser__left">
                 <ui:Label text="label.script_browser.folder.section" class="yky-section script-browser__section"/>
-                <ui:VisualElement class="script-browser__folder-list-wrap">
-                    <ui:Label name="folderScanningLabel" class="yky-list-empty script-browser__scanning-label"/>
-                    <ui:ListView name="folderList" class="yky-list script-browser__folder-list"
-                                 virtualization-method="FixedHeight"
-                                 show-alternating-row-backgrounds="None"/>
-                </ui:VisualElement>
+                <ui:ListView name="folderList" class="yky-list script-browser__folder-list"
+                             virtualization-method="FixedHeight"
+                             show-alternating-row-backgrounds="None"/>
             </ui:VisualElement>
 
             <ui:VisualElement class="script-browser__right">

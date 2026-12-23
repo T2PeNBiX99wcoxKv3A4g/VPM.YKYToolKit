@@ -653,29 +653,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var scanningText = ScriptBrowserText.L("label.script_browser.status.scanning_banner",
                     "Scanning in progress — see the Unity progress bar in the bottom-right corner.");
-                if (_folderList != null) _folderList.style.display = DisplayStyle.Flex;
-                if (_folderScanningLabel != null)
+                if (_folderList != null)
                 {
-                    _folderScanningLabel.style.display = DisplayStyle.Flex;
-                    _folderScanningLabel.text = scanningText;
-                    _folderScanningLabel.AddToClassList("script-browser__scanning-label");
+                    _folderList.style.display = DisplayStyle.Flex;
+                    _folderList.SetEmptyLabelText(scanningText);
                 }
 
                 _scriptList.style.display = DisplayStyle.Flex;
-                _emptyListLabel.style.display = DisplayStyle.Flex;
-                _emptyListLabel.text = scanningText;
-                _emptyListLabel.AddToClassList("script-browser__scanning-label");
+                _scriptList.SetEmptyLabelText(scanningText);
+                _emptyListLabel.style.display = DisplayStyle.None;
                 return;
             }
 
+            _folderList?.SetEmptyLabelText(null);
+            _scriptList.SetEmptyLabelText(null);
             if (_folderList != null) _folderList.style.display = DisplayStyle.Flex;
-            if (_folderScanningLabel != null)
-            {
-                _folderScanningLabel.style.display = DisplayStyle.None;
-                _folderScanningLabel.RemoveFromClassList("script-browser__scanning-label");
-            }
-
-            _emptyListLabel.RemoveFromClassList("script-browser__scanning-label");
             var hasVisible = _visibleEntries.Count > 0;
             _scriptList.style.display = hasVisible ? DisplayStyle.Flex : DisplayStyle.None;
             _emptyListLabel.style.display = hasVisible ? DisplayStyle.None : DisplayStyle.Flex;

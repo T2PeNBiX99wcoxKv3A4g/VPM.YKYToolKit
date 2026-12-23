@@ -31,13 +31,6 @@
     margin: 2px 0 2px 2px;
 }
 
-.script-browser__scanning-label {
-    margin: 8px 8px 2px 8px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-left;
-    color: rgb(190, 215, 255);
-}
-
 /* ---------- scope row ---------- */
 
 .script-browser__scope-row {
@@ -127,12 +120,6 @@
 
 .script-browser__section {
     margin-top: 0;
-}
-
-.script-browser__folder-list-wrap {
-    flex-grow: 1;
-    min-height: 0;
-    flex-direction: column;
 }
 
 .script-browser__folder-list {

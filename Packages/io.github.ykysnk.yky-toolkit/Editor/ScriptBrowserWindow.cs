@@ -52,7 +52,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _resultCountLabel;
         private Label? _statusLabel;
         private Label? _emptyListLabel;
-        private Label? _folderScanningLabel;
         private ListView? _folderList;
         private ListView? _scriptList;
         private ScrollView? _detailScroll;

@@ -78,6 +78,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _listView.makeItem = CreateFindingRow;
             _listView.bindItem = BindFindingRow;
             _listView.selectionChanged += _ => OnSelectionChanged();
+            _listView.LocalizeEmptyLabel();
 
             _severityFilterChoices = new List<string>
             {
@@ -211,16 +212,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (!_scanning)
             {
-                if (_emptyLabel != null) _emptyLabel.RemoveFromClassList("event-leak__scanning-label");
+                _listView?.SetEmptyLabelText(null);
                 return;
             }
 
-            if (_listView != null) _listView.style.display = DisplayStyle.Flex;
-            if (_emptyLabel == null) return;
-            _emptyLabel.style.display = DisplayStyle.Flex;
-            _emptyLabel.text = EventLeakText.L("label.event_leak.status.scanning_banner",
-                "Scanning in progress — see the Unity progress bar in the bottom-right corner.");
-            _emptyLabel.AddToClassList("event-leak__scanning-label");
+            if (_listView != null)
+            {
+                _listView.style.display = DisplayStyle.Flex;
+                _listView.SetEmptyLabelText(EventLeakText.L("label.event_leak.status.scanning_banner",
+                    "Scanning in progress — see the Unity progress bar in the bottom-right corner."));
+            }
+
+            if (_emptyLabel != null) _emptyLabel.style.display = DisplayStyle.None;
         }
 
         private void UpdateEventLeakProgress(bool force = false)
@@ -458,7 +461,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            _emptyLabel.RemoveFromClassList("event-leak__scanning-label");
             var hasVisible = _visibleFindings.Count > 0;
             _listView.style.display = hasVisible ? DisplayStyle.Flex : DisplayStyle.None;
             _emptyLabel.style.display = hasVisible ? DisplayStyle.None : DisplayStyle.Flex;

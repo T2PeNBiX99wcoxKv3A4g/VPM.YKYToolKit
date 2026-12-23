@@ -63,8 +63,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _folderList.bindItem = BindFolderRow;
             _folderList.selectionChanged += _ => OnFolderSelectionChanged();
             _folderList.itemsSource = _visibleFolderRows;
-            _folderScanningLabel = tree.Q<Label>("folderScanningLabel");
-            if (_folderScanningLabel != null) _folderScanningLabel.style.display = DisplayStyle.None;
+            _folderList.LocalizeEmptyLabel();
 
             _scriptList = tree.Q<ListView>("scriptList");
             _scriptList.fixedItemHeight = 48f;
@@ -74,6 +73,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _scriptList.bindItem = BindScriptRow;
             _scriptList.selectionChanged += _ => OnScriptSelectionChanged();
             _scriptList.itemsSource = _visibleEntries;
+            _scriptList.LocalizeEmptyLabel();
 
             _emptyListLabel = tree.Q<Label>("emptyListLabel");
 
