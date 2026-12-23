@@ -34,29 +34,9 @@
     min-width: 86px;
 }
 
-.event-leak__scanning-banner {
-    display: none;
-    flex-direction: row;
-    align-items: center;
-    padding: 6px 10px;
-    margin-bottom: 6px;
-    background-color: rgba(89, 158, 255, 0.18);
-    border-left-width: 3px;
-    border-left-color: rgb(89, 158, 255);
-    border-top-width: 1px;
-    border-right-width: 1px;
-    border-bottom-width: 1px;
-    border-top-color: rgba(89, 158, 255, 0.35);
-    border-right-color: rgba(89, 158, 255, 0.35);
-    border-bottom-color: rgba(89, 158, 255, 0.35);
-}
-
-.event-leak__scanning-banner-label {
-    font-size: 11px;
+.event-leak__scanning-label {
     -unity-font-style: bold;
     color: rgb(190, 215, 255);
-    white-space: normal;
-    flex-grow: 1;
 }
 
 .event-leak__summary {

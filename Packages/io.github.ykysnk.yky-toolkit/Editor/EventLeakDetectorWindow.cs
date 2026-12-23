@@ -45,7 +45,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _scanButton;
         private Button? _copyButton;
         private Button? _clearButton;
-        private VisualElement? _scanningBanner;
 
         private void OnDestroy()
         {
@@ -100,11 +99,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _clearButton = tree.Q<Button>("clearButton");
             _copyButton.clicked += CopyReport;
             _clearButton.clicked += ClearResults;
-            _scanningBanner = tree.Q<VisualElement>("scanningBanner");
-            var scanningBannerLabel = tree.Q<Label>("scanningBannerLabel");
-            if (scanningBannerLabel != null)
-                scanningBannerLabel.text = EventLeakText.L("label.event_leak.status.scanning_banner",
-                    "Scanning in progress — see the Unity progress bar in the bottom-right corner.");
 
             UpdateSummary();
             UpdateEmptyState();
@@ -203,8 +197,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void UpdateScanControls()
         {
             var idle = !_scanning;
-            if (_scanningBanner != null)
-                _scanningBanner.style.display = _scanning ? DisplayStyle.Flex : DisplayStyle.None;
             if (_scanButton != null) _scanButton.SetEnabled(idle);
             if (_openScenesToggle != null) _openScenesToggle.SetEnabled(idle);
             if (_selectedAssetsToggle != null) _selectedAssetsToggle.SetEnabled(idle);
@@ -212,6 +204,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_copyButton != null) _copyButton.SetEnabled(idle);
             if (_clearButton != null) _clearButton.SetEnabled(idle);
             if (_severityFilter != null) _severityFilter.SetEnabled(idle);
+            UpdateScanningIndicator();
+        }
+
+        private void UpdateScanningIndicator()
+        {
+            if (!_scanning)
+            {
+                if (_emptyLabel != null) _emptyLabel.RemoveFromClassList("event-leak__scanning-label");
+                return;
+            }
+
+            if (_listView != null) _listView.style.display = DisplayStyle.None;
+            if (_emptyLabel == null) return;
+            _emptyLabel.style.display = DisplayStyle.Flex;
+            _emptyLabel.text = EventLeakText.L("label.event_leak.status.scanning_banner",
+                "Scanning in progress — see the Unity progress bar in the bottom-right corner.");
+            _emptyLabel.AddToClassList("event-leak__scanning-label");
         }
 
         private void UpdateEventLeakProgress(bool force = false)
@@ -442,7 +451,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void UpdateEmptyState()
         {
             if (_emptyLabel == null || _listView == null) return;
+            if (_scanning)
+            {
+                UpdateScanningIndicator();
+                return;
+            }
 
+            _emptyLabel.RemoveFromClassList("event-leak__scanning-label");
             var hasVisible = _visibleFindings.Count > 0;
             _listView.style.display = hasVisible ? DisplayStyle.Flex : DisplayStyle.None;
             _emptyLabel.style.display = hasVisible ? DisplayStyle.None : DisplayStyle.Flex;

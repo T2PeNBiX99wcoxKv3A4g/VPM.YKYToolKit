@@ -52,6 +52,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _resultCountLabel;
         private Label? _statusLabel;
         private Label? _emptyListLabel;
+        private Label? _folderScanningLabel;
         private ListView? _folderList;
         private ListView? _scriptList;
         private ScrollView? _detailScroll;
@@ -62,7 +63,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _copyPathButton;
         private Button? _copySummaryButton;
         private Button? _refreshButton;
-        private VisualElement? _scanningBanner;
         private ScriptBrowserScanner? _scanner;
         private CancellationTokenSource? _scanCancel;
         private UniTask<ScriptBrowserScanResult> _scanTask;

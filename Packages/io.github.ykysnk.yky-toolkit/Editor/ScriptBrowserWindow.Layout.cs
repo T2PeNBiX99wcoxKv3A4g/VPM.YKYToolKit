@@ -32,11 +32,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _countsLabel = tree.Q<Label>("counts");
             _refreshButton = tree.Q<Button>("refresh");
             _refreshButton.clicked += Rescan;
-            _scanningBanner = tree.Q<VisualElement>("scanningBanner");
-            var scanningBannerLabel = tree.Q<Label>("scanningBannerLabel");
-            if (scanningBannerLabel != null)
-                scanningBannerLabel.text = ScriptBrowserText.L("label.script_browser.status.scanning_banner",
-                    "Scanning in progress — see the Unity progress bar in the bottom-right corner.");
 
             var scopePopupHost = tree.Q<VisualElement>("scopePopupHost");
             _scopeChoices.Clear();
@@ -68,6 +63,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _folderList.bindItem = BindFolderRow;
             _folderList.selectionChanged += _ => OnFolderSelectionChanged();
             _folderList.itemsSource = _visibleFolderRows;
+            _folderScanningLabel = tree.Q<Label>("folderScanningLabel");
+            if (_folderScanningLabel != null) _folderScanningLabel.style.display = DisplayStyle.None;
 
             _scriptList = tree.Q<ListView>("scriptList");
             _scriptList.fixedItemHeight = 48f;

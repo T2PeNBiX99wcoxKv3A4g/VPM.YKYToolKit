@@ -176,7 +176,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _scanning = true;
             _scanStopwatch.Restart();
             if (_refreshButton != null) _refreshButton.SetEnabled(false);
-            if (_scanningBanner != null) _scanningBanner.style.display = DisplayStyle.Flex;
+            UpdateEmptyState();
 
             var collectingText = ScriptBrowserText.L("label.script_browser.status.collecting",
                 "Collecting script files from Assets/ and Packages/...");
@@ -329,7 +329,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             if (_refreshButton != null) _refreshButton.SetEnabled(true);
-            if (_scanningBanner != null) _scanningBanner.style.display = DisplayStyle.None;
+            UpdateEmptyState();
 
             ScriptBrowserScanResult result;
             if (status == UniTaskStatus.Succeeded)
@@ -649,6 +649,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void UpdateEmptyState()
         {
             if (_scriptList == null || _emptyListLabel == null) return;
+            if (_scanning)
+            {
+                var scanningText = ScriptBrowserText.L("label.script_browser.status.scanning_banner",
+                    "Scanning in progress — see the Unity progress bar in the bottom-right corner.");
+                if (_folderList != null) _folderList.style.display = DisplayStyle.None;
+                if (_folderScanningLabel != null)
+                {
+                    _folderScanningLabel.style.display = DisplayStyle.Flex;
+                    _folderScanningLabel.text = scanningText;
+                    _folderScanningLabel.AddToClassList("script-browser__scanning-label");
+                }
+
+                _scriptList.style.display = DisplayStyle.None;
+                _emptyListLabel.style.display = DisplayStyle.Flex;
+                _emptyListLabel.text = scanningText;
+                _emptyListLabel.AddToClassList("script-browser__scanning-label");
+                return;
+            }
+
+            if (_folderList != null) _folderList.style.display = DisplayStyle.Flex;
+            if (_folderScanningLabel != null)
+            {
+                _folderScanningLabel.style.display = DisplayStyle.None;
+                _folderScanningLabel.RemoveFromClassList("script-browser__scanning-label");
+            }
+
+            _emptyListLabel.RemoveFromClassList("script-browser__scanning-label");
             var hasVisible = _visibleEntries.Count > 0;
             _scriptList.style.display = hasVisible ? DisplayStyle.Flex : DisplayStyle.None;
             _emptyListLabel.style.display = hasVisible ? DisplayStyle.None : DisplayStyle.Flex;
