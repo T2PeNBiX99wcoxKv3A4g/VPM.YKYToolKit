@@ -1296,6 +1296,9 @@ msgstr "性能诊断 - 项目资产扫描"
 msgid "label.performance.progress.scene"
 msgstr "正在扫描场景 {0}：{1}"
 
+msgid "label.performance.progress.scene.preparing"
+msgstr "正在准备场景扫描..."
+
 msgid "label.performance.progress.scene.title"
 msgstr "性能诊断 - 场景扫描"
 

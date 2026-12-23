@@ -430,6 +430,7 @@
   "label.performance.progress.project.preparing": "Preparing asset list...",
   "label.performance.progress.project.title": "Performance Diagnostics - Project Asset Scan",
   "label.performance.progress.scene": "Scanning scene {0}: {1}",
+  "label.performance.progress.scene.preparing": "Preparing scene scan...",
   "label.performance.progress.scene.title": "Performance Diagnostics - Scene Scan",
   "label.performance.project.action.scan": "Scan Project Assets",
   "label.performance.project.cat.animations": "Animations / controllers",

@@ -8,6 +8,7 @@ using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
+using Progress = UnityEditor.Progress;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
@@ -74,7 +75,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private readonly Dictionary<string, string> _packageRoots = new(StringComparer.OrdinalIgnoreCase);
         private string _progressTitle = "Performance Diagnostics - Project Asset Scan";
-        private bool _progressShown;
+        private int _progressId = -1;
+        private CancellationTokenSource? _cancelSource;
         private double _nextProgressTime;
         private bool _cancelled;
 
@@ -83,12 +85,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var result = new ProjectAssetScanResult();
             _progressTitle = PerformanceText.L("label.performance.progress.project.title",
                 "Performance Diagnostics - Project Asset Scan");
-            _progressShown = false;
             _nextProgressTime = 0.0;
             _cancelled = false;
+            _progressId = Progress.Start(_progressTitle,
+                PerformanceText.L("label.performance.progress.project.preparing", "Preparing asset list..."),
+                Progress.Options.Managed);
+            _cancelSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var token = _cancelSource.Token;
+            if (_progressId >= 0)
+            {
+                Progress.RegisterCancelCallback(_progressId, () =>
+                {
+                    if (_cancelSource == null || EditorApplication.isCompiling || EditorApplication.isUpdating)
+                        return false;
+                    _cancelSource.Cancel();
+                    return true;
+                });
+            }
+
             _packageRoots.Clear();
 
             var watch = Stopwatch.StartNew();
+            var failed = false;
             try
             {
                 var assetPaths = new List<string>();
@@ -97,12 +115,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 LoadPackageRoots();
 
                 var total = assetPaths.Count + packagePaths.Count;
-                if (UpdateProgress(
-                        PerformanceText.L("label.performance.progress.project.preparing", "Preparing asset list..."),
-                        0f, true))
-                {
-                    _cancelled = true;
-                }
+                ReportProgress(
+                    PerformanceText.L("label.performance.progress.project.preparing", "Preparing asset list..."),
+                    0f, true);
+                token.ThrowIfCancellationRequested();
 
                 var projectRoot = GetProjectRoot();
                 var separator = Path.DirectorySeparatorChar;
@@ -114,6 +130,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 for (var batchStart = 0; batchStart < scanPaths.Count && !_cancelled; batchStart += BatchSize)
                 {
+                    token.ThrowIfCancellationRequested();
                     var batchEnd = Math.Min(batchStart + BatchSize, scanPaths.Count);
                     var start = batchStart;
                     var end = batchEnd;
@@ -121,32 +138,32 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     {
                         for (var i = start; i < end; i++)
                         {
-                            cancellationToken.ThrowIfCancellationRequested();
+                            token.ThrowIfCancellationRequested();
                             ScanPath(scanPaths[i], projectRoot, separator, result, assetFolderSizes,
                                 packageFolderSizes);
                         }
                         return true;
-                    }, cancellationToken);
+                    }, token);
 
                     var lastPath = scanPaths[batchEnd - 1];
-                    if (UpdateProgress(
-                            PerformanceText.Lf("label.performance.progress.project", "Scanning: {0}", lastPath),
-                            total > 0 ? (float)batchEnd / total : 1f))
-                    {
-                        _cancelled = true;
-                        break;
-                    }
+                    ReportProgress(
+                        PerformanceText.Lf("label.performance.progress.project", "Scanning: {0}", lastPath),
+                        total > 0 ? (float)batchEnd / total : 1f);
                 }
 
+                if (token.IsCancellationRequested) _cancelled = true;
                 result.Cancelled = _cancelled;
 
-                await Util.RunOnBackgroundThread(() =>
+                if (!result.Cancelled)
                 {
-                    BuildFolderRows(assetFolderSizes, "Assets", projectRoot, separator, result.LargestAssetFolders);
-                    BuildFolderRows(packageFolderSizes, "Packages", projectRoot, separator,
-                        result.LargestPackageFolders);
-                    return true;
-                });
+                    await Util.RunOnBackgroundThread(() =>
+                    {
+                        BuildFolderRows(assetFolderSizes, "Assets", projectRoot, separator, result.LargestAssetFolders);
+                        BuildFolderRows(packageFolderSizes, "Packages", projectRoot, separator,
+                            result.LargestPackageFolders);
+                        return true;
+                    });
+                }
             }
             catch (OperationCanceledException)
             {
@@ -155,15 +172,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             catch (Exception e)
             {
+                failed = true;
                 Utils.LogError(nameof(ProjectAssetScanner), $"Project asset scan failed: {e}");
                 result.Cancelled = true;
             }
             finally
             {
-                if (_progressShown)
+                FinishProgress(failed
+                    ? Progress.Status.Failed
+                    : result.Cancelled || _cancelled
+                        ? Progress.Status.Canceled
+                        : Progress.Status.Succeeded);
+                if (_cancelSource != null)
                 {
-                    EditorUtility.ClearProgressBar();
-                    _progressShown = false;
+                    _cancelSource.Dispose();
+                    _cancelSource = null;
                 }
 
                 watch.Stop();
@@ -482,17 +505,43 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return Application.dataPath;
         }
 
-        private bool UpdateProgress(string info, float progress, bool force = false)
+        private void ReportProgress(string info, float progress, bool force = false)
         {
-            if (_cancelled) return true;
+            if (_cancelled || _progressId < 0) return;
 
             var now = EditorApplication.timeSinceStartup;
-            if (!force && now < _nextProgressTime) return false;
+            if (!force && now < _nextProgressTime) return;
 
             _nextProgressTime = now + 0.05;
-            _progressShown = true;
-            _cancelled = EditorUtility.DisplayCancelableProgressBar(_progressTitle, info, Mathf.Clamp01(progress));
-            return _cancelled;
+            try
+            {
+                Progress.Report(_progressId, Mathf.Clamp01(progress), info);
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private void FinishProgress(Progress.Status status)
+        {
+            var progressId = _progressId;
+            _progressId = -1;
+            if (progressId < 0) return;
+            try
+            {
+                Progress.UnregisterCancelCallback(progressId);
+            }
+            catch (Exception)
+            {
+            }
+
+            try
+            {
+                Progress.Finish(progressId, status);
+            }
+            catch (Exception)
+            {
+            }
         }
     }
 }

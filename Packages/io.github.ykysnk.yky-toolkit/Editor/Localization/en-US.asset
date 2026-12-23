@@ -2199,6 +2199,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.performance.progress.scene.preparing
+    translate: "Preparing scene scan..."
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.performance.progress.scene.title
     translate: Performance Diagnostics - Scene Scan
     tooltip: 

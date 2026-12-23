@@ -430,6 +430,7 @@
   "label.performance.progress.project.preparing": "正在准备资源列表...",
   "label.performance.progress.project.title": "性能诊断 - 项目资产扫描",
   "label.performance.progress.scene": "正在扫描场景 {0}：{1}",
+  "label.performance.progress.scene.preparing": "正在准备场景扫描...",
   "label.performance.progress.scene.title": "性能诊断 - 场景扫描",
   "label.performance.project.action.scan": "扫描项目资产",
   "label.performance.project.cat.animations": "动画 / 控制器",

@@ -430,6 +430,7 @@
   "label.performance.progress.project.preparing": "アセットリストを準備中...",
   "label.performance.progress.project.title": "パフォーマンス診断 - プロジェクトアセットスキャン",
   "label.performance.progress.scene": "シーン {0} をスキャン中: {1}",
+  "label.performance.progress.scene.preparing": "シーンスキャンを準備中...",
   "label.performance.progress.scene.title": "パフォーマンス診断 - シーンスキャン",
   "label.performance.project.action.scan": "プロジェクトアセットをスキャン",
   "label.performance.project.cat.animations": "アニメーション / コントローラー",

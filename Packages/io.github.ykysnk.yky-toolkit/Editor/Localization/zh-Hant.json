@@ -430,6 +430,7 @@
   "label.performance.progress.project.preparing": "正在準備資產清單...",
   "label.performance.progress.project.title": "效能診斷 - 專案資產掃描",
   "label.performance.progress.scene": "正在掃描場景 {0}：{1}",
+  "label.performance.progress.scene.preparing": "正在準備場景掃描...",
   "label.performance.progress.scene.title": "效能診斷 - 場景掃描",
   "label.performance.project.action.scan": "掃描專案資產",
   "label.performance.project.cat.animations": "動畫 / 控制器",

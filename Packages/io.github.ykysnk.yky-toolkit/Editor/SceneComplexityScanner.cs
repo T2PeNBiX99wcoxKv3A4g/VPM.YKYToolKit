@@ -2,16 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Progress = UnityEditor.Progress;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
     /// <summary>
     ///     Walks the loaded scenes (optionally only the active one) and collects hierarchy, component and mesh load
-    ///     statistics. The scan runs synchronously behind a cancelable progress bar and never modifies the scenes.
+    ///     statistics. Unity API access stays on the main thread in small time slices behind a Unity background progress
+    ///     indicator, and the scan never modifies the scenes.
     /// </summary>
     internal sealed class SceneComplexityScanner
     {
@@ -26,22 +30,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly HashSet<int> _textureIds = new();
 
         private string _progressTitle = "Performance Diagnostics - Scene Scan";
-        private bool _progressShown;
+        private int _progressId = -1;
+        private CancellationTokenSource? _cancelSource;
+        private readonly Stopwatch _yieldWatch = new();
         private double _nextProgressTime;
         private bool _cancelled;
         private int _loggedWarnings;
         private int _totalWarnings;
 
         /// <summary>
-        ///     Scans the selected scenes. The progress bar is always cleared before returning, including when the scan is
-        ///     cancelled or throws.
+        ///     Scans the selected scenes. The Unity progress indicator is always finished before returning, including when
+        ///     the scan is cancelled or throws.
         /// </summary>
-        internal SceneComplexityResult Scan(PerformanceSceneScope scope)
+        internal async UniTask<SceneComplexityResult> ScanAsync(PerformanceSceneScope scope,
+            CancellationToken cancellationToken = default)
         {
             var result = new SceneComplexityResult { Scope = scope };
             _progressTitle = PerformanceText.L("label.performance.progress.scene.title",
                 "Performance Diagnostics - Scene Scan");
-            _progressShown = false;
             _nextProgressTime = 0.0;
             _cancelled = false;
             _loggedWarnings = 0;
@@ -50,8 +56,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _materialIds.Clear();
             _processedMaterials.Clear();
             _textureIds.Clear();
+            _progressId = Progress.Start(_progressTitle,
+                PerformanceText.L("label.performance.progress.scene.preparing", "Preparing scene scan..."),
+                Progress.Options.Managed);
+            _cancelSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var token = _cancelSource.Token;
+            if (_progressId >= 0)
+            {
+                Progress.RegisterCancelCallback(_progressId, () =>
+                {
+                    if (_cancelSource == null || EditorApplication.isCompiling || EditorApplication.isUpdating)
+                        return false;
+                    _cancelSource.Cancel();
+                    return true;
+                });
+            }
 
             var watch = Stopwatch.StartNew();
+            var failed = false;
             try
             {
                 var scenes = CollectScenes(scope);
@@ -69,6 +91,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 foreach (var scene in scenes)
                 {
+                    token.ThrowIfCancellationRequested();
                     var displayName = string.IsNullOrEmpty(scene.name)
                         ? PerformanceText.L("label.performance.scene.untitled", "(untitled)")
                         : scene.name;
@@ -105,6 +128,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var objectCandidates = new List<NodeInfo>();
                 var subtreeCandidates = new List<NodeInfo>();
                 var rootsDone = 0;
+                _yieldWatch.Restart();
 
                 for (var s = 0; s < scenes.Count && !_cancelled; s++)
                 {
@@ -129,9 +153,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         }
 
                         result.Roots++;
-                        ScanRoot(root, sceneName, result, rootRows, objectCandidates, subtreeCandidates, info,
-                            progress);
+                        await ScanRoot(root, sceneName, result, rootRows, objectCandidates, subtreeCandidates, info,
+                            progress, token);
+                        if (_cancelled || token.IsCancellationRequested)
+                        {
+                            _cancelled = true;
+                            break;
+                        }
+
                         rootsDone++;
+                        if (_yieldWatch.ElapsedMilliseconds >= 8)
+                        {
+                            await UniTask.Yield(PlayerLoopTiming.Update, token);
+                            _yieldWatch.Restart();
+                        }
                     }
                 }
 
@@ -147,17 +182,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 BuildRankings(result, rootRows, objectCandidates, subtreeCandidates);
                 BuildAdvice(result);
             }
+            catch (OperationCanceledException)
+            {
+                _cancelled = true;
+                result.Cancelled = true;
+            }
             catch (Exception e)
             {
+                failed = true;
                 Utils.LogError(nameof(SceneComplexityScanner), $"Scene complexity scan failed: {e}");
                 result.Cancelled = true;
             }
             finally
             {
-                if (_progressShown)
+                FinishProgress(failed
+                    ? Progress.Status.Failed
+                    : result.Cancelled || _cancelled
+                        ? Progress.Status.Canceled
+                        : Progress.Status.Succeeded);
+                if (_cancelSource != null)
                 {
-                    EditorUtility.ClearProgressBar();
-                    _progressShown = false;
+                    _cancelSource.Dispose();
+                    _cancelSource = null;
                 }
 
                 watch.Stop();
@@ -190,9 +236,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return scenes;
         }
 
-        private void ScanRoot(GameObject root, string sceneName, SceneComplexityResult result,
+        private async UniTask ScanRoot(GameObject root, string sceneName, SceneComplexityResult result,
             List<SceneRankRow> rootRows, List<NodeInfo> objectCandidates, List<NodeInfo> subtreeCandidates,
-            string progressInfo, float progress)
+            string progressInfo, float progress, CancellationToken token)
         {
             Transform rootTransform;
             try
@@ -218,6 +264,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 {
                     _cancelled = true;
                     return;
+                }
+
+                if (_yieldWatch.ElapsedMilliseconds >= 8)
+                {
+                    await UniTask.Yield(PlayerLoopTiming.Update, token);
+                    _yieldWatch.Restart();
                 }
 
                 var pending = stack.Pop();
@@ -703,15 +755,50 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private bool UpdateProgress(string info, float progress, bool force = false)
         {
-            if (_cancelled) return true;
+            if (_cancelled || (_cancelSource != null && _cancelSource.IsCancellationRequested))
+            {
+                _cancelled = true;
+                return true;
+            }
 
             var now = EditorApplication.timeSinceStartup;
             if (!force && now < _nextProgressTime) return false;
 
             _nextProgressTime = now + 0.05;
-            _progressShown = true;
-            _cancelled = EditorUtility.DisplayCancelableProgressBar(_progressTitle, info, Mathf.Clamp01(progress));
-            return _cancelled;
+            if (_progressId >= 0)
+            {
+                try
+                {
+                    Progress.Report(_progressId, Mathf.Clamp01(progress), info);
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            return false;
+        }
+
+        private void FinishProgress(Progress.Status status)
+        {
+            var progressId = _progressId;
+            _progressId = -1;
+            if (progressId < 0) return;
+            try
+            {
+                Progress.UnregisterCancelCallback(progressId);
+            }
+            catch (Exception)
+            {
+            }
+
+            try
+            {
+                Progress.Finish(progressId, status);
+            }
+            catch (Exception)
+            {
+            }
         }
 
         private readonly struct MeshStats

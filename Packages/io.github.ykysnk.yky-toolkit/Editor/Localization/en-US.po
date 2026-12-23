@@ -1296,6 +1296,9 @@ msgstr "Performance Diagnostics - Project Asset Scan"
 msgid "label.performance.progress.scene"
 msgstr "Scanning scene {0}: {1}"
 
+msgid "label.performance.progress.scene.preparing"
+msgstr "Preparing scene scan..."
+
 msgid "label.performance.progress.scene.title"
 msgstr "Performance Diagnostics - Scene Scan"
 

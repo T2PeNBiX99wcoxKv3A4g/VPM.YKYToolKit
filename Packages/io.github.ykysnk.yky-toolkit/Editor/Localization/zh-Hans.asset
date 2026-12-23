@@ -2176,6 +2176,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.performance.progress.scene.preparing
+    translate: "\u6b63\u5728\u51c6\u5907\u573a\u666f\u626b\u63cf..."
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.performance.progress.scene.title
     translate: "\u6027\u80FD\u8BCA\u65AD - \u573A\u666F\u626B\u63CF"
     tooltip: 

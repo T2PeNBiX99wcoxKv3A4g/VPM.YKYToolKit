@@ -1296,6 +1296,9 @@ msgstr "效能診斷 - 專案資產掃描"
 msgid "label.performance.progress.scene"
 msgstr "正在掃描場景 {0}：{1}"
 
+msgid "label.performance.progress.scene.preparing"
+msgstr "正在準備場景掃描..."
+
 msgid "label.performance.progress.scene.title"
 msgstr "效能診斷 - 場景掃描"
 

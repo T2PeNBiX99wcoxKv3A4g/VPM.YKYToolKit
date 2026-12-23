@@ -1296,6 +1296,9 @@ msgstr "パフォーマンス診断 - プロジェクトアセットスキャン
 msgid "label.performance.progress.scene"
 msgstr "シーン {0} をスキャン中: {1}"
 
+msgid "label.performance.progress.scene.preparing"
+msgstr "シーンスキャンを準備中..."
+
 msgid "label.performance.progress.scene.title"
 msgstr "パフォーマンス診断 - シーンスキャン"
 

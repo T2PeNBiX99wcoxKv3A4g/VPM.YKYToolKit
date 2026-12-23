@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -16,7 +17,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 {
     internal sealed partial class PerformanceDiagnosticsWindow : EditorWindow
     {
-        private void RunSceneScan()
+        private void RunSceneScan() => RunSceneScanAsync().Forget();
+
+        private async UniTask RunSceneScanAsync()
         {
             if (_scanning) return;
             _scanning = true;
@@ -27,7 +30,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     ? PerformanceSceneScope.AllOpenScenes
                     : PerformanceSceneScope.ActiveScene;
                 var scanner = new SceneComplexityScanner();
-                var result = scanner.Scan(scope);
+                var result = await scanner.ScanAsync(scope);
+                if (this == null) return;
                 PopulateSceneResult(result);
 
                 if (result.Cancelled)
