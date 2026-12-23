@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.10.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.9.0..1.10.0) - 2026-12-23
+
+### ⛰️  Features
+
+- Add install button to IMGUI UI Toolkit Patches prompt - ([e3ad440](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/e3ad440ff2189bc0090d525a985ac1c7681dea35))
+
+### 🐛 Bug Fixes
+
+- Quote UI Toolkit Patches package name in warning - ([ed44a31](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ed44a316a21dcefd3ae38d01bfe1219e1a54db9c))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.10.0 - ([3ed238f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3ed238f6cb2a1d89e9826406585e548ea30875a8))
+
+### Action
+
+- Update `CHANGELOG.md` - ([0e4c50e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/0e4c50e1e09e2d240bb2de37d345e273bc7c0ce9))
+
+
 ## [1.9.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.5..1.9.0) - 2026-12-23
 
 ### ⛰️  Features
