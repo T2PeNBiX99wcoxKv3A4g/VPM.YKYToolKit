@@ -48,10 +48,19 @@
     border-top-right-radius: 3px;
     border-bottom-left-radius: 3px;
     border-bottom-right-radius: 3px;
+    background-color: rgba(128, 128, 128, 0);
+    transition-property: background-color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-help__row:hover {
     background-color: var(--yky-accent-16, rgba(76, 141, 255, 0.16));
+}
+
+.yky-help__row:active {
+    background-color: var(--yky-accent-24, rgba(76, 141, 255, 0.24));
+    scale: 0.995;
 }
 
 .yky-help__syntax {
@@ -68,6 +77,9 @@
     font-size: 11px;
     color: rgba(205, 205, 205, 0.95);
     white-space: normal;
+    transition-property: color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-help__alt {

@@ -36,6 +36,13 @@
     min-height: 0;
 }
 
+.yky-delete-history__date-list .unity-collection-view__item,
+.yky-delete-history__records .unity-collection-view__item {
+    transition-property: background-color, color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
 .yky-delete-history__date-list .unity-collection-view__item--selected,
 .yky-delete-history__records .unity-collection-view__item--selected {
     background-color: var(--yky-accent-30, rgba(76, 141, 255, 0.30));

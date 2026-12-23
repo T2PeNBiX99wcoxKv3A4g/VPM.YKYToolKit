@@ -363,11 +363,20 @@
     flex-direction: row;
     align-items: center;
     min-height: 22px;
+    background-color: rgba(128, 128, 128, 0);
     border-bottom-width: 1px;
     border-bottom-color: rgba(128, 128, 128, 0.08);
+    transition-property: background-color, color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
-.yky-package-import__row--selected {
+.yky-package-import__row:hover {
+    background-color: rgba(128, 128, 128, 0.07);
+}
+
+.yky-package-import__row--selected,
+.yky-package-import__row--selected:hover {
     background-color: rgba(76, 141, 255, 0.22);
 }
 
@@ -384,11 +393,19 @@
     font-size: 10px;
     -unity-text-align: middle-center;
     color: rgba(200, 200, 200, 0.95);
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-package-import__foldout:hover {
     background-color: rgba(128, 128, 128, 0.22);
     border-width: 0;
+    scale: 1.08;
+}
+
+.yky-package-import__foldout:active {
+    scale: 0.92;
 }
 
 .yky-package-import__foldout-spacer {

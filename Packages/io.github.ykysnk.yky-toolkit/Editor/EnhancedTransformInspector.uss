@@ -60,6 +60,9 @@
     font-size: 11px;
     -unity-font-style: bold;
     color: rgba(150, 165, 185, 0.95);
+    transition-property: color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .transform-default-ui .unity-foldout__checkmark {
@@ -188,10 +191,14 @@
     flex-direction: row;
     align-items: center;
     padding: 2px 5px;
+    background-color: rgba(128, 128, 128, 0);
     border-top-left-radius: 3px;
     border-top-right-radius: 3px;
     border-bottom-left-radius: 3px;
     border-bottom-right-radius: 3px;
+    transition-property: background-color, color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .transform-suggest__row:hover,
@@ -325,13 +332,22 @@
     background-repeat: no-repeat;
     justify-content: center;
     align-self: center;
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .icon-button:hover {
     background-color: rgba(255, 255, 255, 0.10);
-    transition: background-color 0.12s ease-in-out;
+    scale: 1.06;
+}
+
+.icon-button:active {
+    background-color: rgba(255, 255, 255, 0.18);
+    scale: 0.94;
 }
 
 .icon-button.flash {
     background-color: rgba(255, 255, 255, 0.25);
+    scale: 1.12;
 }

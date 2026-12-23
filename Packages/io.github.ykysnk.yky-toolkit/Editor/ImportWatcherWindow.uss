@@ -46,6 +46,12 @@
     min-height: 0;
 }
 
+.yky-import-log__sessions .unity-collection-view__item {
+    transition-property: background-color, color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
 .yky-import-log__sessions .unity-collection-view__item--selected {
     background-color: var(--yky-accent-30, rgba(76, 141, 255, 0.30));
 }

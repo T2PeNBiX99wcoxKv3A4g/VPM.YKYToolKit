@@ -48,10 +48,14 @@
     align-items: center;
     padding: 4px 8px 4px 5px;
     /* Every row keeps the same left border width, so a blocked row does not shift its neighbours. */
+    background-color: rgba(128, 128, 128, 0);
     border-left-width: 3px;
     border-left-color: rgba(0, 0, 0, 0);
     border-bottom-width: 1px;
     border-bottom-color: rgba(128, 128, 128, 0.12);
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .delete-dialog__row--blocked {

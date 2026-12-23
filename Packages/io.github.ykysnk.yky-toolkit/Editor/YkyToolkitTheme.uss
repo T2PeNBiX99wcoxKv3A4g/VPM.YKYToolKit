@@ -36,6 +36,9 @@
     border-top-right-radius: 6px;
     border-bottom-left-radius: 6px;
     border-bottom-right-radius: 6px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-hint,
@@ -70,6 +73,9 @@
     font-size: 11px;
     -unity-font-style: bold;
     color: var(--yky-accent-text, rgb(120, 165, 255));
+    transition-property: color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-foldout-card .unity-foldout__checkmark {
@@ -142,6 +148,9 @@
     border-radius: 3px;
     background-color: rgba(0, 0, 0, 0.32);
     background-image: none;
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-inspector .unity-enum-field__arrow,
@@ -214,6 +223,19 @@
     border-bottom-color: rgba(128, 128, 128, 0.14);
 }
 
+.yky-inspector-list-row,
+.yky-inspector-entry-row {
+    background-color: rgba(128, 128, 128, 0);
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.yky-inspector-list-row:hover,
+.yky-inspector-entry-row:hover {
+    background-color: rgba(128, 128, 128, 0.07);
+}
+
 .yky-inspector-entry-row__thumb {
     width: 40px;
     height: 40px;
@@ -253,17 +275,22 @@ Button,
     border-top-right-radius: 4px;
     border-bottom-left-radius: 4px;
     border-bottom-right-radius: 4px;
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 Button:hover,
 .unity-button:hover {
     border-color: var(--yky-accent, rgb(76, 141, 255));
     background-color: var(--yky-accent-22, rgba(76, 141, 255, 0.22));
+    scale: 1.015;
 }
 
 Button:active,
 .unity-button:active {
     background-color: var(--yky-accent-34, rgba(76, 141, 255, 0.34));
+    scale: 0.97;
 }
 
 .yky-button--primary {
@@ -276,6 +303,12 @@ Button:active,
 .yky-button--primary:hover {
     background-color: var(--yky-accent-hover, rgb(94, 155, 255));
     border-color: var(--yky-accent-hover, rgb(94, 155, 255));
+}
+
+.yky-button--primary:active {
+    background-color: var(--yky-accent-border, rgb(60, 122, 238));
+    border-color: var(--yky-accent-border, rgb(60, 122, 238));
+    scale: 0.97;
 }
 
 .cell {
@@ -350,6 +383,9 @@ Button:active,
     border-top-right-radius: 4px;
     border-bottom-left-radius: 4px;
     border-bottom-right-radius: 4px;
+    transition-property: background-color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-list-row--selected {
@@ -456,16 +492,21 @@ PopupField .unity-base-field__input {
     border-top-right-radius: 4px;
     border-bottom-left-radius: 4px;
     border-bottom-right-radius: 4px;
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-icon-button:hover,
 .unity-list-view__footer .unity-button:hover {
     background-color: var(--yky-accent-30, rgba(76, 141, 255, 0.30));
+    scale: 1.06;
 }
 
 .yky-icon-button:active,
 .unity-list-view__footer .unity-button:active {
     background-color: var(--yky-accent-45, rgba(76, 141, 255, 0.45));
+    scale: 0.93;
 }
 
 .yky-inline-label {
@@ -500,11 +541,15 @@ ToolbarButton,
     border-top-right-radius: 4px;
     border-bottom-left-radius: 4px;
     border-bottom-right-radius: 4px;
+    transition-property: background-color, border-color, color, opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 ToolbarButton:hover,
 .unity-toolbar-button:hover {
     background-color: var(--yky-accent-20, rgba(76, 141, 255, 0.20));
+    scale: 1.02;
 }
 
 /* ---------- search field ---------- */
@@ -524,6 +569,9 @@ ToolbarButton:hover,
     border-top-right-radius: 4px;
     border-bottom-left-radius: 4px;
     border-bottom-right-radius: 4px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-search:hover {
@@ -543,11 +591,19 @@ ToolbarButton:hover,
     background-size: 12px 12px;
     background-position: center;
     background-repeat: no-repeat;
+    transition-property: opacity, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
-.yky-search .unity-search-field-base__search-button:hover,
+.yky-search .unity-search-field-base__search-button:hover {
+    background-color: transparent;
+    scale: 1.08;
+}
+
 .yky-search .unity-search-field-base__search-button:active {
     background-color: transparent;
+    scale: 0.94;
 }
 
 .yky-search .unity-search-field-base__text-field {
@@ -578,12 +634,16 @@ ToolbarButton:hover,
     background-image: none;
     font-size: 12px;
     color: rgba(200, 208, 220, 0.85);
+    transition-property: background-color, color, scale;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .yky-search .unity-search-field-base__cancel-button:hover,
 .yky-search .unity-search-field-base__cancel-button:active {
     background-color: transparent;
     color: rgb(255, 255, 255);
+    scale: 1.12;
 }
 
 /* Unity hides the default icon through this class; with a text "x" the button has to be removed from layout. */
@@ -604,6 +664,12 @@ ListView,
     border-top-right-radius: 6px;
     border-bottom-left-radius: 6px;
     border-bottom-right-radius: 6px;
+}
+
+.unity-list-view__item {
+    transition-property: background-color, color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
 }
 
 .unity-list-view__item:hover {
@@ -652,7 +718,51 @@ Foldout,
     -unity-font-style: bold;
 }
 
+.unity-foldout__checkmark {
+    transition-property: opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.unity-foldout__text {
+    transition-property: color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.unity-foldout__toggle:hover .unity-foldout__text {
+    color: var(--yky-accent-text-strong, rgba(170, 205, 255, 1));
+}
+
+.unity-foldout__toggle:hover .unity-foldout__checkmark {
+    opacity: 0.82;
+}
+
+/* ---------- toggle ---------- */
+
+.unity-toggle__checkmark {
+    transition-property: background-color, border-color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.unity-toggle:hover .unity-toggle__checkmark {
+    border-color: var(--yky-accent, rgb(76, 141, 255));
+}
+
+.unity-toggle__text {
+    transition-property: color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
 /* ---------- fields ---------- */
+
+.unity-base-field__input {
+    transition-property: background-color, border-color, color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
 
 TextField .unity-text-element,
 TextField .unity-base-text-field__input {
