@@ -5432,7 +5432,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.ui_toolkit_patches.imgui_warning
-    translate: "\u76ee\u524d\u7de8\u8f2f\u5668\u5167\u5bb9\u4e0d\u652f\u63f4 UI Toolkit\uff0c\u56e0\u6b64\u4ee5 IMGUI \u986f\u793a\u3002\u5b89\u88dd UI Toolkit Patches \u5f8c\u53ef\u4f7f\u7528\u5b8c\u6574\u7684 UI Toolkit \u6aa2\u8996\u5668\u3002"
+    translate: "\u76ee\u524d\u7de8\u8f2f\u5668\u5167\u5bb9\u4e0d\u652f\u63f4 UI Toolkit\uff0c\u56e0\u6b64\u4ee5 IMGUI \u986f\u793a\u3002\u5b89\u88dd \"UI Toolkit Patches\" \u5f8c\u53ef\u4f7f\u7528\u5b8c\u6574\u7684 UI Toolkit \u6aa2\u8996\u5668\u3002"
     tooltip: ''
     useTooltip: 0
     tooltipSuffix: :tooltip

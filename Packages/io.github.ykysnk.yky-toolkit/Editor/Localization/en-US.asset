@@ -5455,7 +5455,7 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.ui_toolkit_patches.imgui_warning
-    translate: "This editor context does not support UI Toolkit, so it is displayed in IMGUI. You can install UI Toolkit Patches to use the full UI Toolkit inspector."
+    translate: "This editor context does not support UI Toolkit, so it is displayed in IMGUI. You can install \"UI Toolkit Patches\" to use the full UI Toolkit inspector."
     tooltip: ''
     useTooltip: 0
     tooltipSuffix: :tooltip

@@ -3250,7 +3250,7 @@ msgid "label.package_security_rules.status_delete_failed"
 msgstr "削除に失敗しました: {0}"
 
 msgid "label.ui_toolkit_patches.imgui_warning"
-msgstr "このエディターコンテキストは UI Toolkit に対応していないため IMGUI で表示されています。UI Toolkit Patches をインストールすると、完全な UI Toolkit インスペクターを使用できます。"
+msgstr "このエディターコンテキストは UI Toolkit に対応していないため IMGUI で表示されています。\"UI Toolkit Patches\" をインストールすると、完全な UI Toolkit インスペクターを使用できます。"
 
 msgid "label.ui_toolkit_patches.install"
 msgstr "インストール"

@@ -3250,7 +3250,7 @@ msgid "label.package_security_rules.status_delete_failed"
 msgstr "Delete failed: {0}"
 
 msgid "label.ui_toolkit_patches.imgui_warning"
-msgstr "This editor context does not support UI Toolkit, so it is displayed in IMGUI. You can install UI Toolkit Patches to use the full UI Toolkit inspector."
+msgstr "This editor context does not support UI Toolkit, so it is displayed in IMGUI. You can install \"UI Toolkit Patches\" to use the full UI Toolkit inspector."
 
 msgid "label.ui_toolkit_patches.install"
 msgstr "Install"
