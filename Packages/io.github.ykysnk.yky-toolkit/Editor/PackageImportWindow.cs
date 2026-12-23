@@ -181,6 +181,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void OnEnable()
         {
             EditorApplication.update += OnEditorUpdate;
+            // A domain reload restores open EditorWindows but not the non-serialized wizard/items references.
+            // Close such an orphaned window instead of leaving a stale package import dialog on screen.
+            EditorApplication.delayCall += CloseIfRestoredWithoutSession;
         }
 
         private void OnDisable()
@@ -558,12 +561,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _backButton.clicked += () => PackageImportBridge.DoPreviousStep(_wizard, _items);
             _importButton = tree.Q<Button>("importButton");
             if (_importButton != null)
-                _importButton.clicked += () => PackageImportBridge.DoNextStep(_wizard, _items);
+                _importButton.clicked += HandleImportClicked;
             _okButton = tree.Q<Button>("okButton");
             if (_okButton != null) _okButton.clicked += CloseWithoutImport;
 
             _built = true;
             RefreshFromWizard();
+            if (_wizard == null || _items == null) CloseIfRestoredWithoutSession();
             rootVisualElement.schedule.Execute(() => _treeList?.Focus()).StartingIn(0);
         }
 
@@ -705,6 +709,51 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             CancelSecurityScan();
             PackageImportBridge.ClearWizardData(_wizard);
             Close();
+        }
+
+        private void CloseIfRestoredWithoutSession()
+        {
+            if (this == null) return;
+            if (_wizard != null && _items != null) return;
+
+            if (_instance == this) _instance = null;
+            try { Close(); }
+            catch (Exception) { }
+            if (_instance == null) PackageImportBridge.ClearWizardData(PackageImportBridge.WizardInstance);
+        }
+
+        private void HandleImportClicked()
+        {
+            var wizard = _wizard;
+            var items = _items;
+            if (wizard == null || items == null) return;
+
+            // Next/Back update the same window through ShowImportWindow. Only the final Import starts the
+            // native package import, which can compile imported C# scripts and trigger a domain reload.
+            if (IsMultiStep && !IsProjectSettingStep)
+            {
+                PackageImportBridge.DoNextStep(wizard, items);
+                return;
+            }
+
+            // Close before the native import so the restored window cannot stay open across the domain reload.
+            // Do not clear the wizard data yet: FinishImport still reads the package name and item lists from it.
+            var window = _instance;
+            _instance = null;
+            if (window != null)
+            {
+                try { window.Close(); }
+                catch (Exception) { }
+            }
+
+            try
+            {
+                PackageImportBridge.DoNextStep(wizard, items);
+            }
+            finally
+            {
+                PackageImportBridge.ClearWizardData(wizard);
+            }
         }
 
         // ---------- security scan ----------
