@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.8.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.3..1.8.4) - 2026-12-23
+
+### ⛰️  Features
+
+- *(editor)* Show in-window scanning banner - ([6c94645](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6c94645ff5a17ede54d18b77e8c18ccc82cfca88))
+
+### 🐛 Bug Fixes
+
+- *(avatar-uploader)* Mark loaded scene dirty after tag normalization - ([61a2154](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/61a21542db386b94e4a0c1a57c06ba7b0f08d5fc))
+- *(editor)* Override ListView empty label text while scanning - ([2614e20](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2614e20f17a4265e8b4c89af36493fce2fd66fd0))
+- *(editor)* Show scanning in list empty text and sync translations - ([0ef0e06](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/0ef0e06d1cd6b2eb028c8fa7f02fb17d7c51affb))
+- *(editor)* Show scanning state inside file lists - ([b0ab33a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b0ab33a47e1b0ad11f84ad054d95ac52386da70f))
+- *(script-browser)* Stop progress reports after scan finishes - ([ba044df](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ba044df2360161edd4baeea8ca888a48a0f248dc))
+
+### 🚜 Refactor
+
+- *(avatar-uploader)* Store project tags as hashes - ([026d3f9](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/026d3f9624e0857f8ad4b1a28fb59d67ef18f2bb))
+- *(editor)* Use Unity background Progress API for scans - ([f02e50d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f02e50d77d09eb5572f63f6ef964fd91360de375))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.8.4 - ([efe9295](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/efe92952effd45e3dc73add03757580fb5b94d03))
+
+### Action
+
+- Update `CHANGELOG.md` - ([a0956b9](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a0956b9cf024568a8e011d95eae14f6b45a19fa4))
+
+
 ## [1.8.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.2..1.8.3) - 2026-12-22
 
 ### 🐛 Bug Fixes
