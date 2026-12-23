@@ -215,7 +215,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            if (_listView != null) _listView.style.display = DisplayStyle.None;
+            if (_listView != null) _listView.style.display = DisplayStyle.Flex;
             if (_emptyLabel == null) return;
             _emptyLabel.style.display = DisplayStyle.Flex;
             _emptyLabel.text = EventLeakText.L("label.event_leak.status.scanning_banner",
@@ -453,6 +453,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_emptyLabel == null || _listView == null) return;
             if (_scanning)
             {
+                _listView.style.display = DisplayStyle.Flex;
                 UpdateScanningIndicator();
                 return;
             }

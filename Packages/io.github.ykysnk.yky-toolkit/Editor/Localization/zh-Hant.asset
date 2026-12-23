@@ -1721,6 +1721,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.event_leak.status.scanning_banner
+    translate: "\u6b63\u5728\u6383\u63cf \u2014 \u8acb\u67e5\u770b Unity \u53f3\u4e0b\u89d2\u7684\u9032\u5ea6\u689d\u3002"
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.validating
+    translate: "\u6b63\u5728\u6aa2\u67e5\u76e3\u807d\u5668\u7684\u65b9\u6cd5\u548c\u985e\u578b..."
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.event_leak.status.no_report
     translate: "\u8907\u88FD\u5831\u544A\u524D\u8ACB\u5148\u57F7\u884C\u6383\u63CF\u3002"
     tooltip: 
@@ -2986,6 +2996,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.script_browser.status.scanning_banner
+    translate: "\u6b63\u5728\u6383\u63cf \u2014 \u8acb\u67e5\u770b Unity \u53f3\u4e0b\u89d2\u7684\u9032\u5ea6\u689d\u3002"
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.script_browser.summary.results_format
     translate: "\u986F\u793A {0} \u500B / \u5171 {1} \u500B\u6307\u4EE4\u78BC\uFF08Assets\uFF1A{2} | Packages\uFF1A{3}\uFF09"
     tooltip: 
@@ -3887,8 +3902,8 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.status.tag_removed_everywhere
-    translate: "\u5DF2\u5F9E\u6240\u6709\u865B\u64EC\u5F62\u8C61\u548C\u5834\u666F\u4E2D\u79FB\u9664\u5C08\u6848\u6A19\u7C64 '{0}'\u3002"
-    tooltip: 
+    translate: "\u5df2\u79fb\u9664\u5c08\u6848\u6a19\u7c64 '{0}'\u3002\u5176\u4ed6\u5834\u666f\u6703\u5728\u7d44\u4ef6\u8f09\u5165\u6642\u81ea\u52d5\u6e05\u7406\u3002"
+    tooltip: ''
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.tag.manager_count
@@ -3902,8 +3917,8 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.tag.delete_tooltip
-    translate: "\u5F9E\u767B\u9304\u548C\u5C08\u6848\u5834\u666F\u4E2D\u7684\u6240\u6709 Avatar Upload Settings \u4E2D\u79FB\u9664\u5C08\u6848\u6A19\u7C64 '{0}'\u3002"
-    tooltip: 
+    translate: "\u5f9e\u767b\u9304\u6a94\u79fb\u9664\u5c08\u6848\u6a19\u7c64 '{0}'\u3002\u5df2\u8f09\u5165\u7684\u982d\u50cf\u6703\u7acb\u5373\u66f4\u65b0\uff0c\u5176\u4ed6\u5834\u666f\u6703\u5728 Avatar Upload Settings \u7d44\u4ef6\u8f09\u5165\u6642\u81ea\u52d5\u6e05\u7406\u3002"
+    tooltip: ''
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.options.defer_retries

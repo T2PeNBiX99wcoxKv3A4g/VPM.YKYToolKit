@@ -1743,6 +1743,16 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.event_leak.status.scanning_banner
+    translate: "Scanning in progress \u2014 see the Unity progress bar in the bottom-right corner."
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.event_leak.status.validating
+    translate: "Checking listener methods and types..."
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.event_leak.status.no_report
     translate: Run a scan before copying the report.
     tooltip: 
@@ -3009,6 +3019,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.script_browser.status.scanning_banner
+    translate: "Scanning in progress \u2014 see the Unity progress bar in the bottom-right corner."
+    tooltip: ''
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.script_browser.summary.results_format
     translate: '{0} shown / {1} scripts (Assets: {2} | Packages: {3})'
     tooltip: 
@@ -3910,8 +3925,8 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.status.tag_removed_everywhere
-    translate: Removed project tag '{0}' from all avatars and scenes.
-    tooltip: 
+    translate: "Removed project tag '{0}'. Other scenes are cleaned when their components load."
+    tooltip: ''
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.tag.manager_count
@@ -3925,8 +3940,8 @@ MonoBehaviour:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.tag.delete_tooltip
-    translate: Remove project tag '{0}' from the registry and from all avatar upload settings in project scenes.
-    tooltip: 
+    translate: "Remove project tag '{0}' from the registry. Loaded avatars are updated now; other scenes are cleaned when their Avatar Upload Settings component loads."
+    tooltip: ''
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.avatar_uploader.options.defer_retries

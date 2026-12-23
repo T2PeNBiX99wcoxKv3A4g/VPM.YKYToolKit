@@ -1023,6 +1023,12 @@ msgstr "スキャン中: {0} ({1}/{2})"
 msgid "label.event_leak.status.scanning_generic"
 msgstr "スキャン中..."
 
+msgid "label.event_leak.status.scanning_banner"
+msgstr "スキャン中 — Unity の右下の進捗バーを確認してください。"
+
+msgid "label.event_leak.status.validating"
+msgstr "リスナーのメソッドと型を確認中..."
+
 msgid "label.event_leak.status.no_report"
 msgstr "レポートをコピーする前にスキャンを実行してください。"
 
@@ -1782,6 +1788,9 @@ msgstr "スキャンに失敗しました。詳細はコンソールを確認し
 msgid "label.script_browser.status.scanning_file"
 msgstr "{0} を解析中 ({1}/{2})"
 
+msgid "label.script_browser.status.scanning_banner"
+msgstr "スキャン中 — Unity の右下の進捗バーを確認してください。"
+
 msgid "label.script_browser.summary.results_format"
 msgstr "{0} 件表示 / {1} スクリプト (Assets: {2} | Packages: {3})"
 
@@ -2323,7 +2332,7 @@ msgid "label.avatar_uploader.tag.manager_empty"
 msgstr "プロジェクトタグはまだありません。"
 
 msgid "label.avatar_uploader.status.tag_removed_everywhere"
-msgstr "プロジェクトタグ '{0}' をすべてのアバターとシーンから削除しました。"
+msgstr "プロジェクトタグ '{0}' を削除しました。他のシーンはコンポーネント読み込み時に整理されます。"
 
 msgid "label.avatar_uploader.tag.manager_count"
 msgstr "{0} 件のアバター"
@@ -2332,7 +2341,7 @@ msgid "label.avatar_uploader.tag.delete"
 msgstr "削除"
 
 msgid "label.avatar_uploader.tag.delete_tooltip"
-msgstr "プロジェクトタグ '{0}' をレジストリとプロジェクトシーン内のすべての Avatar Upload Settings から削除します。"
+msgstr "プロジェクトタグ '{0}' をレジストリから削除します。読み込み中のアバターは今すぐ更新され、他のシーンは Avatar Upload Settings コンポーネントの読み込み時に整理されます。"
 
 msgid "label.avatar_uploader.options.defer_retries"
 msgstr "失敗したアバターを再試行パスへ持ち越す"

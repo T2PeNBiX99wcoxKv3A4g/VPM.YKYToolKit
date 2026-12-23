@@ -653,7 +653,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var scanningText = ScriptBrowserText.L("label.script_browser.status.scanning_banner",
                     "Scanning in progress — see the Unity progress bar in the bottom-right corner.");
-                if (_folderList != null) _folderList.style.display = DisplayStyle.None;
+                if (_folderList != null) _folderList.style.display = DisplayStyle.Flex;
                 if (_folderScanningLabel != null)
                 {
                     _folderScanningLabel.style.display = DisplayStyle.Flex;
@@ -661,7 +661,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     _folderScanningLabel.AddToClassList("script-browser__scanning-label");
                 }
 
-                _scriptList.style.display = DisplayStyle.None;
+                _scriptList.style.display = DisplayStyle.Flex;
                 _emptyListLabel.style.display = DisplayStyle.Flex;
                 _emptyListLabel.text = scanningText;
                 _emptyListLabel.AddToClassList("script-browser__scanning-label");

@@ -1023,6 +1023,12 @@ msgstr "正在掃描 {0} ({1}/{2})"
 msgid "label.event_leak.status.scanning_generic"
 msgstr "正在掃描..."
 
+msgid "label.event_leak.status.scanning_banner"
+msgstr "正在掃描 — 請查看 Unity 右下角的進度條。"
+
+msgid "label.event_leak.status.validating"
+msgstr "正在檢查監聽器的方法和類型..."
+
 msgid "label.event_leak.status.no_report"
 msgstr "複製報告前請先執行掃描。"
 
@@ -1782,6 +1788,9 @@ msgstr "掃描失敗。詳情請查看主控台。"
 msgid "label.script_browser.status.scanning_file"
 msgstr "正在分析 {0}（{1}/{2}）"
 
+msgid "label.script_browser.status.scanning_banner"
+msgstr "正在掃描 — 請查看 Unity 右下角的進度條。"
+
 msgid "label.script_browser.summary.results_format"
 msgstr "顯示 {0} 個 / 共 {1} 個指令碼（Assets：{2} | Packages：{3}）"
 
@@ -2323,7 +2332,7 @@ msgid "label.avatar_uploader.tag.manager_empty"
 msgstr "尚無專案標籤。"
 
 msgid "label.avatar_uploader.status.tag_removed_everywhere"
-msgstr "已從所有虛擬形象和場景中移除專案標籤 '{0}'。"
+msgstr "已移除專案標籤 '{0}'。其他場景會在組件載入時自動清理。"
 
 msgid "label.avatar_uploader.tag.manager_count"
 msgstr "{0} 個虛擬形象"
@@ -2332,7 +2341,7 @@ msgid "label.avatar_uploader.tag.delete"
 msgstr "刪除"
 
 msgid "label.avatar_uploader.tag.delete_tooltip"
-msgstr "從登錄和專案場景中的所有 Avatar Upload Settings 中移除專案標籤 '{0}'。"
+msgstr "從登錄檔移除專案標籤 '{0}'。已載入的頭像會立即更新，其他場景會在 Avatar Upload Settings 組件載入時自動清理。"
 
 msgid "label.avatar_uploader.options.defer_retries"
 msgstr "將失敗的虛擬形象延後到重試階段"

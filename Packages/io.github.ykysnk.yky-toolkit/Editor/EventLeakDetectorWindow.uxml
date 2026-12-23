@@ -32,10 +32,10 @@
         </ui:VisualElement>
 
         <ui:VisualElement class="event-leak__list-container">
-            <ui:ListView name="listView" virtualization-method="DynamicHeight"
-                         show-alternating-row-backgrounds="None" class="yky-list event-leak__list"/>
             <ui:Label name="emptyLabel" text="label.event_leak.empty.initial"
                       class="yky-list-empty event-leak__empty"/>
+            <ui:ListView name="listView" virtualization-method="DynamicHeight"
+                         show-alternating-row-backgrounds="None" class="yky-list event-leak__list"/>
         </ui:VisualElement>
 
         <ui:Label name="statusLabel" class="yky-hint event-leak__status"/>

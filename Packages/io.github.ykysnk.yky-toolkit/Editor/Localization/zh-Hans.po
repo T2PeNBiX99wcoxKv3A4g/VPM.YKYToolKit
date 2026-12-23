@@ -1023,6 +1023,12 @@ msgstr "正在扫描 {0} ({1}/{2})"
 msgid "label.event_leak.status.scanning_generic"
 msgstr "正在扫描..."
 
+msgid "label.event_leak.status.scanning_banner"
+msgstr "正在扫描 — 请查看 Unity 右下角的进度条。"
+
+msgid "label.event_leak.status.validating"
+msgstr "正在检查监听器的方法和类型..."
+
 msgid "label.event_leak.status.no_report"
 msgstr "复制报告前请先运行扫描。"
 
@@ -1782,6 +1788,9 @@ msgstr "扫描失败。详情请查看控制台。"
 msgid "label.script_browser.status.scanning_file"
 msgstr "正在分析 {0}（{1}/{2}）"
 
+msgid "label.script_browser.status.scanning_banner"
+msgstr "正在扫描 — 请查看 Unity 右下角的进度条。"
+
 msgid "label.script_browser.summary.results_format"
 msgstr "显示 {0} 个 / 共 {1} 个脚本（Assets：{2} | Packages：{3}）"
 
@@ -2323,7 +2332,7 @@ msgid "label.avatar_uploader.tag.manager_empty"
 msgstr "尚无项目标签。"
 
 msgid "label.avatar_uploader.status.tag_removed_everywhere"
-msgstr "已从所有虚拟形象和场景中移除项目标签 '{0}'。"
+msgstr "已移除项目标签 '{0}'。其他场景会在组件加载时自动清理。"
 
 msgid "label.avatar_uploader.tag.manager_count"
 msgstr "{0} 个虚拟形象"
@@ -2332,7 +2341,7 @@ msgid "label.avatar_uploader.tag.delete"
 msgstr "删除"
 
 msgid "label.avatar_uploader.tag.delete_tooltip"
-msgstr "从注册表和项目场景中的所有 Avatar Upload Settings 中移除项目标签 '{0}'。"
+msgstr "从注册表移除项目标签 '{0}'。已加载的头像会立即更新，其他场景会在 Avatar Upload Settings 组件加载时自动清理。"
 
 msgid "label.avatar_uploader.options.defer_retries"
 msgstr "将失败的虚拟形象推迟到重试阶段"

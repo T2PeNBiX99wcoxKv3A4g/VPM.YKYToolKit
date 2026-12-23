@@ -1023,6 +1023,12 @@ msgstr "Scanning {0} ({1}/{2})"
 msgid "label.event_leak.status.scanning_generic"
 msgstr "Scanning..."
 
+msgid "label.event_leak.status.scanning_banner"
+msgstr "Scanning in progress — see the Unity progress bar in the bottom-right corner."
+
+msgid "label.event_leak.status.validating"
+msgstr "Checking listener methods and types..."
+
 msgid "label.event_leak.status.no_report"
 msgstr "Run a scan before copying the report."
 
@@ -1782,6 +1788,9 @@ msgstr "Scan failed. See the Console for details."
 msgid "label.script_browser.status.scanning_file"
 msgstr "Analyzing {0} ({1}/{2})"
 
+msgid "label.script_browser.status.scanning_banner"
+msgstr "Scanning in progress — see the Unity progress bar in the bottom-right corner."
+
 msgid "label.script_browser.summary.results_format"
 msgstr "{0} shown / {1} scripts (Assets: {2} | Packages: {3})"
 
@@ -2323,7 +2332,7 @@ msgid "label.avatar_uploader.tag.manager_empty"
 msgstr "No project tags yet."
 
 msgid "label.avatar_uploader.status.tag_removed_everywhere"
-msgstr "Removed project tag '{0}' from all avatars and scenes."
+msgstr "Removed project tag '{0}'. Other scenes are cleaned when their components load."
 
 msgid "label.avatar_uploader.tag.manager_count"
 msgstr "{0} avatars"
@@ -2332,7 +2341,7 @@ msgid "label.avatar_uploader.tag.delete"
 msgstr "Delete"
 
 msgid "label.avatar_uploader.tag.delete_tooltip"
-msgstr "Remove project tag '{0}' from the registry and from all avatar upload settings in project scenes."
+msgstr "Remove project tag '{0}' from the registry. Loaded avatars are updated now; other scenes are cleaned when their Avatar Upload Settings component loads."
 
 msgid "label.avatar_uploader.options.defer_retries"
 msgstr "Defer failed avatars to retry pass"

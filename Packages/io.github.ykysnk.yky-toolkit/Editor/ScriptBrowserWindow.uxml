@@ -30,21 +30,21 @@
             <ui:VisualElement class="script-browser__left">
                 <ui:Label text="label.script_browser.folder.section" class="yky-section script-browser__section"/>
                 <ui:VisualElement class="script-browser__folder-list-wrap">
+                    <ui:Label name="folderScanningLabel" class="yky-list-empty script-browser__scanning-label"/>
                     <ui:ListView name="folderList" class="yky-list script-browser__folder-list"
                                  virtualization-method="FixedHeight"
                                  show-alternating-row-backgrounds="None"/>
-                    <ui:Label name="folderScanningLabel" class="yky-list-empty script-browser__scanning-label"/>
                 </ui:VisualElement>
             </ui:VisualElement>
 
             <ui:VisualElement class="script-browser__right">
                 <ui:Label text="label.script_browser.scripts.section" class="yky-section script-browser__section"/>
                 <ui:VisualElement class="script-browser__list-wrap">
+                    <ui:Label name="emptyListLabel" text="label.script_browser.empty.initial"
+                              class="yky-list-empty script-browser__empty-list"/>
                     <ui:ListView name="scriptList" class="yky-list script-browser__script-list"
                                  virtualization-method="FixedHeight"
                                  show-alternating-row-backgrounds="None"/>
-                    <ui:Label name="emptyListLabel" text="label.script_browser.empty.initial"
-                              class="yky-list-empty script-browser__empty-list"/>
                 </ui:VisualElement>
 
                 <ui:VisualElement class="yky-card script-browser__detail-card">
