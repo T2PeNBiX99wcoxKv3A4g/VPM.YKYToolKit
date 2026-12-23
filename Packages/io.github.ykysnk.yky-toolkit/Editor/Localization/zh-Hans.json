@@ -1080,5 +1080,6 @@
   "label.package_import_security.rule.script_powershell_encoded.desc": "脚本使用编码命令调用 PowerShell，或解码并运行 Base64 内容。",
   "label.package_security_rules.delete_rule": "删除",
   "label.package_security_rules.status_rule_deleted": "已删除规则。",
-  "label.package_security_rules.status_delete_failed": "删除失败：{0}"
+  "label.package_security_rules.status_delete_failed": "删除失败：{0}",
+  "label.ui_toolkit_patches.imgui_warning": "当前编辑器上下文不支持 UI Toolkit，因此正在使用 IMGUI 显示。安装 UI Toolkit Patches 可在不支持 UI Toolkit 的地方使用完整的 UI Toolkit 检视器。"
 }

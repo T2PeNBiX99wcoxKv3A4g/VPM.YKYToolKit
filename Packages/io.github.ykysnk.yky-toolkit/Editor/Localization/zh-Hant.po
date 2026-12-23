@@ -3249,3 +3249,6 @@ msgstr "已刪除規則。"
 msgid "label.package_security_rules.status_delete_failed"
 msgstr "刪除失敗：{0}"
 
+msgid "label.ui_toolkit_patches.imgui_warning"
+msgstr "目前編輯器內容不支援 UI Toolkit，因此正以 IMGUI 顯示。安裝 UI Toolkit Patches 可在不支援 UI Toolkit 的地方使用完整的 UI Toolkit 檢視器。"
+

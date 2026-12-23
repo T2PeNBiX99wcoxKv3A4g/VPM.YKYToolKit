@@ -3249,3 +3249,6 @@ msgstr "Deleted rule."
 msgid "label.package_security_rules.status_delete_failed"
 msgstr "Delete failed: {0}"
 
+msgid "label.ui_toolkit_patches.imgui_warning"
+msgstr "This inspector is running in IMGUI because this editor context does not support UI Toolkit. Install UI Toolkit Patches to use the full UI Toolkit inspector in places that do not support UI Toolkit."
+

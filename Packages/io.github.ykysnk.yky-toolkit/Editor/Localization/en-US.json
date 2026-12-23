@@ -1080,5 +1080,6 @@
   "label.package_import_security.rule.script_powershell_encoded.desc": "Script invokes PowerShell with an encoded command or decodes and runs Base64 content.",
   "label.package_security_rules.delete_rule": "Delete",
   "label.package_security_rules.status_rule_deleted": "Deleted rule.",
-  "label.package_security_rules.status_delete_failed": "Delete failed: {0}"
+  "label.package_security_rules.status_delete_failed": "Delete failed: {0}",
+  "label.ui_toolkit_patches.imgui_warning": "This inspector is running in IMGUI because this editor context does not support UI Toolkit. Install UI Toolkit Patches to use the full UI Toolkit inspector in places that do not support UI Toolkit."
 }

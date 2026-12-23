@@ -52,7 +52,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var lockTransform =
                 EditorGUILayout.Toggle("label.enhanced_transform_inspector.lock_transform".G(), exData.lockTransform);
 
-            EditorGUILayout.HelpBox("label.enhanced_transform_inspector.imgui".S(), MessageType.Warning);
+            UiToolkitPatchesSupport.DrawImGuiWarning();
 
             if (!EditorGUI.EndChangeCheck()) return;
 
