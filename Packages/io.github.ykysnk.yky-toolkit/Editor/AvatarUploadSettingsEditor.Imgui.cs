@@ -50,7 +50,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             DrawImGuiProperty("contentWarnings", T("label.content_warnings", "Content Warnings"));
             DrawImGuiProperty("vrchatTags", T("label.vrchat_tags", "VRChat Tags"), true);
             DrawImGuiProperty("description", T("label.description", "Description"));
-            DrawImGuiProperty("thumbnail", T("label.thumbnail", "Thumbnail"));
             DrawImGuiProperty("fillBackground", T("label.fill_background", "Fill Background"));
             DrawImGuiProperty("backgroundColor", T("label.background_color", "Background Color"));
             DrawImGuiProperty("usePostProcessing", T("label.use_post_processing", "Use Post Processing"));
@@ -61,6 +60,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             EditorGUILayout.Space(4);
             using (new EditorGUI.DisabledScope(true))
             {
+                DrawImGuiProperty("thumbnail", T("label.thumbnail", "Thumbnail"));
                 DrawImGuiProperty("primaryStyleId", T("label.primary_style", "Primary Style"));
                 DrawImGuiProperty("secondaryStyleId", T("label.secondary_style", "Secondary Style"));
                 DrawImGuiProperty("thumbnailCameraPath", T("label.thumbnail.camera", "Capture Camera"));
