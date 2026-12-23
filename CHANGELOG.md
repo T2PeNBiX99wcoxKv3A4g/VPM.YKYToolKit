@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.8.5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.4..1.8.5) - 2026-12-23
+
+### 🚜 Refactor
+
+- *(performance)* Use Unity background Progress API for scans - ([9d2db4d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/9d2db4d9678c008b1d0318d72aa86ab2ee1136d3))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.8.5 - ([7f3a3fe](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/7f3a3fe0ac76ef9e5a712c359a4a52625d74bdd0))
+
+### Action
+
+- Update `CHANGELOG.md` - ([4d9bc88](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/4d9bc88e7f8eb0649742f2a398ba6931a2c3dc99))
+
+
 ## [1.8.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.3..1.8.4) - 2026-12-23
 
 ### ⛰️  Features
