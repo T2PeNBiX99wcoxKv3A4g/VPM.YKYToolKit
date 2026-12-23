@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.9.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.5..1.9.0) - 2026-12-23
+
+### ⛰️  Features
+
+- *(avatar-uploader)* Add IMGUI inspector and UI Toolkit Patches prompt - ([fafad6f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/fafad6f9892947ed7d915a03a33a1891ad77f9b2))
+
+### 🐛 Bug Fixes
+
+- *(avatar-uploader)* Make IMGUI thumbnail field read-only - ([0a72aa9](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/0a72aa98e029a68d6a997358ae04d1e26f97cfe4))
+
+### 🎨 Styling
+
+- Add USS transitions across YKY Toolkit UI - ([d67ecf3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/d67ecf3864aa8d13fe3b242f4f146318b749df16))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.9.0 - ([faadf59](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/faadf59bd3da2c2214aef097e21875c9de3a5ba8))
+- Update project dependency versions - ([97b7118](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/97b711845263a816523aa9e795a618f98f1765c5))
+
+### Action
+
+- Update `CHANGELOG.md` - ([45f7219](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/45f7219ec054a28ff5f3042a16e5cc69f5cbf94c))
+
+
 ## [1.8.5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.8.4..1.8.5) - 2026-12-23
 
 ### 🚜 Refactor
