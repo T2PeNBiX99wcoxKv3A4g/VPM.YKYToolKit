@@ -135,6 +135,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public string maskGuid = "";
         public bool useMask = false;
         [Range(0f, 1f)] public float maskStrength = 1f;
+        public bool useColorMatch = false;
+        public Color colorMatchSource = Color.white;
+        public Color colorMatchTarget = Color.white;
+        [Range(0f, 1f)] public float colorMatchStrength = 1f;
         public bool enabled = true;
         public TextureContainerBlendMode blendMode = TextureContainerBlendMode.Normal;
         [Range(0f, 1f)] public float opacity = 1f;
@@ -426,6 +430,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             {
                                 foreach (var layer in data.layers)
                                     layer.maskStrength = 1f;
+                            }
+
+                            var hasColorMatchSource = json.Contains("\"colorMatchSource\"");
+                            var hasColorMatchTarget = json.Contains("\"colorMatchTarget\"");
+                            var hasColorMatchStrength = json.Contains("\"colorMatchStrength\"");
+                            if (!hasColorMatchSource || !hasColorMatchTarget || !hasColorMatchStrength)
+                            {
+                                foreach (var layer in data.layers)
+                                {
+                                    if (!hasColorMatchSource) layer.colorMatchSource = Color.white;
+                                    if (!hasColorMatchTarget) layer.colorMatchTarget = Color.white;
+                                    if (!hasColorMatchStrength) layer.colorMatchStrength = 1f;
+                                    layer.useColorMatch = false;
+                                }
                             }
 
                             // Files written before the layer colour adjustments existed lack these keys; keep the

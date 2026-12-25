@@ -35,5 +35,19 @@
                    show-input-field="true"/>
         <ui:Slider name="gamma" label="label.texture_container.gamma" low-value="0.1" high-value="3"
                    show-input-field="true"/>
+        <ui:Label text="label.texture_container.color_match" class="texture-layer__section"/>
+        <ui:Toggle name="useColorMatch" text="label.texture_container.use_color_match"
+                   tooltip="label.texture_container.use_color_match:tooltip"
+                   class="texture-layer__color-match-toggle localize-tooltip"/>
+        <ui:VisualElement name="colorMatchFields" class="texture-layer__color-match-fields">
+            <ui:Label text="label.texture_container.color_match_hint" class="yky-hint"/>
+            <uie:ColorField name="colorMatchSource" label="label.texture_container.color_match_source"
+                            class="texture-layer__color-match"/>
+            <uie:ColorField name="colorMatchTarget" label="label.texture_container.color_match_target"
+                            class="texture-layer__color-match"/>
+            <ui:Slider name="colorMatchStrength" label="label.texture_container.color_match_strength"
+                       low-value="0" high-value="1" show-input-field="true"
+                       class="texture-layer__color-match-strength"/>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

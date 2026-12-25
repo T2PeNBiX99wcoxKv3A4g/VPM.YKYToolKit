@@ -657,6 +657,27 @@ msgstr "贴图容器不能用作图层遮罩。"
 msgid "label.texture_container.color_correction"
 msgstr "HSV / Gamma"
 
+msgid "label.texture_container.color_match"
+msgstr "颜色匹配"
+
+msgid "label.texture_container.use_color_match"
+msgstr "使用颜色匹配"
+
+msgid "label.texture_container.use_color_match:tooltip"
+msgstr "将接近来源颜色的像素在保留明暗关系的同时移向目标颜色。"
+
+msgid "label.texture_container.color_match_hint"
+msgstr "将贴图中要替换的颜色设为来源颜色，再设置目标颜色；相近色相会保留明暗层次并移向目标颜色。"
+
+msgid "label.texture_container.color_match_source"
+msgstr "来源颜色"
+
+msgid "label.texture_container.color_match_target"
+msgstr "目标颜色"
+
+msgid "label.texture_container.color_match_strength"
+msgstr "强度"
+
 msgid "label.texture_container.hue"
 msgstr "色相"
 

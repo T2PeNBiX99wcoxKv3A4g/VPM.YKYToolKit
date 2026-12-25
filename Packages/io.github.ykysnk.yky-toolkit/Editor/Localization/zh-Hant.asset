@@ -1095,6 +1095,36 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match
+    translate: "\u984F\u8272\u5339\u914D"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.use_color_match
+    translate: "\u4F7F\u7528\u984F\u8272\u5339\u914D"
+    tooltip: "\u5C07\u63A5\u8FD1\u4F86\u6E90\u984F\u8272\u7684\u50CF\u7D20\u5728\u4FDD\u7559\u660E\u6697\u95DC\u4FC2\u7684\u540C\u6642\u79FB\u5411\u76EE\u6A19\u984F\u8272\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match_hint
+    translate: "\u5C07\u8CBC\u5716\u4E2D\u8981\u66FF\u63DB\u7684\u984F\u8272\u8A2D\u70BA\u4F86\u6E90\u984F\u8272\uFF0C\u518D\u8A2D\u5B9A\u76EE\u6A19\u984F\u8272\uFF1B\u76F8\u8FD1\u8272\u76F8\u6703\u4FDD\u7559\u660E\u6697\u5C64\u6B21\u4E26\u79FB\u5411\u76EE\u6A19\u984F\u8272\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match_source
+    translate: "\u4F86\u6E90\u984F\u8272"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match_target
+    translate: "\u76EE\u6A19\u984F\u8272"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match_strength
+    translate: "\u5F37\u5EA6"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.hue
     translate: "\u8272\u76F8"
     tooltip: 

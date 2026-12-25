@@ -657,6 +657,27 @@ msgstr "A texture container cannot be used as a layer mask."
 msgid "label.texture_container.color_correction"
 msgstr "HSV / Gamma"
 
+msgid "label.texture_container.color_match"
+msgstr "Color Match"
+
+msgid "label.texture_container.use_color_match"
+msgstr "Use Color Match"
+
+msgid "label.texture_container.use_color_match:tooltip"
+msgstr "Recolor pixels matching the source color toward the target color while preserving their shading."
+
+msgid "label.texture_container.color_match_hint"
+msgstr "Pick a color from the texture as the source and the desired target color. Matching shades move toward the target while keeping their light/dark pattern."
+
+msgid "label.texture_container.color_match_source"
+msgstr "Source Color"
+
+msgid "label.texture_container.color_match_target"
+msgstr "Target Color"
+
+msgid "label.texture_container.color_match_strength"
+msgstr "Strength"
+
 msgid "label.texture_container.hue"
 msgstr "Hue"
 

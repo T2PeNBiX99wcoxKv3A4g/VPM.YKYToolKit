@@ -1108,6 +1108,36 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match
+    translate: Color Match
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.use_color_match
+    translate: Use Color Match
+    tooltip: Recolor pixels matching the source color toward the target color while preserving their shading.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match_hint
+    translate: Pick a color from the texture as the source and the desired target color. Matching shades move toward the target while keeping their light/dark pattern.
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match_source
+    translate: Source Color
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match_target
+    translate: Target Color
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.color_match_strength
+    translate: Strength
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.hue
     translate: Hue
     tooltip: 

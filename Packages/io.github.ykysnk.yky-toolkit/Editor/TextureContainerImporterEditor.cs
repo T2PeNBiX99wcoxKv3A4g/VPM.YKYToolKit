@@ -95,6 +95,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 layer.saturation = 1f;
                 layer.value = 1f;
                 layer.gamma = 1f;
+                layer.useColorMatch = false;
+                layer.colorMatchSource = Color.white;
+                layer.colorMatchTarget = Color.white;
+                layer.colorMatchStrength = 1f;
                 row.Q<ColorField>("tint")!.SetValueWithoutNotify(layer.tint);
                 row.Q<Toggle>("useTextureAlpha")!.SetValueWithoutNotify(layer.useTextureAlpha);
                 row.Q<Slider>("opacity")!.SetValueWithoutNotify(layer.opacity);
@@ -102,6 +106,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 row.Q<Slider>("saturation")!.SetValueWithoutNotify(layer.saturation);
                 row.Q<Slider>("value")!.SetValueWithoutNotify(layer.value);
                 row.Q<Slider>("gamma")!.SetValueWithoutNotify(layer.gamma);
+                row.Q<Toggle>("useColorMatch")!.SetValueWithoutNotify(false);
+                row.Q<VisualElement>("colorMatchFields")!.style.display = DisplayStyle.None;
+                row.Q<ColorField>("colorMatchSource")!.SetValueWithoutNotify(layer.colorMatchSource);
+                row.Q<ColorField>("colorMatchTarget")!.SetValueWithoutNotify(layer.colorMatchTarget);
+                row.Q<Slider>("colorMatchStrength")!.SetValueWithoutNotify(layer.colorMatchStrength);
                 MarkDirty();
             };
 
@@ -225,6 +234,38 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 MarkDirty();
             });
 
+            var colorMatchToggle = row.Q<Toggle>("useColorMatch")!;
+            var colorMatchFields = row.Q<VisualElement>("colorMatchFields")!;
+            var sourceField = row.Q<ColorField>("colorMatchSource")!;
+            var targetField = row.Q<ColorField>("colorMatchTarget")!;
+            var matchStrengthSlider = row.Q<Slider>("colorMatchStrength")!;
+            colorMatchFields.style.display = DisplayStyle.None;
+            colorMatchToggle.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.useColorMatch = evt.newValue;
+                colorMatchFields.style.display = evt.newValue ? DisplayStyle.Flex : DisplayStyle.None;
+                MarkDirty();
+            });
+            sourceField.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.colorMatchSource = evt.newValue;
+                MarkDirty();
+            });
+            targetField.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.colorMatchTarget = evt.newValue;
+                MarkDirty();
+            });
+            matchStrengthSlider.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.colorMatchStrength = Mathf.Clamp01(evt.newValue);
+                MarkDirty();
+            });
+
             return row;
         }
 
@@ -319,6 +360,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             element.Q<Slider>("saturation")!.SetValueWithoutNotify(layer.saturation);
             element.Q<Slider>("value")!.SetValueWithoutNotify(layer.value);
             element.Q<Slider>("gamma")!.SetValueWithoutNotify(layer.gamma);
+            element.Q<Toggle>("useColorMatch")!.SetValueWithoutNotify(layer.useColorMatch);
+            element.Q<VisualElement>("colorMatchFields")!.style.display =
+                layer.useColorMatch ? DisplayStyle.Flex : DisplayStyle.None;
+            element.Q<ColorField>("colorMatchSource")!.SetValueWithoutNotify(layer.colorMatchSource);
+            element.Q<ColorField>("colorMatchTarget")!.SetValueWithoutNotify(layer.colorMatchTarget);
+            element.Q<Slider>("colorMatchStrength")!.SetValueWithoutNotify(
+                Mathf.Clamp01(layer.colorMatchStrength));
         }
 
         // ListView's reorder controller already swaps the entries in its itemsSource (_data.layers) before raising this
@@ -380,6 +428,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 saturation = source.saturation,
                 value = source.value,
                 gamma = source.gamma,
+                useColorMatch = source.useColorMatch,
+                colorMatchSource = source.colorMatchSource,
+                colorMatchTarget = source.colorMatchTarget,
+                colorMatchStrength = source.colorMatchStrength,
                 texture = source.ResolveTexture(),
                 mask = source.ResolveMask()
             };

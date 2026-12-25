@@ -147,11 +147,69 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return output;
         }
 
+        private static float Luminance(Vector3 color) =>
+            0.299f * color.x + 0.587f * color.y + 0.114f * color.z;
+
+        private static float EdgeSmoothStep(float edge0, float edge1, float value)
+        {
+            var t = Mathf.Clamp01((value - edge0) / (edge1 - edge0));
+            return t * t * (3f - 2f * t);
+        }
+
+        /// <summary>
+        ///     Moves pixels sharing the source color's chroma direction toward the target color. Chroma is decomposed
+        ///     into a scale on the source chroma axis plus an achromatic (white/shadow) term so dark and highlighted
+        ///     variants keep their luminance relationship instead of all being pushed by the same RGB offset.
+        /// </summary>
+        private static Vector3 ApplyColorMatch(Vector3 pixel, Vector3 source, Vector3 target)
+        {
+            var pixelLuma = Luminance(pixel);
+            var sourceLuma = Luminance(source);
+            var pixelChroma = pixel - new Vector3(pixelLuma, pixelLuma, pixelLuma);
+            var sourceChroma = source - new Vector3(sourceLuma, sourceLuma, sourceLuma);
+            var sourceChromaSquared = Vector3.Dot(sourceChroma, sourceChroma);
+
+            if (sourceChromaSquared <= 1e-6f)
+            {
+                // Neutral source maps neutral pixels while preserving their brightness ratio.
+                var neutralWeight = 1f - EdgeSmoothStep(0.06f, 0.28f, pixelChroma.magnitude);
+                if (neutralWeight <= 0f) return pixel;
+                var ratio = sourceLuma > 1e-4f ? pixelLuma / sourceLuma : pixelLuma;
+                var neutralMatched = new Vector3(target.x * ratio, target.y * ratio, target.z * ratio);
+                return Vector3.Lerp(pixel, neutralMatched, neutralWeight);
+            }
+
+            var axisScale = Vector3.Dot(pixelChroma, sourceChroma) / sourceChromaSquared;
+            if (axisScale <= 0f) return pixel;
+            var residual = pixelChroma - sourceChroma * axisScale;
+            var weight = 1f - EdgeSmoothStep(0.06f, 0.32f, residual.magnitude);
+            if (weight <= 0f) return pixel;
+
+            var achromatic = pixelLuma - sourceLuma * axisScale;
+            var matched = target * axisScale + new Vector3(achromatic, achromatic, achromatic);
+            return Vector3.Lerp(pixel, matched, weight);
+        }
+
         private static Vector3 AdjustColor(Color32 pixel, TextureContainerLayer layer)
         {
             var r = pixel.r / 255f;
             var g = pixel.g / 255f;
             var b = pixel.b / 255f;
+
+            if (layer.useColorMatch && layer.colorMatchStrength > 0f)
+            {
+                var source = new Vector3(layer.colorMatchSource.r, layer.colorMatchSource.g,
+                    layer.colorMatchSource.b);
+                var target = new Vector3(layer.colorMatchTarget.r, layer.colorMatchTarget.g,
+                    layer.colorMatchTarget.b);
+                var color = new Vector3(r, g, b);
+                color = ApplyColorMatch(color, source, target);
+                color = Vector3.Lerp(new Vector3(r, g, b), color,
+                    Mathf.Clamp01(layer.colorMatchStrength));
+                r = Mathf.Clamp01(color.x);
+                g = Mathf.Clamp01(color.y);
+                b = Mathf.Clamp01(color.z);
+            }
 
             var tint = layer.tint;
             if (!Mathf.Approximately(tint.r, 1f) || !Mathf.Approximately(tint.g, 1f) ||

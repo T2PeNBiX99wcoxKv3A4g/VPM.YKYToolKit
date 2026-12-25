@@ -657,6 +657,27 @@ msgstr "テクスチャコンテナはレイヤーマスクとして使用でき
 msgid "label.texture_container.color_correction"
 msgstr "HSV / Gamma"
 
+msgid "label.texture_container.color_match"
+msgstr "カラーマッチ"
+
+msgid "label.texture_container.use_color_match"
+msgstr "カラーマッチを使用"
+
+msgid "label.texture_container.use_color_match:tooltip"
+msgstr "元の色に近いピクセルを、明暗を保ったまま目標の色へ寄せます。"
+
+msgid "label.texture_container.color_match_hint"
+msgstr "テクスチャ内の置き換えたい色を元の色に、変更後の色を目標の色に設定します。近い色合いの明暗を保ったまま目標色へ寄せます。"
+
+msgid "label.texture_container.color_match_source"
+msgstr "元の色"
+
+msgid "label.texture_container.color_match_target"
+msgstr "目標の色"
+
+msgid "label.texture_container.color_match_strength"
+msgstr "強さ"
+
 msgid "label.texture_container.hue"
 msgstr "色相"
 
