@@ -442,6 +442,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             TextureContainerFile.Save(path, _data);
         }
 
+        protected override byte[] BakePng()
+        {
+            if (_data == null) throw new InvalidOperationException("The texture container is not loaded.");
+            return TextureContainerPngExporter.BakeTextureContainerPng(_data);
+        }
+
         private static string GetCreateFolder()
         {
             var selectedPath = AssetDatabase.GetAssetPath(Selection.activeObject);

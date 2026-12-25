@@ -1343,6 +1343,31 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png
+    translate: Export PNG
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_title
+    translate: Export PNG
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_message
+    translate: Choose where to save the exported PNG.
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_failed
+    translate: Failed to export PNG.
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_success
+    translate: Exported PNG to '{0}'.
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.cancel
     translate: Cancel
     tooltip: 

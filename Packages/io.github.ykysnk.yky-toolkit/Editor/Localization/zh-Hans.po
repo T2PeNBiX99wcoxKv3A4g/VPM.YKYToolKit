@@ -789,6 +789,21 @@ msgstr "还原"
 msgid "label.texture_container.save"
 msgstr "保存"
 
+msgid "label.texture_container.export_png"
+msgstr "导出 PNG"
+
+msgid "label.texture_container.export_png_title"
+msgstr "导出 PNG"
+
+msgid "label.texture_container.export_png_message"
+msgstr "选择导出 PNG 的保存位置。"
+
+msgid "label.texture_container.export_png_failed"
+msgstr "导出 PNG 失败。"
+
+msgid "label.texture_container.export_png_success"
+msgstr "已导出 PNG 到 '{0}'。"
+
 msgid "label.texture_container.cancel"
 msgstr "取消"
 

@@ -166,6 +166,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             TextureMaskFile.Save(path, _data);
         }
 
+        protected override byte[] BakePng()
+        {
+            if (_data == null) throw new InvalidOperationException("The mask container is not loaded.");
+            return TextureContainerPngExporter.BakeTextureMaskPng(_data);
+        }
+
         private void RefreshChannels()
         {
             if (_data == null) return;

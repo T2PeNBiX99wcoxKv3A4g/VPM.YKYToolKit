@@ -1330,6 +1330,31 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png
+    translate: "\u5BFC\u51FA PNG"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_title
+    translate: "\u5BFC\u51FA PNG"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_message
+    translate: "\u9009\u62E9\u5BFC\u51FA PNG \u7684\u4FDD\u5B58\u4F4D\u7F6E\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_failed
+    translate: "\u5BFC\u51FA PNG \u5931\u8D25\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_success
+    translate: "\u5DF2\u5BFC\u51FA PNG \u5230 '{0}'\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.cancel
     translate: "\u53D6\u6D88"
     tooltip: 

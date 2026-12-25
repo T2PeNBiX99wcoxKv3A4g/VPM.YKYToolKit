@@ -391,7 +391,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 Mathf.Clamp01(value.w));
         }
 
-        private static void ApplyAlphaAndSwizzle(Color32[] pixels, TextureContainerAlphaSource alphaSource,
+        internal static void ApplyAlphaAndSwizzle(Color32[] pixels, TextureContainerAlphaSource alphaSource,
             TextureContainerSwizzle swizzleR, TextureContainerSwizzle swizzleG, TextureContainerSwizzle swizzleB,
             TextureContainerSwizzle swizzleA)
         {

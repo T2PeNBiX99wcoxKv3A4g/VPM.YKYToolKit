@@ -50,6 +50,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _revertButton = tree.Q<Button>("revert");
             if (_applyButton != null) _applyButton.clicked += ApplyChanges;
             if (_revertButton != null) _revertButton.clicked += RevertChanges;
+            var exportButton = tree.Q<Button>("exportPng");
+            if (exportButton != null) exportButton.clicked += ExportPng;
 
             var host = tree.Q<VisualElement>("optionsHost");
             if (host != null && optionsUxml != null)
@@ -109,6 +111,44 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             UpdateDirtyState();
         }
 
+        private void ExportPng()
+        {
+            var containerPath = CachedPath;
+            if (string.IsNullOrEmpty(containerPath)) return;
+
+            var folder = Path.GetDirectoryName(containerPath)?.Replace('\\', '/') ?? "";
+            if (string.IsNullOrEmpty(folder) || !folder.StartsWith("Assets", StringComparison.Ordinal))
+                folder = "Assets";
+            var defaultName = Path.GetFileNameWithoutExtension(containerPath);
+            var path = EditorUtility.SaveFilePanelInProject(
+                "label.texture_container.export_png_title".S(),
+                defaultName,
+                "png",
+                "label.texture_container.export_png_message".S(),
+                folder);
+            if (string.IsNullOrEmpty(path)) return;
+
+            try
+            {
+                var png = BakePng();
+                if (png == null || png.Length == 0)
+                    throw new InvalidOperationException("The PNG encoder returned no data.");
+                var fullPath = Path.GetFullPath(path);
+                var directory = Path.GetDirectoryName(fullPath);
+                if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+                File.WriteAllBytes(fullPath, png);
+                AssetDatabase.ImportAsset(path,
+                    ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                SetStatus("label.texture_container.export_png_success".Sf(path));
+            }
+            catch (Exception e)
+            {
+                SetStatus("label.texture_container.export_png_failed".S());
+                Utils.LogError(nameof(TextureContainerImporterEditorBase),
+                    $"Failed to export PNG for container '{containerPath}': {e.Message}\n{e.StackTrace}");
+            }
+        }
+
         private void UpdateDirtyState()
         {
             _applyButton?.SetEnabled(_dirty);
@@ -161,5 +201,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         protected abstract void SaveData();
         protected abstract void LoadData();
+        protected abstract byte[] BakePng();
     }
 }

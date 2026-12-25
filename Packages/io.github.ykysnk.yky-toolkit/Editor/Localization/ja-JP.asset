@@ -1335,6 +1335,31 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png
+    translate: "PNG \u3092\u66F8\u304D\u51FA\u3059"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_title
+    translate: "PNG \u3092\u66F8\u304D\u51FA\u3059"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_message
+    translate: "\u66F8\u304D\u51FA\u3059 PNG \u306E\u4FDD\u5B58\u5148\u3092\u9078\u629E\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_failed
+    translate: "PNG \u306E\u66F8\u304D\u51FA\u3057\u306B\u5931\u6557\u3057\u307E\u3057\u305F\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.export_png_success
+    translate: "PNG \u3092 '{0}' \u306B\u66F8\u304D\u51FA\u3057\u307E\u3057\u305F\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.cancel
     translate: "\u30AD\u30E3\u30F3\u30BB\u30EB"
     tooltip: 

@@ -789,6 +789,21 @@ msgstr "元に戻す"
 msgid "label.texture_container.save"
 msgstr "保存"
 
+msgid "label.texture_container.export_png"
+msgstr "PNG を書き出す"
+
+msgid "label.texture_container.export_png_title"
+msgstr "PNG を書き出す"
+
+msgid "label.texture_container.export_png_message"
+msgstr "書き出す PNG の保存先を選択してください。"
+
+msgid "label.texture_container.export_png_failed"
+msgstr "PNG の書き出しに失敗しました。"
+
+msgid "label.texture_container.export_png_success"
+msgstr "PNG を '{0}' に書き出しました。"
+
 msgid "label.texture_container.cancel"
 msgstr "キャンセル"
 

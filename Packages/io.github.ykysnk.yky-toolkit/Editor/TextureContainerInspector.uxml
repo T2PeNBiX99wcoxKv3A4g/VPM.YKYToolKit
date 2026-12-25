@@ -22,6 +22,7 @@
         <ui:Label name="status" class="yky-hint"/>
         <ui:VisualElement class="texture-container__footer">
             <ui:VisualElement class="yky-spacer"/>
+            <ui:Button name="exportPng" text="label.texture_container.export_png"/>
             <ui:Button name="revert" text="label.texture_container.revert"/>
             <ui:Button name="apply" text="label.texture_container.apply" class="yky-button--primary"/>
         </ui:VisualElement>

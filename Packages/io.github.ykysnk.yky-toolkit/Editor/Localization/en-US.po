@@ -789,6 +789,21 @@ msgstr "Revert"
 msgid "label.texture_container.save"
 msgstr "Save"
 
+msgid "label.texture_container.export_png"
+msgstr "Export PNG"
+
+msgid "label.texture_container.export_png_title"
+msgstr "Export PNG"
+
+msgid "label.texture_container.export_png_message"
+msgstr "Choose where to save the exported PNG."
+
+msgid "label.texture_container.export_png_failed"
+msgstr "Failed to export PNG."
+
+msgid "label.texture_container.export_png_success"
+msgstr "Exported PNG to '{0}'."
+
 msgid "label.texture_container.cancel"
 msgstr "Cancel"
 
