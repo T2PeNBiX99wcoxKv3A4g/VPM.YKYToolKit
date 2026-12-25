@@ -1,7 +1,4 @@
-using System;
-using System.Reflection;
 using HarmonyLib;
-using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor.Patches;
 
 namespace io.github.ykysnk.ykyToolkit.Editor.Patches
@@ -13,8 +10,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     internal sealed class ToolkitPatchLoader : PatchLoader<ToolkitPatchLoader>
     {
         private static ToolkitPatchLoader? _loader;
-        private static Harmony? _harmony;
-        private static bool _packageImportPatched;
 
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit";
         public override string DisplayName => "YKY Toolkit";
@@ -22,7 +17,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         public override void Load(Harmony harmony)
         {
             _loader = this;
-            _harmony = harmony;
             Run(FilterResultPatches.Instance);
             Run(AssetsTreeViewGuiPatches.Instance);
             Run(ProjectBrowserColumnOneTreeViewGuiPatches.Instance);
@@ -30,41 +24,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
             Run(AssetPreviewPatches.Instance);
             Run(ContainerWindowPatches.Instance);
             Run(PackageImportWizardPatches.Instance);
-            _packageImportPatched = PackageImportWizardPatches.Instance.Enabled;
         }
 
         internal static void SetPackageImportEnabled(bool enabled)
         {
-            if (_loader == null || _harmony == null) return;
-            if (enabled)
-            {
-                if (_packageImportPatched) return;
-                _loader.Run(PackageImportWizardPatches.Instance);
-                _packageImportPatched = PackageImportWizardPatches.Instance.Enabled;
-                return;
-            }
-
-            if (_packageImportPatched)
-            {
-                Unpatch(_harmony, PackageImportBridge.ShowImportWindowMethod);
-                Unpatch(_harmony, PackageImportBridge.CloseImportWindowMethod);
-                _packageImportPatched = false;
-            }
-            PackageImportWindow.CloseForDisable();
-        }
-
-        private static void Unpatch(Harmony harmony, MethodInfo? method)
-        {
-            if (method == null) return;
-            try
-            {
-                harmony.Unpatch(method, HarmonyPatchType.All, harmony.Id);
-            }
-            catch (Exception exception)
-            {
-                Utils.LogWarning(nameof(ToolkitPatchLoader),
-                    $"Failed to remove a package import patch: {exception.Message}");
-            }
+            if (_loader == null) return;
+            _loader.Sync(PackageImportWizardPatches.Instance);
+            if (!enabled) PackageImportWindow.CloseForDisable();
         }
     }
 }
