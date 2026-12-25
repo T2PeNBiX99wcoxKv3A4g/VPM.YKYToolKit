@@ -1410,6 +1410,21 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.discard
+    translate: "\u6368\u68C4"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.discard_all
+    translate: "\u5168\u90E8\u6368\u68C4"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.save_all
+    translate: "\u5168\u90E8\u5132\u5B58"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.unsaved
     translate: "\u6709\u672A\u5132\u5B58\u7684\u8B8A\u66F4"
     tooltip: 
@@ -1423,6 +1438,11 @@ MonoBehaviour:
   - key: label.texture_container.unsaved_prompt
     translate: "\u662F\u5426\u5132\u5B58\u5C0D {0} \u7684\u8B8A\u66F4\uFF1F"
     tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.save_failed
+    translate: "\u5132\u5B58\u8B8A\u66F4\u5931\u6557"
+    tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.format_astc4x4

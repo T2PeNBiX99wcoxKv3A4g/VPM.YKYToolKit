@@ -849,6 +849,15 @@ msgstr "Exported PNG to '{0}'."
 msgid "label.texture_container.cancel"
 msgstr "Cancel"
 
+msgid "label.texture_container.discard"
+msgstr "Discard"
+
+msgid "label.texture_container.discard_all"
+msgstr "Discard All"
+
+msgid "label.texture_container.save_all"
+msgstr "Save All"
+
 msgid "label.texture_container.unsaved"
 msgstr "Unsaved changes"
 
@@ -857,6 +866,9 @@ msgstr "Unsaved Changes"
 
 msgid "label.texture_container.unsaved_prompt"
 msgstr "Save changes to {0}?"
+
+msgid "label.texture_container.save_failed"
+msgstr "Failed to Save Changes"
 
 msgid "label.texture_container.format_astc4x4"
 msgstr "RGB(A) Compressed ASTC 4x4 block"

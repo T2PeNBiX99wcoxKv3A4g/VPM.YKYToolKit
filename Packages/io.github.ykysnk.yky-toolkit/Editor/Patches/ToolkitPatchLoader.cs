@@ -26,6 +26,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
             Run(FolderIconPatches.Instance);
             Run(AnimationWindowParameterPatches.Instance);
             Run(ComponentIconPatches.Instance);
+            Run(ContainerWindowPatches.Instance);
             _packageImportPatched = false;
             if (PackageImportPatches.UseUiToolkitWindow)
             {

@@ -1423,6 +1423,21 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.discard
+    translate: Discard
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.discard_all
+    translate: Discard All
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.save_all
+    translate: Save All
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.unsaved
     translate: Unsaved changes
     tooltip: 
@@ -1436,6 +1451,11 @@ MonoBehaviour:
   - key: label.texture_container.unsaved_prompt
     translate: Save changes to {0}?
     tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.save_failed
+    translate: Failed to Save Changes
+    tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
   - key: label.texture_container.format_astc4x4

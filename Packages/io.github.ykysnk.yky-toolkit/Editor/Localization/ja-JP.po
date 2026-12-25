@@ -849,6 +849,15 @@ msgstr "PNG を '{0}' に書き出しました。"
 msgid "label.texture_container.cancel"
 msgstr "キャンセル"
 
+msgid "label.texture_container.discard"
+msgstr "破棄"
+
+msgid "label.texture_container.discard_all"
+msgstr "すべて破棄"
+
+msgid "label.texture_container.save_all"
+msgstr "すべて保存"
+
 msgid "label.texture_container.unsaved"
 msgstr "未保存の変更"
 
@@ -857,6 +866,9 @@ msgstr "未保存の変更"
 
 msgid "label.texture_container.unsaved_prompt"
 msgstr "{0} の変更を保存しますか？"
+
+msgid "label.texture_container.save_failed"
+msgstr "変更を保存できませんでした"
 
 msgid "label.texture_container.format_astc4x4"
 msgstr "RGB(A) 圧縮 ASTC 4x4 ブロック"
