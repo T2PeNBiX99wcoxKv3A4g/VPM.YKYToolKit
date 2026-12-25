@@ -79,13 +79,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
                     : windows[0].saveChangesMessage;
                 var buttons = new[]
                 {
-                    new DialogButton((multiple ? DiscardAllKey : DiscardKey).S()),
-                    new DialogButton(CancelKey.S()),
-                    new DialogButton((multiple ? SaveAllKey : SaveKey).S(), DialogButtonStyle.Primary)
+                    DialogButton.Secondary((multiple ? DiscardAllKey : DiscardKey).S()),
+                    DialogButton.Cancel(CancelKey.S()),
+                    DialogButton.Primary((multiple ? SaveAllKey : SaveKey).S())
                 };
 
-                // Buttons are displayed in [Discard, Cancel, Save] order; cancelIndex 1 handles the window close button.
-                var choice = EditorUtils.DisplayModalDialog(TitleKey.S(), message, buttons, 1);
+                // Buttons are displayed in [Discard, Cancel, Save] order; the cancel-role button handles Esc/close.
+                var choice = EditorUtils.DisplayModalDialog(TitleKey.S(), message, buttons);
                 switch (choice)
                 {
                     case 2:
