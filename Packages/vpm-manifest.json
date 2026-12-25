@@ -95,7 +95,7 @@
       }
     },
     "io.github.ykysnk.utils": {
-      "version": "1.13.0",
+      "version": "1.14.0",
       "dependencies": {}
     },
     "jp.lilxyzw.liltoon": {
@@ -119,10 +119,10 @@
       }
     },
     "io.github.ykysnk.ui-toolkit-patches": {
-      "version": "0.5.1",
+      "version": "0.6.1",
       "dependencies": {
         "io.github.ykysnk.localization": ">=1.1.0",
-        "io.github.ykysnk.utils": ">=1.5.0"
+        "io.github.ykysnk.utils": ">=1.14.0"
       }
     }
   }
