@@ -25,6 +25,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             ReflectionUtils.FindMethod(ReflectionUtils.FindType("UnityEditor.TextureUtil"),
                 "IsCompressedTextureFormat");
 
+        private static readonly MethodInfo? RequiresCompressionQualityMethod =
+            ReflectionUtils.FindMethod(ReflectionUtils.FindType("UnityEditor.TextureImporterInspector"),
+                "IsFormatRequireCompressionSetting");
+
         internal static TextureImporterType ToImporterType(TextureContainerTextureType type) => type switch
         {
             TextureContainerTextureType.NormalMap => TextureImporterType.NormalMap,
@@ -100,6 +104,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 return false;
             }
+        }
+
+        internal static bool RequiresCompressionQuality(TextureImporterFormat format)
+        {
+            try
+            {
+                if (RequiresCompressionQualityMethod?.Invoke(null, new object[] { format }) is bool value)
+                    return value;
+            }
+            catch (Exception)
+            {
+                // Fall through to the known native list below.
+            }
+
+            return format is TextureImporterFormat.DXT1Crunched or TextureImporterFormat.DXT5Crunched
+                or TextureImporterFormat.ETC_RGB4Crunched or TextureImporterFormat.ETC2_RGBA8Crunched
+                or TextureImporterFormat.PVRTC_RGB2 or TextureImporterFormat.PVRTC_RGB4
+                or TextureImporterFormat.PVRTC_RGBA2 or TextureImporterFormat.PVRTC_RGBA4
+                or TextureImporterFormat.ETC_RGB4 or TextureImporterFormat.ETC2_RGB4
+                or TextureImporterFormat.ETC2_RGB4_PUNCHTHROUGH_ALPHA or TextureImporterFormat.ETC2_RGBA8
+                or TextureImporterFormat.ASTC_4x4 or TextureImporterFormat.ASTC_5x5
+                or TextureImporterFormat.ASTC_6x6 or TextureImporterFormat.ASTC_8x8
+                or TextureImporterFormat.ASTC_10x10 or TextureImporterFormat.ASTC_12x12
+                or TextureImporterFormat.ASTC_HDR_4x4 or TextureImporterFormat.ASTC_HDR_5x5
+                or TextureImporterFormat.ASTC_HDR_6x6 or TextureImporterFormat.ASTC_HDR_8x8
+                or TextureImporterFormat.ASTC_HDR_10x10 or TextureImporterFormat.ASTC_HDR_12x12
+                or TextureImporterFormat.BC6H or TextureImporterFormat.BC7;
         }
     }
 }

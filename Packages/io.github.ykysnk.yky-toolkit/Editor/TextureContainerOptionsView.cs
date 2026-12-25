@@ -663,7 +663,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var defaultFormat = o.defaultPlatform.format;
             var defaultAutomatic = TextureContainerFormatCatalog.IsAutomatic(defaultFormat);
             var defaultExplicitCompressed = !defaultAutomatic &&
-                                            TextureContainerTextureFactory.IsCompressedFormat(defaultFormat);
+                                            TextureContainerTextureFactory.IsCompressedFormat(defaultFormat) &&
+                                            TextureContainerFormatCatalog.RequiresCompressionQuality(defaultFormat);
             var defaultCompressionUsable =
                 o.defaultPlatform.compression != TextureImporterCompression.Uncompressed;
             var defaultCanCrunch = defaultAutomatic || defaultFormat is TextureImporterFormat.DXT1
@@ -699,9 +700,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             maxSize?.SetEnabled(enabled);
             resize?.SetEnabled(enabled);
             format?.SetEnabled(enabled);
-            var automatic = TextureContainerFormatCatalog.IsAutomatic(selectedFormat);
-            var uncompressed = !automatic && !TextureContainerTextureFactory.IsCompressedFormat(selectedFormat);
-            SetVisible(quality, !uncompressed);
+            var showQuality = TextureContainerFormatCatalog.IsAutomatic(selectedFormat) ||
+                              TextureContainerFormatCatalog.RequiresCompressionQuality(selectedFormat);
+            SetVisible(quality, showQuality);
             quality?.SetEnabled(enabled);
             extra?.SetEnabled(enabled);
         }
