@@ -74,7 +74,7 @@
                 <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerResizeAlgorithm, io.github.ykysnk.yky-toolkit.Editor"
                               name="defaultResizeAlgorithm" label="label.texture_container.resize_algorithm"/>
                 <ui:DropdownField name="defaultFormat" label="label.texture_container.format"/>
-                <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerCompressionMode, io.github.ykysnk.yky-toolkit.Editor"
+                <ui:EnumField type="UnityEditor.TextureImporterCompression, UnityEditor.CoreModule"
                               name="defaultCompression" label="label.texture_container.compression"/>
                 <ui:Toggle text="label.texture_container.crunch_compression" name="defaultCrunchCompression"/>
                 <ui:SliderInt name="defaultCompressorQuality" label="label.texture_container.compressor_quality"

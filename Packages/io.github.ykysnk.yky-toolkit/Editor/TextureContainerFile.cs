@@ -73,30 +73,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         Texture3D
     }
 
-    /// <summary>Safe output formats supported by the generator.</summary>
-    public enum TextureContainerFormat
-    {
-        Automatic,
-        DXT1,
-        DXT5,
-        BC7,
-        ASTC4x4,
-        ASTC6x6,
-        ASTC8x8,
-        ETC2RGBA8,
-        RGBA32,
-        RGB24
-    }
-
-    /// <summary>Compression quality selected on the Default platform tab.</summary>
-    public enum TextureContainerCompressionMode
-    {
-        Uncompressed,
-        NormalQuality,
-        HighQuality,
-        LowQuality
-    }
-
     /// <summary>Mipmap generation filter.</summary>
     public enum TextureContainerMipmapFilter
     {
@@ -209,8 +185,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public bool overridden;
         public int maxSize = 2048;
         public TextureContainerResizeAlgorithm resizeAlgorithm = TextureContainerResizeAlgorithm.Mitchell;
-        public TextureContainerFormat format = TextureContainerFormat.Automatic;
-        public TextureContainerCompressionMode compression = TextureContainerCompressionMode.NormalQuality;
+        public TextureImporterFormat format = TextureImporterFormat.Automatic;
+        public TextureImporterCompression compression = TextureImporterCompression.Compressed;
         public TextureCompressionQuality compressorQuality = TextureCompressionQuality.Normal;
         public int compressorQualityPercent = 50;
         public bool crunchCompression;
@@ -259,6 +235,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public TextureContainerPlatformSettings standalone = new();
         public TextureContainerPlatformSettings android = new();
         public TextureContainerPlatformSettings ios = new();
+        public int formatEncodingVersion = 1;
 
         public static TextureContainerTextureOptions CreateMaskDefaults() => new()
         {
@@ -392,20 +369,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             switch (legacy.compression)
             {
                 case TextureContainerCompression.DXT1:
-                    platform.format = TextureContainerFormat.DXT1;
-                    platform.compression = TextureContainerCompressionMode.NormalQuality;
+                    platform.format = TextureImporterFormat.DXT1;
+                    platform.compression = TextureImporterCompression.Compressed;
                     break;
                 case TextureContainerCompression.DXT5:
-                    platform.format = TextureContainerFormat.DXT5;
-                    platform.compression = TextureContainerCompressionMode.NormalQuality;
+                    platform.format = TextureImporterFormat.DXT5;
+                    platform.compression = TextureImporterCompression.Compressed;
                     break;
                 case TextureContainerCompression.BC7:
-                    platform.format = TextureContainerFormat.BC7;
-                    platform.compression = TextureContainerCompressionMode.NormalQuality;
+                    platform.format = TextureImporterFormat.BC7;
+                    platform.compression = TextureImporterCompression.Compressed;
                     break;
                 default:
-                    platform.format = TextureContainerFormat.Automatic;
-                    platform.compression = TextureContainerCompressionMode.Uncompressed;
+                    platform.format = TextureImporterFormat.Automatic;
+                    platform.compression = TextureImporterCompression.Uncompressed;
                     break;
             }
 
@@ -418,6 +395,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal static class TextureContainerFile
     {
         internal const string Extension = ".ykytexcontainer";
+
+        private static void MigrateLegacyFormats(TextureContainerTextureOptions options)
+        {
+            options.defaultPlatform.format = MigrateLegacyFormat((int)options.defaultPlatform.format);
+            options.standalone.format = MigrateLegacyFormat((int)options.standalone.format);
+            options.android.format = MigrateLegacyFormat((int)options.android.format);
+            options.ios.format = MigrateLegacyFormat((int)options.ios.format);
+        }
+
+        private static TextureImporterFormat MigrateLegacyFormat(int value) => value switch
+        {
+            1 => TextureImporterFormat.DXT1,
+            2 => TextureImporterFormat.DXT5,
+            3 => TextureImporterFormat.BC7,
+            4 => TextureImporterFormat.ASTC_4x4,
+            5 => TextureImporterFormat.ASTC_6x6,
+            6 => TextureImporterFormat.ASTC_8x8,
+            7 => TextureImporterFormat.ETC2_RGBA8,
+            8 => TextureImporterFormat.RGBA32,
+            9 => TextureImporterFormat.RGB24,
+            _ => TextureImporterFormat.Automatic
+        };
 
         internal static TextureContainerData Load(string assetPath)
         {
@@ -506,6 +505,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             {
                                 data.options ??= new TextureContainerTextureOptions();
                                 data.options.Normalize();
+                                if (!json.Contains("\"formatEncodingVersion\""))
+                                    MigrateLegacyFormats(data.options);
+                                data.options.formatEncodingVersion = 1;
                             }
 
                             return data;

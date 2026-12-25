@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEngine;
 
@@ -89,8 +90,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var format = ResolveFormat(options, platform, isDefaultPlatform, hasTransparentPixels,
                 out var compressionQuality);
+            if (!TextureContainerFormatCatalog.TryGetTextureFormat(format, out var textureFormat))
+            {
+                Utils.LogWarning(nameof(TextureContainerTextureFactory),
+                    $"Texture format {format} is not available as a TextureFormat; using RGBA32 instead.");
+                textureFormat = TextureFormat.RGBA32;
+            }
+
+            var targetCompressed = TextureContainerFormatCatalog.IsCompressed(textureFormat);
             var hasMipmaps = options.mipmaps;
-            var baseFormat = format == TextureContainerFormat.RGB24 ? TextureFormat.RGB24 : TextureFormat.RGBA32;
+            var baseFormat = targetCompressed ? TextureFormat.RGBA32 : textureFormat;
 
             var texture = new Texture2D(width, height, baseFormat, hasMipmaps, !options.sRGBColor)
             {
@@ -115,24 +124,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 texture.Apply(false, false);
             }
 
-            // Only formats verified in this Editor are passed to the native compressor; unsupported formats can
-            // crash the Editor. Tiny textures are left uncompressed because block compression needs whole blocks.
             var compressed = false;
-            var blockSize = format switch
+            if (targetCompressed)
             {
-                TextureContainerFormat.ASTC4x4 => 4,
-                TextureContainerFormat.ASTC6x6 => 6,
-                TextureContainerFormat.ASTC8x8 => 8,
-                TextureContainerFormat.ETC2RGBA8 => 4,
-                TextureContainerFormat.DXT1 or TextureContainerFormat.DXT5 or TextureContainerFormat.BC7 => 4,
-                _ => 0
-            };
-            if (blockSize > 0 && width >= blockSize && height >= blockSize &&
-                width % blockSize == 0 && height % blockSize == 0)
-            {
-                var textureFormat = ResolveCompressedTextureFormat(format, platform, options);
                 EditorUtility.CompressTexture(texture, textureFormat, compressionQuality);
-                compressed = true;
+                compressed = texture.format == textureFormat;
+                if (!compressed)
+                {
+                    Utils.LogWarning(nameof(TextureContainerTextureFactory),
+                        $"Texture compression to {textureFormat} did not apply to {width}x{height}; " +
+                        $"left as {texture.format}. Check the format's size/alignment requirements.");
+                }
             }
 
             if (!options.readable)
@@ -144,85 +146,67 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return texture;
         }
 
-        private static TextureContainerFormat ResolveFormat(TextureContainerTextureOptions options,
+        internal static bool IsCompressedFormat(TextureImporterFormat format) =>
+            TextureContainerFormatCatalog.IsCompressed(format);
+
+        private static TextureImporterFormat ResolveFormat(TextureContainerTextureOptions options,
             TextureContainerPlatformSettings platform, bool isDefaultPlatform, bool hasTransparentPixels,
             out TextureCompressionQuality compressionQuality)
         {
+            var format = platform.format;
+            var automatic = TextureContainerFormatCatalog.IsAutomatic(format);
+
             if (isDefaultPlatform)
             {
-                if (platform.format != TextureContainerFormat.Automatic &&
-                    platform.format != TextureContainerFormat.RGBA32 &&
-                    platform.format != TextureContainerFormat.RGB24)
-                {
-                    compressionQuality = MapCompressorQuality(platform.compressorQualityPercent);
-                }
-                else
-                {
-                    compressionQuality = platform.compression switch
+                compressionQuality = automatic
+                    ? platform.compression switch
                     {
-                        TextureContainerCompressionMode.HighQuality => TextureCompressionQuality.Best,
-                        TextureContainerCompressionMode.LowQuality => TextureCompressionQuality.Fast,
-                        TextureContainerCompressionMode.Uncompressed => TextureCompressionQuality.Normal,
+                        TextureImporterCompression.CompressedHQ => TextureCompressionQuality.Best,
+                        TextureImporterCompression.CompressedLQ => TextureCompressionQuality.Fast,
+                        TextureImporterCompression.Uncompressed => TextureCompressionQuality.Normal,
                         _ => MapCompressorQuality(platform.compressorQualityPercent)
-                    };
-                }
+                    }
+                    : MapCompressorQuality(platform.compressorQualityPercent);
             }
             else
             {
                 compressionQuality = platform.compressorQuality;
             }
 
-            if (platform.format != TextureContainerFormat.Automatic) return platform.format;
-
-            // Match TextureImporter's Automatic choice: only textures that actually contain alpha need DXT5/BC7.
-            var hasAlpha = hasTransparentPixels;
-            if (isDefaultPlatform)
+            if (automatic)
             {
-                return platform.compression switch
+                // Match TextureImporter's Automatic choice: only textures that actually contain alpha need DXT5/BC7.
+                if (isDefaultPlatform)
                 {
-                    TextureContainerCompressionMode.Uncompressed => TextureContainerFormat.RGBA32,
-                    TextureContainerCompressionMode.HighQuality => TextureContainerFormat.BC7,
-                    _ => hasAlpha ? TextureContainerFormat.DXT5 : TextureContainerFormat.DXT1
-                };
-            }
-
-            return platform.compressorQuality switch
-            {
-                TextureCompressionQuality.Best => TextureContainerFormat.BC7,
-                _ => hasAlpha ? TextureContainerFormat.DXT5 : TextureContainerFormat.DXT1
-            };
-        }
-
-        private static TextureFormat ResolveCompressedTextureFormat(TextureContainerFormat format,
-            TextureContainerPlatformSettings platform, TextureContainerTextureOptions options)
-        {
-            // Crunch runs on top of DXT/ETC block formats and is stored as a compressed texture asset. Only those
-            // formats have crunched TextureFormat variants; explicit BC7/ASTC/RGBA formats stay uncompressed-crunch.
-            var useCrunch = platform.crunchCompression || options.defaultPlatform.crunchCompression;
-            if (useCrunch)
-            {
-                switch (format)
+                    format = platform.compression switch
+                    {
+                        TextureImporterCompression.Uncompressed => TextureImporterFormat.RGBA32,
+                        TextureImporterCompression.CompressedHQ => TextureImporterFormat.BC7,
+                        _ => hasTransparentPixels ? TextureImporterFormat.DXT5 : TextureImporterFormat.DXT1
+                    };
+                }
+                else
                 {
-                    case TextureContainerFormat.DXT1:
-                        return TextureFormat.DXT1Crunched;
-                    case TextureContainerFormat.DXT5:
-                        return TextureFormat.DXT5Crunched;
-                    case TextureContainerFormat.ETC2RGBA8:
-                        return TextureFormat.ETC2_RGBA8Crunched;
+                    format = platform.compressorQuality == TextureCompressionQuality.Best
+                        ? TextureImporterFormat.BC7
+                        : hasTransparentPixels ? TextureImporterFormat.DXT5 : TextureImporterFormat.DXT1;
                 }
             }
 
-            return format switch
+            // Legacy files used a separate crunch toggle; map its applicable formats onto the explicit crunched
+            // formats that the native TextureImporter exposes in the platform format list.
+            if (platform.crunchCompression || options.defaultPlatform.crunchCompression)
             {
-                TextureContainerFormat.DXT1 => TextureFormat.DXT1,
-                TextureContainerFormat.DXT5 => TextureFormat.DXT5,
-                TextureContainerFormat.BC7 => TextureFormat.BC7,
-                TextureContainerFormat.ASTC4x4 => TextureFormat.ASTC_4x4,
-                TextureContainerFormat.ASTC6x6 => TextureFormat.ASTC_6x6,
-                TextureContainerFormat.ASTC8x8 => TextureFormat.ASTC_8x8,
-                TextureContainerFormat.ETC2RGBA8 => TextureFormat.ETC2_RGBA8,
-                _ => TextureFormat.RGBA32
-            };
+                format = format switch
+                {
+                    TextureImporterFormat.DXT1 => TextureImporterFormat.DXT1Crunched,
+                    TextureImporterFormat.DXT5 => TextureImporterFormat.DXT5Crunched,
+                    TextureImporterFormat.ETC2_RGBA8 => TextureImporterFormat.ETC2_RGBA8Crunched,
+                    _ => format
+                };
+            }
+
+            return format;
         }
 
         private static TextureCompressionQuality MapCompressorQuality(int percent) => percent switch

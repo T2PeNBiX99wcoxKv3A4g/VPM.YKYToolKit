@@ -1,4 +1,5 @@
 using System;
+using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -53,8 +54,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             TextureContainerTextureFactory.ApplyAlphaAndSwizzle(pixels, options.alphaSource, options.swizzleR,
                 options.swizzleG, options.swizzleB, options.swizzleA);
 
-            // RGB24 is the only format that explicitly discards alpha (Automatic resolves to RGBA/block formats).
-            if (platform.format == TextureContainerFormat.RGB24)
+            // RGB-only formats discard alpha; Automatic and compressed format results keep the baked alpha.
+            if (platform.format is TextureImporterFormat.RGB24 or TextureImporterFormat.RGB16
+                or TextureImporterFormat.RGB48)
             {
                 for (var i = 0; i < pixels.Length; i++)
                     pixels[i].a = 255;

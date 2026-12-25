@@ -13,7 +13,27 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// <summary>Shared Inspector view for the TextureImporter-style options of texture and mask containers.</summary>
     internal sealed class TextureContainerOptionsView
     {
+        private sealed class FormatChoices
+        {
+            internal readonly List<TextureImporterFormat> Values = new();
+            internal readonly List<string> Labels = new();
+        }
+
         private static readonly int[] MaxSizeValues = TextureContainerTextureFactory.MaxSizeOptions;
+        private static readonly TextureImporterFormat[] DefaultFormatFallback =
+        {
+            TextureImporterFormat.Automatic,
+            TextureImporterFormat.RGBA32,
+            TextureImporterFormat.RGB24
+        };
+        private static readonly TextureImporterFormat[] PlatformFormatFallback =
+        {
+            TextureImporterFormat.DXT1,
+            TextureImporterFormat.DXT5,
+            TextureImporterFormat.BC7,
+            TextureImporterFormat.RGBA32,
+            TextureImporterFormat.RGB24
+        };
         private static readonly TextureContainerTextureShape[] ShapeValues =
         {
             TextureContainerTextureShape.Texture2D,
@@ -22,19 +42,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             TextureContainerTextureShape.Texture3D
         };
         private static readonly string[] ShapeLabels = { "2D", "Cube", "Array", "3D" };
-        private static readonly TextureContainerFormat[] FormatValues =
-        {
-            TextureContainerFormat.Automatic,
-            TextureContainerFormat.DXT1,
-            TextureContainerFormat.DXT5,
-            TextureContainerFormat.BC7,
-            TextureContainerFormat.ASTC4x4,
-            TextureContainerFormat.ASTC6x6,
-            TextureContainerFormat.ASTC8x8,
-            TextureContainerFormat.ETC2RGBA8,
-            TextureContainerFormat.RGBA32,
-            TextureContainerFormat.RGB24
-        };
         private static readonly TextureContainerEtc2Fallback[] Etc2FallbackValues =
         {
             TextureContainerEtc2Fallback.UseBuildSettings,
@@ -99,6 +106,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private DropdownField? _iosFormatField;
         private EnumField? _iosCompressorQualityField;
         private readonly List<string> _limitGroupValues = new();
+        private readonly FormatChoices _defaultFormats = new();
+        private readonly FormatChoices _standaloneFormats = new();
+        private readonly FormatChoices _androidFormats = new();
+        private readonly FormatChoices _iosFormats = new();
         private int _selectedTab;
 
         internal TextureContainerOptionsView(VisualElement root, Action onChanged)
@@ -176,21 +187,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             Refresh();
         }
 
-        private static string FormatLabel(TextureContainerFormat format) => format switch
-        {
-            TextureContainerFormat.Automatic => "label.texture_container.format_automatic".S(),
-            TextureContainerFormat.DXT1 => "label.texture_container.format_dxt1".S(),
-            TextureContainerFormat.DXT5 => "label.texture_container.format_dxt5".S(),
-            TextureContainerFormat.BC7 => "label.texture_container.format_bc7".S(),
-            TextureContainerFormat.ASTC4x4 => "label.texture_container.format_astc4x4".S(),
-            TextureContainerFormat.ASTC6x6 => "label.texture_container.format_astc6x6".S(),
-            TextureContainerFormat.ASTC8x8 => "label.texture_container.format_astc8x8".S(),
-            TextureContainerFormat.ETC2RGBA8 => "label.texture_container.format_etc2".S(),
-            TextureContainerFormat.RGBA32 => "label.texture_container.format_rgba32".S(),
-            TextureContainerFormat.RGB24 => "label.texture_container.format_rgb24".S(),
-            _ => format.ToString()
-        };
-
         private static string Etc2Label(TextureContainerEtc2Fallback fallback) => fallback switch
         {
             TextureContainerEtc2Fallback.UseBuildSettings =>
@@ -205,15 +201,64 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void InitializeChoices()
         {
             SetChoices(_textureShapeField, ShapeLabels);
-            SetChoices(_defaultFormatField, FormatValues.Select(FormatLabel).ToList());
-            SetChoices(_standaloneFormatField, FormatValues.Select(FormatLabel).ToList());
-            SetChoices(_androidFormatField, FormatValues.Select(FormatLabel).ToList());
-            SetChoices(_iosFormatField, FormatValues.Select(FormatLabel).ToList());
             SetChoices(_androidEtc2FallbackField, Etc2FallbackValues.Select(Etc2Label).ToList());
             SetMaxSizeChoices(_defaultMaxSizeField);
             SetMaxSizeChoices(_standaloneMaxSizeField);
             SetMaxSizeChoices(_androidMaxSizeField);
             SetMaxSizeChoices(_iosMaxSizeField);
+            RefreshFormatChoices(TextureContainerTextureType.Default);
+        }
+
+        private void RefreshFormatChoices(TextureContainerTextureType textureType)
+        {
+            var importerType = TextureContainerFormatCatalog.ToImporterType(textureType);
+            LoadFormatChoices(_defaultFormats, _defaultFormatField, true, importerType, default);
+            LoadFormatChoices(_standaloneFormats, _standaloneFormatField, false, importerType,
+                BuildTarget.StandaloneWindows64);
+            LoadFormatChoices(_androidFormats, _androidFormatField, false, importerType, BuildTarget.Android);
+            LoadFormatChoices(_iosFormats, _iosFormatField, false, importerType, BuildTarget.iOS);
+        }
+
+        private static void LoadFormatChoices(FormatChoices choices, DropdownField? field, bool isDefault,
+            TextureImporterType importerType, BuildTarget target)
+        {
+            choices.Values.Clear();
+            choices.Labels.Clear();
+            if (!(isDefault
+                    ? TextureContainerFormatCatalog.TryGetDefaultFormats(importerType, out var formats,
+                        out var labels)
+                    : TextureContainerFormatCatalog.TryGetPlatformFormats(importerType, target, out formats,
+                        out labels)) || formats.Length == 0)
+            {
+                formats = isDefault ? DefaultFormatFallback : PlatformFormatFallback;
+                labels = formats.Select(format => format.ToString()).ToArray();
+            }
+
+            choices.Values.AddRange(formats);
+            choices.Labels.AddRange(labels);
+            if (field != null) field.choices = new List<string>(choices.Labels);
+        }
+
+        private void EnsureFormatChoice(FormatChoices choices, DropdownField? field, TextureImporterFormat format)
+        {
+            if (choices.Values.Contains(format)) return;
+            var label = GetFormatLabel(format);
+            choices.Values.Add(format);
+            choices.Labels.Add(label);
+            if (field != null) field.choices = new List<string>(choices.Labels);
+        }
+
+        private string GetFormatLabel(TextureImporterFormat format)
+        {
+            foreach (var choices in new[] { _defaultFormats, _standaloneFormats, _androidFormats, _iosFormats })
+            {
+                var index = choices.Values.IndexOf(format);
+                if (index >= 0) return choices.Labels[index];
+            }
+
+            return TextureContainerFormatCatalog.IsAutomatic(format)
+                ? "label.texture_container.format_automatic".S()
+                : format.ToString();
         }
 
         private static void SetChoices(DropdownField? field, IReadOnlyList<string> labels)
@@ -228,7 +273,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void WireCallbacks()
         {
-            BindEnum<TextureContainerTextureType>(_textureTypeField, (o, v) => o.textureType = v);
+            if (_textureTypeField != null)
+            {
+                _textureTypeField.RegisterValueChangedCallback(evt =>
+                {
+                    if (_options == null || evt.newValue is not TextureContainerTextureType type) return;
+                    _options.textureType = type;
+                    Refresh();
+                    OnChanged();
+                });
+            }
+
             BindShape(_textureShapeField, (o, v) => o.textureShape = v);
             BindToggle(_sRGBColorToggle, (o, v) => o.sRGBColor = v);
             BindEnum<TextureContainerAlphaSource>(_alphaSourceField, (o, v) => o.alphaSource = v);
@@ -283,8 +338,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             BindMaxSize(_defaultMaxSizeField, o => o.defaultPlatform);
             BindEnum<TextureContainerResizeAlgorithm>(_defaultResizeField, (o, v) => o.defaultPlatform.resizeAlgorithm = v);
-            BindFormat(_defaultFormatField, o => o.defaultPlatform);
-            BindEnum<TextureContainerCompressionMode>(_defaultCompressionField, (o, v) => o.defaultPlatform.compression = v);
+            BindFormat(_defaultFormatField, _defaultFormats, o => o.defaultPlatform);
+            BindEnum<TextureImporterCompression>(_defaultCompressionField, (o, v) => o.defaultPlatform.compression = v);
             BindToggle(_defaultCrunchToggle, (o, v) => o.defaultPlatform.crunchCompression = v);
             if (_defaultCompressorQualitySlider != null)
             {
@@ -299,20 +354,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             BindPlatformOverride(_standaloneOverrideToggle, o => o.standalone);
             BindMaxSize(_standaloneMaxSizeField, o => o.standalone);
             BindEnum<TextureContainerResizeAlgorithm>(_standaloneResizeField, (o, v) => o.standalone.resizeAlgorithm = v);
-            BindFormat(_standaloneFormatField, o => o.standalone);
+            BindFormat(_standaloneFormatField, _standaloneFormats, o => o.standalone);
             BindEnum<TextureCompressionQuality>(_standaloneCompressorQualityField, (o, v) => o.standalone.compressorQuality = v);
 
             BindPlatformOverride(_androidOverrideToggle, o => o.android);
             BindMaxSize(_androidMaxSizeField, o => o.android);
             BindEnum<TextureContainerResizeAlgorithm>(_androidResizeField, (o, v) => o.android.resizeAlgorithm = v);
-            BindFormat(_androidFormatField, o => o.android);
+            BindFormat(_androidFormatField, _androidFormats, o => o.android);
             BindEnum<TextureCompressionQuality>(_androidCompressorQualityField, (o, v) => o.android.compressorQuality = v);
             BindEtc2Fallback(_androidEtc2FallbackField, (o, v) => o.android.etc2FallbackOverride = v);
 
             BindPlatformOverride(_iosOverrideToggle, o => o.ios);
             BindMaxSize(_iosMaxSizeField, o => o.ios);
             BindEnum<TextureContainerResizeAlgorithm>(_iosResizeField, (o, v) => o.ios.resizeAlgorithm = v);
-            BindFormat(_iosFormatField, o => o.ios);
+            BindFormat(_iosFormatField, _iosFormats, o => o.ios);
             BindEnum<TextureCompressionQuality>(_iosCompressorQualityField, (o, v) => o.ios.compressorQuality = v);
 
             for (var i = 0; i < _tabButtons.Length; i++)
@@ -373,15 +428,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             });
         }
 
-        private void BindFormat(DropdownField? field, Func<TextureContainerTextureOptions, TextureContainerPlatformSettings> getPlatform)
+        private void BindFormat(DropdownField? field, FormatChoices choices,
+            Func<TextureContainerTextureOptions, TextureContainerPlatformSettings> getPlatform)
         {
             if (field == null) return;
             field.RegisterValueChangedCallback(evt =>
             {
                 if (_options == null) return;
                 var index = field.choices.IndexOf(evt.newValue);
-                if (index < 0 || index >= FormatValues.Length) return;
-                getPlatform(_options).format = FormatValues[index];
+                if (index < 0 || index >= choices.Values.Count) return;
+                getPlatform(_options).format = choices.Values[index];
                 OnChanged();
             });
         }
@@ -449,6 +505,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_options == null) return;
             _options.Normalize();
             var o = _options;
+            RefreshFormatChoices(o.textureType);
 
             SetEnum(_textureTypeField, o.textureType);
             SetDropdown(_textureShapeField, ShapeLabels, IndexOf(ShapeValues, o.textureShape));
@@ -477,23 +534,26 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             SetEnum(_filterModeField, o.filterMode);
             _anisoLevelSlider?.SetValueWithoutNotify(Mathf.Clamp(o.anisoLevel, 0, 16));
 
-            RefreshPlatform(o.defaultPlatform, _defaultMaxSizeField, _defaultResizeField, _defaultFormatField);
+            RefreshPlatform(o.defaultPlatform, _defaultMaxSizeField, _defaultResizeField, _defaultFormatField,
+                _defaultFormats);
             SetEnum(_defaultCompressionField, o.defaultPlatform.compression);
             _defaultCrunchToggle?.SetValueWithoutNotify(o.defaultPlatform.crunchCompression);
             _defaultCompressorQualitySlider?.SetValueWithoutNotify(
                 Mathf.Clamp(o.defaultPlatform.compressorQualityPercent, 0, 100));
 
             _standaloneOverrideToggle?.SetValueWithoutNotify(o.standalone.overridden);
-            RefreshPlatform(o.standalone, _standaloneMaxSizeField, _standaloneResizeField, _standaloneFormatField);
+            RefreshPlatform(o.standalone, _standaloneMaxSizeField, _standaloneResizeField, _standaloneFormatField,
+                _standaloneFormats);
             SetEnum(_standaloneCompressorQualityField, o.standalone.compressorQuality);
 
             _androidOverrideToggle?.SetValueWithoutNotify(o.android.overridden);
-            RefreshPlatform(o.android, _androidMaxSizeField, _androidResizeField, _androidFormatField);
+            RefreshPlatform(o.android, _androidMaxSizeField, _androidResizeField, _androidFormatField,
+                _androidFormats);
             SetEnum(_androidCompressorQualityField, o.android.compressorQuality);
             RefreshEtc2Fallback(o.android.etc2FallbackOverride);
 
             _iosOverrideToggle?.SetValueWithoutNotify(o.ios.overridden);
-            RefreshPlatform(o.ios, _iosMaxSizeField, _iosResizeField, _iosFormatField);
+            RefreshPlatform(o.ios, _iosMaxSizeField, _iosResizeField, _iosFormatField, _iosFormats);
             SetEnum(_iosCompressorQualityField, o.ios.compressorQuality);
 
             UpdateEnabledStates();
@@ -516,16 +576,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             field.SetValueWithoutNotify(labels[index]);
         }
 
-        private static void RefreshPlatform(TextureContainerPlatformSettings platform, DropdownField? maxSizeField,
-            EnumField? resizeField, DropdownField? formatField)
+        private void RefreshPlatform(TextureContainerPlatformSettings platform, DropdownField? maxSizeField,
+            EnumField? resizeField, DropdownField? formatField, FormatChoices formatChoices)
         {
             maxSizeField?.SetValueWithoutNotify(TextureContainerTextureFactory.NormalizeMaxSize(platform.maxSize)
                 .ToString());
             if (resizeField != null) resizeField.SetValueWithoutNotify(platform.resizeAlgorithm);
-            var formatIndex = IndexOf(FormatValues, platform.format);
             if (formatField != null)
-                formatField.SetValueWithoutNotify(FormatLabel(FormatValues[Mathf.Clamp(formatIndex, 0,
-                    FormatValues.Length - 1)]));
+            {
+                if (TextureContainerFormatCatalog.IsAutomatic(platform.format))
+                {
+                    formatField.SetValueWithoutNotify(GetFormatLabel(platform.format));
+                    return;
+                }
+
+                EnsureFormatChoice(formatChoices, formatField, platform.format);
+                var formatIndex = formatChoices.Values.IndexOf(platform.format);
+                formatField.SetValueWithoutNotify(formatChoices.Labels[Mathf.Max(0, formatIndex)]);
+            }
         }
 
         private void RefreshEtc2Fallback(TextureContainerEtc2Fallback fallback)
@@ -593,13 +661,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _replicateBorderToggle?.SetEnabled(o.mipmaps);
             _fadeoutToGrayToggle?.SetEnabled(o.mipmaps);
             var defaultFormat = o.defaultPlatform.format;
-            var defaultAutomatic = defaultFormat == TextureContainerFormat.Automatic;
-            var defaultUncompressed = defaultFormat is TextureContainerFormat.RGBA32 or TextureContainerFormat.RGB24;
-            var defaultExplicitCompressed = !defaultAutomatic && !defaultUncompressed;
+            var defaultAutomatic = TextureContainerFormatCatalog.IsAutomatic(defaultFormat);
+            var defaultExplicitCompressed = !defaultAutomatic &&
+                                            TextureContainerTextureFactory.IsCompressedFormat(defaultFormat);
             var defaultCompressionUsable =
-                o.defaultPlatform.compression != TextureContainerCompressionMode.Uncompressed;
-            var defaultCanCrunch = defaultFormat is TextureContainerFormat.Automatic or TextureContainerFormat.DXT1
-                or TextureContainerFormat.DXT5 or TextureContainerFormat.ETC2RGBA8;
+                o.defaultPlatform.compression != TextureImporterCompression.Uncompressed;
+            var defaultCanCrunch = defaultAutomatic || defaultFormat is TextureImporterFormat.DXT1
+                or TextureImporterFormat.DXT5 or TextureImporterFormat.ETC2_RGBA8;
 
             SetVisible(_defaultCompressionField, defaultAutomatic);
             SetVisible(_defaultCrunchToggle, defaultCanCrunch);
@@ -626,12 +694,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         }
 
         private static void SetPlatformEnabled(bool enabled, DropdownField? maxSize, EnumField? resize,
-            DropdownField? format, EnumField? quality, DropdownField? extra, TextureContainerFormat selectedFormat)
+            DropdownField? format, EnumField? quality, DropdownField? extra, TextureImporterFormat selectedFormat)
         {
             maxSize?.SetEnabled(enabled);
             resize?.SetEnabled(enabled);
             format?.SetEnabled(enabled);
-            var uncompressed = selectedFormat is TextureContainerFormat.RGBA32 or TextureContainerFormat.RGB24;
+            var automatic = TextureContainerFormatCatalog.IsAutomatic(selectedFormat);
+            var uncompressed = !automatic && !TextureContainerTextureFactory.IsCompressedFormat(selectedFormat);
             SetVisible(quality, !uncompressed);
             quality?.SetEnabled(enabled);
             extra?.SetEnabled(enabled);
