@@ -15,12 +15,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// </summary>
     internal sealed class AnimationWindowPatches : Patch<AnimationWindowPatches>
     {
-        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const string AnimationWindowTypeName = "UnityEditor.AnimationWindow";
 
-        private static readonly MethodInfo? Target =
-            ReflectionUtils.FindType(AnimationWindowTypeName)?
-                .GetMethod("AddItemsToMenu", InstanceAny, null, new[] { typeof(GenericMenu) }, null);
+        private static readonly MethodInfo? Target = FindTarget();
+
+        private static MethodInfo? FindTarget()
+        {
+            var type = ReflectionUtils.FindType(AnimationWindowTypeName);
+            if (type == null) return null;
+            try
+            {
+                return ReflectionWrapper.GetMethod(type, "AddItemsToMenu", typeof(GenericMenu));
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.animation-window-parameters";
         public override string DisplayName => "YKY Toolkit / Animation window parameter entry";

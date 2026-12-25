@@ -14,11 +14,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// </summary>
     internal sealed class ProjectBrowserColumnOneTreeViewGuiPatches : Patch<ProjectBrowserColumnOneTreeViewGuiPatches>
     {
-        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private static readonly MethodInfo? Target = FindTarget();
 
-        private static readonly MethodInfo? Target =
-            ReflectionUtils.FindType("UnityEditor.ProjectBrowserColumnOneTreeViewGUI")?
-                .GetMethod("GetIconForItem", InstanceAny, null, new[] { typeof(TreeViewItem) }, null);
+        private static MethodInfo? FindTarget()
+        {
+            var type = ReflectionUtils.FindType("UnityEditor.ProjectBrowserColumnOneTreeViewGUI");
+            if (type == null) return null;
+            try
+            {
+                return ReflectionWrapper.GetMethod(type, "GetIconForItem", typeof(TreeViewItem));
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.project-column-tree-view-icon";
         public override string DisplayName => "YKY Toolkit / Project column tree view icon";

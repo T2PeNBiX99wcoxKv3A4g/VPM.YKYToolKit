@@ -3,6 +3,7 @@ using System.Reflection;
 using HarmonyLib;
 using io.github.ykysnk.utils.Editor.Patches;
 using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using JetBrains.Annotations;
 using UnityEngine;
 
@@ -14,15 +15,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// </summary>
     internal sealed class FilterResultPatches : Patch<FilterResultPatches>
     {
-        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private static readonly Type? ResultType = ReflectionUtils.FindType("UnityEditor.FilteredHierarchy+FilterResult");
+        private static readonly MethodInfo? Target = FindTarget();
 
-        private static readonly Type? ResultType =
-            ReflectionUtils.FindType("UnityEditor.FilteredHierarchy")?
-                .GetNestedType("FilterResult", BindingFlags.Public | BindingFlags.NonPublic);
-
-        private static readonly PropertyInfo? GuidProperty = ResultType?.GetProperty("guid", InstanceAny);
-        private static readonly FieldInfo? InstanceIdField = ResultType?.GetField("instanceID", InstanceAny);
-        private static readonly MethodInfo? Target = ResultType?.GetMethod("get_icon", InstanceAny);
+        private static MethodInfo? FindTarget()
+        {
+            if (ResultType == null) return null;
+            try
+            {
+                return ReflectionWrapper.GetMethod(ResultType, "get_icon");
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.filter-result-icon";
         public override string DisplayName => "YKY Toolkit / Filter result icon";
@@ -47,7 +54,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
                 string? guid = null;
                 try
                 {
-                    guid = GuidProperty?.GetValue(__instance) as string;
+                    if (Reflect.For(__instance).Property("guid").TryGet<object>(out var value))
+                        guid = value as string;
                 }
                 catch
                 {
@@ -57,7 +65,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
                 var instanceId = 0;
                 try
                 {
-                    if (InstanceIdField?.GetValue(__instance) is int id) instanceId = id;
+                    if (Reflect.For(__instance).Field("instanceID").TryGet<int>(out var id)) instanceId = id;
                 }
                 catch
                 {

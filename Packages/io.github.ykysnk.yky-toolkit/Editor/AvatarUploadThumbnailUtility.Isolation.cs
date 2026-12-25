@@ -2,9 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using System.Text;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -23,7 +24,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             private readonly List<(Behaviour behaviour, bool enabled)> _disabledBehaviours = new();
             private readonly HashSet<Behaviour> _disabledBehaviourSet = new();
             private readonly List<GameObject> _activatedObjects = new();
-            private PropertyInfo? _ndmfPreviewDepthProperty;
+            private PropertyAccess? _ndmfPreviewDepthProperty;
             private int _originalNdmfPreviewDepth;
             private bool _restoreNdmfPreview;
             private bool _disposed;
@@ -79,13 +80,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 try
                 {
-                    var previewType = FindLoadedType("nadena.dev.ndmf.preview.NDMFPreview");
-                    var property = previewType?.GetProperty("DisablePreviewDepth",
-                        BindingFlags.Static | BindingFlags.Public);
-                    if (property == null || property.PropertyType != typeof(int) || !property.CanRead || !property.CanWrite)
-                        return;
-                    _originalNdmfPreviewDepth = (int)property.GetValue(null, null);
-                    property.SetValue(null, _originalNdmfPreviewDepth + 1, null);
+                    var previewType = ReflectionUtils.FindType("nadena.dev.ndmf.preview.NDMFPreview");
+                    if (previewType == null) return;
+                    var property = Reflect.For(previewType).Property("DisablePreviewDepth");
+                    if (!property.Exists || property.MemberType != typeof(int) || !property.CanWrite) return;
+                    if (!property.TryGet<int>(out var original)) return;
+                    if (!property.Set(original + 1)) return;
+                    _originalNdmfPreviewDepth = original;
                     _ndmfPreviewDepthProperty = property;
                     _restoreNdmfPreview = true;
                 }
@@ -322,73 +323,34 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 catch (Exception) { return false; }
             }
 
-            private static Type? FindLoadedType(string fullName)
-            {
-                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-                {
-                    try
-                    {
-                        var type = assembly.GetType(fullName, false);
-                        if (type != null) return type;
-                    }
-                    catch (Exception)
-                    {
-                        // Skip assemblies that cannot be inspected.
-                    }
-                }
-                return null;
-            }
-
             private static Dictionary<GameObject, bool> EvaluateReactiveVisibility(GameObject avatarRoot, out bool analyzed)
             {
                 analyzed = false;
                 var result = new Dictionary<GameObject, bool>();
                 try
                 {
-                    var analyzerType = FindLoadedType("nadena.dev.modular_avatar.core.editor.ReactiveObjectAnalyzer");
-                    var computeContextType = FindLoadedType("nadena.dev.ndmf.preview.ComputeContext");
+                    var analyzerType = ReflectionUtils.FindType(
+                        "nadena.dev.modular_avatar.core.editor.ReactiveObjectAnalyzer");
+                    var computeContextType =
+                        ReflectionUtils.FindType("nadena.dev.ndmf.preview.ComputeContext");
                     if (analyzerType == null || computeContextType == null) return result;
 
-                    var nullContextProperty = computeContextType.GetProperty("NullContext",
-                        BindingFlags.Static | BindingFlags.Public);
-                    var computeContext = nullContextProperty?.GetValue(null, null);
-                    if (computeContext == null) return result;
+                    if (!Reflect.For(computeContextType).Property("NullContext")
+                            .TryGet<object>(out var computeContext) || computeContext == null)
+                        return result;
 
-                    ConstructorInfo? constructor = null;
-                    foreach (var candidate in analyzerType.GetConstructors(
-                                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
-                    {
-                        var parameters = candidate.GetParameters();
-                        if (parameters.Length == 1 && parameters[0].ParameterType == computeContextType)
-                        {
-                            constructor = candidate;
-                            break;
-                        }
-                    }
-                    if (constructor == null) return result;
+                    if (!ReflectionUtils.TryInstantiate(analyzerType, new object?[] { computeContext },
+                            out object? analyzer) || analyzer == null)
+                        return result;
 
-                    var analyzer = constructor.Invoke(new[] { computeContext });
-                    MethodInfo? analyzeMethod = null;
-                    foreach (var candidate in analyzerType.GetMethods(
-                                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
-                    {
-                        if (!string.Equals(candidate.Name, "Analyze", StringComparison.Ordinal)) continue;
-                        var parameters = candidate.GetParameters();
-                        if (parameters.Length == 1 && parameters[0].ParameterType == typeof(GameObject))
-                        {
-                            analyzeMethod = candidate;
-                            break;
-                        }
-                    }
-                    if (analyzeMethod == null) return result;
-
-                    var analysis = analyzeMethod.Invoke(analyzer, new object[] { avatarRoot });
+                    var analyzeAccess = Reflect.For(analyzer).Method("Analyze", avatarRoot);
+                    if (!analyzeAccess.Exists) return result;
+                    var analysis = analyzeAccess.Invoke();
                     if (analysis == null) return result;
 
-                    var initialActionsField = analysis.GetType().GetField("InitialActions",
-                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                    var actionsObject = initialActionsField?.GetValue(analysis);
-                    if (actionsObject == null) return result;
+                    if (!Reflect.For(analysis).Field("InitialActions")
+                            .TryGet<object>(out var actionsObject) || actionsObject == null)
+                        return result;
 
                     var actionValues = new List<object>();
                     if (actionsObject is System.Collections.IDictionary dictionary)
@@ -401,22 +363,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         foreach (var entry in enumerable)
                         {
                             if (entry == null) continue;
-                            var valueProperty = entry.GetType().GetProperty("Value");
-                            var value = valueProperty != null ? valueProperty.GetValue(entry, null) : null;
-                            if (value != null) actionValues.Add(value);
+                            if (Reflect.For(entry).Property("Value").TryGet<object>(out var value) && value != null)
+                                actionValues.Add(value);
                         }
                     }
 
                     foreach (var action in actionValues)
                     {
                         var actionType = action.GetType();
-                        if (!actionType.FullName.EndsWith(".DriveActiveState", StringComparison.Ordinal)) continue;
-                        var target = actionType.GetProperty("Target",
-                            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(action, null) as GameObject;
-                        var activeProperty = actionType.GetProperty("Active",
-                            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                        if (target == null || activeProperty == null) continue;
-                        var active = (bool)activeProperty.GetValue(action, null);
+                        if (actionType.FullName?.EndsWith(".DriveActiveState", StringComparison.Ordinal) != true)
+                            continue;
+                        var actionAccess = Reflect.For(action);
+                        if (!actionAccess.Property("Target").TryGet<object>(out var targetObject) ||
+                            targetObject is not GameObject target)
+                            continue;
+                        if (!actionAccess.Property("Active").TryGet<bool>(out var active)) continue;
                         if (!target.transform.IsChildOf(avatarRoot.transform)) continue;
                         result[target] = active;
                     }
@@ -446,21 +407,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         var type = component.GetType();
                         if (!string.Equals(type.FullName, "nadena.dev.modular_avatar.core.ModularAvatarObjectToggle",
                                 StringComparison.Ordinal)) continue;
-                        var invertedProperty = type.GetProperty("Inverted", BindingFlags.Instance | BindingFlags.Public);
-                        if (invertedProperty != null && (bool)invertedProperty.GetValue(component, null)) continue;
-                        var objectsProperty = type.GetProperty("Objects", BindingFlags.Instance | BindingFlags.Public);
-                        if (objectsProperty?.GetValue(component, null) is not System.Collections.IEnumerable entries) continue;
+                        var componentAccess = Reflect.For(component);
+                        if (componentAccess.Property("Inverted").TryGet<bool>(out var inverted) && inverted) continue;
+                        if (!componentAccess.Property("Objects").TryGet<object>(out var objectsObject) ||
+                            objectsObject is not System.Collections.IEnumerable entries) continue;
                         foreach (var entry in entries)
                         {
                             if (entry == null) continue;
-                            var entryType = entry.GetType();
-                            var reference = entryType.GetField("Object", BindingFlags.Instance | BindingFlags.Public)?.GetValue(entry);
-                            var active = entryType.GetField("Active", BindingFlags.Instance | BindingFlags.Public) != null &&
-                                         (bool)entryType.GetField("Active", BindingFlags.Instance | BindingFlags.Public)!.GetValue(entry);
-                            if (reference == null) continue;
-                            var getMethod = reference.GetType().GetMethod("Get", new[] { typeof(Component) });
-                            var target = getMethod?.Invoke(reference, new object[] { component }) as GameObject;
-                            if (target == null || !target.transform.IsChildOf(avatarRoot.transform)) continue;
+                            var entryAccess = Reflect.For(entry);
+                            if (!entryAccess.Field("Object").TryGet<object>(out var reference) || reference == null)
+                                continue;
+                            var active = entryAccess.Field("Active").TryGet<bool>(out var activeValue) && activeValue;
+                            if (!Reflect.For(reference).Method("Get", component)
+                                    .TryInvoke<GameObject>(out var target) || target == null)
+                                continue;
+                            if (!target.transform.IsChildOf(avatarRoot.transform)) continue;
                             result[target] = active;
                         }
                     }
@@ -520,9 +481,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     }
                 }
 
-                if (_restoreNdmfPreview && _ndmfPreviewDepthProperty != null)
+                if (_restoreNdmfPreview && _ndmfPreviewDepthProperty is { } property)
                 {
-                    try { _ndmfPreviewDepthProperty.SetValue(null, _originalNdmfPreviewDepth, null); }
+                    try { property.Set(_originalNdmfPreviewDepth); }
                     catch (Exception) { }
                 }
                 _restoreNdmfPreview = false;

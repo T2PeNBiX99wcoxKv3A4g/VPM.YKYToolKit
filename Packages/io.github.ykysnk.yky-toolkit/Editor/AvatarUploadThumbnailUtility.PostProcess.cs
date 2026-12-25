@@ -2,9 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using System.Text;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -72,24 +73,30 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 behaviour.enabled = true;
             }
 
-            var volumeLayerField = layerType.GetField("volumeLayer", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            var volumeTriggerField = layerType.GetField("volumeTrigger", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            var layerAccess = Reflect.For(layer);
+            var volumeLayerField = layerAccess.Field("volumeLayer");
+            var volumeTriggerField = layerAccess.Field("volumeTrigger");
             if (!state.Added)
             {
                 state.RestoreLayerFields = true;
-                state.OriginalVolumeLayer = volumeLayerField != null ? volumeLayerField.GetValue(layer) : null;
-                state.OriginalVolumeTrigger = volumeTriggerField != null ? volumeTriggerField.GetValue(layer) as Transform : null;
+                state.OriginalVolumeLayer = volumeLayerField.TryGet<object>(out var originalLayer)
+                    ? originalLayer
+                    : null;
+                state.OriginalVolumeTrigger = volumeTriggerField.TryGet<object>(out var originalTrigger)
+                    ? originalTrigger as Transform
+                    : null;
             }
 
             try
             {
-                if (volumeTriggerField != null && typeof(Transform).IsAssignableFrom(volumeTriggerField.FieldType))
-                    volumeTriggerField.SetValue(layer, camera.transform);
+                if (volumeTriggerField.Exists && volumeTriggerField.MemberType != null &&
+                    typeof(Transform).IsAssignableFrom(volumeTriggerField.MemberType))
+                    volumeTriggerField.Set(camera.transform);
 
-                if (volumeLayerField != null)
+                if (volumeLayerField.Exists && volumeLayerField.MemberType != null)
                 {
-                    var layerMaskValue = CreateAllLayersValue(volumeLayerField.FieldType);
-                    if (layerMaskValue != null) volumeLayerField.SetValue(layer, layerMaskValue);
+                    var layerMaskValue = CreateAllLayersValue(volumeLayerField.MemberType);
+                    if (layerMaskValue != null) volumeLayerField.Set(layerMaskValue);
                 }
             }
             catch (Exception exception)
@@ -108,13 +115,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 if (state.RestoreLayerFields && !state.Added)
                 {
-                    var layerType = state.Layer.GetType();
-                    var volumeLayerField = layerType.GetField("volumeLayer", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                    var volumeTriggerField = layerType.GetField("volumeTrigger", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                    if (volumeLayerField != null && state.OriginalVolumeLayer != null)
-                        volumeLayerField.SetValue(state.Layer, state.OriginalVolumeLayer);
-                    if (volumeTriggerField != null && typeof(Transform).IsAssignableFrom(volumeTriggerField.FieldType))
-                        volumeTriggerField.SetValue(state.Layer, state.OriginalVolumeTrigger);
+                    var layerAccess = Reflect.For(state.Layer);
+                    var volumeLayerField = layerAccess.Field("volumeLayer");
+                    var volumeTriggerField = layerAccess.Field("volumeTrigger");
+                    if (volumeLayerField.Exists && state.OriginalVolumeLayer != null)
+                        volumeLayerField.Set(state.OriginalVolumeLayer);
+                    if (volumeTriggerField.Exists && volumeTriggerField.MemberType != null &&
+                        typeof(Transform).IsAssignableFrom(volumeTriggerField.MemberType))
+                        volumeTriggerField.Set(state.OriginalVolumeTrigger);
                 }
             }
             catch (Exception exception)
@@ -140,20 +148,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static Type? FindPostProcessLayerType()
         {
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                try
-                {
-                    var type = assembly.GetType(PostProcessLayerTypeName, false);
-                    if (type != null && typeof(Component).IsAssignableFrom(type)) return type;
-                }
-                catch (Exception)
-                {
-                    // Skip assemblies that cannot be inspected.
-                }
-            }
-
-            return null;
+            var type = ReflectionUtils.FindType(PostProcessLayerTypeName);
+            return type != null && typeof(Component).IsAssignableFrom(type) ? type : null;
         }
 
         private static object? CreateAllLayersValue(Type fieldType)
@@ -168,12 +164,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             try
             {
-                var constructor = fieldType.GetConstructor(new[] { typeof(int) });
-                if (constructor != null) return constructor.Invoke(new object[] { int.MaxValue });
-                var instance = Activator.CreateInstance(fieldType);
-                var valueProperty = fieldType.GetProperty("value");
-                if (instance != null && valueProperty != null && valueProperty.CanWrite)
-                    valueProperty.SetValue(instance, int.MaxValue);
+                if (ReflectionUtils.TryInstantiate(fieldType, new object?[] { int.MaxValue }, out object? instance))
+                    return instance;
+                if (!ReflectionUtils.TryInstantiate(fieldType, Array.Empty<object?>(), out instance) ||
+                    instance == null)
+                    return null;
+                var valueProperty = Reflect.For(instance).Property("value");
+                if (valueProperty.CanWrite) valueProperty.Set(int.MaxValue);
                 return instance;
             }
             catch (Exception)

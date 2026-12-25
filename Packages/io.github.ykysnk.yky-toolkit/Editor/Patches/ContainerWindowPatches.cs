@@ -8,6 +8,7 @@ using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
 using io.github.ykysnk.utils.Editor.Patches;
 using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using JetBrains.Annotations;
 using UnityEditor;
 using UnityEngine;
@@ -30,9 +31,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         private const string TitleKey = "label.texture_container.unsaved_title";
 
         private static readonly Type? PropertyEditorType = ReflectionUtils.FindType("UnityEditor.PropertyEditor");
-        private static readonly PropertyInfo? TrackerProperty = ReflectionUtils.FindProperty(PropertyEditorType, "tracker");
-        private static readonly PropertyInfo? ActiveEditorsProperty =
-            ReflectionUtils.FindProperty(ReflectionUtils.FindType("UnityEditor.ActiveEditorTracker"), "activeEditors");
 
         private static readonly MethodInfo? PrivateRequestCloseMethod =
             ReflectionUtils.FindMethod(ReflectionUtils.FindType("UnityEditor.ContainerWindow"), "PrivateRequestClose");
@@ -135,8 +133,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
 
             try
             {
-                var tracker = TrackerProperty?.GetValue(window);
-                return tracker == null ? null : ActiveEditorsProperty?.GetValue(tracker) as UnityEditor.Editor[];
+                if (!Reflect.For(window).Property("tracker").TryGet<object>(out var tracker) || tracker == null)
+                    return null;
+                return Reflect.For(tracker).Property("activeEditors").TryGet<object>(out var value) &&
+                       value is UnityEditor.Editor[] editors
+                    ? editors
+                    : null;
             }
             catch (Exception)
             {

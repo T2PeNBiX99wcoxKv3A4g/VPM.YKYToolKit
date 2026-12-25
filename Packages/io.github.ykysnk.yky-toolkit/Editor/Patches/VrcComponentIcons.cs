@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
@@ -161,28 +162,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
 
         private static Harmony GetGuardHarmony() => _guardHarmony ??= new Harmony(HarmonyId);
 
-        private static MethodInfo? FindMiniThumbnailTarget() =>
-            typeof(AssetPreview).GetMethod(nameof(AssetPreview.GetMiniThumbnail),
-                BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(UnityEngine.Object) }, null);
+        private static MethodInfo? FindMiniThumbnailTarget()
+        {
+            try
+            {
+                return ReflectionWrapper.GetMethod(typeof(AssetPreview), nameof(AssetPreview.GetMiniThumbnail),
+                    typeof(UnityEngine.Object));
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
 
         private static MethodInfo? FindLilPatchMethod()
         {
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                try
-                {
-                    var type = assembly.GetType(LilComponentIconManagerType, false);
-                    if (type == null) continue;
-                    return type.GetMethod(LilComponentIconMethodName,
-                        BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                }
-                catch (Exception)
-                {
-                    // Ignore assemblies that cannot be reflected over.
-                }
-            }
-
-            return null;
+            var type = ReflectionUtils.FindType(LilComponentIconManagerType);
+            return type == null ? null : ReflectionUtils.FindMethod(type, LilComponentIconMethodName);
         }
 
         private static bool IsPatchActive(MethodBase target, MethodInfo patchMethod)

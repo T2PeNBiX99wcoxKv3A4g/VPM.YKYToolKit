@@ -5,11 +5,12 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
+using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
@@ -224,55 +225,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             try
             {
-                var field = _vrcPlatformField;
-                if (field == null)
+                var toolsType = ReflectionUtils.FindType("VRC.Tools");
+                if (toolsType == null)
                 {
-                    Type? toolsType = null;
-                    try
-                    {
-                        var assemblies = AppDomain.CurrentDomain.GetAssemblies();
-                        foreach (var assembly in assemblies)
-                        {
-                            if (assembly == null) continue;
-                            try
-                            {
-                                toolsType = assembly.GetType("VRC.Tools", false);
-                            }
-                            catch (Exception)
-                            {
-                                toolsType = null;
-                            }
-                            if (toolsType != null) break;
-                        }
-                    }
-                    catch (Exception)
-                    {
-                        toolsType = null;
-                    }
-
-                    if (toolsType == null)
-                    {
-                        try { toolsType = Type.GetType("VRC.Tools, VRCCore-Editor", false); }
-                        catch (Exception) { toolsType = null; }
-                    }
-
-                    if (toolsType == null)
-                    {
-                        WarnVrcPlatformCacheOnce("Could not find VRC.Tools to refresh the cached VRChat platform.");
-                        return;
-                    }
-
-                    field = toolsType.GetField("_platform", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
-                    if (field == null || field.FieldType.IsValueType)
-                    {
-                        WarnVrcPlatformCacheOnce("Could not find VRC.Tools._platform to refresh the cached VRChat platform.");
-                        return;
-                    }
-
-                    _vrcPlatformField = field;
+                    WarnVrcPlatformCacheOnce("Could not find VRC.Tools to refresh the cached VRChat platform.");
+                    return;
                 }
 
-                field.SetValue(null, null);
+                var field = Reflect.For(toolsType).Field("_platform");
+                if (!field.Exists || field.MemberType == null || field.MemberType.IsValueType)
+                {
+                    WarnVrcPlatformCacheOnce("Could not find VRC.Tools._platform to refresh the cached VRChat platform.");
+                    return;
+                }
+
+                field.Set(null);
             }
             catch (Exception ex)
             {

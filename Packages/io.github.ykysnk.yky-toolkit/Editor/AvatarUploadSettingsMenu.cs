@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
+using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -87,7 +88,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 Selection.activeObject = settings;
                 EditorGUIUtility.PingObject(settings);
-                var inspectorType = typeof(EditorWindow).Assembly.GetType("UnityEditor.InspectorWindow");
+                var inspectorType = ReflectionUtils.FindType("UnityEditor.InspectorWindow");
                 if (inspectorType != null)
                 {
                     var inspector = EditorWindow.GetWindow(inspectorType);

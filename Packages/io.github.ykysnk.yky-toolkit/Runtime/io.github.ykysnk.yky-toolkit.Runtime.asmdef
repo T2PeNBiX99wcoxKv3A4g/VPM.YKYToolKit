@@ -3,6 +3,7 @@
   "rootNamespace": "io.github.ykysnk.ykyToolkit",
   "references": [
     "io.github.ykysnk.utils",
+    "io.github.ykysnk.utils.non-udon",
     "VRC.SDKBase",
     "nadena.dev.ndmf.runtime"
   ],

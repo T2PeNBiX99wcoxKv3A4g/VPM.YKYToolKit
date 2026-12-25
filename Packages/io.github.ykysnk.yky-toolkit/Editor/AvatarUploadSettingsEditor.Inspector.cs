@@ -1,7 +1,6 @@
 #if YKYTOOLKIT_VRC_AVATARS
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;

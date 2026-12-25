@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.UIElements;
@@ -22,18 +22,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal sealed class AnimatorParameterWindow : EditorWindow
     {
         private const string Title = "Animator Parameter Curves";
-        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         private static readonly Type? AnimationWindowType = ReflectionUtils.FindType("UnityEditor.AnimationWindow");
-
-        private static readonly PropertyInfo? AnimationClipProperty =
-            AnimationWindowType?.GetProperty("animationClip", InstanceAny);
-
-        private static readonly PropertyInfo? AnimationWindowStateProperty =
-            AnimationWindowType?.GetProperty("state", InstanceAny);
-
-        private static readonly PropertyInfo? AnimationWindowAnimEditorProperty =
-            AnimationWindowType?.GetProperty("animEditor", InstanceAny);
 
         [SerializeField] private VisualTreeAsset? uxml;
         [SerializeField] private AnimationClip? clip;
@@ -197,7 +187,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (window == null) return null;
             try
             {
-                return AnimationClipProperty?.GetValue(window) as AnimationClip;
+                return Reflect.For(window).Property("animationClip").TryGet<AnimationClip>(out var clip) ? clip : null;
             }
             catch
             {
@@ -210,7 +200,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (animEditor == null) return null;
             try
             {
-                return animEditor.GetType().GetProperty("state", InstanceAny)?.GetValue(animEditor);
+                return Reflect.For(animEditor).Property("state").TryGet<object>(out var state) ? state : null;
             }
             catch
             {
@@ -262,20 +252,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             try
             {
-                var state = AnimationWindowStateProperty?.GetValue(window);
-                if (state == null)
+                var windowAccess = Reflect.For(window);
+                if (!windowAccess.Property("state").TryGet<object>(out var state) || state == null)
                 {
-                    var animEditor = AnimationWindowAnimEditorProperty?.GetValue(window);
+                    var animEditor = windowAccess.Property("animEditor").TryGet<object>(out var editor) ? editor : null;
                     state = GetStateFromAnimEditor(animEditor);
                 }
 
                 if (state == null) return null;
 
-                var player = state.GetType().GetProperty("activeAnimationPlayer", InstanceAny)?.GetValue(state);
-                if (player is Animator animator && animator != null) return animator;
+                var stateAccess = Reflect.For(state);
+                if (stateAccess.Property("activeAnimationPlayer").TryGet<object>(out var player) &&
+                    player is Animator animator && animator != null)
+                    return animator;
 
-                var root = state.GetType().GetProperty("activeRootGameObject", InstanceAny)
-                    ?.GetValue(state) as GameObject;
+                var root = stateAccess.Property("activeRootGameObject").TryGet<GameObject>(out var foundRoot)
+                    ? foundRoot
+                    : null;
                 return root != null ? root.GetComponent<Animator>() : null;
             }
             catch

@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils.Editor;
 using io.github.ykysnk.utils.Extensions;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
@@ -29,7 +31,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var indexStr = property.propertyPath.MiddlePath('[', ']');
                 if (!int.TryParse(indexStr, out var index)) return;
-                var list = (List<UpmPackageListWrapper>)fieldInfo.GetValue(property.serializedObject.targetObject);
+                var path = property.propertyPath;
+                var arrayMarker = path.IndexOf(".Array.data[", StringComparison.Ordinal);
+                var fieldName = arrayMarker >= 0 ? path.Substring(0, arrayMarker) : path;
+                if (!Reflect.For(property.serializedObject.targetObject).Field(fieldName)
+                        .TryGet<List<UpmPackageListWrapper>>(out var list) || list == null)
+                    return;
                 UpmInstallerWindow.ImportPackages(list[index]);
             };
 

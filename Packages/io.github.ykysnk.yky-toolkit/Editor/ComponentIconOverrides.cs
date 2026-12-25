@@ -90,16 +90,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var key = fullName!;
             if (TypeCache.TryGetValue(key, out var cached)) return cached;
 
-            var type = Type.GetType(key, false);
-            if (type == null)
-            {
-                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-                {
-                    type = assembly.GetType(key, false);
-                    if (type != null) break;
-                }
-            }
-
+            var type = ReflectionUtils.FindType(key);
             TypeCache[key] = type;
             return type;
         }

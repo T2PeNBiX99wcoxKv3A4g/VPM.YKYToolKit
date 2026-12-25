@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -383,10 +384,10 @@ namespace io.github.ykysnk.ykyToolkit
 #if UNITY_EDITOR
             try
             {
-                var type = Type.GetType(
-                    "io.github.ykysnk.ykyToolkit.Editor.AvatarUploadRegistryStore, io.github.ykysnk.yky-toolkit.Editor");
-                type?.GetMethod("Register", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
-                    ?.Invoke(null, new object[] { this });
+                var type = ReflectionUtils.FindType(
+                    "io.github.ykysnk.ykyToolkit.Editor.AvatarUploadRegistryStore");
+                if (type != null)
+                    Reflect.For(type).Method("Register", this).TryInvoke(out _);
             }
             catch (Exception)
             {

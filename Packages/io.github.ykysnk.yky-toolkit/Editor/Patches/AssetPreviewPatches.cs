@@ -1,6 +1,7 @@
 using System.Reflection;
 using HarmonyLib;
 using io.github.ykysnk.utils.Editor.Patches;
+using io.github.ykysnk.utils.NonUdon;
 using JetBrains.Annotations;
 using UnityEditor;
 using UnityEngine;
@@ -15,12 +16,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// </summary>
     internal sealed class AssetPreviewPatches : Patch<AssetPreviewPatches>
     {
-        private static readonly MethodInfo? Target = typeof(AssetPreview).GetMethod(
-            nameof(AssetPreview.GetMiniThumbnail), BindingFlags.Public | BindingFlags.Static, null,
-            new[]
+        private static readonly MethodInfo? Target = FindTarget();
+
+        private static MethodInfo? FindTarget()
+        {
+            try
             {
-                typeof(Object)
-            }, null);
+                return ReflectionWrapper.GetMethod(typeof(AssetPreview), nameof(AssetPreview.GetMiniThumbnail),
+                    typeof(Object));
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.component-icons";
         public override string DisplayName => "YKY Toolkit / Component icons";

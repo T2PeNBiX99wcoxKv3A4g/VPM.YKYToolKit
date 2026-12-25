@@ -14,11 +14,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// </summary>
     internal sealed class AssetsTreeViewGuiPatches : Patch<AssetsTreeViewGuiPatches>
     {
-        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        private static readonly MethodInfo? Target = FindTarget();
 
-        private static readonly MethodInfo? Target =
-            ReflectionUtils.FindType("UnityEditor.AssetsTreeViewGUI")?
-                .GetMethod("GetIconForItem", InstanceAny, null, new[] { typeof(TreeViewItem) }, null);
+        private static MethodInfo? FindTarget()
+        {
+            var type = ReflectionUtils.FindType("UnityEditor.AssetsTreeViewGUI");
+            if (type == null) return null;
+            try
+            {
+                return ReflectionWrapper.GetMethod(type, "GetIconForItem", typeof(TreeViewItem));
+            }
+            catch
+            {
+                return null;
+            }
+        }
 
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.assets-tree-view-icon";
         public override string DisplayName => "YKY Toolkit / Assets tree view icon";

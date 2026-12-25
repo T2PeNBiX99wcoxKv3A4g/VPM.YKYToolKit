@@ -1,8 +1,8 @@
 #if YKYTOOLKIT_VRC_AVATARS
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -188,30 +188,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 try
                 {
-                    var method = descriptor.GetType().GetMethod("PositionPortraitCamera",
-                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                    if (method != null && method.GetParameters().Length == 1)
+                    var descriptorAccess = Reflect.For(descriptor);
+                    var methodAccess = descriptorAccess.Method("PositionPortraitCamera", cameraTransform);
+                    if (methodAccess.Exists)
                     {
                         var originalParent = cameraTransform.parent;
                         if (originalParent != descriptor.transform)
                             cameraTransform.SetParent(descriptor.transform, true);
                         try
                         {
-                            method.Invoke(descriptor, new object[] { cameraTransform });
+                            methodAccess.Invoke();
                         }
                         finally
                         {
                             if (originalParent != descriptor.transform)
                                 cameraTransform.SetParent(originalParent, true);
                         }
+
                         return;
                     }
 
-                    var positionField = descriptor.GetType().GetField("portraitCameraPositionOffset");
-                    var rotationField = descriptor.GetType().GetField("portraitCameraRotationOffset");
-                    if (positionField != null && rotationField != null &&
-                        positionField.GetValue(descriptor) is Vector3 offset &&
-                        rotationField.GetValue(descriptor) is Quaternion rotationOffset)
+                    if (descriptorAccess.Field("portraitCameraPositionOffset").TryGet<Vector3>(out var offset) &&
+                        descriptorAccess.Field("portraitCameraRotationOffset").TryGet<Quaternion>(out var rotationOffset))
                     {
                         cameraTransform.position = descriptor.transform.TransformPoint(offset);
                         cameraTransform.rotation = descriptor.transform.rotation * rotationOffset;

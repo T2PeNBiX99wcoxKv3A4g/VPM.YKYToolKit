@@ -1,9 +1,9 @@
 #if YKYTOOLKIT_VRC_AVATARS
 using System;
 using System.Linq;
-using System.Reflection;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -25,8 +25,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         [SerializeField] private VisualTreeAsset? uxml;
 
-        private static readonly MethodInfo? RepaintImmediatelyMethod = typeof(EditorWindow).GetMethod(
-            "RepaintImmediately", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly Action<EditorWindow>? RepaintImmediatelyAction = CreateRepaintImmediatelyAction();
 
         private static AvatarUploadAbortWindow? _instance;
         private static bool _nativeWindowActive;
@@ -246,13 +245,26 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RepaintNow();
         }
 
+        private static Action<EditorWindow>? CreateRepaintImmediatelyAction()
+        {
+            try
+            {
+                return ReflectionWrapper.GetDelegate<Action<EditorWindow>>(typeof(EditorWindow),
+                    "RepaintImmediately");
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         private void RepaintNow()
         {
             try
             {
-                if (RepaintImmediatelyMethod != null)
+                if (RepaintImmediatelyAction != null)
                 {
-                    RepaintImmediatelyMethod.Invoke(this, null);
+                    RepaintImmediatelyAction(this);
                     return;
                 }
             }

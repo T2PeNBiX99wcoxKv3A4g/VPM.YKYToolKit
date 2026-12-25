@@ -4,6 +4,8 @@ using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -249,22 +251,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             try
             {
-                var importerType = FindType("UnityEditor.UIElements.StyleSheets.StyleSheetImporterImpl");
-                var import = importerType?.GetMethod("Import", new[]
+                var importerType = ReflectionUtils.FindType("UnityEditor.UIElements.StyleSheets.StyleSheetImporterImpl");
+                if (importerType == null) return Unsupported();
+                try
                 {
-                    typeof(StyleSheet), typeof(string)
-                });
-                if (import == null) return Unsupported();
+                    ReflectionWrapper.GetMethod(importerType, "Import", typeof(StyleSheet), typeof(string));
+                }
+                catch (Exception)
+                {
+                    return Unsupported();
+                }
 
-                var importer = Activator.CreateInstance(importerType!, true);
-                if (importer == null) return Unsupported();
+                if (!ReflectionUtils.TryInstantiate(importerType, Array.Empty<object?>(), out object? importer) ||
+                    importer == null)
+                    return Unsupported();
 
                 var sheet = ScriptableObject.CreateInstance<StyleSheet>();
                 sheet.hideFlags = HideFlags.HideAndDontSave;
-                import.Invoke(importer, new object[]
-                {
-                    sheet, uss
-                });
+                if (!Reflect.For(importer).Method("Import", sheet, uss).TryInvoke(out _)) return Unsupported();
                 return sheet;
             }
             catch (Exception e)
@@ -284,20 +288,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     "so the toolkit keeps its default accent colour.");
                 return null;
             }
-        }
-
-        private static Type? FindType(string fullName)
-        {
-            var type = Type.GetType(fullName + ", UnityEditor.CoreModule");
-            if (type != null) return type;
-
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                type = assembly.GetType(fullName);
-                if (type != null) return type;
-            }
-
-            return null;
         }
 
         private static bool IsSameColor(Color a, Color b) =>

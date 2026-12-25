@@ -5,11 +5,11 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor;
+using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.SceneManagement;
@@ -356,17 +356,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 if (_isPlatformSupportLoaded == null)
                 {
-                    var moduleManagerType = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.Modules.ModuleManager");
-                    var method = moduleManagerType?.GetMethod(
-                        "IsPlatformSupportLoadedByBuildTarget",
-                        BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
-                        null,
-                        new[] { typeof(BuildTarget) },
-                        null);
-                    if (method != null)
+                    var moduleManagerType = ReflectionUtils.FindType("UnityEditor.Modules.ModuleManager");
+                    if (moduleManagerType != null)
                     {
-                        _isPlatformSupportLoaded = (Func<BuildTarget, bool>)Delegate.CreateDelegate(
-                            typeof(Func<BuildTarget, bool>), method);
+                        try
+                        {
+                            _isPlatformSupportLoaded = ReflectionWrapper.GetDelegate<Func<BuildTarget, bool>>(
+                                moduleManagerType, "IsPlatformSupportLoadedByBuildTarget", typeof(BuildTarget));
+                        }
+                        catch (Exception)
+                        {
+                            _isPlatformSupportLoaded = null;
+                        }
                     }
                 }
 

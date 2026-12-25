@@ -7,6 +7,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -179,10 +180,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         private const int MaxLoggedScanFailures = 10;
 
-        private const BindingFlags DeclaredMethodFlags =
-            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static |
-            BindingFlags.DeclaredOnly;
-
         private readonly Dictionary<string, Type?> _typeCache = new(StringComparer.Ordinal);
         private readonly Dictionary<Type, MethodInfo[]> _methodCache = new();
         private readonly Dictionary<(Type Type, string Name), MethodInfo[]> _namedMethodCache = new();
@@ -190,7 +187,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly List<WorkItem> _workItems = new();
         private readonly List<ListenerSnapshot> _snapshots = new();
 
-        private Assembly[] _assemblies = Array.Empty<Assembly>();
         private EventLeakScanResult _result = new();
         private int _workIndex;
         private bool _finished;
@@ -255,7 +251,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _typeCache.Clear();
             _methodCache.Clear();
             _namedMethodCache.Clear();
-            _assemblies = Array.Empty<Assembly>();
         }
 
         internal void RequestCancel()
@@ -877,7 +872,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             try
             {
-                _assemblies = AppDomain.CurrentDomain.GetAssemblies();
                 var results = new List<ListenerValidation>(_snapshots.Count);
                 foreach (var snapshot in _snapshots)
                 {
@@ -991,7 +985,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             for (var current = type; current != null; current = current.BaseType)
                 AddDeclaredMethods(current, methods, seen);
 
-            foreach (var interfaceType in type.GetInterfaces())
+            foreach (var interfaceType in ReflectionUtils.GetInterfaces(type))
                 AddDeclaredMethods(interfaceType, methods, seen);
 
             var result = methods.ToArray();
@@ -1003,7 +997,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             try
             {
-                foreach (var method in type.GetMethods(DeclaredMethodFlags))
+                foreach (var method in ReflectionUtils.GetDeclaredMethods(type))
                     if (seen.Add(method))
                         methods.Add(method);
             }
@@ -1015,7 +1009,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private bool MatchesMode(MethodInfo method, int mode, string objectArgumentTypeName)
         {
-            var parameters = method.GetParameters();
+            var parameterTypes = ReflectionUtils.GetParameterTypes(method);
 
             switch (mode)
             {
@@ -1023,20 +1017,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 case 0:
                     return true;
                 case 1:
-                    return parameters.Length == 0;
+                    return parameterTypes.Length == 0;
                 case 2:
-                    if (parameters.Length != 1) return false;
+                    if (parameterTypes.Length != 1) return false;
                     var objectArgumentType = ResolveTypeName(objectArgumentTypeName);
                     return objectArgumentType == null ||
-                           parameters[0].ParameterType.IsAssignableFrom(objectArgumentType);
+                           parameterTypes[0].IsAssignableFrom(objectArgumentType);
                 case 3:
-                    return parameters.Length == 1 && parameters[0].ParameterType.IsAssignableFrom(typeof(int));
+                    return parameterTypes.Length == 1 && parameterTypes[0].IsAssignableFrom(typeof(int));
                 case 4:
-                    return parameters.Length == 1 && parameters[0].ParameterType.IsAssignableFrom(typeof(float));
+                    return parameterTypes.Length == 1 && parameterTypes[0].IsAssignableFrom(typeof(float));
                 case 5:
-                    return parameters.Length == 1 && parameters[0].ParameterType.IsAssignableFrom(typeof(string));
+                    return parameterTypes.Length == 1 && parameterTypes[0].IsAssignableFrom(typeof(string));
                 case 6:
-                    return parameters.Length == 1 && parameters[0].ParameterType.IsAssignableFrom(typeof(bool));
+                    return parameterTypes.Length == 1 && parameterTypes[0].IsAssignableFrom(typeof(bool));
                 default:
                     return true;
             }
@@ -1061,94 +1055,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var key = rawTypeName!.Trim();
             if (_typeCache.TryGetValue(key, out var cached)) return cached;
 
-            if (_assemblies.Length == 0) _assemblies = AppDomain.CurrentDomain.GetAssemblies();
-
             Type? resolved = null;
             try
             {
-                resolved = Type.GetType(key, false);
+                resolved = ReflectionUtils.FindType(key);
             }
             catch (Exception)
             {
                 // Malformed type names are reported as unresolved below.
             }
 
-            if (resolved == null)
-            {
-                var typeName = key;
-                var assemblyName = string.Empty;
-                var comma = FindTopLevelComma(key);
-                if (comma >= 0)
-                {
-                    typeName = key.Substring(0, comma).Trim();
-                    assemblyName = key.Substring(comma + 1).Trim();
-                    var nextComma = assemblyName.IndexOf(',');
-                    if (nextComma >= 0) assemblyName = assemblyName.Substring(0, nextComma).Trim();
-                }
-
-                if (typeName.Length > 0)
-                {
-                    foreach (var assembly in _assemblies)
-                    {
-                        try
-                        {
-                            if (assemblyName.Length > 0 && !string.Equals(assembly.GetName().Name, assemblyName,
-                                    StringComparison.OrdinalIgnoreCase))
-                                continue;
-
-                            resolved = assembly.GetType(typeName, false);
-                            if (resolved != null) break;
-                        }
-                        catch (Exception)
-                        {
-                            // Ignore assemblies that cannot be reflected over.
-                        }
-                    }
-
-                    // A renamed assembly still resolves the type when the full type name is unique.
-                    if (resolved == null && assemblyName.Length > 0)
-                    {
-                        foreach (var assembly in _assemblies)
-                        {
-                            try
-                            {
-                                resolved = assembly.GetType(typeName, false);
-                                if (resolved != null) break;
-                            }
-                            catch (Exception)
-                            {
-                                // Ignore assemblies that cannot be reflected over.
-                            }
-                        }
-                    }
-                }
-            }
-
             _typeCache[key] = resolved;
             return resolved;
-        }
-
-        private static int FindTopLevelComma(string value)
-        {
-            var depth = 0;
-            for (var i = 0; i < value.Length; i++)
-            {
-                var c = value[i];
-                if (c == '[')
-                {
-                    depth++;
-                }
-                else if (c == ']')
-                {
-                    if (depth > 0) depth--;
-                }
-                else if (c == ',' && depth == 0)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
         }
 
         private static int ReadEnumOrInt(SerializedProperty property, int fallback)

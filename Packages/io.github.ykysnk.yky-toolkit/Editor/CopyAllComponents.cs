@@ -98,9 +98,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             // Matching by type keeps the paste correct when the component order differs from the source object; the
             // index is only a fallback for entries without a type name.
-            var type = string.IsNullOrEmpty(componentData.componentAssemblyQualifiedName)
-                ? null
-                : Type.GetType(componentData.componentAssemblyQualifiedName);
+            var type = ReflectionUtils.FindType(componentData.componentAssemblyQualifiedName);
 
             if (type == null) return target.TryGetComponentAtIndex(index, out component);
 

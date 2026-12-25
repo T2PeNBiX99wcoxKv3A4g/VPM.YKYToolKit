@@ -1,8 +1,8 @@
 using System.Collections;
 using System.Linq;
-using System.Reflection;
 using io.github.ykysnk.utils.Editor;
 using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.Reflection;
 using UnityEditor;
 using UnityEngine;
 using SystemType = System.Type;
@@ -13,8 +13,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     {
         private const string EnabledKey = "YKYToolkit/EnhancedTransformInspector";
         private const string CustomEditorAttributesTypeName = "UnityEditor.CustomEditorAttributes";
-        private const BindingFlags StaticNonPublic = BindingFlags.Static | BindingFlags.NonPublic;
-        private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         /// <summary>Whether this inspector replaces Unity's Transform inspector; defaults to on and is stored per user.</summary>
         internal static bool IsEnabled
@@ -78,7 +76,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                          "kSCustomEditors", "kSCustomMultiEditors"
                      })
             {
-                if (attributes.GetField(fieldName, StaticNonPublic)?.GetValue(null) is not IDictionary editors) continue;
+                if (!Reflect.For(attributes).Field(fieldName).TryGet<object>(out var rawEditors) ||
+                    rawEditors is not IDictionary editors)
+                    continue;
 
                 foreach (var list in editors.Values.Cast<object>().OfType<IList>())
                 {
@@ -93,7 +93,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static bool IsOurEditor(object? entry)
         {
             if (entry == null) return false;
-            var inspectorType = entry.GetType().GetField("m_InspectorType", InstanceAny)?.GetValue(entry) as SystemType;
+            if (!Reflect.For(entry).Field("m_InspectorType").TryGet<object>(out var rawType) ||
+                rawType is not SystemType inspectorType)
+                return false;
             return inspectorType == typeof(EnhancedTransformInspector);
         }
 

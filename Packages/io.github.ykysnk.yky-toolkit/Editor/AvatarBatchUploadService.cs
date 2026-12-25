@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using io.github.ykysnk.utils;
@@ -134,7 +133,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static CancellationTokenSource? _cts;
         private static IVRCSdkAvatarBuilderApi? _activeBuilder;
         private static Func<BuildTarget, bool>? _isPlatformSupportLoaded;
-        private static FieldInfo? _vrcPlatformField;
         private static bool _vrcPlatformWarningLogged;
         private static volatile bool _abortAfterCurrent;
         private static volatile bool _abortImmediate;
