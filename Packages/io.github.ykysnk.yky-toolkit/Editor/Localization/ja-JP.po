@@ -456,6 +456,60 @@ msgstr "レイヤーを有効にする"
 msgid "label.texture_container.layer_blend"
 msgstr "合成モード"
 
+msgid "label.texture_container.clip_to_layer_below"
+msgstr "下のレイヤーでクリップ"
+
+msgid "label.texture_container.transform"
+msgstr "変形"
+
+msgid "label.texture_container.offset_x"
+msgstr "オフセット X"
+
+msgid "label.texture_container.offset_y"
+msgstr "オフセット Y"
+
+msgid "label.texture_container.scale_x"
+msgstr "スケール X"
+
+msgid "label.texture_container.scale_y"
+msgstr "スケール Y"
+
+msgid "label.texture_container.rotation"
+msgstr "回転"
+
+msgid "label.texture_container.flip_x"
+msgstr "左右反転"
+
+msgid "label.texture_container.flip_y"
+msgstr "上下反転"
+
+msgid "label.texture_container.reset_transform"
+msgstr "変形をリセット"
+
+msgid "label.texture_container.clip_to_layer_below:tooltip"
+msgstr "下のレイヤーの不透明度がある領域にのみこのレイヤーを描画します。"
+
+msgid "label.texture_container.offset_x:tooltip"
+msgstr "出力キャンバス幅に対する水平位置の割合です。正の値で右へ移動します。"
+
+msgid "label.texture_container.offset_y:tooltip"
+msgstr "出力キャンバス高さに対する垂直位置の割合です。正の値で上へ移動します。"
+
+msgid "label.texture_container.scale_x:tooltip"
+msgstr "キャンバス中心を基準にした横方向の拡大率です。1 で元のサイズを維持します。"
+
+msgid "label.texture_container.scale_y:tooltip"
+msgstr "キャンバス中心を基準にした縦方向の拡大率です。1 で元のサイズを維持します。"
+
+msgid "label.texture_container.rotation:tooltip"
+msgstr "キャンバス中心を基準にした回転角（度）です。正の値で反時計回りに回転します。"
+
+msgid "label.texture_container.flip_x:tooltip"
+msgstr "レイヤーを左右反転します。"
+
+msgid "label.texture_container.flip_y:tooltip"
+msgstr "レイヤーを上下反転します。"
+
 msgid "label.texture_container.layer_opacity"
 msgstr "不透明度"
 

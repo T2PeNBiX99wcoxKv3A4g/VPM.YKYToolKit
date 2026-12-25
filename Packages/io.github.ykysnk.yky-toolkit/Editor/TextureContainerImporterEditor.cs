@@ -202,6 +202,62 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 MarkDirty();
             });
 
+            row.Q<Toggle>("clipToLayerBelow")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.clipToLayerBelow = evt.newValue;
+                MarkDirty();
+            });
+
+            row.Q<Slider>("offsetX")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.offsetX = Mathf.Clamp(evt.newValue, -1f, 1f);
+                MarkDirty();
+            });
+
+            row.Q<Slider>("offsetY")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.offsetY = Mathf.Clamp(evt.newValue, -1f, 1f);
+                MarkDirty();
+            });
+
+            row.Q<Slider>("scaleX")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.scaleX = Mathf.Clamp(evt.newValue, 0.1f, 4f);
+                MarkDirty();
+            });
+
+            row.Q<Slider>("scaleY")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.scaleY = Mathf.Clamp(evt.newValue, 0.1f, 4f);
+                MarkDirty();
+            });
+
+            row.Q<Slider>("rotation")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.rotation = Mathf.Clamp(evt.newValue, -180f, 180f);
+                MarkDirty();
+            });
+
+            row.Q<Toggle>("flipX")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.flipX = evt.newValue;
+                MarkDirty();
+            });
+
+            row.Q<Toggle>("flipY")!.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.flipY = evt.newValue;
+                MarkDirty();
+            });
+
             var hueSlider = row.Q<Slider>("hue")!;
             hueSlider.RegisterValueChangedCallback(evt =>
             {
@@ -356,6 +412,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             element.Q<Toggle>("useTextureAlpha")!.SetValueWithoutNotify(layer.useTextureAlpha);
             element.Q<Slider>("opacity")!.SetValueWithoutNotify(layer.opacity);
             element.Q<EnumField>("blendMode")!.SetValueWithoutNotify(layer.blendMode);
+            var clipToggle = element.Q<Toggle>("clipToLayerBelow")!;
+            clipToggle.SetValueWithoutNotify(layer.clipToLayerBelow);
+            clipToggle.SetEnabled(index > 0);
+            element.Q<Slider>("offsetX")!.SetValueWithoutNotify(layer.offsetX);
+            element.Q<Slider>("offsetY")!.SetValueWithoutNotify(layer.offsetY);
+            element.Q<Slider>("scaleX")!.SetValueWithoutNotify(layer.scaleX);
+            element.Q<Slider>("scaleY")!.SetValueWithoutNotify(layer.scaleY);
+            element.Q<Slider>("rotation")!.SetValueWithoutNotify(layer.rotation);
+            element.Q<Toggle>("flipX")!.SetValueWithoutNotify(layer.flipX);
+            element.Q<Toggle>("flipY")!.SetValueWithoutNotify(layer.flipY);
             element.Q<Slider>("hue")!.SetValueWithoutNotify(layer.hue);
             element.Q<Slider>("saturation")!.SetValueWithoutNotify(layer.saturation);
             element.Q<Slider>("value")!.SetValueWithoutNotify(layer.value);
@@ -391,10 +457,25 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _ => MoveLayer(index, index + 1),
                 index < count - 1 ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled);
             evt.menu.AppendSeparator();
+            evt.menu.AppendAction("label.texture_container.reset_transform".S(),
+                _ => ResetLayerTransform(layer));
             evt.menu.AppendAction("label.texture_container.duplicate_layer".S(),
                 _ => DuplicateLayer(index));
             evt.menu.AppendAction("label.texture_container.delete_layer".S(),
                 _ => DeleteLayer(index));
+        }
+
+        private void ResetLayerTransform(TextureContainerLayer layer)
+        {
+            layer.offsetX = 0f;
+            layer.offsetY = 0f;
+            layer.scaleX = 1f;
+            layer.scaleY = 1f;
+            layer.rotation = 0f;
+            layer.flipX = false;
+            layer.flipY = false;
+            MarkDirty();
+            RebuildLayerList();
         }
 
         private void MoveLayer(int from, int to)
@@ -420,10 +501,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 useMask = source.useMask,
                 maskStrength = source.maskStrength,
                 enabled = source.enabled,
+                clipToLayerBelow = source.clipToLayerBelow,
                 blendMode = source.blendMode,
                 opacity = source.opacity,
                 tint = source.tint,
                 useTextureAlpha = source.useTextureAlpha,
+                offsetX = source.offsetX,
+                offsetY = source.offsetY,
+                scaleX = source.scaleX,
+                scaleY = source.scaleY,
+                rotation = source.rotation,
+                flipX = source.flipX,
+                flipY = source.flipY,
                 hue = source.hue,
                 saturation = source.saturation,
                 value = source.value,

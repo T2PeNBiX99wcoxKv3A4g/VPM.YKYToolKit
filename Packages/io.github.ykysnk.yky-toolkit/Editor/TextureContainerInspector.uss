@@ -147,6 +147,30 @@
     margin: 2px 0 1px 0;
 }
 
+.texture-layer__clip-toggle {
+    margin: 2px 0 1px 0;
+}
+
+.texture-layer__transform-control {
+    margin: 1px 0;
+}
+
+.texture-layer__transform-control .unity-base-field__label {
+    min-width: 90px;
+    flex-shrink: 0;
+    white-space: normal;
+}
+
+.texture-layer__transform-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 2px 0;
+}
+
+.texture-layer__flip {
+    margin: 0 12px 0 0;
+}
+
 .texture-layer__color-match-fields {
     flex-direction: column;
 }

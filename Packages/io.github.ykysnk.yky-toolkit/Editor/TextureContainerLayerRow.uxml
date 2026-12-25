@@ -26,6 +26,38 @@
                    show-input-field="true"/>
         <ui:EnumField type="io.github.ykysnk.ykyToolkit.Editor.TextureContainerBlendMode, io.github.ykysnk.yky-toolkit.Editor"
                       name="blendMode" label="label.texture_container.layer_blend"/>
+        <ui:Toggle name="clipToLayerBelow" text="label.texture_container.clip_to_layer_below"
+                   tooltip="label.texture_container.clip_to_layer_below:tooltip"
+                   class="texture-layer__clip-toggle localize-tooltip"/>
+        <ui:Label text="label.texture_container.transform" class="texture-layer__section"/>
+        <ui:Slider name="offsetX" label="label.texture_container.offset_x"
+                   tooltip="label.texture_container.offset_x:tooltip"
+                   low-value="-1" high-value="1" show-input-field="true"
+                   class="texture-layer__transform-control localize-tooltip"/>
+        <ui:Slider name="offsetY" label="label.texture_container.offset_y"
+                   tooltip="label.texture_container.offset_y:tooltip"
+                   low-value="-1" high-value="1" show-input-field="true"
+                   class="texture-layer__transform-control localize-tooltip"/>
+        <ui:Slider name="scaleX" label="label.texture_container.scale_x"
+                   tooltip="label.texture_container.scale_x:tooltip"
+                   low-value="0.1" high-value="4" show-input-field="true"
+                   class="texture-layer__transform-control localize-tooltip"/>
+        <ui:Slider name="scaleY" label="label.texture_container.scale_y"
+                   tooltip="label.texture_container.scale_y:tooltip"
+                   low-value="0.1" high-value="4" show-input-field="true"
+                   class="texture-layer__transform-control localize-tooltip"/>
+        <ui:Slider name="rotation" label="label.texture_container.rotation"
+                   tooltip="label.texture_container.rotation:tooltip"
+                   low-value="-180" high-value="180" show-input-field="true"
+                   class="texture-layer__transform-control localize-tooltip"/>
+        <ui:VisualElement class="texture-layer__transform-row">
+            <ui:Toggle name="flipX" text="label.texture_container.flip_x"
+                       tooltip="label.texture_container.flip_x:tooltip"
+                       class="texture-layer__flip localize-tooltip"/>
+            <ui:Toggle name="flipY" text="label.texture_container.flip_y"
+                       tooltip="label.texture_container.flip_y:tooltip"
+                       class="texture-layer__flip localize-tooltip"/>
+        </ui:VisualElement>
         <ui:Label text="label.texture_container.color_correction" class="texture-layer__section"/>
         <ui:Slider name="hue" label="label.texture_container.hue" low-value="-180" high-value="180"
                    show-input-field="true"/>

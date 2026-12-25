@@ -772,6 +772,56 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.clip_to_layer_below
+    translate: "\u88C1\u526A\u81F3\u4E0B\u5C64\u5716\u5C64"
+    tooltip: "\u50C5\u5728\u4E0B\u5C64\u5716\u5C64\u5177\u6709\u53EF\u898B\u900F\u660E\u5EA6\u7684\u5340\u57DF\u7E6A\u88FD\u6B64\u5716\u5C64\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.transform
+    translate: "\u8B8A\u63DB"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.offset_x
+    translate: "X \u4F4D\u79FB"
+    tooltip: "\u76F8\u5C0D\u65BC\u8F38\u51FA\u756B\u5E03\u5BEC\u5EA6\u7684\u6C34\u5E73\u4F4D\u7F6E\u6BD4\u4F8B\u3002\u6B63\u503C\u5411\u53F3\u79FB\u52D5\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.offset_y
+    translate: "Y \u4F4D\u79FB"
+    tooltip: "\u76F8\u5C0D\u65BC\u8F38\u51FA\u756B\u5E03\u9AD8\u5EA6\u7684\u5782\u76F4\u4F4D\u7F6E\u6BD4\u4F8B\u3002\u6B63\u503C\u5411\u4E0A\u79FB\u52D5\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.scale_x
+    translate: "X \u7E2E\u653E"
+    tooltip: "\u4EE5\u756B\u5E03\u4E2D\u5FC3\u70BA\u57FA\u6E96\u7684\u6C34\u5E73\u7E2E\u653E\u30021 \u7DAD\u6301\u539F\u59CB\u5927\u5C0F\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.scale_y
+    translate: "Y \u7E2E\u653E"
+    tooltip: "\u4EE5\u756B\u5E03\u4E2D\u5FC3\u70BA\u57FA\u6E96\u7684\u5782\u76F4\u7E2E\u653E\u30021 \u7DAD\u6301\u539F\u59CB\u5927\u5C0F\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.rotation
+    translate: "\u65CB\u8F49"
+    tooltip: "\u4EE5\u756B\u5E03\u4E2D\u5FC3\u70BA\u57FA\u6E96\u7684\u65CB\u8F49\u89D2\u5EA6\uFF08\u5EA6\uFF09\u3002\u6B63\u503C\u9006\u6642\u91DD\u65CB\u8F49\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.flip_x
+    translate: "\u6C34\u5E73\u7FFB\u8F49"
+    tooltip: "\u6C34\u5E73\u93E1\u50CF\u5716\u5C64\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.flip_y
+    translate: "\u5782\u76F4\u7FFB\u8F49"
+    tooltip: "\u5782\u76F4\u93E1\u50CF\u5716\u5C64\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.reset_transform
+    translate: "\u91CD\u8A2D\u8B8A\u63DB"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.layer_opacity
     translate: "\u4E0D\u900F\u660E\u5EA6"
     tooltip: 

@@ -456,6 +456,60 @@ msgstr "Enable layer"
 msgid "label.texture_container.layer_blend"
 msgstr "Blend mode"
 
+msgid "label.texture_container.clip_to_layer_below"
+msgstr "Clip to Layers Below"
+
+msgid "label.texture_container.transform"
+msgstr "Transform"
+
+msgid "label.texture_container.offset_x"
+msgstr "Offset X"
+
+msgid "label.texture_container.offset_y"
+msgstr "Offset Y"
+
+msgid "label.texture_container.scale_x"
+msgstr "Scale X"
+
+msgid "label.texture_container.scale_y"
+msgstr "Scale Y"
+
+msgid "label.texture_container.rotation"
+msgstr "Rotation"
+
+msgid "label.texture_container.flip_x"
+msgstr "Flip X"
+
+msgid "label.texture_container.flip_y"
+msgstr "Flip Y"
+
+msgid "label.texture_container.reset_transform"
+msgstr "Reset Transform"
+
+msgid "label.texture_container.clip_to_layer_below:tooltip"
+msgstr "Only draw this layer where the layers below have visible alpha."
+
+msgid "label.texture_container.offset_x:tooltip"
+msgstr "Horizontal position as a fraction of the output canvas width. Positive values move right."
+
+msgid "label.texture_container.offset_y:tooltip"
+msgstr "Vertical position as a fraction of the output canvas height. Positive values move up."
+
+msgid "label.texture_container.scale_x:tooltip"
+msgstr "Horizontal scale around the canvas center. 1 keeps the original size."
+
+msgid "label.texture_container.scale_y:tooltip"
+msgstr "Vertical scale around the canvas center. 1 keeps the original size."
+
+msgid "label.texture_container.rotation:tooltip"
+msgstr "Rotation in degrees around the canvas center. Positive values rotate counter-clockwise."
+
+msgid "label.texture_container.flip_x:tooltip"
+msgstr "Mirror the layer horizontally."
+
+msgid "label.texture_container.flip_y:tooltip"
+msgstr "Mirror the layer vertically."
+
 msgid "label.texture_container.layer_opacity"
 msgstr "Opacity"
 

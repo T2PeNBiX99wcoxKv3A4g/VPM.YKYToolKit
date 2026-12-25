@@ -456,6 +456,60 @@ msgstr "啟用圖層"
 msgid "label.texture_container.layer_blend"
 msgstr "混合模式"
 
+msgid "label.texture_container.clip_to_layer_below"
+msgstr "裁剪至下層圖層"
+
+msgid "label.texture_container.transform"
+msgstr "變換"
+
+msgid "label.texture_container.offset_x"
+msgstr "X 位移"
+
+msgid "label.texture_container.offset_y"
+msgstr "Y 位移"
+
+msgid "label.texture_container.scale_x"
+msgstr "X 縮放"
+
+msgid "label.texture_container.scale_y"
+msgstr "Y 縮放"
+
+msgid "label.texture_container.rotation"
+msgstr "旋轉"
+
+msgid "label.texture_container.flip_x"
+msgstr "水平翻轉"
+
+msgid "label.texture_container.flip_y"
+msgstr "垂直翻轉"
+
+msgid "label.texture_container.reset_transform"
+msgstr "重設變換"
+
+msgid "label.texture_container.clip_to_layer_below:tooltip"
+msgstr "僅在下層圖層具有可見透明度的區域繪製此圖層。"
+
+msgid "label.texture_container.offset_x:tooltip"
+msgstr "相對於輸出畫布寬度的水平位置比例。正值向右移動。"
+
+msgid "label.texture_container.offset_y:tooltip"
+msgstr "相對於輸出畫布高度的垂直位置比例。正值向上移動。"
+
+msgid "label.texture_container.scale_x:tooltip"
+msgstr "以畫布中心為基準的水平縮放。1 維持原始大小。"
+
+msgid "label.texture_container.scale_y:tooltip"
+msgstr "以畫布中心為基準的垂直縮放。1 維持原始大小。"
+
+msgid "label.texture_container.rotation:tooltip"
+msgstr "以畫布中心為基準的旋轉角度（度）。正值逆時針旋轉。"
+
+msgid "label.texture_container.flip_x:tooltip"
+msgstr "水平鏡像圖層。"
+
+msgid "label.texture_container.flip_y:tooltip"
+msgstr "垂直鏡像圖層。"
+
 msgid "label.texture_container.layer_opacity"
 msgstr "不透明度"
 

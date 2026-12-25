@@ -60,6 +60,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                 var sameSize = sourceWidth == targetWidth && sourceHeight == targetHeight;
                 var opacity = Mathf.Clamp01(layer.opacity);
+                var transform = LayerTransform.Create(layer, targetWidth, targetHeight);
 
                 Color32[]? maskSource = null;
                 var maskWidth = 0;
@@ -78,18 +79,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     for (var x = 0; x < targetWidth; x++)
                     {
                         var index = y * targetWidth + x;
-                        var sourceColor = sameSize
+                        var sourceColor = transform.IsIdentity && sameSize
                             ? source[index]
-                            : SampleImage(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y,
-                                algorithm);
+                            : transform.IsIdentity
+                                ? SampleImage(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y,
+                                    algorithm)
+                                : transform.Sample(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x,
+                                    y, algorithm);
 
                         var maskAmount = 1f;
                         if (maskSource != null)
                         {
-                            var maskColor = maskSameSize
+                            var maskColor = transform.IsIdentity && maskSameSize
                                 ? maskSource[index]
-                                : SampleImage(maskSource, maskWidth, maskHeight, targetWidth, targetHeight, x, y,
-                                    algorithm);
+                                : transform.IsIdentity
+                                    ? SampleImage(maskSource, maskWidth, maskHeight, targetWidth, targetHeight, x, y,
+                                        algorithm)
+                                    : transform.Sample(maskSource, maskWidth, maskHeight, targetWidth, targetHeight, x,
+                                        y, algorithm);
                             var luminance = (0.299f * maskColor.r + 0.587f * maskColor.g +
                                              0.114f * maskColor.b) / 255f;
                             var rawMask = Mathf.Clamp01(luminance) * (maskColor.a / 255f);
@@ -97,10 +104,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         }
 
                         var adjusted = AdjustColor(sourceColor, layer);
-                        var srcA = (layer.useTextureAlpha ? sourceColor.a / 255f : 1f) * opacity *
-                                   Mathf.Clamp01(layer.tint.a) * maskAmount;
                         var dst = output[index];
                         var dstA = dst.a / 255f;
+                        var srcA = (layer.useTextureAlpha ? sourceColor.a / 255f : 1f) * opacity *
+                                   Mathf.Clamp01(layer.tint.a) * maskAmount;
+                        if (layerIndex > 0 && layer.clipToLayerBelow) srcA *= dstA;
 
                         if (srcA <= 0f)
                         {
@@ -325,6 +333,31 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     outG = Mathf.Max(0f, dstG - srcG);
                     outB = Mathf.Max(0f, dstB - srcB);
                     return;
+                case TextureContainerBlendMode.HardLight:
+                    outR = HardLight(dstR, srcR);
+                    outG = HardLight(dstG, srcG);
+                    outB = HardLight(dstB, srcB);
+                    return;
+                case TextureContainerBlendMode.SoftLight:
+                    outR = SoftLight(dstR, srcR);
+                    outG = SoftLight(dstG, srcG);
+                    outB = SoftLight(dstB, srcB);
+                    return;
+                case TextureContainerBlendMode.ColorDodge:
+                    outR = ColorDodge(dstR, srcR);
+                    outG = ColorDodge(dstG, srcG);
+                    outB = ColorDodge(dstB, srcB);
+                    return;
+                case TextureContainerBlendMode.ColorBurn:
+                    outR = ColorBurn(dstR, srcR);
+                    outG = ColorBurn(dstG, srcG);
+                    outB = ColorBurn(dstB, srcB);
+                    return;
+                case TextureContainerBlendMode.Exclusion:
+                    outR = Exclusion(dstR, srcR);
+                    outG = Exclusion(dstG, srcG);
+                    outB = Exclusion(dstB, srcB);
+                    return;
                 default:
                     outR = srcR;
                     outG = srcG;
@@ -336,20 +369,53 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private static float Overlay(float backdrop, float source) =>
             backdrop < 0.5f ? 2f * backdrop * source : 1f - 2f * (1f - backdrop) * (1f - source);
 
+        private static float HardLight(float backdrop, float source) =>
+            source < 0.5f ? 2f * backdrop * source : 1f - 2f * (1f - backdrop) * (1f - source);
+
+        private static float SoftLight(float backdrop, float source)
+        {
+            if (source <= 0.5f) return backdrop - (1f - 2f * source) * backdrop * (1f - backdrop);
+            var d = backdrop <= 0.25f
+                ? ((16f * backdrop - 12f) * backdrop + 4f) * backdrop
+                : Mathf.Sqrt(backdrop);
+            return backdrop + (2f * source - 1f) * (d - backdrop);
+        }
+
+        private static float ColorDodge(float backdrop, float source)
+        {
+            if (source >= 1f) return 1f;
+            return Mathf.Min(1f, backdrop / (1f - source));
+        }
+
+        private static float ColorBurn(float backdrop, float source)
+        {
+            if (source <= 0f) return 0f;
+            return 1f - Mathf.Min(1f, (1f - backdrop) / source);
+        }
+
+        private static float Exclusion(float backdrop, float source) =>
+            backdrop + source - 2f * backdrop * source;
+
         private static byte ToByte(float value) =>
             (byte)Mathf.RoundToInt(Mathf.Clamp01(value) * 255f);
 
         internal static Color32 SampleImage(Color32[] source, int sourceWidth, int sourceHeight, int targetWidth,
-            int targetHeight, int x, int y, TextureContainerResizeAlgorithm algorithm) =>
-            algorithm == TextureContainerResizeAlgorithm.Mitchell
-                ? SampleMitchell(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y)
-                : SampleBilinear(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y);
-
-        private static Color32 SampleMitchell(Color32[] source, int sourceWidth, int sourceHeight, int targetWidth,
-            int targetHeight, int x, int y)
+            int targetHeight, int x, int y, TextureContainerResizeAlgorithm algorithm)
         {
             var fx = (x + 0.5f) * sourceWidth / targetWidth - 0.5f;
             var fy = (y + 0.5f) * sourceHeight / targetHeight - 0.5f;
+            return SampleAt(source, sourceWidth, sourceHeight, fx, fy, algorithm);
+        }
+
+        private static Color32 SampleAt(Color32[] source, int sourceWidth, int sourceHeight, float fx, float fy,
+            TextureContainerResizeAlgorithm algorithm) =>
+            algorithm == TextureContainerResizeAlgorithm.Mitchell
+                ? SampleMitchellAt(source, sourceWidth, sourceHeight, fx, fy)
+                : SampleBilinearAt(source, sourceWidth, sourceHeight, fx, fy);
+
+        private static Color32 SampleMitchellAt(Color32[] source, int sourceWidth, int sourceHeight, float fx,
+            float fy)
+        {
             var baseX = Mathf.FloorToInt(fx);
             var baseY = Mathf.FloorToInt(fy);
             var tx = fx - baseX;
@@ -407,6 +473,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             var fx = (x + 0.5f) * sourceWidth / targetWidth - 0.5f;
             var fy = (y + 0.5f) * sourceHeight / targetHeight - 0.5f;
+            return SampleBilinearAt(source, sourceWidth, sourceHeight, fx, fy);
+        }
+
+        private static Color32 SampleBilinearAt(Color32[] source, int sourceWidth, int sourceHeight, float fx,
+            float fy)
+        {
             var x0 = Mathf.FloorToInt(fx);
             var y0 = Mathf.FloorToInt(fy);
             var tx = fx - x0;
@@ -427,6 +499,64 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 value.y / value.w,
                 value.z / value.w,
                 value.w);
+        }
+
+        /// <summary>Precomputed per-layer placement used to sample a transformed layer pixel by pixel.</summary>
+        private readonly struct LayerTransform
+        {
+            private readonly float _offsetX;
+            private readonly float _offsetY;
+            private readonly float _scaleX;
+            private readonly float _scaleY;
+            private readonly float _cos;
+            private readonly float _sin;
+            private readonly bool _flipX;
+            private readonly bool _flipY;
+
+            public bool IsIdentity { get; }
+
+            private LayerTransform(TextureContainerLayer layer, int targetWidth, int targetHeight)
+            {
+                _offsetX = layer.offsetX * targetWidth;
+                _offsetY = layer.offsetY * targetHeight;
+                _scaleX = Mathf.Max(0.001f, Mathf.Abs(layer.scaleX));
+                _scaleY = Mathf.Max(0.001f, Mathf.Abs(layer.scaleY));
+                var radians = layer.rotation * Mathf.Deg2Rad;
+                _cos = Mathf.Cos(radians);
+                _sin = Mathf.Sin(radians);
+                _flipX = layer.flipX;
+                _flipY = layer.flipY;
+                IsIdentity = Mathf.Approximately(layer.offsetX, 0f) &&
+                             Mathf.Approximately(layer.offsetY, 0f) &&
+                             Mathf.Approximately(layer.scaleX, 1f) &&
+                             Mathf.Approximately(layer.scaleY, 1f) &&
+                             Mathf.Approximately(layer.rotation, 0f) &&
+                             !layer.flipX && !layer.flipY;
+            }
+
+            public static LayerTransform Create(TextureContainerLayer layer, int targetWidth, int targetHeight) =>
+                new(layer, targetWidth, targetHeight);
+
+            public Color32 Sample(Color32[] source, int sourceWidth, int sourceHeight, int targetWidth,
+                int targetHeight, int x, int y, TextureContainerResizeAlgorithm algorithm)
+            {
+                var dx = x + 0.5f - targetWidth * 0.5f - _offsetX;
+                var dy = y + 0.5f - targetHeight * 0.5f - _offsetY;
+
+                var rotatedX = dx * _cos + dy * _sin;
+                var rotatedY = -dx * _sin + dy * _cos;
+                rotatedX /= _scaleX;
+                rotatedY /= _scaleY;
+                if (_flipX) rotatedX = -rotatedX;
+                if (_flipY) rotatedY = -rotatedY;
+
+                var sourceX = sourceWidth * 0.5f + rotatedX * sourceWidth / targetWidth;
+                var sourceY = sourceHeight * 0.5f + rotatedY * sourceHeight / targetHeight;
+                if (sourceX < 0f || sourceX >= sourceWidth || sourceY < 0f || sourceY >= sourceHeight)
+                    return default;
+
+                return SampleAt(source, sourceWidth, sourceHeight, sourceX - 0.5f, sourceY - 0.5f, algorithm);
+            }
         }
 
         private static Vector4 ToPremultiplied(Color32 color)

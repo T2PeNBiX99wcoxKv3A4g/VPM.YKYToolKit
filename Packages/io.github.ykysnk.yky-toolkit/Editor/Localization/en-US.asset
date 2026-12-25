@@ -782,6 +782,56 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.texture_container.clip_to_layer_below
+    translate: Clip to Layers Below
+    tooltip: Only draw this layer where the layers below have visible alpha.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.transform
+    translate: Transform
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.offset_x
+    translate: Offset X
+    tooltip: Horizontal position as a fraction of the output canvas width. Positive values move right.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.offset_y
+    translate: Offset Y
+    tooltip: Vertical position as a fraction of the output canvas height. Positive values move up.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.scale_x
+    translate: Scale X
+    tooltip: Horizontal scale around the canvas center. 1 keeps the original size.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.scale_y
+    translate: Scale Y
+    tooltip: Vertical scale around the canvas center. 1 keeps the original size.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.rotation
+    translate: Rotation
+    tooltip: Rotation in degrees around the canvas center. Positive values rotate counter-clockwise.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.flip_x
+    translate: Flip X
+    tooltip: Mirror the layer horizontally.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.flip_y
+    translate: Flip Y
+    tooltip: Mirror the layer vertically.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.reset_transform
+    translate: Reset Transform
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.layer_opacity
     translate: Opacity
     tooltip: 

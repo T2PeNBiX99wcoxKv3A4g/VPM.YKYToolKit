@@ -124,7 +124,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         Darken,
         Lighten,
         Difference,
-        Subtract
+        Subtract,
+        HardLight,
+        SoftLight,
+        ColorDodge,
+        ColorBurn,
+        Exclusion
     }
 
     /// <summary>One source texture in a texture container, stored as a GUID so moving files keeps the link.</summary>
@@ -140,10 +145,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public Color colorMatchTarget = Color.white;
         [Range(0f, 1f)] public float colorMatchStrength = 1f;
         public bool enabled = true;
+        public bool clipToLayerBelow = false;
         public TextureContainerBlendMode blendMode = TextureContainerBlendMode.Normal;
         [Range(0f, 1f)] public float opacity = 1f;
         public Color tint = Color.white;
         public bool useTextureAlpha = true;
+        public float offsetX = 0f;
+        public float offsetY = 0f;
+        public float scaleX = 1f;
+        public float scaleY = 1f;
+        public float rotation = 0f;
+        public bool flipX = false;
+        public bool flipY = false;
         public float hue = 0f;
         public float saturation = 1f;
         public float value = 1f;
@@ -443,6 +456,30 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                     if (!hasColorMatchTarget) layer.colorMatchTarget = Color.white;
                                     if (!hasColorMatchStrength) layer.colorMatchStrength = 1f;
                                     layer.useColorMatch = false;
+                                }
+                            }
+
+                            var hasOffsetX = json.Contains("\"offsetX\"");
+                            var hasOffsetY = json.Contains("\"offsetY\"");
+                            var hasScaleX = json.Contains("\"scaleX\"");
+                            var hasScaleY = json.Contains("\"scaleY\"");
+                            var hasRotation = json.Contains("\"rotation\"");
+                            var hasFlipX = json.Contains("\"flipX\"");
+                            var hasFlipY = json.Contains("\"flipY\"");
+                            var hasClip = json.Contains("\"clipToLayerBelow\"");
+                            if (!hasOffsetX || !hasOffsetY || !hasScaleX || !hasScaleY || !hasRotation ||
+                                !hasFlipX || !hasFlipY || !hasClip)
+                            {
+                                foreach (var layer in data.layers)
+                                {
+                                    if (!hasOffsetX) layer.offsetX = 0f;
+                                    if (!hasOffsetY) layer.offsetY = 0f;
+                                    if (!hasScaleX) layer.scaleX = 1f;
+                                    if (!hasScaleY) layer.scaleY = 1f;
+                                    if (!hasRotation) layer.rotation = 0f;
+                                    if (!hasFlipX) layer.flipX = false;
+                                    if (!hasFlipY) layer.flipY = false;
+                                    if (!hasClip) layer.clipToLayerBelow = false;
                                 }
                             }
 
