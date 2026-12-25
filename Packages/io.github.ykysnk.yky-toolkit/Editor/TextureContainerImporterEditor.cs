@@ -321,7 +321,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             element.Q<Slider>("gamma")!.SetValueWithoutNotify(layer.gamma);
         }
 
-        private void OnLayerIndexChanged(int from, int to) => MoveLayer(from, to, false);
+        // ListView's reorder controller already swaps the entries in its itemsSource (_data.layers) before raising this
+        // event; moving the entries again here would immediately undo the drag.
+        private void OnLayerIndexChanged(int from, int to)
+        {
+            if (_data == null || from == to) return;
+            MarkDirty();
+        }
 
         private void PopulateLayerContextMenu(ContextualMenuPopulateEvent evt, VisualElement row)
         {
@@ -331,10 +337,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var count = _data.layers.Count;
 
             evt.menu.AppendAction("label.texture_container.move_up".S(),
-                _ => MoveLayer(index, index - 1, true),
+                _ => MoveLayer(index, index - 1),
                 index > 0 ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled);
             evt.menu.AppendAction("label.texture_container.move_down".S(),
-                _ => MoveLayer(index, index + 1, true),
+                _ => MoveLayer(index, index + 1),
                 index < count - 1 ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled);
             evt.menu.AppendSeparator();
             evt.menu.AppendAction("label.texture_container.duplicate_layer".S(),
@@ -343,7 +349,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _ => DeleteLayer(index));
         }
 
-        private void MoveLayer(int from, int to, bool rebuild)
+        private void MoveLayer(int from, int to)
         {
             if (_data == null || from == to) return;
             if (from < 0 || to < 0 || from >= _data.layers.Count || to >= _data.layers.Count) return;
@@ -352,7 +358,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _data.layers.RemoveAt(from);
             _data.layers.Insert(to, layer);
             MarkDirty();
-            if (rebuild) RebuildLayerList();
+            RebuildLayerList();
         }
 
         private void DuplicateLayer(int index)
