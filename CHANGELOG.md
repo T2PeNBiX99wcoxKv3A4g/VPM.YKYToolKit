@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.12.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.11.0..1.12.0) - 2026-12-25
+
+### ⛰️  Features
+
+- Support all native texture importer formats - ([ca1a1b3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ca1a1b3d7aea3e082ddeb2143a4e97cb71389dd2))
+
+### 🐛 Bug Fixes
+
+- Match native compressor quality visibility - ([61dae7c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/61dae7c247d802691349a55d549f6052daf14631))
+
+### 🚜 Refactor
+
+- Use utils reflection across toolkit - ([4c1c9c6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/4c1c9c6c0feab82e025ce6f7c285f2084b5bfa62))
+- Use utils reflection for texture container reflection - ([0cfec66](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/0cfec661880e58e6d48085978272c22c72c211c9))
+- Use ReflectionWrapper delegates for format catalog - ([ead64ab](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/ead64ab92b14e2aae363061b89bf656ff04bec76))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.12.0 - ([e15698c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/e15698c00c33f3a2bd24e02726c7da54e669a808))
+- Require utils 1.16 and use patch sync - ([94359a1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/94359a122d7b211a1c5aff4dbb8712ba39fdba09))
+- Update project manifest dependencies - ([cf8ba60](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/cf8ba6040fe463906f17e84f46499757a54c4a83))
+
+### Action
+
+- Update `CHANGELOG.md` - ([d90be72](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/d90be722d4b1581479d64e1318f3c14cd8fc74db))
+
+
 ## [1.11.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.10.0..1.11.0) - 2026-12-25
 
 ### ⛰️  Features
