@@ -598,16 +598,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var defaultExplicitCompressed = !defaultAutomatic && !defaultUncompressed;
             var defaultCompressionUsable =
                 o.defaultPlatform.compression != TextureContainerCompressionMode.Uncompressed;
+            var defaultCanCrunch = defaultFormat is TextureContainerFormat.Automatic or TextureContainerFormat.DXT1
+                or TextureContainerFormat.DXT5 or TextureContainerFormat.ETC2RGBA8;
 
             SetVisible(_defaultCompressionField, defaultAutomatic);
-            SetVisible(_defaultCrunchToggle, defaultAutomatic);
-            _defaultCrunchToggle?.SetEnabled(defaultAutomatic && defaultCompressionUsable);
-            SetVisible(_defaultCompressorQualitySlider,
-                defaultExplicitCompressed ||
-                (defaultAutomatic && defaultCompressionUsable && o.defaultPlatform.crunchCompression));
-            _defaultCompressorQualitySlider?.SetEnabled(defaultExplicitCompressed ||
-                                                       (defaultAutomatic && defaultCompressionUsable &&
-                                                        o.defaultPlatform.crunchCompression));
+            SetVisible(_defaultCrunchToggle, defaultCanCrunch);
+            _defaultCrunchToggle?.SetEnabled(defaultCanCrunch &&
+                                               (defaultAutomatic ? defaultCompressionUsable : true));
+            var defaultCompressorUsable = defaultExplicitCompressed ||
+                                          (defaultAutomatic && defaultCompressionUsable &&
+                                           o.defaultPlatform.crunchCompression);
+            SetVisible(_defaultCompressorQualitySlider, defaultCompressorUsable);
+            _defaultCompressorQualitySlider?.SetEnabled(defaultCompressorUsable);
 
             SetPlatformEnabled(o.standalone.overridden, _standaloneMaxSizeField, _standaloneResizeField,
                 _standaloneFormatField, _standaloneCompressorQualityField, null, o.standalone.format);

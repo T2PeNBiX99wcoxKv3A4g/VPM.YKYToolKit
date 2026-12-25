@@ -1070,6 +1070,21 @@ MonoBehaviour:
     tooltip: "\u4F7F\u7528\u8D34\u56FE\u7684 Alpha \u901A\u9053\uFF1B\u5173\u95ED\u540E\u5C06\u8BE5\u56FE\u5C42\u89C6\u4E3A\u4E0D\u900F\u660E\u3002"
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.texture_container.use_mask
+    translate: "\u4F7F\u7528\u906E\u7F69"
+    tooltip: "\u4E3A\u5F53\u524D\u56FE\u5C42\u542F\u7528\u906E\u7F69\u3002\u767D\u8272\u90E8\u5206\u4FDD\u7559\u56FE\u5C42\uFF0C\u9ED1\u8272\u90E8\u5206\u5220\u9664\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.mask
+    translate: "\u906E\u7F69"
+    tooltip: "\u767D\u8272\u90E8\u5206\u4FDD\u7559\u56FE\u5C42\uFF0C\u9ED1\u8272\u90E8\u5206\u5220\u9664\u3002\u906E\u7F69\u7684\u4EAE\u5EA6\u4E0E Alpha \u63A7\u5236\u56FE\u5C42\u4E0D\u900F\u660E\u5EA6\u3002"
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_container_mask
+    translate: "\u8D34\u56FE\u5BB9\u5668\u4E0D\u80FD\u7528\u4F5C\u56FE\u5C42\u906E\u7F69\u3002"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.color_correction
     translate: HSV / Gamma
     tooltip: 

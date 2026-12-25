@@ -132,6 +132,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     public sealed class TextureContainerLayer
     {
         public string textureGuid = "";
+        public string maskGuid = "";
+        public bool useMask = false;
         public bool enabled = true;
         public TextureContainerBlendMode blendMode = TextureContainerBlendMode.Normal;
         [Range(0f, 1f)] public float opacity = 1f;
@@ -143,6 +145,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public float gamma = 1f;
 
         [NonSerialized] public Texture2D? texture;
+        [NonSerialized] public Texture2D? mask;
 
         /// <summary>Loads the referenced texture and caches it on this layer for the current session.</summary>
         public Texture2D? ResolveTexture()
@@ -160,6 +163,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             texture = value;
             textureGuid = value != null ? AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(value)) : "";
+        }
+
+        /// <summary>Loads the optional layer mask texture and caches it for the current session.</summary>
+        public Texture2D? ResolveMask()
+        {
+            if (mask != null) return mask;
+            if (string.IsNullOrEmpty(maskGuid)) return null;
+
+            var path = AssetDatabase.GUIDToAssetPath(maskGuid);
+            mask = string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            return mask;
+        }
+
+        /// <summary>Assigns the optional layer mask; white keeps the layer and black removes it.</summary>
+        public void SetMask(Texture2D? value)
+        {
+            mask = value;
+            maskGuid = value != null ? AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(value)) : "";
         }
     }
 
@@ -394,6 +415,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         {
                             data.layers ??= new List<TextureContainerLayer>();
                             data.layers.RemoveAll(layer => layer == null);
+                            foreach (var layer in data.layers)
+                            {
+                                layer.textureGuid ??= "";
+                                layer.maskGuid ??= "";
+                            }
 
                             // Files written before the layer colour adjustments existed lack these keys; keep the
                             // old behaviour (white tint, alpha used, hue 0, saturation/value/gamma 1).

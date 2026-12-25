@@ -116,6 +116,23 @@
     margin: 1px 0;
 }
 
+.texture-layer__mask-toggle {
+    margin: 2px 0 1px 0;
+}
+
+.texture-layer__mask-field {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 120px;
+    margin: 0 0 2px 0;
+}
+
+.texture-layer__mask-field .unity-base-field__label {
+    min-width: 90px;
+    flex-shrink: 0;
+    white-space: normal;
+}
+
 .texture-layer__tint .unity-base-field__label,
 .texture-layer__alpha .unity-base-field__label {
     min-width: 90px;

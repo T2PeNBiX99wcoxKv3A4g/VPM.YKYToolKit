@@ -79,7 +79,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 options.swizzleA);
 
             var isDefaultPlatform = ReferenceEquals(platform, options.defaultPlatform);
-            var format = ResolveFormat(options, platform, isDefaultPlatform, out var compressionQuality);
+            var hasTransparentPixels = false;
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                if (pixels[i].a >= 255) continue;
+                hasTransparentPixels = true;
+                break;
+            }
+
+            var format = ResolveFormat(options, platform, isDefaultPlatform, hasTransparentPixels,
+                out var compressionQuality);
             var hasMipmaps = options.mipmaps;
             var baseFormat = format == TextureContainerFormat.RGB24 ? TextureFormat.RGB24 : TextureFormat.RGBA32;
 
@@ -121,17 +130,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (blockSize > 0 && width >= blockSize && height >= blockSize &&
                 width % blockSize == 0 && height % blockSize == 0)
             {
-                var textureFormat = format switch
-                {
-                    TextureContainerFormat.DXT1 => TextureFormat.DXT1,
-                    TextureContainerFormat.DXT5 => TextureFormat.DXT5,
-                    TextureContainerFormat.BC7 => TextureFormat.BC7,
-                    TextureContainerFormat.ASTC4x4 => TextureFormat.ASTC_4x4,
-                    TextureContainerFormat.ASTC6x6 => TextureFormat.ASTC_6x6,
-                    TextureContainerFormat.ASTC8x8 => TextureFormat.ASTC_8x8,
-                    TextureContainerFormat.ETC2RGBA8 => TextureFormat.ETC2_RGBA8,
-                    _ => TextureFormat.RGBA32
-                };
+                var textureFormat = ResolveCompressedTextureFormat(format, platform, options);
                 EditorUtility.CompressTexture(texture, textureFormat, compressionQuality);
                 compressed = true;
             }
@@ -146,7 +145,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         }
 
         private static TextureContainerFormat ResolveFormat(TextureContainerTextureOptions options,
-            TextureContainerPlatformSettings platform, bool isDefaultPlatform,
+            TextureContainerPlatformSettings platform, bool isDefaultPlatform, bool hasTransparentPixels,
             out TextureCompressionQuality compressionQuality)
         {
             if (isDefaultPlatform)
@@ -175,7 +174,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (platform.format != TextureContainerFormat.Automatic) return platform.format;
 
-            var hasAlpha = options.alphaSource != TextureContainerAlphaSource.None;
+            // Match TextureImporter's Automatic choice: only textures that actually contain alpha need DXT5/BC7.
+            var hasAlpha = hasTransparentPixels;
             if (isDefaultPlatform)
             {
                 return platform.compression switch
@@ -190,6 +190,38 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 TextureCompressionQuality.Best => TextureContainerFormat.BC7,
                 _ => hasAlpha ? TextureContainerFormat.DXT5 : TextureContainerFormat.DXT1
+            };
+        }
+
+        private static TextureFormat ResolveCompressedTextureFormat(TextureContainerFormat format,
+            TextureContainerPlatformSettings platform, TextureContainerTextureOptions options)
+        {
+            // Crunch runs on top of DXT/ETC block formats and is stored as a compressed texture asset. Only those
+            // formats have crunched TextureFormat variants; explicit BC7/ASTC/RGBA formats stay uncompressed-crunch.
+            var useCrunch = platform.crunchCompression || options.defaultPlatform.crunchCompression;
+            if (useCrunch)
+            {
+                switch (format)
+                {
+                    case TextureContainerFormat.DXT1:
+                        return TextureFormat.DXT1Crunched;
+                    case TextureContainerFormat.DXT5:
+                        return TextureFormat.DXT5Crunched;
+                    case TextureContainerFormat.ETC2RGBA8:
+                        return TextureFormat.ETC2_RGBA8Crunched;
+                }
+            }
+
+            return format switch
+            {
+                TextureContainerFormat.DXT1 => TextureFormat.DXT1,
+                TextureContainerFormat.DXT5 => TextureFormat.DXT5,
+                TextureContainerFormat.BC7 => TextureFormat.BC7,
+                TextureContainerFormat.ASTC4x4 => TextureFormat.ASTC_4x4,
+                TextureContainerFormat.ASTC6x6 => TextureFormat.ASTC_6x6,
+                TextureContainerFormat.ASTC8x8 => TextureFormat.ASTC_8x8,
+                TextureContainerFormat.ETC2RGBA8 => TextureFormat.ETC2_RGBA8,
+                _ => TextureFormat.RGBA32
             };
         }
 

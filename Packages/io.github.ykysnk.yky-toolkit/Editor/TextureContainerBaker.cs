@@ -61,6 +61,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var sameSize = sourceWidth == targetWidth && sourceHeight == targetHeight;
                 var opacity = Mathf.Clamp01(layer.opacity);
 
+                Color32[]? maskSource = null;
+                var maskWidth = 0;
+                var maskHeight = 0;
+                if (layer.useMask)
+                {
+                    var maskTexture = layer.ResolveMask();
+                    if (maskTexture != null)
+                        maskSource = ReadPixels(maskTexture, out maskWidth, out maskHeight);
+                }
+                var maskSameSize = maskSource != null && maskWidth == targetWidth && maskHeight == targetHeight;
+
                 void ProcessRow(int y)
                 {
                     for (var x = 0; x < targetWidth; x++)
@@ -71,9 +82,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             : SampleImage(source, sourceWidth, sourceHeight, targetWidth, targetHeight, x, y,
                                 algorithm);
 
+                        var maskAmount = 1f;
+                        if (maskSource != null)
+                        {
+                            var maskColor = maskSameSize
+                                ? maskSource[index]
+                                : SampleImage(maskSource, maskWidth, maskHeight, targetWidth, targetHeight, x, y,
+                                    algorithm);
+                            var luminance = (0.299f * maskColor.r + 0.587f * maskColor.g +
+                                             0.114f * maskColor.b) / 255f;
+                            maskAmount = Mathf.Clamp01(luminance) * (maskColor.a / 255f);
+                        }
+
                         var adjusted = AdjustColor(sourceColor, layer);
                         var srcA = (layer.useTextureAlpha ? sourceColor.a / 255f : 1f) * opacity *
-                                   Mathf.Clamp01(layer.tint.a);
+                                   Mathf.Clamp01(layer.tint.a) * maskAmount;
                         var dst = output[index];
                         var dstA = dst.a / 255f;
 

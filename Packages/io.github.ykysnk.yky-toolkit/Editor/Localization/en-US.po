@@ -633,6 +633,21 @@ msgstr "Use Alpha"
 msgid "label.texture_container.use_texture_alpha:tooltip"
 msgstr "Use the texture's alpha channel; turn off to treat the layer as opaque."
 
+msgid "label.texture_container.use_mask"
+msgstr "Use Mask"
+
+msgid "label.texture_container.use_mask:tooltip"
+msgstr "Enable a per-layer mask. White keeps the layer and black removes it."
+
+msgid "label.texture_container.mask"
+msgstr "Mask"
+
+msgid "label.texture_container.mask:tooltip"
+msgstr "White keeps the layer and black removes it. Mask luminance and alpha control the layer opacity."
+
+msgid "label.texture_container.error_container_mask"
+msgstr "A texture container cannot be used as a layer mask."
+
 msgid "label.texture_container.color_correction"
 msgstr "HSV / Gamma"
 

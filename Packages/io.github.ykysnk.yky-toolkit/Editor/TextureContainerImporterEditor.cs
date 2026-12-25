@@ -124,6 +124,34 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             });
             BindTextureDropTarget(row, textureField);
 
+            var useMaskToggle = row.Q<Toggle>("useMask")!;
+            var maskField = row.Q<ObjectField>("mask")!;
+            maskField.objectType = typeof(Texture2D);
+            maskField.allowSceneObjects = false;
+            maskField.SetEnabled(false);
+            useMaskToggle.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.useMask = evt.newValue;
+                maskField.SetEnabled(evt.newValue);
+                MarkDirty();
+            });
+            maskField.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                var texture = evt.newValue as Texture2D;
+                if (texture != null && IsContainerSource(texture))
+                {
+                    SetStatus("label.texture_container.error_container_mask".S());
+                    maskField.SetValueWithoutNotify(layer.ResolveMask());
+                    return;
+                }
+
+                layer.SetMask(texture);
+                MarkDirty();
+            });
+            BindTextureDropTarget(row, maskField, true);
+
             var tintField = row.Q<ColorField>("tint")!;
             tintField.RegisterValueChangedCallback(evt =>
             {
@@ -190,11 +218,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return row;
         }
 
-        private void BindTextureDropTarget(VisualElement row, ObjectField field)
+        private void BindTextureDropTarget(VisualElement row, ObjectField field, bool maskField = false)
         {
             field.RegisterCallback<DragEnterEvent>(evt =>
             {
-                if (!TryGetDroppedTexture(row, out _)) return;
+                if (!CanAcceptTextureDrop(row, maskField) || !TryGetDroppedTexture(row, out _)) return;
                 DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
                 field.AddToClassList(TextureDropClass);
                 evt.StopPropagation();
@@ -202,7 +230,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             field.RegisterCallback<DragUpdatedEvent>(evt =>
             {
-                if (!TryGetDroppedTexture(row, out _))
+                if (!CanAcceptTextureDrop(row, maskField) || !TryGetDroppedTexture(row, out _))
                 {
                     field.RemoveFromClassList(TextureDropClass);
                     return;
@@ -218,16 +246,28 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             field.RegisterCallback<DragPerformEvent>(evt =>
             {
                 field.RemoveFromClassList(TextureDropClass);
-                if (!TryGetDroppedTexture(row, out var texture)) return;
+                if (!CanAcceptTextureDrop(row, maskField) || !TryGetDroppedTexture(row, out var texture)) return;
                 if (RowLayer(row) is not { } layer) return;
 
                 DragAndDrop.AcceptDrag();
-                layer.SetTexture(texture);
-                field.SetValueWithoutNotify(layer.ResolveTexture());
+                if (maskField)
+                {
+                    layer.SetMask(texture);
+                    field.SetValueWithoutNotify(layer.ResolveMask());
+                }
+                else
+                {
+                    layer.SetTexture(texture);
+                    field.SetValueWithoutNotify(layer.ResolveTexture());
+                }
+
                 MarkDirty();
                 evt.StopPropagation();
             });
         }
+
+        private static bool CanAcceptTextureDrop(VisualElement row, bool maskField) =>
+            RowLayer(row) is { } layer && (!maskField || layer.useMask);
 
         private static bool TryGetDroppedTexture(VisualElement row, out Texture2D? texture)
         {
@@ -254,6 +294,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             element.Q<Label>("title")!.text = "label.texture_container.layer_title".Sf(index + 1);
             element.Q<Toggle>("enabled")!.SetValueWithoutNotify(layer.enabled);
             element.Q<ObjectField>("texture")!.SetValueWithoutNotify(layer.ResolveTexture());
+            element.Q<Toggle>("useMask")!.SetValueWithoutNotify(layer.useMask);
+            var maskField = element.Q<ObjectField>("mask")!;
+            maskField.SetEnabled(layer.useMask);
+            maskField.SetValueWithoutNotify(layer.ResolveMask());
             element.Q<ColorField>("tint")!.SetValueWithoutNotify(layer.tint);
             element.Q<Toggle>("useTextureAlpha")!.SetValueWithoutNotify(layer.useTextureAlpha);
             element.Q<Slider>("opacity")!.SetValueWithoutNotify(layer.opacity);
@@ -305,6 +349,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var copy = new TextureContainerLayer
             {
                 textureGuid = source.textureGuid,
+                maskGuid = source.maskGuid,
+                useMask = source.useMask,
                 enabled = source.enabled,
                 blendMode = source.blendMode,
                 opacity = source.opacity,
@@ -314,7 +360,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 saturation = source.saturation,
                 value = source.value,
                 gamma = source.gamma,
-                texture = source.ResolveTexture()
+                texture = source.ResolveTexture(),
+                mask = source.ResolveMask()
             };
             _data.layers.Insert(index + 1, copy);
             MarkDirty();
@@ -377,7 +424,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             while (element != null)
             {
-                if (element.ClassListContains("texture-layer__texture-field")) return true;
+                if (element.ClassListContains("texture-layer__texture-field") ||
+                    element.ClassListContains("texture-layer__mask-field")) return true;
                 element = element.parent;
             }
 
@@ -421,7 +469,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_data != null)
             {
                 foreach (var layer in _data.layers)
+                {
                     layer?.ResolveTexture();
+                    layer?.ResolveMask();
+                }
             }
 
             if (_layerList != null)

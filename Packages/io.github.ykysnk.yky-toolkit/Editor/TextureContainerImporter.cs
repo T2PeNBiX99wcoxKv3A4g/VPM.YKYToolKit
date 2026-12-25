@@ -20,10 +20,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             foreach (var layer in data.layers)
             {
-                if (layer == null || string.IsNullOrEmpty(layer.textureGuid)) continue;
-                var sourcePath = AssetDatabase.GUIDToAssetPath(layer.textureGuid);
-                if (!string.IsNullOrEmpty(sourcePath))
-                    ctx.DependsOnSourceAsset(sourcePath);
+                if (layer == null) continue;
+                if (!string.IsNullOrEmpty(layer.textureGuid))
+                {
+                    var sourcePath = AssetDatabase.GUIDToAssetPath(layer.textureGuid);
+                    if (!string.IsNullOrEmpty(sourcePath))
+                        ctx.DependsOnSourceAsset(sourcePath);
+                }
+
+                if (!string.IsNullOrEmpty(layer.maskGuid))
+                {
+                    var maskPath = AssetDatabase.GUIDToAssetPath(layer.maskGuid);
+                    if (!string.IsNullOrEmpty(maskPath))
+                        ctx.DependsOnSourceAsset(maskPath);
+                }
             }
 
             var platform = data.options.GetActivePlatform();

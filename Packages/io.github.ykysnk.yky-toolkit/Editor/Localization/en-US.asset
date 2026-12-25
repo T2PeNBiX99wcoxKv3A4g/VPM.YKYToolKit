@@ -1083,6 +1083,21 @@ MonoBehaviour:
     tooltip: Use the texture's alpha channel; turn off to treat the layer as opaque.
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.texture_container.use_mask
+    translate: Use Mask
+    tooltip: Enable a per-layer mask. White keeps the layer and black removes it.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.mask
+    translate: Mask
+    tooltip: White keeps the layer and black removes it. Mask luminance and alpha control the layer opacity.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
+  - key: label.texture_container.error_container_mask
+    translate: A texture container cannot be used as a layer mask.
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.texture_container.color_correction
     translate: HSV / Gamma
     tooltip: 
