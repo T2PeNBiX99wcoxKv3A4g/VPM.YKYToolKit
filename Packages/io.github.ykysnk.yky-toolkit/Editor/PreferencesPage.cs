@@ -181,9 +181,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         VrcComponentIcons.InspectorIconsEnabled = evt.newValue);
 
                     var packageImportWindowToggle = tree.Q<Toggle>("packageImportWindow");
-                    packageImportWindowToggle.SetValueWithoutNotify(PackageImportPatches.UseUiToolkitWindow);
+                    packageImportWindowToggle.SetValueWithoutNotify(PackageImportWizardPatches.UseUiToolkitWindow);
                     packageImportWindowToggle.RegisterValueChangedCallback(evt =>
-                        PackageImportPatches.UseUiToolkitWindow = evt.newValue);
+                        PackageImportWizardPatches.UseUiToolkitWindow = evt.newValue);
 
                     var openPackageSecurityRulesButton = tree.Q<Button>("openPackageSecurityRules");
                     openPackageSecurityRulesButton.clicked += PackageSecurityRulesWindow.Open;
@@ -316,7 +316,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         DiscordEditorRPC.ResetSettings();
                         EnhancedTransformInspector.ResetSettings();
                         VrcComponentIcons.ResetSettings();
-                        PackageImportPatches.ResetSettings();
+                        PackageImportWizardPatches.ResetSettings();
                         ComponentIconOverrides.Reset();
                         componentIconOverrides.Clear();
                         componentIconList.Rebuild();
@@ -327,7 +327,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             DiscordEditorRPC.EnableDiscordRichPresence);
                         enhancedTransformInspectorToggle.SetValueWithoutNotify(EnhancedTransformInspector.IsEnabled);
                         inspectorComponentIconsToggle.SetValueWithoutNotify(VrcComponentIcons.InspectorIconsEnabled);
-                        packageImportWindowToggle.SetValueWithoutNotify(PackageImportPatches.UseUiToolkitWindow);
+                        packageImportWindowToggle.SetValueWithoutNotify(PackageImportWizardPatches.UseUiToolkitWindow);
                     };
 
                     tree.Q<Button>("resetDeleteHistory").clicked += () =>

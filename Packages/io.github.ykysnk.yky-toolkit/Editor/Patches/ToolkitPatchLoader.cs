@@ -23,16 +23,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         {
             _loader = this;
             _harmony = harmony;
-            Run(FolderIconPatches.Instance);
-            Run(AnimationWindowParameterPatches.Instance);
-            Run(ComponentIconPatches.Instance);
+            Run(FilterResultPatches.Instance);
+            Run(AssetsTreeViewGuiPatches.Instance);
+            Run(ProjectBrowserColumnOneTreeViewGuiPatches.Instance);
+            Run(AnimationWindowPatches.Instance);
+            Run(AssetPreviewPatches.Instance);
             Run(ContainerWindowPatches.Instance);
-            _packageImportPatched = false;
-            if (PackageImportPatches.UseUiToolkitWindow)
-            {
-                ApplyPackageImportPatch();
-                _packageImportPatched = true;
-            }
+            Run(PackageImportWizardPatches.Instance);
+            _packageImportPatched = PackageImportWizardPatches.Instance.Enabled;
         }
 
         internal static void SetPackageImportEnabled(bool enabled)
@@ -41,8 +39,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
             if (enabled)
             {
                 if (_packageImportPatched) return;
-                _loader.ApplyPackageImportPatch();
-                _packageImportPatched = true;
+                _loader.Run(PackageImportWizardPatches.Instance);
+                _packageImportPatched = PackageImportWizardPatches.Instance.Enabled;
                 return;
             }
 
@@ -54,8 +52,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
             }
             PackageImportWindow.CloseForDisable();
         }
-
-        private void ApplyPackageImportPatch() => Run(PackageImportPatches.Instance);
 
         private static void Unpatch(Harmony harmony, MethodInfo? method)
         {

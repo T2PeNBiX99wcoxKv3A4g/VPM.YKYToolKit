@@ -13,7 +13,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     ///     The package wizard keeps owning the import data and actions; only the window creation and closing are
     ///     redirected, so the actual import, multi-step flow and cancellation still run through Unity's code.
     /// </summary>
-    internal sealed class PackageImportPatches : Patch<PackageImportPatches>
+    internal sealed class PackageImportWizardPatches : Patch<PackageImportWizardPatches>
     {
         private const string EnabledPreferenceKey = "YKYToolkit/PackageImportWindow";
 
@@ -33,7 +33,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.import-package-window";
         public override string DisplayName => "YKY Toolkit / Import Unity Package window";
 
-        public override bool Enabled => PackageImportBridge.IsSupported;
+        public override bool Enabled => UseUiToolkitWindow && PackageImportBridge.IsSupported;
 
         protected override void Execute(Harmony harmony)
         {

@@ -13,15 +13,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     ///     Animation window toolbar method directly fails during assembly load because its style class cannot initialize
     ///     there, so the tab menu is the reliable entry point.)
     /// </summary>
-    internal sealed class AnimationWindowParameterPatches : Patch<AnimationWindowParameterPatches>
+    internal sealed class AnimationWindowPatches : Patch<AnimationWindowPatches>
     {
         private const BindingFlags InstanceAny = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const string AnimationWindowTypeName = "UnityEditor.AnimationWindow";
 
+        private static readonly MethodInfo? Target =
+            ReflectionUtils.FindType(AnimationWindowTypeName)?
+                .GetMethod("AddItemsToMenu", InstanceAny, null, new[] { typeof(GenericMenu) }, null);
+
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.animation-window-parameters";
         public override string DisplayName => "YKY Toolkit / Animation window parameter entry";
 
-        public override bool Enabled => ReflectionUtils.FindType(AnimationWindowTypeName) != null;
+        public override bool Enabled => Target != null;
 
         protected override void Execute(Harmony harmony)
         {
@@ -31,9 +35,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         [UsedImplicitly]
         private sealed class AddItemsToMenu : PatchMethod<AddItemsToMenu>
         {
-            public override MethodInfo? TargetMethod { get; } =
-                ReflectionUtils.FindType(AnimationWindowTypeName)?
-                    .GetMethod("AddItemsToMenu", InstanceAny, null, new[] { typeof(GenericMenu) }, null);
+            public override MethodInfo? TargetMethod => Target;
 
             [UsedImplicitly]
             private static void Postfix(object? __instance, GenericMenu? menu)

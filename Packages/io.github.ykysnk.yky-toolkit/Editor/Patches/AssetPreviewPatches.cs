@@ -13,10 +13,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     ///     are always available; the bundled VRChat icons are applied when the replacement option is enabled, and custom
     ///     entries override them.
     /// </summary>
-    internal sealed class ComponentIconPatches : Patch<ComponentIconPatches>
+    internal sealed class AssetPreviewPatches : Patch<AssetPreviewPatches>
     {
+        private static readonly MethodInfo? Target = typeof(AssetPreview).GetMethod(
+            nameof(AssetPreview.GetMiniThumbnail), BindingFlags.Public | BindingFlags.Static, null,
+            new[]
+            {
+                typeof(Object)
+            }, null);
+
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.component-icons";
         public override string DisplayName => "YKY Toolkit / Component icons";
+
+        public override bool Enabled => Target != null;
 
         protected override void Execute(Harmony harmony)
         {
@@ -26,12 +35,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         [UsedImplicitly]
         private sealed class MiniThumbnail : PatchMethod<MiniThumbnail>
         {
-            public override MethodInfo? TargetMethod { get; } = typeof(AssetPreview).GetMethod(
-                nameof(AssetPreview.GetMiniThumbnail), BindingFlags.Public | BindingFlags.Static, null,
-                new[]
-                {
-                    typeof(Object)
-                }, null);
+            public override MethodInfo? TargetMethod => Target;
 
             [UsedImplicitly]
             private static void Postfix(Object? obj, ref Texture2D __result)

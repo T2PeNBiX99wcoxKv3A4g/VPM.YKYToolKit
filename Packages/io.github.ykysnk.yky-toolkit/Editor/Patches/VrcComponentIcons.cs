@@ -12,7 +12,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// <summary>
     ///     Built-in VRChat component icons. The CC0 icon assets are provided by lilxyzw (lilEditorToolbox) and are bundled
     ///     in this package under <c>Editor/Icons/vrc-component-icons</c>, so the replacement works without lilEditorToolbox
-    ///     installed. The Harmony patch itself lives in <see cref="ComponentIconPatches" />.
+    ///     installed. The Harmony patch itself lives in <see cref="AssetPreviewPatches" />.
     /// </summary>
     internal static class VrcComponentIcons
     {
