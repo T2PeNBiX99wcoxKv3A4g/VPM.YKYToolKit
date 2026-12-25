@@ -134,6 +134,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         public string textureGuid = "";
         public string maskGuid = "";
         public bool useMask = false;
+        [Range(0f, 1f)] public float maskStrength = 1f;
         public bool enabled = true;
         public TextureContainerBlendMode blendMode = TextureContainerBlendMode.Normal;
         [Range(0f, 1f)] public float opacity = 1f;
@@ -419,6 +420,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             {
                                 layer.textureGuid ??= "";
                                 layer.maskGuid ??= "";
+                            }
+
+                            if (!json.Contains("\"maskStrength\""))
+                            {
+                                foreach (var layer in data.layers)
+                                    layer.maskStrength = 1f;
                             }
 
                             // Files written before the layer colour adjustments existed lack these keys; keep the

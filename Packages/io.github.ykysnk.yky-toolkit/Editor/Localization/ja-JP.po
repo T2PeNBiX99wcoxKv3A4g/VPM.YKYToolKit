@@ -645,6 +645,12 @@ msgstr "マスク"
 msgid "label.texture_container.mask:tooltip"
 msgstr "白い部分はレイヤーを残し、黒い部分は削除します。マスクの明るさとアルファがレイヤーの不透明度を制御します。"
 
+msgid "label.texture_container.mask_strength"
+msgstr "マスクの強さ"
+
+msgid "label.texture_container.mask_strength:tooltip"
+msgstr "マスクがレイヤーに与える強さです。0 はレイヤーを不透明のままにし、1 はマスクを完全に適用します。"
+
 msgid "label.texture_container.error_container_mask"
 msgstr "テクスチャコンテナはレイヤーマスクとして使用できません。"
 

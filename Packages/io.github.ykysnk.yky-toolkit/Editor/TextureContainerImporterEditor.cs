@@ -126,14 +126,24 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var useMaskToggle = row.Q<Toggle>("useMask")!;
             var maskField = row.Q<ObjectField>("mask")!;
+            var maskStrengthSlider = row.Q<Slider>("maskStrength")!;
             maskField.objectType = typeof(Texture2D);
             maskField.allowSceneObjects = false;
             maskField.SetEnabled(false);
+            maskStrengthSlider.SetValueWithoutNotify(1f);
+            maskStrengthSlider.SetEnabled(false);
             useMaskToggle.RegisterValueChangedCallback(evt =>
             {
                 if (RowLayer(row) is not { } layer) return;
                 layer.useMask = evt.newValue;
                 maskField.SetEnabled(evt.newValue);
+                maskStrengthSlider.SetEnabled(evt.newValue);
+                MarkDirty();
+            });
+            maskStrengthSlider.RegisterValueChangedCallback(evt =>
+            {
+                if (RowLayer(row) is not { } layer) return;
+                layer.maskStrength = Mathf.Clamp01(evt.newValue);
                 MarkDirty();
             });
             maskField.RegisterValueChangedCallback(evt =>
@@ -298,6 +308,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var maskField = element.Q<ObjectField>("mask")!;
             maskField.SetEnabled(layer.useMask);
             maskField.SetValueWithoutNotify(layer.ResolveMask());
+            var maskStrengthSlider = element.Q<Slider>("maskStrength")!;
+            maskStrengthSlider.SetEnabled(layer.useMask);
+            maskStrengthSlider.SetValueWithoutNotify(Mathf.Clamp01(layer.maskStrength));
             element.Q<ColorField>("tint")!.SetValueWithoutNotify(layer.tint);
             element.Q<Toggle>("useTextureAlpha")!.SetValueWithoutNotify(layer.useTextureAlpha);
             element.Q<Slider>("opacity")!.SetValueWithoutNotify(layer.opacity);
@@ -351,6 +364,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 textureGuid = source.textureGuid,
                 maskGuid = source.maskGuid,
                 useMask = source.useMask,
+                maskStrength = source.maskStrength,
                 enabled = source.enabled,
                 blendMode = source.blendMode,
                 opacity = source.opacity,

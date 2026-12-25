@@ -212,6 +212,8 @@
   "label.texture_container.use_mask:tooltip": "レイヤーごとのマスクを有効にします。白い部分はレイヤーを残し、黒い部分は削除します。",
   "label.texture_container.mask": "マスク",
   "label.texture_container.mask:tooltip": "白い部分はレイヤーを残し、黒い部分は削除します。マスクの明るさとアルファがレイヤーの不透明度を制御します。",
+  "label.texture_container.mask_strength": "マスクの強さ",
+  "label.texture_container.mask_strength:tooltip": "マスクがレイヤーに与える強さです。0 はレイヤーを不透明のままにし、1 はマスクを完全に適用します。",
   "label.texture_container.error_container_mask": "テクスチャコンテナはレイヤーマスクとして使用できません。",
   "label.texture_container.color_correction": "HSV / Gamma",
   "label.texture_container.hue": "色相",

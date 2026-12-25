@@ -645,6 +645,12 @@ msgstr "Mask"
 msgid "label.texture_container.mask:tooltip"
 msgstr "White keeps the layer and black removes it. Mask luminance and alpha control the layer opacity."
 
+msgid "label.texture_container.mask_strength"
+msgstr "Mask Strength"
+
+msgid "label.texture_container.mask_strength:tooltip"
+msgstr "How strongly the mask affects this layer. 0 leaves the layer opaque and 1 applies the mask fully."
+
 msgid "label.texture_container.error_container_mask"
 msgstr "A texture container cannot be used as a layer mask."
 

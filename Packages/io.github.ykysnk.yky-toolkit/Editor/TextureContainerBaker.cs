@@ -64,7 +64,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 Color32[]? maskSource = null;
                 var maskWidth = 0;
                 var maskHeight = 0;
-                if (layer.useMask)
+                var maskStrength = Mathf.Clamp01(layer.maskStrength);
+                if (layer.useMask && maskStrength > 0f)
                 {
                     var maskTexture = layer.ResolveMask();
                     if (maskTexture != null)
@@ -91,7 +92,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                     algorithm);
                             var luminance = (0.299f * maskColor.r + 0.587f * maskColor.g +
                                              0.114f * maskColor.b) / 255f;
-                            maskAmount = Mathf.Clamp01(luminance) * (maskColor.a / 255f);
+                            var rawMask = Mathf.Clamp01(luminance) * (maskColor.a / 255f);
+                            maskAmount = Mathf.Lerp(1f, rawMask, maskStrength);
                         }
 
                         var adjusted = AdjustColor(sourceColor, layer);

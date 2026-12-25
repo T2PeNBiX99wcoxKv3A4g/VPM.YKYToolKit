@@ -212,6 +212,8 @@
   "label.texture_container.use_mask:tooltip": "為目前圖層啟用遮罩。白色部分保留圖層，黑色部分刪除。",
   "label.texture_container.mask": "遮罩",
   "label.texture_container.mask:tooltip": "白色部分保留圖層，黑色部分刪除。遮罩的亮度與 Alpha 控制圖層不透明度。",
+  "label.texture_container.mask_strength": "遮罩強度",
+  "label.texture_container.mask_strength:tooltip": "遮罩對圖層的影響強度。0 保持圖層不透明，1 完全套用遮罩。",
   "label.texture_container.error_container_mask": "貼圖容器不能用作圖層遮罩。",
   "label.texture_container.color_correction": "HSV / Gamma",
   "label.texture_container.hue": "色相",

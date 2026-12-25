@@ -1093,6 +1093,11 @@ MonoBehaviour:
     tooltip: White keeps the layer and black removes it. Mask luminance and alpha control the layer opacity.
     useTooltip: 1
     tooltipSuffix: :tooltip
+  - key: label.texture_container.mask_strength
+    translate: Mask Strength
+    tooltip: How strongly the mask affects this layer. 0 leaves the layer opaque and 1 applies the mask fully.
+    useTooltip: 1
+    tooltipSuffix: :tooltip
   - key: label.texture_container.error_container_mask
     translate: A texture container cannot be used as a layer mask.
     tooltip:

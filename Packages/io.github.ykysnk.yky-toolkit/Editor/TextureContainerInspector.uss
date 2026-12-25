@@ -133,6 +133,16 @@
     white-space: normal;
 }
 
+.texture-layer__mask-strength {
+    margin: 1px 0;
+}
+
+.texture-layer__mask-strength .unity-base-field__label {
+    min-width: 90px;
+    flex-shrink: 0;
+    white-space: normal;
+}
+
 .texture-layer__tint .unity-base-field__label,
 .texture-layer__alpha .unity-base-field__label {
     min-width: 90px;

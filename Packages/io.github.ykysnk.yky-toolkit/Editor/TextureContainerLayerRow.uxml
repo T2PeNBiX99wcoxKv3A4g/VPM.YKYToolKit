@@ -14,6 +14,10 @@
         <uie:ObjectField name="mask" label="label.texture_container.mask"
                          tooltip="label.texture_container.mask:tooltip"
                          class="texture-layer__mask-field localize-tooltip"/>
+        <ui:Slider name="maskStrength" label="label.texture_container.mask_strength"
+                   tooltip="label.texture_container.mask_strength:tooltip"
+                   low-value="0" high-value="1" show-input-field="true"
+                   class="texture-layer__mask-strength localize-tooltip"/>
         <uie:ColorField name="tint" label="label.texture_container.tint" class="texture-layer__tint"/>
         <ui:Toggle name="useTextureAlpha" text="label.texture_container.use_texture_alpha"
                    tooltip="label.texture_container.use_texture_alpha:tooltip"

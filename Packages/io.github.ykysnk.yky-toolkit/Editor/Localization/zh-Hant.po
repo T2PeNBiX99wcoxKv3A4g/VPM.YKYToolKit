@@ -645,6 +645,12 @@ msgstr "遮罩"
 msgid "label.texture_container.mask:tooltip"
 msgstr "白色部分保留圖層，黑色部分刪除。遮罩的亮度與 Alpha 控制圖層不透明度。"
 
+msgid "label.texture_container.mask_strength"
+msgstr "遮罩強度"
+
+msgid "label.texture_container.mask_strength:tooltip"
+msgstr "遮罩對圖層的影響強度。0 保持圖層不透明，1 完全套用遮罩。"
+
 msgid "label.texture_container.error_container_mask"
 msgstr "貼圖容器不能用作圖層遮罩。"
 
