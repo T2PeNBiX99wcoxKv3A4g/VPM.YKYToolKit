@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
 using UnityEngine;
@@ -12,22 +11,48 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// </summary>
     internal static class TextureContainerFormatCatalog
     {
+        private delegate void DefaultFormatsDelegate(TextureImporterType type, out int[] values, out string[] labels);
+
+        private delegate void PlatformFormatsDelegate(TextureImporterType type, BuildTarget target, out int[] values,
+            out string[] labels);
+
+        private delegate bool TextureFormatPredicate(TextureFormat format);
+
+        private delegate bool ImporterFormatPredicate(TextureImporterFormat format);
+
         private static readonly Type? ValidFormatsType =
             ReflectionUtils.FindType("UnityEditor.TextureImportValidFormats");
 
-        private static readonly MethodInfo? DefaultFormatsMethod =
-            ReflectionUtils.FindMethod(ValidFormatsType, "GetDefaultTextureFormatValuesAndStrings");
+        private static readonly DefaultFormatsDelegate? DefaultFormats = TryGetDelegate<DefaultFormatsDelegate>(
+            ValidFormatsType, "GetDefaultTextureFormatValuesAndStrings", typeof(TextureImporterType),
+            typeof(int[]).MakeByRefType(), typeof(string[]).MakeByRefType());
 
-        private static readonly MethodInfo? PlatformFormatsMethod =
-            ReflectionUtils.FindMethod(ValidFormatsType, "GetPlatformTextureFormatValuesAndStrings");
+        private static readonly PlatformFormatsDelegate? PlatformFormats =
+            TryGetDelegate<PlatformFormatsDelegate>(ValidFormatsType,
+                "GetPlatformTextureFormatValuesAndStrings", typeof(TextureImporterType), typeof(BuildTarget),
+                typeof(int[]).MakeByRefType(), typeof(string[]).MakeByRefType());
 
-        private static readonly MethodInfo? IsCompressedTextureFormatMethod =
-            ReflectionUtils.FindMethod(ReflectionUtils.FindType("UnityEditor.TextureUtil"),
-                "IsCompressedTextureFormat");
+        private static readonly TextureFormatPredicate? IsCompressedTextureFormat =
+            TryGetDelegate<TextureFormatPredicate>(ReflectionUtils.FindType("UnityEditor.TextureUtil"),
+                "IsCompressedTextureFormat", typeof(TextureFormat));
 
-        private static readonly MethodInfo? RequiresCompressionQualityMethod =
-            ReflectionUtils.FindMethod(ReflectionUtils.FindType("UnityEditor.TextureImporterInspector"),
-                "IsFormatRequireCompressionSetting");
+        private static readonly ImporterFormatPredicate? RequiresCompressionQualityFormat =
+            TryGetDelegate<ImporterFormatPredicate>(ReflectionUtils.FindType("UnityEditor.TextureImporterInspector"),
+                "IsFormatRequireCompressionSetting", typeof(TextureImporterFormat));
+
+        private static TDelegate? TryGetDelegate<TDelegate>(Type? type, string methodName,
+            params Type[] parameterTypes) where TDelegate : Delegate
+        {
+            if (type == null) return null;
+            try
+            {
+                return ReflectionWrapper.GetDelegate<TDelegate>(type, methodName, parameterTypes);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
 
         internal static TextureImporterType ToImporterType(TextureContainerTextureType type) => type switch
         {
@@ -45,26 +70,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         internal static bool TryGetDefaultFormats(TextureImporterType type, out TextureImporterFormat[] formats,
             out string[] labels) =>
-            TryGetFormats(DefaultFormatsMethod, new object[] { type, null!, null! }, 1, 2, out formats, out labels);
+            TryGetFormats(false, type, default, out formats, out labels);
 
         internal static bool TryGetPlatformFormats(TextureImporterType type, BuildTarget target,
             out TextureImporterFormat[] formats, out string[] labels) =>
-            TryGetFormats(PlatformFormatsMethod, new object[] { type, target, null!, null! }, 2, 3, out formats,
-                out labels);
+            TryGetFormats(true, type, target, out formats, out labels);
 
-        private static bool TryGetFormats(MethodInfo? method, object[] arguments, int valuesIndex, int labelsIndex,
+        private static bool TryGetFormats(bool platform, TextureImporterType type, BuildTarget target,
             out TextureImporterFormat[] formats, out string[] labels)
         {
             formats = Array.Empty<TextureImporterFormat>();
             labels = Array.Empty<string>();
-            if (method == null) return false;
-
             try
             {
-                method.Invoke(null, arguments);
-                if (arguments[valuesIndex] is not int[] values || arguments[labelsIndex] is not string[] names ||
-                    values.Length != names.Length)
-                    return false;
+                int[] values;
+                string[] names;
+                if (platform)
+                {
+                    if (PlatformFormats == null) return false;
+                    PlatformFormats(type, target, out values, out names);
+                }
+                else
+                {
+                    if (DefaultFormats == null) return false;
+                    DefaultFormats(type, out values, out names);
+                }
+
+                if (values.Length != names.Length) return false;
 
                 formats = new TextureImporterFormat[values.Length];
                 for (var i = 0; i < values.Length; i++)
@@ -98,7 +130,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             try
             {
-                return IsCompressedTextureFormatMethod?.Invoke(null, new object[] { format }) is true;
+                return IsCompressedTextureFormat?.Invoke(format) is true;
             }
             catch (Exception)
             {
@@ -110,8 +142,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             try
             {
-                if (RequiresCompressionQualityMethod?.Invoke(null, new object[] { format }) is bool value)
-                    return value;
+                if (RequiresCompressionQualityFormat?.Invoke(format) is bool value) return value;
             }
             catch (Exception)
             {
