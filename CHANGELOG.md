@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.11.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.10.0..1.11.0) - 2026-12-25
+
+### ⛰️  Features
+
+- Add layer transform, clipping, and blend modes - ([6a4be40](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6a4be4073ca6d68d6e28e97722388484c02b800f))
+- Use custom modal dialog for texture container unsaved changes - ([7d0a1af](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/7d0a1afd362f0d10e53954cbfa37647e2e8a0201))
+- Add color match recolor mode to texture layers - ([cec0fcd](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/cec0fcd989fef7d2d8650be11c8e687fc1c7063b))
+- Add per-layer mask strength - ([1cf7e8e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/1cf7e8e8b829a94758294dfddd8da836a6b27bc4))
+- Add layer masks and fix crunched texture compression - ([d431b7c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/d431b7cbdaf324c0a98aede91e621a0002516b5d))
+- Export texture and mask containers as PNG - ([48ad858](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/48ad8583a3a17dc004d11a61f31683b4b9d43e5a))
+
+### 🐛 Bug Fixes
+
+- Use Unity's native unsaved prompt for texture container inspectors - ([55b3608](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/55b3608fb3ecffcd777237820cf5fa7e825d895b))
+- Keep reordered texture container layers - ([6b4502d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6b4502d20e7a1be8353e0ee22f88708939271dcc))
+- Close package import window before importing scripts - ([f59fb44](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f59fb447c1102fee50ee2d600747faa431c45192))
+
+### 🚜 Refactor
+
+- Group patches by target classes - ([12709ab](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/12709abc701202da65fc0ffa308e8e16b3a05972))
+- Use dialog button roles for container prompts - ([de475d3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/de475d344fc3bacaf4260e597c0722101b6b2043))
+
+### ⚙️ Miscellaneous Tasks
+
+- Update project manifest for Utils 1.13.0 - ([1c78666](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/1c78666be4d088527d5c0b3c00c873bff87b1ea1))
+- Bump package version to 1.11.0 and require Utils 1.13.0 - ([a5ac823](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a5ac823d690cef92dd90eafcc7b6f7657dc73940))
+- Update UI Toolkit Patches dependency to 0.5.1 - ([9908c70](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/9908c709d092a00855d91bd60ac978dc250d5cba))
+
+### Action
+
+- Update `CHANGELOG.md` - ([2e53e99](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2e53e99436472a2c930e0de8e0acf8e357a19353))
+
+
 ## [1.10.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.9.0..1.10.0) - 2026-12-23
 
 ### ⛰️  Features
