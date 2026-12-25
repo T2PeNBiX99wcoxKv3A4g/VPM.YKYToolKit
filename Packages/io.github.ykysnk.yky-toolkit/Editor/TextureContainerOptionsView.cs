@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -630,14 +630,27 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _mipmapLimitGroupField.SetValueWithoutNotify(labels[index]);
         }
 
+        private static readonly Func<string[]>? MipmapLimitGroupsGetter = CreateMipmapLimitGroupsGetter();
+
+        private static Func<string[]>? CreateMipmapLimitGroupsGetter()
+        {
+            var type = ReflectionUtils.FindType("UnityEngine.TextureMipmapLimitGroups");
+            if (type == null) return null;
+            try
+            {
+                return ReflectionWrapper.GetDelegate<Func<string[]>>(type, "GetGroups");
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         private static string[] GetMipmapLimitGroups()
         {
             try
             {
-                var type = typeof(QualitySettings).Assembly.GetType("UnityEngine.TextureMipmapLimitGroups");
-                var method = type?.GetMethod("GetGroups",
-                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
-                return method?.Invoke(null, null) as string[] ?? Array.Empty<string>();
+                return MipmapLimitGroupsGetter?.Invoke() ?? Array.Empty<string>();
             }
             catch (Exception)
             {

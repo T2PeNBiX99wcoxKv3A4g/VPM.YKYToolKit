@@ -1,8 +1,9 @@
 using System;
 using System.IO;
-using System.Reflection;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.utils.NonUdon;
+using io.github.ykysnk.utils.NonUdon.ReflectionDelegate;
 using UnityEditor;
 using UnityEditor.AssetImporters;
 using UnityEngine;
@@ -16,12 +17,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     /// </summary>
     internal abstract class TextureContainerImporterEditorBase : ScriptedImporterEditor
     {
-        private static readonly PropertyInfo? HasUnsavedChangesProperty =
-            typeof(UnityEditor.Editor).GetProperty("hasUnsavedChanges",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        private static readonly PropertyInfo? SaveChangesMessageProperty =
-            typeof(UnityEditor.Editor).GetProperty("saveChangesMessage",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly PropertySetter<UnityEditor.Editor, bool>? HasUnsavedChangesSetter =
+            CreatePropertySetter<UnityEditor.Editor, bool>("hasUnsavedChanges");
+        private static readonly PropertySetter<UnityEditor.Editor, string>? SaveChangesMessageSetter =
+            CreatePropertySetter<UnityEditor.Editor, string>("saveChangesMessage");
 
         [SerializeField] private VisualTreeAsset? optionsUxml;
 
@@ -184,17 +183,30 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (Status != null) Status.text = text;
         }
 
+        private static PropertySetter<TInstance, TProperty>? CreatePropertySetter<TInstance, TProperty>(
+            string propertyName)
+        {
+            try
+            {
+                return ReflectionWrapper.GetPropertySetter<TInstance, TProperty>(propertyName);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         private void SyncUnsavedChangesState()
         {
             try
             {
-                if (SaveChangesMessageProperty != null && !string.IsNullOrEmpty(CachedPath))
+                if (SaveChangesMessageSetter != null && !string.IsNullOrEmpty(CachedPath))
                 {
-                    SaveChangesMessageProperty.SetValue(this,
+                    SaveChangesMessageSetter(this,
                         "label.texture_container.unsaved_prompt".Sf(Path.GetFileName(CachedPath)));
                 }
 
-                HasUnsavedChangesProperty?.SetValue(this, _dirty);
+                HasUnsavedChangesSetter?.Invoke(this, _dirty);
             }
             catch (Exception e)
             {
