@@ -1,8 +1,8 @@
 using System;
 using System.IO;
+using System.Reflection;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
-using io.github.ykysnk.utils.Editor;
 using UnityEditor;
 using UnityEditor.AssetImporters;
 using UnityEngine;
@@ -12,10 +12,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 {
     /// <summary>
     ///     Shared inspector behaviour for texture and mask containers: a manual Apply/Revert footer, dirty tracking and
-    ///     the "save changes?" prompt when the Inspector loses focus.
+    ///     Unity's unsaved-changes prompt when the Inspector is about to close or switch targets.
     /// </summary>
     internal abstract class TextureContainerImporterEditorBase : ScriptedImporterEditor
     {
+        private static readonly PropertyInfo? HasUnsavedChangesProperty =
+            typeof(UnityEditor.Editor).GetProperty("hasUnsavedChanges",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        private static readonly PropertyInfo? SaveChangesMessageProperty =
+            typeof(UnityEditor.Editor).GetProperty("saveChangesMessage",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
         [SerializeField] private VisualTreeAsset? optionsUxml;
 
         protected VisualElement? Root;
@@ -26,13 +33,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Button? _applyButton;
         private Button? _revertButton;
         private bool _dirty;
-        private bool _prompting;
-        private bool _promptScheduled;
 
         protected abstract string ContainerPath { get; }
 
         public override bool showImportedObject => false;
         protected override bool needsApplyRevert => false;
+
+        public override bool HasModified() => _dirty;
+
+        public override void SaveChanges()
+        {
+            ApplyChanges();
+        }
+
+        public override void DiscardChanges()
+        {
+            RevertChanges();
+        }
 
         public override void OnInspectorGUI()
         {
@@ -61,7 +78,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 Options = new TextureContainerOptionsView(optionsTree, MarkDirty);
             }
 
-            root.RegisterCallback<FocusOutEvent>(OnFocusOut, TrickleDown.TrickleDown);
+            SyncUnsavedChangesState();
             UpdateDirtyState();
         }
 
@@ -72,7 +89,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         protected void MarkDirty()
         {
-            _dirty = true;
+            if (!_dirty)
+            {
+                _dirty = true;
+                SyncUnsavedChangesState();
+            }
+
             SetStatus("label.texture_container.unsaved".S());
             UpdateDirtyState();
         }
@@ -95,6 +117,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             _dirty = false;
+            SyncUnsavedChangesState();
             SetStatus("");
             UpdateDirtyState();
             var path = CachedPath;
@@ -106,6 +129,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (!_dirty) return;
             _dirty = false;
+            SyncUnsavedChangesState();
             LoadData();
             SetStatus("");
             UpdateDirtyState();
@@ -160,43 +184,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (Status != null) Status.text = text;
         }
 
-        private void OnFocusOut(FocusOutEvent evt)
+        private void SyncUnsavedChangesState()
         {
-            if (!_dirty || _prompting || Root == null || _promptScheduled) return;
-            if (evt.relatedTarget is VisualElement related && (related == Root || Root.Contains(related))) return;
-            _promptScheduled = true;
-            EditorApplication.delayCall += () =>
+            try
             {
-                _promptScheduled = false;
-                PromptIfFocusLost();
-            };
-        }
-
-        private void PromptIfFocusLost()
-        {
-            if (!_dirty || _prompting) return;
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating ||
-                EditorApplication.isPlayingOrWillChangePlaymode) return;
-
-            // The Inspector panel keeps its focusedElement when the whole window loses focus, so check which
-            // window is actually focused instead of only looking at the element tree.
-            var focusedWindow = EditorWindow.focusedWindow;
-            var inspectorType = typeof(EditorWindow).Assembly.GetType("UnityEditor.InspectorWindow");
-            if (focusedWindow != null && inspectorType != null && inspectorType.IsInstanceOfType(focusedWindow))
-                return;
-
-            _prompting = true;
-            EditorUtils.DisplayDialog(
-                "label.texture_container.unsaved_title".S(),
-                "label.texture_container.unsaved_prompt".Sf(Path.GetFileName(CachedPath)),
-                "label.texture_container.save".S(),
-                "label.texture_container.cancel".S(),
-                onOk: () =>
+                if (SaveChangesMessageProperty != null && !string.IsNullOrEmpty(CachedPath))
                 {
-                    _prompting = false;
-                    ApplyChanges();
-                },
-                onCancel: () => _prompting = false);
+                    SaveChangesMessageProperty.SetValue(this,
+                        "label.texture_container.unsaved_prompt".Sf(Path.GetFileName(CachedPath)));
+                }
+
+                HasUnsavedChangesProperty?.SetValue(this, _dirty);
+            }
+            catch (Exception e)
+            {
+                Utils.LogWarning(nameof(TextureContainerImporterEditorBase),
+                    $"Failed to update unsaved changes state: {e.Message}");
+            }
         }
 
         protected abstract void SaveData();
