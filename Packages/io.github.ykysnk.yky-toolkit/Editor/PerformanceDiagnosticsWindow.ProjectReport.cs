@@ -34,15 +34,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var scanner = new ProjectAssetScanner();
                 var result = await scanner.ScanAsync();
+                PerformanceDiagnosticsCache.SetProjectResult(result);
                 if (this == null) return;
-                PopulateProjectResult(result);
-
-                if (result.Cancelled)
-                    SetProjectStatus(PerformanceText.L("label.performance.project.status.cancelled",
-                        "Project asset scan cancelled; partial totals are shown."));
-                else
-                    SetProjectStatus(PerformanceText.Lf("label.performance.project.status.done",
-                        "Project asset scan complete in {0:0.00} s.", result.ElapsedSeconds));
+                SetProjectStatus(ProjectResultStatusText(result));
             }
             catch (Exception e)
             {
@@ -56,12 +50,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private void PopulateProjectResult(ProjectAssetScanResult result)
+        private static string ProjectResultStatusText(ProjectAssetScanResult result) =>
+            result.Cancelled
+                ? PerformanceText.L("label.performance.project.status.cancelled",
+                    "Project asset scan cancelled; partial totals are shown.")
+                : PerformanceText.Lf("label.performance.project.status.done",
+                    "Project asset scan complete in {0:0.00} s.", result.ElapsedSeconds);
+
+        private void ApplyProjectResult(ProjectAssetScanResult? result)
         {
             _projectResult = result;
             SelectProjectListTab(_projectListTabIndex);
-            if (_projectSummaryLabel != null)
-                _projectSummaryLabel.text = string.Join("\n", BuildProjectSummaryLines(result));
+            if (_projectSummaryLabel == null) return;
+            _projectSummaryLabel.text = result == null
+                ? PerformanceText.L("label.performance.project.summary.initial",
+                    "No project asset scan yet. Press Scan Project Assets.")
+                : string.Join("\n", BuildProjectSummaryLines(result));
         }
 
         private void SetProjectStatus(string text)
@@ -115,11 +119,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void ClearProjectResults()
         {
-            _projectResult = null;
-            SelectProjectListTab(_projectListTabIndex);
-            if (_projectSummaryLabel != null)
-                _projectSummaryLabel.text = PerformanceText.L("label.performance.project.summary.initial",
-                    "No project asset scan yet. Press Scan Project Assets.");
+            PerformanceDiagnosticsCache.ClearProjectResult();
+            ApplyProjectResult(PerformanceDiagnosticsCache.ProjectResult);
             SetProjectStatus(PerformanceText.L("label.performance.project.status.cleared",
                 "Project asset scan results cleared."));
         }

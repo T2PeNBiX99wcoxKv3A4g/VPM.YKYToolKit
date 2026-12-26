@@ -9,6 +9,8 @@ using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.NonUdon;
 using UnityEditor;
+using UnityEditor.Compilation;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -167,6 +169,45 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     count++;
 
             return count;
+        }
+    }
+
+    /// <summary>
+    ///     Last Event Leak Detector scan result, kept outside the window so reopening the window shows the existing
+    ///     findings. The scan depends on serialized scene and asset data plus compiled method signatures, so scene
+    ///     changes, asset changes, undo/redo, play mode transitions and script compilation clear it.
+    /// </summary>
+    [InitializeOnLoad]
+    internal static class EventLeakCache
+    {
+        internal static EventLeakScanResult? Result { get; private set; }
+
+        internal static event Action? Changed;
+
+        static EventLeakCache()
+        {
+            EditorSceneManager.sceneOpened += (_, _) => Clear();
+            EditorSceneManager.sceneClosed += _ => Clear();
+            EditorSceneManager.newSceneCreated += (_, _, _) => Clear();
+            EditorSceneManager.sceneDirtied += _ => Clear();
+            EditorSceneManager.activeSceneChangedInEditMode += (_, _) => Clear();
+            Undo.undoRedoPerformed += Clear;
+            EditorApplication.projectChanged += Clear;
+            EditorApplication.playModeStateChanged += _ => Clear();
+            CompilationPipeline.compilationStarted += _ => Clear();
+        }
+
+        internal static void SetResult(EventLeakScanResult result)
+        {
+            Result = result;
+            Changed?.Invoke();
+        }
+
+        internal static void Clear()
+        {
+            if (Result == null) return;
+            Result = null;
+            Changed?.Invoke();
         }
     }
 

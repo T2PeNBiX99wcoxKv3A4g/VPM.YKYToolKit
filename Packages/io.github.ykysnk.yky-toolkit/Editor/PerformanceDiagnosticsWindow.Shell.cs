@@ -66,6 +66,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             BindProjectTab(tree);
             SelectTab(0);
 
+            PerformanceDiagnosticsCache.Changed -= OnDiagnosticsCacheChanged;
+            PerformanceDiagnosticsCache.Changed += OnDiagnosticsCacheChanged;
+            RestoreCachedResults();
+
             ResetLiveSamples();
             UpdateLive();
             UpdateStallState(true);
@@ -73,7 +77,51 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             rootVisualElement.schedule.Execute(UpdateLive).Every(RefreshIntervalMs);
         }
 
-        private void OnDestroy() => DisposeProcess();
+        private void OnDestroy()
+        {
+            PerformanceDiagnosticsCache.Changed -= OnDiagnosticsCacheChanged;
+            DisposeProcess();
+        }
+
+        private void OnDiagnosticsCacheChanged()
+        {
+            if (this == null) return;
+
+            var scene = PerformanceDiagnosticsCache.SceneResult;
+            if (!ReferenceEquals(_sceneResult, scene))
+            {
+                ApplySceneResult(scene);
+                if (scene == null && _sceneStatusLabel != null)
+                    _sceneStatusLabel.text = PerformanceText.L("label.performance.scene.status.cleared",
+                        "Scene scan results cleared.");
+            }
+
+            var project = PerformanceDiagnosticsCache.ProjectResult;
+            if (!ReferenceEquals(_projectResult, project))
+            {
+                ApplyProjectResult(project);
+                if (project == null && _projectStatusLabel != null)
+                    _projectStatusLabel.text = PerformanceText.L("label.performance.project.status.cleared",
+                        "Project asset scan results cleared.");
+            }
+        }
+
+        private void RestoreCachedResults()
+        {
+            var scene = PerformanceDiagnosticsCache.SceneResult;
+            if (scene != null)
+            {
+                ApplySceneResult(scene);
+                SetSceneStatus(SceneResultStatusText(scene));
+            }
+
+            var project = PerformanceDiagnosticsCache.ProjectResult;
+            if (project != null)
+            {
+                ApplyProjectResult(project);
+                SetProjectStatus(ProjectResultStatusText(project));
+            }
+        }
 
         private void DisposeProcess()
         {

@@ -48,6 +48,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void OnDestroy()
         {
+            EventLeakCache.Changed -= OnCacheChanged;
             EditorApplication.update -= DriveScan;
             if (_scanner != null) _scanner.RequestCancel();
             _scanner = null;
@@ -101,9 +102,38 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _copyButton.clicked += CopyReport;
             _clearButton.clicked += ClearResults;
 
+            EventLeakCache.Changed -= OnCacheChanged;
+            EventLeakCache.Changed += OnCacheChanged;
+            SyncFromCache();
+            UpdateScanControls();
+        }
+
+        private void OnCacheChanged()
+        {
+            if (this == null) return;
+            SyncFromCache(!_scanning);
+        }
+
+        private void SyncFromCache(bool updateStatus = true)
+        {
+            var result = EventLeakCache.Result;
+            _result = result;
+            _hasScanned = result != null;
+            _allFindings.Clear();
+            if (result != null) _allFindings.AddRange(result.Findings);
+
+            RebuildVisibleFindings();
             UpdateSummary();
             UpdateEmptyState();
-            UpdateScanControls();
+            if (!updateStatus || _statusLabel == null) return;
+
+            if (result == null)
+                _statusLabel.text = string.Empty;
+            else if (result.Cancelled)
+                _statusLabel.text = EventLeakText.L("label.event_leak.status.cancelled",
+                    "Scan cancelled; partial results are shown.");
+            else
+                _statusLabel.text = EventLeakText.L("label.event_leak.status.done", "Scan complete.");
         }
 
         private void RunScan()
@@ -178,21 +208,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var result = scanner?.Result ?? new EventLeakScanResult();
             FinishEventLeakProgress(result.Cancelled ? Progress.Status.Canceled : Progress.Status.Succeeded);
             UpdateScanControls();
-
-            _result = result;
-            _hasScanned = true;
-            _allFindings.Clear();
-            _allFindings.AddRange(result.Findings);
-
-            if (_statusLabel != null)
-            {
-                _statusLabel.text = result.Cancelled
-                    ? EventLeakText.L("label.event_leak.status.cancelled", "Scan cancelled; partial results are shown.")
-                    : EventLeakText.L("label.event_leak.status.done", "Scan complete.");
-            }
-
-            RebuildVisibleFindings();
-            UpdateSummary();
+            EventLeakCache.SetResult(result);
         }
 
         private void UpdateScanControls()
@@ -412,19 +428,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void ClearResults()
         {
             if (_scanning) return;
-            _result = null;
-            _hasScanned = false;
-            _allFindings.Clear();
-            _visibleFindings.Clear();
+            EventLeakCache.Clear();
+            SyncFromCache();
             if (_statusLabel != null) _statusLabel.text = string.Empty;
-            if (_listView != null)
-            {
-                _listView.itemsSource = _visibleFindings;
-                _listView.Rebuild();
-            }
-
-            UpdateSummary();
-            UpdateEmptyState();
         }
 
         private void RebuildVisibleFindings()

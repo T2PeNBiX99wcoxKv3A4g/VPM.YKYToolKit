@@ -93,7 +93,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _statusLabel = tree.Q<Label>("status");
 
             UpdateDetail(null);
-            Rescan();
+            var cached = ScriptBrowserCache.Result;
+            if (cached != null)
+                ApplyScanResult(cached, ScriptBrowserCache.ElapsedSeconds, false);
+            else
+                Rescan();
         }
 
     }

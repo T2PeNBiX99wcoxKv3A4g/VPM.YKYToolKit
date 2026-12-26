@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Globalization;
 using io.github.ykysnk.Localization.Editor;
 using UnityEditor;
+using UnityEditor.Compilation;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
@@ -117,6 +119,59 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal List<SceneRankRow> HeaviestGameObjects { get; } = new();
         internal List<SceneRankRow> HeaviestSubtrees { get; } = new();
         internal List<PerformanceAdvice> Advice { get; } = new();
+    }
+
+    /// <summary>
+    ///     Last scene/project scan results, kept outside the window so closing and reopening the window shows them
+    ///     again. Scene complexity results are tied to the loaded scene objects and clear when open scenes, active scene,
+    ///     play mode or undo state changes; project asset sizes clear when assets or the script compilation change.
+    /// </summary>
+    [InitializeOnLoad]
+    internal static class PerformanceDiagnosticsCache
+    {
+        internal static SceneComplexityResult? SceneResult { get; private set; }
+        internal static ProjectAssetScanResult? ProjectResult { get; private set; }
+
+        internal static event Action? Changed;
+
+        static PerformanceDiagnosticsCache()
+        {
+            EditorSceneManager.sceneOpened += (_, _) => ClearSceneResult();
+            EditorSceneManager.sceneClosed += _ => ClearSceneResult();
+            EditorSceneManager.newSceneCreated += (_, _, _) => ClearSceneResult();
+            EditorSceneManager.sceneDirtied += _ => ClearSceneResult();
+            EditorSceneManager.activeSceneChangedInEditMode += (_, _) => ClearSceneResult();
+            Undo.undoRedoPerformed += ClearSceneResult;
+            EditorApplication.playModeStateChanged += _ => ClearSceneResult();
+            EditorApplication.projectChanged += ClearProjectResult;
+            CompilationPipeline.compilationStarted += _ => ClearProjectResult();
+        }
+
+        internal static void SetSceneResult(SceneComplexityResult result)
+        {
+            SceneResult = result;
+            Changed?.Invoke();
+        }
+
+        internal static void ClearSceneResult()
+        {
+            if (SceneResult == null) return;
+            SceneResult = null;
+            Changed?.Invoke();
+        }
+
+        internal static void SetProjectResult(ProjectAssetScanResult result)
+        {
+            ProjectResult = result;
+            Changed?.Invoke();
+        }
+
+        internal static void ClearProjectResult()
+        {
+            if (ProjectResult == null) return;
+            ProjectResult = null;
+            Changed?.Invoke();
+        }
     }
 
     /// <summary>One recorded main-thread gap between two <see cref="EditorApplication.update" /> ticks.</summary>

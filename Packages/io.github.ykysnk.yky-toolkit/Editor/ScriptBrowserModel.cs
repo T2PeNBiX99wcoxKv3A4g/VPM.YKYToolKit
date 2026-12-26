@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.Compilation;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
@@ -143,5 +145,33 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal int PackagesFolderCount { get; set; }
         internal int AssetsTotalLines { get; set; }
         internal int PackagesTotalLines { get; set; }
+    }
+
+    /// <summary>
+    ///     Last successful Script Browser scan. It lives outside the window so closing and reopening the window reuses
+    ///     the parsed entries; a script compilation clears it so the next open rescans automatically.
+    /// </summary>
+    [InitializeOnLoad]
+    internal static class ScriptBrowserCache
+    {
+        internal static ScriptBrowserScanResult? Result { get; private set; }
+        internal static double ElapsedSeconds { get; private set; }
+
+        static ScriptBrowserCache()
+        {
+            CompilationPipeline.compilationStarted += _ => Clear();
+        }
+
+        internal static void Store(ScriptBrowserScanResult result, double elapsedSeconds)
+        {
+            Result = result;
+            ElapsedSeconds = elapsedSeconds;
+        }
+
+        internal static void Clear()
+        {
+            Result = null;
+            ElapsedSeconds = 0.0;
+        }
     }
 }

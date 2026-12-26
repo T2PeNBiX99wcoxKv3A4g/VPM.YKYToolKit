@@ -31,18 +31,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     : PerformanceSceneScope.ActiveScene;
                 var scanner = new SceneComplexityScanner();
                 var result = await scanner.ScanAsync(scope);
+                PerformanceDiagnosticsCache.SetSceneResult(result);
                 if (this == null) return;
-                PopulateSceneResult(result);
-
-                if (result.Cancelled)
-                    SetSceneStatus(PerformanceText.L("label.performance.scene.status.cancelled",
-                        "Scene scan cancelled; partial totals are shown."));
-                else if (result.Empty)
-                    SetSceneStatus(PerformanceText.L("label.performance.scene.status.empty",
-                        "No loaded scenes were found to scan."));
-                else
-                    SetSceneStatus(PerformanceText.Lf("label.performance.scene.status.done",
-                        "Scene scan complete in {0:0.00} s.", result.ElapsedSeconds));
+                SetSceneStatus(SceneResultStatusText(result));
             }
             catch (Exception e)
             {
@@ -56,19 +47,47 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private void PopulateSceneResult(SceneComplexityResult result)
+        private static string SceneResultStatusText(SceneComplexityResult result)
+        {
+            if (result.Cancelled)
+                return PerformanceText.L("label.performance.scene.status.cancelled",
+                    "Scene scan cancelled; partial totals are shown.");
+            if (result.Empty)
+                return PerformanceText.L("label.performance.scene.status.empty",
+                    "No loaded scenes were found to scan.");
+            return PerformanceText.Lf("label.performance.scene.status.done",
+                "Scene scan complete in {0:0.00} s.", result.ElapsedSeconds);
+        }
+
+        private void ApplySceneResult(SceneComplexityResult? result)
         {
             _sceneResult = result;
 
             _sceneRowSets[0].Clear();
-            _sceneRowSets[0].AddRange(result.HeaviestRoots);
             _sceneRowSets[1].Clear();
-            _sceneRowSets[1].AddRange(result.HeaviestGameObjects);
             _sceneRowSets[2].Clear();
-            _sceneRowSets[2].AddRange(result.HeaviestSubtrees);
+            if (result != null)
+            {
+                _sceneRowSets[0].AddRange(result.HeaviestRoots);
+                _sceneRowSets[1].AddRange(result.HeaviestGameObjects);
+                _sceneRowSets[2].AddRange(result.HeaviestSubtrees);
+                if (_sceneScopePopup != null && _sceneScopeChoices.Count > 1)
+                    _sceneScopePopup.SetValueWithoutNotify(_sceneScopeChoices[
+                        result.Scope == PerformanceSceneScope.AllOpenScenes ? 1 : 0]);
+            }
+
             SelectSceneListTab(_sceneListTabIndex);
 
             if (_sceneSummaryLabel == null || _sceneAdviceContainer == null) return;
+
+            if (result == null)
+            {
+                _sceneSummaryLabel.text = PerformanceText.L("label.performance.scene.summary.initial",
+                    "No scene scan yet. Choose a scope and press Scan Open Scenes.");
+                SetContainerHint(_sceneAdviceContainer,
+                    PerformanceText.L("label.performance.scene.advice.initial", "Threshold hints appear after a scan."));
+                return;
+            }
 
             _sceneSummaryLabel.text = string.Join("\n", BuildSceneSummaryLines(result));
             _sceneAdviceContainer.Clear();
@@ -184,18 +203,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void ClearSceneResults()
         {
-            _sceneResult = null;
-            _sceneRowSets[0].Clear();
-            _sceneRowSets[1].Clear();
-            _sceneRowSets[2].Clear();
-            SelectSceneListTab(_sceneListTabIndex);
-
-            if (_sceneSummaryLabel != null)
-                _sceneSummaryLabel.text = PerformanceText.L("label.performance.scene.summary.initial",
-                    "No scene scan yet. Choose a scope and press Scan Open Scenes.");
-            if (_sceneAdviceContainer != null)
-                SetContainerHint(_sceneAdviceContainer,
-                    PerformanceText.L("label.performance.scene.advice.initial", "Threshold hints appear after a scan."));
+            PerformanceDiagnosticsCache.ClearSceneResult();
+            ApplySceneResult(PerformanceDiagnosticsCache.SceneResult);
             SetSceneStatus(PerformanceText.L("label.performance.scene.status.cleared",
                 "Scene scan results cleared."));
         }

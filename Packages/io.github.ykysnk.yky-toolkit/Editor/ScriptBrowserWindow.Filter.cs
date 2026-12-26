@@ -394,8 +394,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             ApplyScanResult(result, elapsed);
         }
 
-        private void ApplyScanResult(ScriptBrowserScanResult result, double elapsedSeconds)
+        private void ApplyScanResult(ScriptBrowserScanResult result, double elapsedSeconds, bool storeInCache = true)
         {
+            if (storeInCache && !result.Cancelled && !result.Failed)
+                ScriptBrowserCache.Store(result, elapsedSeconds);
+
             _result = result;
             _hasScanned = true;
             _allEntries.Clear();
