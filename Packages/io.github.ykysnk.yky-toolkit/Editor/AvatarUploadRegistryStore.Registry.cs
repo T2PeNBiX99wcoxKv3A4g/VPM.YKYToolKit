@@ -152,9 +152,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         }
 
         /// <summary>
-        ///     Drops stale registry data: it only opens scenes already registered in the registry, checks that their
-        ///     uploader ids still exist, and removes entries whose scene or avatar no longer exists. Scenes that were
-        ///     never registered are never opened, and this pass does not add new entries or modify scene components.
+        ///     Refreshes registered scenes only: rescans scenes already present in the registry, registers avatars in
+        ///     those scenes (including new components), and removes entries whose scene or avatar no longer exists.
+        ///     Scenes that were never registered are never enumerated or opened.
         /// </summary>
         internal static async UniTask RefreshFromProjectAsync(CancellationToken cancellationToken = default)
         {
@@ -253,8 +253,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
                         if (loadedScene.IsValid() && loadedScene.isLoaded)
                         {
-                            var scan = await ScanExistingUploaderIdsAsync(loadedScene, token);
+                            var scan = await ScanExistingUploaderIdsAsync(loadedScene, registry, token);
+                            if (scan.RegistryChanged) registryChanged = true;
                             if (scan.Success) scannedSceneIds[path] = scan.SceneIds;
+                            if (scan.SceneSettingsChanged) EditorSceneManager.MarkSceneDirty(loadedScene);
                             processedScenes++;
                             await UniTask.Yield(PlayerLoopTiming.Update, token);
                             continue;
@@ -274,11 +276,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             openedHere = true;
                             await UniTask.Yield(PlayerLoopTiming.Update, token);
 
-                            var scan = await ScanExistingUploaderIdsAsync(openedScene, token);
+                            var scan = await ScanExistingUploaderIdsAsync(openedScene, registry, token);
+                            if (scan.RegistryChanged) registryChanged = true;
                             if (scan.Success)
                             {
                                 scannedSceneIds[path] = scan.SceneIds;
                                 closedScenesScanned++;
+                                if (scan.SceneSettingsChanged)
+                                {
+                                    EditorSceneManager.MarkSceneDirty(openedScene);
+                                    SaveSceneIfDirty(openedScene, "after registering scene avatars");
+                                }
                             }
                         }
                         catch (Exception exception)
@@ -406,9 +414,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
         }
 
-        private static async UniTask<(bool Success, HashSet<string> SceneIds)> ScanExistingUploaderIdsAsync(
-            Scene scene, CancellationToken cancellationToken)
+        private static async UniTask<(bool Success, bool RegistryChanged, bool SceneSettingsChanged, HashSet<string> SceneIds)>
+            ScanExistingUploaderIdsAsync(Scene scene, AvatarUploadRegistry registry, CancellationToken cancellationToken)
         {
+            var registryChanged = false;
+            var sceneSettingsChanged = false;
             var sceneIds = new HashSet<string>(StringComparer.Ordinal);
             GameObject[] roots;
             try
@@ -419,7 +429,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 Utils.LogWarning(nameof(AvatarUploadRegistryStore),
                     $"Could not inspect registered scene '{scene.path}': {exception.Message}");
-                return (false, sceneIds);
+                return (false, registryChanged, sceneSettingsChanged, sceneIds);
             }
 
             var componentCounter = 0;
@@ -430,6 +440,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 foreach (var component in components)
                 {
                     if (component == null) continue;
+                    // Scene instances are the source of truth, even when the component is inherited from
+                    // a prefab asset with per-instance overrides.
+                    if (RegisterCore(component, registry, out var settingsChanged)) registryChanged = true;
+                    if (settingsChanged)
+                    {
+                        EditorUtility.SetDirty(component);
+                        if (component.gameObject.scene.IsValid())
+                            EditorSceneManager.MarkSceneDirty(component.gameObject.scene);
+                        sceneSettingsChanged = true;
+                    }
+
                     if (!string.IsNullOrEmpty(component.uploaderId)) sceneIds.Add(component.uploaderId);
                     componentCounter++;
                     if ((componentCounter & 63) == 0)
@@ -437,7 +458,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
                 await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken);
             }
-            return (true, sceneIds);
+            return (true, registryChanged, sceneSettingsChanged, sceneIds);
         }
 
         private static async UniTask UnloadClosedSceneAssetsAsync()
