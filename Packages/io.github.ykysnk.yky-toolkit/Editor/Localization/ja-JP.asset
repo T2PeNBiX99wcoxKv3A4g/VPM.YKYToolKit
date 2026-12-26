@@ -3487,6 +3487,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.select_all
+    translate: "全選択"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.avatar_uploader.list.summary_tag
     translate: " \xB7 \u30BF\u30B0: {0}"
     tooltip: 

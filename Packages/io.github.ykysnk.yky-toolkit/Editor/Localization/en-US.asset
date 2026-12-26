@@ -3504,6 +3504,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.avatar_uploader.list.select_all
+    translate: "Select All"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.avatar_uploader.list.summary_tag
     translate: " \xB7 Tag: {0}"
     tooltip: 

@@ -235,6 +235,7 @@
 .abu-select-all {
     margin: 0 2px 0 8px;
     flex-shrink: 0;
+    font-size: 10px;
 }
 
 .abu-list-summary {

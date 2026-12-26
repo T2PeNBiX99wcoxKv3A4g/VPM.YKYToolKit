@@ -2115,6 +2115,9 @@ msgstr "{0} ({1})"
 msgid "label.avatar_uploader.list.summary"
 msgstr "{0} 个虚拟形象（从 {1} 个中筛选）"
 
+msgid "label.avatar_uploader.list.select_all"
+msgstr "全选"
+
 msgid "label.avatar_uploader.list.summary_tag"
 msgstr " · 标签：{0}"
 

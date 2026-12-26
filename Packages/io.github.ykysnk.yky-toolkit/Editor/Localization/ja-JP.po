@@ -2115,6 +2115,9 @@ msgstr "{0} ({1})"
 msgid "label.avatar_uploader.list.summary"
 msgstr "{0} 件のアバター（全 {1} 件から絞り込み）"
 
+msgid "label.avatar_uploader.list.select_all"
+msgstr "全選択"
+
 msgid "label.avatar_uploader.list.summary_tag"
 msgstr " · タグ: {0}"
 

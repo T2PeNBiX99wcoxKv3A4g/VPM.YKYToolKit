@@ -703,6 +703,7 @@
   "label.avatar_uploader.status.registry_failed": "アバターレジストリを読み込めませんでした: {0}",
   "label.avatar_uploader.filter.tag_count": "{0} ({1})",
   "label.avatar_uploader.list.summary": "{0} 件のアバター（全 {1} 件から絞り込み）",
+  "label.avatar_uploader.list.select_all": "全選択",
   "label.avatar_uploader.list.summary_tag": " · タグ: {0}",
   "label.avatar_uploader.list.summary_include": " · 含める: {0}",
   "label.avatar_uploader.list.summary_exclude": " · 除外: {0}",

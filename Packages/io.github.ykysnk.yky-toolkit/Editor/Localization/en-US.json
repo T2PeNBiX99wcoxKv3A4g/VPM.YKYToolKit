@@ -703,6 +703,7 @@
   "label.avatar_uploader.status.registry_failed": "Could not load the avatar registry: {0}",
   "label.avatar_uploader.filter.tag_count": "{0} ({1})",
   "label.avatar_uploader.list.summary": "{0} avatars (filtered from {1})",
+  "label.avatar_uploader.list.select_all": "Select All",
   "label.avatar_uploader.list.summary_tag": " · Tag: {0}",
   "label.avatar_uploader.list.summary_include": " · Include: {0}",
   "label.avatar_uploader.list.summary_exclude": " · Exclude: {0}",

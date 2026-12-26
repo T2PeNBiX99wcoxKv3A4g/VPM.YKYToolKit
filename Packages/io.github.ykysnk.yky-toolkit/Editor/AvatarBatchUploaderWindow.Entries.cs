@@ -23,6 +23,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _selectAllToggle = tree.Q<Toggle>("selectAll");
             if (_selectAllToggle != null)
             {
+                _selectAllToggle.text = AvatarUploaderText.L("label.avatar_uploader.list.select_all", "Select All");
                 _selectAllToggle.tooltip = AvatarUploaderText.L(
                     "label.avatar_uploader.list.select_all_tooltip",
                     "Select or clear all avatars shown in the current list");

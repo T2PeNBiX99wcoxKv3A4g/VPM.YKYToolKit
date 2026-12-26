@@ -2115,6 +2115,9 @@ msgstr "{0} ({1})"
 msgid "label.avatar_uploader.list.summary"
 msgstr "{0} avatars (filtered from {1})"
 
+msgid "label.avatar_uploader.list.select_all"
+msgstr "Select All"
+
 msgid "label.avatar_uploader.list.summary_tag"
 msgstr " · Tag: {0}"
 

@@ -703,6 +703,7 @@
   "label.avatar_uploader.status.registry_failed": "無法載入虛擬形象登錄：{0}",
   "label.avatar_uploader.filter.tag_count": "{0} ({1})",
   "label.avatar_uploader.list.summary": "{0} 個虛擬形象（從 {1} 個中篩選）",
+  "label.avatar_uploader.list.select_all": "全選",
   "label.avatar_uploader.list.summary_tag": " · 標籤：{0}",
   "label.avatar_uploader.list.summary_include": " · 包含：{0}",
   "label.avatar_uploader.list.summary_exclude": " · 排除：{0}",
