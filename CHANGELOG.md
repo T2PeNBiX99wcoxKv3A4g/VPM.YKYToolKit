@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.13.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.12.0..1.13.0) - 2026-12-26
+
+### ⛰️  Features
+
+- Persist script browser, event leak and performance scan data - ([bbd2e96](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/bbd2e960d1a70576228ce5257e0feea1f2f63d5e))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.13.0 - ([dc32283](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/dc32283b85864afe0954dde683773ca6019a4052))
+- Update project manifest dependencies - ([9b184c6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/9b184c61250d958525ada3ebc513490c91a6bddc))
+
+### Action
+
+- Update `CHANGELOG.md` - ([84955a5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/84955a5ada164bc06c31caafe0c12346e21b23f1))
+
+
 ## [1.12.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.11.0..1.12.0) - 2026-12-25
 
 ### ⛰️  Features
