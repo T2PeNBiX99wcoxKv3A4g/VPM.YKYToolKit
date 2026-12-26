@@ -209,9 +209,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _platformHintLabel.style.display = anyUnsupported ? DisplayStyle.Flex : DisplayStyle.None;
             UpdatePlatformSummary();
 
-            var count = _filteredEntries.Count;
+            var count = CountSelectedFilteredEntries();
+            var hasFilteredEntries = _filteredEntries.Count > 0;
             var canStart = interactive && _registryLoaded && count > 0 && selectedPlatforms.Count > 0;
             _startButton.SetEnabled(canStart);
+            if (_selectAllToggle != null) _selectAllToggle.SetEnabled(interactive && hasFilteredEntries);
+            if (_entryList != null)
+                _entryList.Query<Toggle>("select").ForEach(toggle => toggle.SetEnabled(interactive));
             if (busy)
             {
                 _startButton.text = AvatarUploaderText.L("label.avatar_uploader.action.uploading", "Uploading...");
@@ -225,13 +229,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         "Upload {0} Avatars · {1}", count, JoinPlatformNames(selectedPlatforms))
                     : AvatarUploaderText.Lf("label.avatar_uploader.action.start", "Upload {0} Avatars", count);
                 _startButton.tooltip = count == 0
-                    ? AvatarUploaderText.L("label.avatar_uploader.action.start_blocked_no_entries",
-                        "No avatars match the current filter.")
+                    ? hasFilteredEntries
+                        ? AvatarUploaderText.L("label.avatar_uploader.action.start_blocked_no_selection",
+                            "Select at least one avatar to upload.")
+                        : AvatarUploaderText.L("label.avatar_uploader.action.start_blocked_no_entries",
+                            "No avatars match the current filter.")
                     : selectedPlatforms.Count == 0
                         ? AvatarUploaderText.L("label.avatar_uploader.action.start_blocked_no_platforms",
                             "Select at least one supported platform.")
                         : AvatarUploaderText.L("label.avatar_uploader.action.start_tooltip",
-                            "Upload all avatars matching the current filter to the selected platforms");
+                            "Upload the selected avatars from the current list to the selected platforms");
             }
 
             var abortRequested = AvatarBatchUploadService.AbortRequested;

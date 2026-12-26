@@ -397,6 +397,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     if (entry != null)
                         _allEntries.Add(entry);
 
+            var knownEntryIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var entry in _allEntries)
+                if (!string.IsNullOrEmpty(entry.id))
+                    knownEntryIds.Add(entry.id);
+            _deselectedEntryIds.RemoveWhere(id => !knownEntryIds.Contains(id));
+
             _registryLoaded = _registry != null;
             _thumbnailCache.Clear();
             LoadExcludedFilterTagsFromRegistry();
@@ -657,6 +663,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _listSummaryLabel.text = summary;
             }
 
+            UpdateSelectAllState();
             UpdateDetail();
             UpdateActionState();
         }

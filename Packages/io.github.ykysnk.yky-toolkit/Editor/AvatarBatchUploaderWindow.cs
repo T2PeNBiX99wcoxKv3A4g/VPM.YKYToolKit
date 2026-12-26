@@ -51,6 +51,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly List<AvatarUploadItemResult> _displayedResults = new();
         private readonly List<PlatformToggle> _platformRows = new();
         private readonly List<Button> _tagDeleteButtons = new();
+        private readonly HashSet<string> _deselectedEntryIds = new(StringComparer.Ordinal);
 
         private AvatarUploadRegistry? _registry;
         private bool _registryLoaded;
@@ -84,6 +85,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _tagManagerEmptyLabel;
         private Label? _actionStatusLabel;
         private ListView? _entryList;
+        private Toggle? _selectAllToggle;
         private Label? _emptyLabel;
         private Label? _listSummaryLabel;
         private Label? _detailNameLabel;

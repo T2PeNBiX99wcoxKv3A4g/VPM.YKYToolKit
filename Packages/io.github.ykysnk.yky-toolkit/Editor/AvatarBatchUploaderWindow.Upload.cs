@@ -240,7 +240,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             var entryIds = new List<string>();
             foreach (var entry in _filteredEntries)
-                if (!string.IsNullOrEmpty(entry.id) && !entryIds.Contains(entry.id))
+                if (IsEntrySelected(entry) && !string.IsNullOrEmpty(entry.id) && !entryIds.Contains(entry.id))
                     entryIds.Add(entry.id);
 
             var platforms = GetSelectedPlatforms();

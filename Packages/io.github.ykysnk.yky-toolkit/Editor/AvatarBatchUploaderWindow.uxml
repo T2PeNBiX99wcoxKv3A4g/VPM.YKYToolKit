@@ -58,7 +58,10 @@
 
         <ui:VisualElement class="abu-main-area">
             <ui:VisualElement class="abu-list-column">
-                <ui:Label name="listSummary" class="abu-list-summary"/>
+                <ui:VisualElement class="abu-list-header">
+                    <ui:Label name="listSummary" class="abu-list-summary"/>
+                    <ui:Toggle name="selectAll" class="abu-select-all"/>
+                </ui:VisualElement>
                 <ui:VisualElement class="abu-list-body">
                     <ui:ListView name="entryList" class="yky-list abu-list-view"/>
                     <ui:Label name="emptyLabel" class="yky-list-empty abu-empty-label"/>

@@ -20,6 +20,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void WireMainArea(VisualElement tree)
         {
             _listSummaryLabel = tree.Q<Label>("listSummary");
+            _selectAllToggle = tree.Q<Toggle>("selectAll");
+            if (_selectAllToggle != null)
+            {
+                _selectAllToggle.tooltip = AvatarUploaderText.L(
+                    "label.avatar_uploader.list.select_all_tooltip",
+                    "Select or clear all avatars shown in the current list");
+                _selectAllToggle.RegisterValueChangedCallback(evt => OnSelectAllChanged(evt.newValue));
+            }
 
             _entryList = tree.Q<ListView>("entryList");
             if (_entryList != null)
@@ -47,7 +55,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_pingButton != null) _pingButton.clicked += PingSelected;
         }
 
-        private static VisualElement CreateEntryRow()
+        private VisualElement CreateEntryRow()
         {
             var row = new VisualElement();
             row.AddToClassList("abu-entry-row");
@@ -88,6 +96,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             info.Add(tagsLabel);
 
             row.Add(info);
+
+            var selectToggle = new Toggle { name = "select" };
+            selectToggle.AddToClassList("abu-entry-select");
+            selectToggle.tooltip = AvatarUploaderText.L(
+                "label.avatar_uploader.list.select_entry_tooltip",
+                "Include this avatar in the batch upload");
+            selectToggle.RegisterValueChangedCallback(evt =>
+            {
+                if (_suppressListEvents) return;
+                if (row.userData is AvatarUploadRegistryEntry entry)
+                    SetEntrySelected(entry, evt.newValue);
+            });
+            row.Add(selectToggle);
             return row;
         }
 
@@ -99,6 +120,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var badge = element.Q<Label>("badge");
             var pathLabel = element.Q<Label>("path");
             var tagsLabel = element.Q<Label>("tags");
+            var selectToggle = element.Q<Toggle>("select");
 
             if (index < 0 || index >= _filteredEntries.Count)
             {
@@ -114,11 +136,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     image.style.display = DisplayStyle.None;
                 }
                 if (placeholder != null) placeholder.style.display = DisplayStyle.Flex;
+                if (selectToggle != null)
+                {
+                    selectToggle.userData = null;
+                    selectToggle.SetValueWithoutNotify(false);
+                }
                 return;
             }
 
             var entry = _filteredEntries[index];
             element.userData = entry;
+            if (selectToggle != null)
+            {
+                selectToggle.userData = entry;
+                selectToggle.SetValueWithoutNotify(IsEntrySelected(entry));
+                selectToggle.SetEnabled(!IsBatchBusy());
+            }
 
             var thumbnail = GetThumbnail(entry);
             if (image != null)
@@ -149,6 +182,65 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var tagText = FormatEntryTags(entry, ", ", string.Empty);
             if (!string.IsNullOrEmpty(tagText)) tooltip.Append('\n').Append(tagText);
             element.tooltip = tooltip.ToString();
+        }
+
+        private bool IsEntrySelected(AvatarUploadRegistryEntry? entry) =>
+            entry != null && !string.IsNullOrEmpty(entry.id) && !_deselectedEntryIds.Contains(entry.id);
+
+        private int CountSelectedFilteredEntries()
+        {
+            var count = 0;
+            foreach (var entry in _filteredEntries)
+                if (IsEntrySelected(entry))
+                    count++;
+            return count;
+        }
+
+        private void SetEntrySelected(AvatarUploadRegistryEntry entry, bool selected)
+        {
+            if (entry == null || string.IsNullOrEmpty(entry.id)) return;
+            if (selected) _deselectedEntryIds.Remove(entry.id);
+            else _deselectedEntryIds.Add(entry.id);
+            UpdateSelectAllState();
+            UpdateActionState();
+        }
+
+        private void OnSelectAllChanged(bool selected)
+        {
+            if (_suppressListEvents) return;
+            foreach (var entry in _filteredEntries)
+            {
+                if (entry == null || string.IsNullOrEmpty(entry.id)) continue;
+                if (selected) _deselectedEntryIds.Remove(entry.id);
+                else _deselectedEntryIds.Add(entry.id);
+            }
+
+            RefreshVisibleSelection();
+            UpdateSelectAllState();
+            UpdateActionState();
+        }
+
+        private void RefreshVisibleSelection()
+        {
+            if (_entryList == null) return;
+            _suppressListEvents = true;
+            _entryList.Query<Toggle>("select").ForEach(toggle =>
+            {
+                if (toggle.userData is AvatarUploadRegistryEntry entry)
+                    toggle.SetValueWithoutNotify(IsEntrySelected(entry));
+            });
+            _suppressListEvents = false;
+        }
+
+        private void UpdateSelectAllState()
+        {
+            if (_selectAllToggle == null) return;
+            var total = _filteredEntries.Count;
+            var selected = CountSelectedFilteredEntries();
+            _suppressListEvents = true;
+            _selectAllToggle.SetValueWithoutNotify(total > 0 && selected == total);
+            _selectAllToggle.SetEnabled(!IsBatchBusy() && total > 0);
+            _suppressListEvents = false;
         }
 
         private void OnEntrySelectionChanged()
