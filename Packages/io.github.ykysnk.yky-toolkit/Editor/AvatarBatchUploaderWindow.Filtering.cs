@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -305,20 +306,32 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void RefreshProject()
         {
-            if (IsBatchBusy()) return;
+            if (IsBatchBusy() || AvatarUploadRegistryStore.IsRefreshing) return;
+            RefreshProjectAsync().Forget();
+        }
+
+        private async UniTaskVoid RefreshProjectAsync()
+        {
+            UpdateActionState();
             try
             {
-                AvatarUploadRegistryStore.RefreshFromProject();
+                await AvatarUploadRegistryStore.RefreshFromProjectAsync();
+                if (this == null) return;
                 LoadRegistry();
                 SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.refreshed",
                     "Project scanned: {0} avatars registered.", _allEntries.Count));
             }
             catch (Exception e)
             {
+                if (this == null) return;
                 Utils.LogError(nameof(AvatarBatchUploaderWindow),
                     $"Project scan failed: {e.Message}\n{e.StackTrace}");
                 SetActionStatus(AvatarUploaderText.Lf("label.avatar_uploader.status.refresh_failed",
                     "Project scan failed: {0}", e.Message));
+            }
+            finally
+            {
+                if (this != null) UpdateActionState();
             }
         }
 

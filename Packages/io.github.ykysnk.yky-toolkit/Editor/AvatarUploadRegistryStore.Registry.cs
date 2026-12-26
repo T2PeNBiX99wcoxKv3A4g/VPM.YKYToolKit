@@ -3,11 +3,15 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.utils;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Progress = UnityEditor.Progress;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
@@ -137,222 +141,312 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return TryFindLoadedSceneObject(entry, out var fallback) ? fallback : null;
         }
 
+        private static bool _refreshInProgress;
+
+        /// <summary>True while a rescan of the registered scenes is running.</summary>
+        internal static bool IsRefreshing => _refreshInProgress;
+
         internal static void RefreshFromProject()
         {
+            RefreshFromProjectAsync().Forget();
+        }
+
+        /// <summary>
+        ///     Drops stale registry data: it only opens scenes already registered in the registry, checks that their
+        ///     uploader ids still exist, and removes entries whose scene or avatar no longer exists. Scenes that were
+        ///     never registered are never opened, and this pass does not add new entries or modify scene components.
+        /// </summary>
+        internal static async UniTask RefreshFromProjectAsync(CancellationToken cancellationToken = default)
+        {
+            if (_refreshInProgress) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (_inRegistration) return;
 
+            _refreshInProgress = true;
             _inRegistration = true;
+            using var cancelSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var token = cancelSource.Token;
+            var progressId = -1;
+            var cancelled = false;
+            var failed = false;
             try
             {
                 var registry = EnsureRegistry();
                 var registryChanged = EnsureRegistryCollections(registry);
+                if (RemoveLegacyPrefabEntries(registry)) registryChanged = true;
                 if (DedupeEntries(registry)) registryChanged = true;
 
-                string[] allPaths;
+                // Only look at scene paths already present in the registry. Never enumerate or open unseen scenes.
+                var registeredScenePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var entry in registry.entries)
+                {
+                    if (entry == null) continue;
+                    var sceneAssetPath = entry.assetPath ?? string.Empty;
+                    if (sceneAssetPath.Length == 0) continue;
+                    if (!sceneAssetPath.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) continue;
+                    registeredScenePaths.Add(sceneAssetPath);
+                }
+
+                var sceneTargets = registeredScenePaths.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToArray();
+                var totalScenes = sceneTargets.Length;
+                var processedScenes = 0;
+                var closedScenesScanned = 0;
+                var scannedSceneIds = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+
+                progressId = Progress.Start("Avatar Upload Registry", "Validating registered scenes...", Progress.Options.Managed);
+                if (progressId >= 0)
+                {
+                    Progress.RegisterCancelCallback(progressId, () =>
+                    {
+                        if (EditorApplication.isCompiling || EditorApplication.isUpdating) return false;
+                        cancelSource.Cancel();
+                        return true;
+                    });
+                }
+
+                void ReportProgress(string message)
+                {
+                    if (progressId < 0) return;
+                    var progress = totalScenes <= 0 ? 1f : Mathf.Clamp01((float)processedScenes / totalScenes);
+                    Progress.Report(progressId, progress, message);
+                }
+
                 try
                 {
-                    allPaths = AssetDatabase.GetAllAssetPaths();
-                }
-                catch (Exception exception)
-                {
-                    Utils.LogWarning(nameof(AvatarUploadRegistryStore),
-                        $"Failed to enumerate project assets while refreshing the avatar upload registry: {exception.Message}");
-                    allPaths = Array.Empty<string>();
-                }
-
-                // A normal component add/edit already registers its scene entry. Refresh is the exhaustive scan:
-                // it scans open scenes and opens every other saved scene additively one at a time, then closes it.
-                var scannedSceneIds = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-                var loadedScenePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                var sceneCount = SceneManager.sceneCount;
-                for (var i = 0; i < sceneCount; i++)
-                {
-                    var scene = SceneManager.GetSceneAt(i);
-                    if (!scene.IsValid() || !scene.isLoaded) continue;
-                    if (EditorSceneManager.IsPreviewScene(scene)) continue;
-
-                    var scenePath = scene.path ?? string.Empty;
-                    var sceneTrackable = scenePath.Length > 0;
-                    if (sceneTrackable) loadedScenePaths.Add(scenePath);
-
-                    // Preserve the user's pending edit before registration may add per-instance uploader ids or
-                    // normalize project tags on scene components.
-                    SaveSceneIfDirty(scene, "before scanning");
-                    var sceneIds = new HashSet<string>(StringComparer.Ordinal);
-
-                    GameObject[] roots;
-                    try
+                    foreach (var path in sceneTargets)
                     {
-                        roots = scene.GetRootGameObjects();
-                    }
-                    catch (Exception exception)
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadRegistryStore), $"Could not inspect open scene '{scenePath}': {exception.Message}");
-                        continue;
-                    }
+                        token.ThrowIfCancellationRequested();
+                        ReportProgress($"Validating registered scene: {path} ({processedScenes + 1}/{totalScenes})");
+                        await UniTask.Yield(PlayerLoopTiming.Update, token);
 
-                    var sceneSettingsChanged = false;
-                    foreach (var root in roots)
-                    {
-                        if (root == null) continue;
-                        var components = root.GetComponentsInChildren<AvatarUploadSettings>(true);
-                        foreach (var component in components)
+                        SceneAsset? sceneAsset = null;
+                        try
                         {
-                            if (component == null) continue;
-                            // Scene instances are the source of truth, even when the component is inherited from
-                            // a prefab asset with per-instance overrides.
-                            if (RegisterCore(component, registry, out var settingsChanged)) registryChanged = true;
-                            if (settingsChanged)
-                            {
-                                EditorUtility.SetDirty(component);
-                                if (component.gameObject.scene.IsValid())
-                                    EditorSceneManager.MarkSceneDirty(component.gameObject.scene);
-                                sceneSettingsChanged = true;
-                            }
-
-                            if (!string.IsNullOrEmpty(component.uploaderId)) sceneIds.Add(component.uploaderId);
+                            sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
                         }
-                    }
-
-                    if (sceneTrackable)
-                    {
-                        if (sceneSettingsChanged) SaveSceneIfDirty(scene, "after registering scene avatars");
-                        if (scannedSceneIds.TryGetValue(scenePath, out var knownIds)) knownIds.UnionWith(sceneIds);
-                        else scannedSceneIds[scenePath] = sceneIds;
-                    }
-                }
-
-                // Scan the remaining saved scenes additively so Refresh is exhaustive even for scenes or components
-                // that were never registered automatically.
-                foreach (var path in allPaths)
-                {
-                    if (string.IsNullOrEmpty(path)) continue;
-                    if (!path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (!path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (loadedScenePaths.Contains(path)) continue;
-                    if (scannedSceneIds.ContainsKey(path)) continue;
-
-                    Scene openedScene = default;
-                    var openedHere = false;
-                    try
-                    {
-                        openedScene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-                        if (!openedScene.IsValid() || !openedScene.isLoaded) continue;
-                        openedHere = true;
-
-                        var sceneIds = new HashSet<string>(StringComparer.Ordinal);
-                        var sceneSettingsChanged = false;
-                        foreach (var root in openedScene.GetRootGameObjects())
+                        catch (Exception exception)
                         {
-                            if (root == null) continue;
-                            var components = root.GetComponentsInChildren<AvatarUploadSettings>(true);
-                            foreach (var component in components)
+                            Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                                $"Could not check registered scene '{path}': {exception.Message}");
+                        }
+
+                        if (sceneAsset == null)
+                        {
+                            // The scene was moved, renamed or deleted. Remove its stale entries; scanning a renamed
+                            // scene would require opening unseen scenes, which this pass deliberately does not do.
+                            scannedSceneIds[path] = new HashSet<string>(StringComparer.Ordinal);
+                            processedScenes++;
+                            await UniTask.Yield(PlayerLoopTiming.Update, token);
+                            continue;
+                        }
+
+                        Scene loadedScene = default;
+                        for (var i = 0; i < SceneManager.sceneCount; i++)
+                        {
+                            var candidate = SceneManager.GetSceneAt(i);
+                            if (!candidate.IsValid() || !candidate.isLoaded) continue;
+                            if (EditorSceneManager.IsPreviewScene(candidate)) continue;
+                            if (!string.Equals(candidate.path ?? string.Empty, path, StringComparison.OrdinalIgnoreCase)) continue;
+                            loadedScene = candidate;
+                            break;
+                        }
+
+                        if (loadedScene.IsValid() && loadedScene.isLoaded)
+                        {
+                            var scan = await ScanExistingUploaderIdsAsync(loadedScene, token);
+                            if (scan.Success) scannedSceneIds[path] = scan.SceneIds;
+                            processedScenes++;
+                            await UniTask.Yield(PlayerLoopTiming.Update, token);
+                            continue;
+                        }
+
+                        Scene openedScene = default;
+                        var openedHere = false;
+                        try
+                        {
+                            token.ThrowIfCancellationRequested();
+                            openedScene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                            if (!openedScene.IsValid() || !openedScene.isLoaded)
                             {
-                                if (component == null) continue;
-                                if (RegisterCore(component, registry, out var settingsChanged)) registryChanged = true;
-                                if (settingsChanged)
+                                processedScenes++;
+                                continue;
+                            }
+                            openedHere = true;
+                            await UniTask.Yield(PlayerLoopTiming.Update, token);
+
+                            var scan = await ScanExistingUploaderIdsAsync(openedScene, token);
+                            if (scan.Success)
+                            {
+                                scannedSceneIds[path] = scan.SceneIds;
+                                closedScenesScanned++;
+                            }
+                        }
+                        catch (Exception exception)
+                        {
+                            if (exception is OperationCanceledException) throw;
+                            Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                                $"Could not validate registered scene '{path}': {exception.Message}");
+                        }
+                        finally
+                        {
+                            if (openedHere && openedScene.IsValid() && openedScene.isLoaded)
+                            {
+                                try
                                 {
-                                    EditorUtility.SetDirty(component);
-                                    sceneSettingsChanged = true;
+                                    EditorSceneManager.CloseScene(openedScene, true);
                                 }
-
-                                if (!string.IsNullOrEmpty(component.uploaderId)) sceneIds.Add(component.uploaderId);
+                                catch (Exception exception)
+                                {
+                                    Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                                        $"Could not close scene '{path}' after validating it: {exception.Message}");
+                                }
+                                await UnloadClosedSceneAssetsAsync();
                             }
                         }
-
-                        scannedSceneIds[path] = sceneIds;
-                        if (sceneSettingsChanged)
-                        {
-                            EditorSceneManager.MarkSceneDirty(openedScene);
-                            SaveSceneIfDirty(openedScene, "after registering scene avatars");
-                        }
-                    }
-                    catch (Exception exception)
-                    {
-                        Utils.LogWarning(nameof(AvatarUploadRegistryStore),
-                            $"Could not scan closed scene '{path}': {exception.Message}");
-                    }
-                    finally
-                    {
-                        if (openedHere && openedScene.IsValid() && openedScene.isLoaded)
-                        {
-                            try
-                            {
-                                EditorSceneManager.CloseScene(openedScene, true);
-                            }
-                            catch (Exception exception)
-                            {
-                                Utils.LogWarning(nameof(AvatarUploadRegistryStore),
-                                    $"Could not close scene '{path}' after scanning it: {exception.Message}");
-                            }
-                            ReleaseMemoryAfterSceneChange();
-                        }
+                        processedScenes++;
+                        await UniTask.Yield(PlayerLoopTiming.Update, token);
                     }
                 }
-
-                // Prune stale scene entries that no longer exist in their source asset.
-                for (var i = registry.entries.Count - 1; i >= 0; i--)
+                catch (OperationCanceledException)
                 {
-                    var entry = registry.entries[i];
-                    if (entry == null)
-                    {
-                        registry.entries.RemoveAt(i);
-                        registryChanged = true;
-                        continue;
-                    }
+                    cancelled = true;
+                }
 
-                    var sceneAssetPath = entry.assetPath ?? string.Empty;
-                    if (sceneAssetPath.Length == 0)
+                if (closedScenesScanned > 0)
+                    await Util.RunOnBackgroundThread(() =>
                     {
-                        // Entries from an unsaved scene can only stay while the scene object still resolves.
-                        if (ResolveEntry(entry) == null)
+                        GC.Collect();
+                        GC.WaitForPendingFinalizers();
+                        GC.Collect();
+                        return 0;
+                    }, CancellationToken.None);
+
+                if (!cancelled)
+                {
+                    // Remove entries whose scene no longer exists or whose avatar id is gone from a validated scene.
+                    for (var i = registry.entries.Count - 1; i >= 0; i--)
+                    {
+                        var entry = registry.entries[i];
+                        if (entry == null)
+                        {
+                            registry.entries.RemoveAt(i);
+                            registryChanged = true;
+                            continue;
+                        }
+
+                        var sceneAssetPath = entry.assetPath ?? string.Empty;
+                        if (sceneAssetPath.Length == 0)
+                        {
+                            // Entries from an unsaved scene can only stay while the scene object still resolves.
+                            if (ResolveEntry(entry) == null)
+                            {
+                                registry.entries.RemoveAt(i);
+                                registryChanged = true;
+                            }
+
+                            continue;
+                        }
+
+                        if (scannedSceneIds.TryGetValue(sceneAssetPath, out var scannedIds))
+                        {
+                            if (!string.IsNullOrEmpty(entry.id) && scannedIds.Contains(entry.id)) continue;
+                            registry.entries.RemoveAt(i);
+                            registryChanged = true;
+                            continue;
+                        }
+
+                        // Not scanned (cancelled or couldn't open). Only remove it if the scene asset is gone.
+                        SceneAsset? sceneAsset = null;
+                        try
+                        {
+                            sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(sceneAssetPath);
+                        }
+                        catch (Exception)
+                        {
+                            sceneAsset = null;
+                        }
+
+                        if (sceneAsset == null)
                         {
                             registry.entries.RemoveAt(i);
                             registryChanged = true;
                         }
-
-                        continue;
                     }
 
-                    if (scannedSceneIds.TryGetValue(sceneAssetPath, out var scannedIds))
-                    {
-                        if (!string.IsNullOrEmpty(entry.id) && scannedIds.Contains(entry.id)) continue;
-                        registry.entries.RemoveAt(i);
-                        registryChanged = true;
-                        continue;
-                    }
-
-                    // The scene could not be opened or scanned; keep the entry while the scene asset still exists
-                    // so it is not lost because of a transient load failure.
-                    SceneAsset? sceneAsset = null;
-                    try
-                    {
-                        sceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(sceneAssetPath);
-                    }
-                    catch (Exception)
-                    {
-                        sceneAsset = null;
-                    }
-
-                    if (sceneAsset == null)
-                    {
-                        registry.entries.RemoveAt(i);
-                        registryChanged = true;
-                    }
+                    if (registryChanged) SaveRegistryInternal(registry);
                 }
-
-                if (registryChanged) SaveRegistryInternal(registry);
             }
             catch (Exception exception)
             {
-                Utils.LogError(nameof(AvatarUploadRegistryStore),
-                    $"Failed to refresh the avatar upload registry: {exception}");
+                if (exception is OperationCanceledException)
+                {
+                    cancelled = true;
+                }
+                else
+                {
+                    failed = true;
+                    Utils.LogError(nameof(AvatarUploadRegistryStore),
+                        $"Failed to refresh the avatar upload registry: {exception}");
+                }
             }
             finally
             {
+                if (progressId >= 0)
+                {
+                    Progress.UnregisterCancelCallback(progressId);
+                    Progress.Finish(progressId, failed
+                        ? Progress.Status.Failed
+                        : cancelled
+                            ? Progress.Status.Canceled
+                            : Progress.Status.Succeeded);
+                }
+
                 _inRegistration = false;
+                _refreshInProgress = false;
             }
+        }
+
+        private static async UniTask<(bool Success, HashSet<string> SceneIds)> ScanExistingUploaderIdsAsync(
+            Scene scene, CancellationToken cancellationToken)
+        {
+            var sceneIds = new HashSet<string>(StringComparer.Ordinal);
+            GameObject[] roots;
+            try
+            {
+                roots = scene.GetRootGameObjects();
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(AvatarUploadRegistryStore),
+                    $"Could not inspect registered scene '{scene.path}': {exception.Message}");
+                return (false, sceneIds);
+            }
+
+            var componentCounter = 0;
+            foreach (var root in roots)
+            {
+                if (root == null) continue;
+                var components = root.GetComponentsInChildren<AvatarUploadSettings>(true);
+                foreach (var component in components)
+                {
+                    if (component == null) continue;
+                    if (!string.IsNullOrEmpty(component.uploaderId)) sceneIds.Add(component.uploaderId);
+                    componentCounter++;
+                    if ((componentCounter & 63) == 0)
+                        await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken);
+                }
+                await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken);
+            }
+            return (true, sceneIds);
+        }
+
+        private static async UniTask UnloadClosedSceneAssetsAsync()
+        {
+            await UniTask.Yield(PlayerLoopTiming.Update, CancellationToken.None);
+            var op = Resources.UnloadUnusedAssets();
+            while (op != null && !op.isDone)
+                await UniTask.Yield(PlayerLoopTiming.Update, CancellationToken.None);
+            await UniTask.Yield(PlayerLoopTiming.Update, CancellationToken.None);
         }
 
         internal static void SaveRegistry()

@@ -178,7 +178,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var interactive = !busy;
             var selectedPlatforms = GetSelectedPlatforms();
 
-            if (_refreshButton != null) _refreshButton.SetEnabled(interactive);
+            if (_refreshButton != null) _refreshButton.SetEnabled(interactive && !AvatarUploadRegistryStore.IsRefreshing);
             if (_addSettingsButton != null) _addSettingsButton.SetEnabled(interactive);
             foreach (var chip in _tagFilterButtons)
                 if (chip != null) chip.SetEnabled(interactive);

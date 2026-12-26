@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
 using UnityEditor;
@@ -21,6 +22,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private AvatarUploadRegistry? _registry;
         private VisualElement? _root;
+        private Button? _refreshButton;
         private Label? _summaryLabel;
         private Label? _tagsTitleLabel;
         private VisualElement? _tagsList;
@@ -88,6 +90,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (title != null) title.style.color = YkyTheme.Accent;
 
             var refreshButton = tree.Q<Button>("refreshButton");
+            _refreshButton = refreshButton;
             if (refreshButton != null) refreshButton.clicked += RescanProject;
 
             _summaryLabel = tree.Q<Label>("summaryLabel");
@@ -121,16 +124,29 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void RescanProject()
         {
+            if (AvatarUploadRegistryStore.IsRefreshing) return;
+            RescanProjectAsync().Forget();
+        }
+
+        private async UniTaskVoid RescanProjectAsync()
+        {
+            if (_refreshButton != null) _refreshButton.SetEnabled(false);
             try
             {
-                AvatarUploadRegistryStore.RefreshFromProject();
+                await AvatarUploadRegistryStore.RefreshFromProjectAsync();
+                if (this == null) return;
                 serializedObject.Update();
                 RefreshUi();
             }
             catch (Exception exception)
             {
+                if (this == null) return;
                 Utils.LogError(nameof(AvatarUploadRegistryEditor),
                     $"Failed to rescan the avatar upload registry: {exception.Message}");
+            }
+            finally
+            {
+                if (_refreshButton != null) _refreshButton.SetEnabled(true);
             }
         }
 
