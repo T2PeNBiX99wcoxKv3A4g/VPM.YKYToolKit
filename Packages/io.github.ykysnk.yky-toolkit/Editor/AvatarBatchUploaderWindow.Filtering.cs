@@ -401,7 +401,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             foreach (var entry in _allEntries)
                 if (!string.IsNullOrEmpty(entry.id))
                     knownEntryIds.Add(entry.id);
-            _deselectedEntryIds.RemoveWhere(id => !knownEntryIds.Contains(id));
+            _selectedEntryIds.RemoveWhere(id => !knownEntryIds.Contains(id));
 
             _registryLoaded = _registry != null;
             _thumbnailCache.Clear();

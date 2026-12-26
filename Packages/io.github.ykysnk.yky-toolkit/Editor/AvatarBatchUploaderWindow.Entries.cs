@@ -186,7 +186,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         }
 
         private bool IsEntrySelected(AvatarUploadRegistryEntry? entry) =>
-            entry != null && !string.IsNullOrEmpty(entry.id) && !_deselectedEntryIds.Contains(entry.id);
+            entry != null && !string.IsNullOrEmpty(entry.id) && _selectedEntryIds.Contains(entry.id);
 
         private int CountSelectedFilteredEntries()
         {
@@ -200,8 +200,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void SetEntrySelected(AvatarUploadRegistryEntry entry, bool selected)
         {
             if (entry == null || string.IsNullOrEmpty(entry.id)) return;
-            if (selected) _deselectedEntryIds.Remove(entry.id);
-            else _deselectedEntryIds.Add(entry.id);
+            if (selected) _selectedEntryIds.Add(entry.id);
+            else _selectedEntryIds.Remove(entry.id);
             UpdateSelectAllState();
             UpdateActionState();
         }
@@ -212,8 +212,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             foreach (var entry in _filteredEntries)
             {
                 if (entry == null || string.IsNullOrEmpty(entry.id)) continue;
-                if (selected) _deselectedEntryIds.Remove(entry.id);
-                else _deselectedEntryIds.Add(entry.id);
+                if (selected) _selectedEntryIds.Add(entry.id);
+                else _selectedEntryIds.Remove(entry.id);
             }
 
             RefreshVisibleSelection();

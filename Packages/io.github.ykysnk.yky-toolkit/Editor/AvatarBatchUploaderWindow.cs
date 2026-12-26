@@ -51,7 +51,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly List<AvatarUploadItemResult> _displayedResults = new();
         private readonly List<PlatformToggle> _platformRows = new();
         private readonly List<Button> _tagDeleteButtons = new();
-        private readonly HashSet<string> _deselectedEntryIds = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _selectedEntryIds = new(StringComparer.Ordinal);
 
         private AvatarUploadRegistry? _registry;
         private bool _registryLoaded;
