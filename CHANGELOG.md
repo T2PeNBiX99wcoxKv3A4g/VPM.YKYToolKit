@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.15.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.14.0..1.15.0) - 2026-12-26
+
+### ⛰️  Features
+
+- Label the select all avatar checkbox - ([b2fec30](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b2fec30ecd32bc01829afa48a4c34f7543711ca7))
+- Add avatar selection checkboxes to batch uploader - ([dae16e1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/dae16e1cba95b4e3f70b50a77be3111286251461))
+
+### 🐛 Bug Fixes
+
+- Default batch uploader avatar selection to unchecked - ([cd07fb7](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/cd07fb7ec5e389d48c7e390beb0af84d8bc62c9c))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.15.0 - ([83cc074](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/83cc0742c3b9812528b5ced6627c4523ebb5c1c3))
+
+### Action
+
+- Update `CHANGELOG.md` - ([d2f9f47](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/d2f9f47fbac0c54447a64a3db45265a440bdbe71))
+
+
 ## [1.14.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.13.0..1.14.0) - 2026-12-26
 
 ### 🐛 Bug Fixes
