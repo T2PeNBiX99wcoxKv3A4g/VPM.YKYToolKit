@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.14.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.13.0..1.14.0) - 2026-12-26
+
+### 🐛 Bug Fixes
+
+- Register avatars in registered scenes on rescan - ([2bb2233](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2bb22337a0dd7ddd634b11a26ac82effcb9efc4a))
+- Prune avatar upload registry asynchronously - ([44e4acc](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/44e4accaa736889b3e5060c53dfb450d1f8f22bd))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.14.0 - ([41fd779](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/41fd779e7352400137443e28b5a8bac2a4c3333b))
+
+### Action
+
+- Update `CHANGELOG.md` - ([1b135ec](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/1b135ece5a010f873e9ee23f458de487528099c8))
+
+
 ## [1.13.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.12.0..1.13.0) - 2026-12-26
 
 ### ⛰️  Features
