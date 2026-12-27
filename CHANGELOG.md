@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.16.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.15.0..1.16.0) - 2026-12-27
+
+### ⛰️  Features
+
+- Add multi-package import picker menu - ([3b01ee0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3b01ee09a704ca3bfa94b61bf9ecbb7d8e1badf6))
+- Use TreeView and add multi-package tabs to package import - ([258f92a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/258f92a0a2357c081994727ac064cd724a4eff69))
+
+### 🐛 Bug Fixes
+
+- Guard nullable project tag lists when normalizing storage - ([72b37d3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/72b37d3b7529b97ce13588942f8601c90fde0b4a))
+- Marshal multi package picker with native pointers - ([34df31d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/34df31d3a9b5299340c7350711dc252ea05fc220))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.16.0 - ([81d2be8](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/81d2be81643b45e511359a1049d252ec43da4fdc))
+
+### Action
+
+- Update `CHANGELOG.md` - ([6a57ed6](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/6a57ed621a685b898931c80ab88368bf4a492be9))
+
+
 ## [1.15.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.14.0..1.15.0) - 2026-12-26
 
 ### ⛰️  Features
