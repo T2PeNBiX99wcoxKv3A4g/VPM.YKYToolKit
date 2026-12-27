@@ -272,8 +272,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (!StringListEquals(registry.projectTags, hashes) ||
                 !StringListEquals(registry.projectTagNames, names))
             {
+                registry.projectTags ??= new List<string>();
                 registry.projectTags.Clear();
                 registry.projectTags.AddRange(hashes);
+                registry.projectTagNames ??= new List<string>();
                 registry.projectTagNames.Clear();
                 registry.projectTagNames.AddRange(names);
                 changed = true;
