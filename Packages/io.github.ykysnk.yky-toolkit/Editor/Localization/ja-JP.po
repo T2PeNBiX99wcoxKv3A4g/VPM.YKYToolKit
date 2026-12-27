@@ -2634,6 +2634,9 @@ msgstr "すべて"
 msgid "label.package_import_window.none"
 msgstr "なし"
 
+msgid "label.package_import_window.close_tab"
+msgstr "タブを閉じる"
+
 msgid "label.package_import_window.cancel"
 msgstr "キャンセル"
 

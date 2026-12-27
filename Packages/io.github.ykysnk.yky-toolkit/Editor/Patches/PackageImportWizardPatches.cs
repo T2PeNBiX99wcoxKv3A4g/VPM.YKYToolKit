@@ -3,6 +3,7 @@ using System.Reflection;
 using HarmonyLib;
 using io.github.ykysnk.utils;
 using io.github.ykysnk.utils.Editor.Patches;
+using io.github.ykysnk.utils.NonUdon;
 using JetBrains.Annotations;
 using UnityEditor;
 
@@ -38,6 +39,34 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
         protected override void Execute(Harmony harmony)
         {
             // The nested patch methods do the work.
+        }
+
+        [UsedImplicitly]
+        private sealed class StartImport : PatchMethod<StartImport>
+        {
+            public override MethodInfo? TargetMethod { get; } =
+                PackageImportBridge.WizardType == null
+                    ? null
+                    : ReflectionUtils.FindMethod(PackageImportBridge.WizardType, "StartImport");
+
+            public override bool Enabled =>
+                UseUiToolkitWindow && PackageImportBridge.IsSupported && TargetMethod != null;
+
+            [UsedImplicitly]
+            private static bool Prefix(object? __0, object? __1, object? __2)
+            {
+                if (__0 is not string || __1 == null) return true;
+                try
+                {
+                    PackageImportWindow.PrepareIncomingPackage();
+                }
+                catch (Exception exception)
+                {
+                    Utils.LogWarning(nameof(StartImport),
+                        $"Could not prepare an additional package import tab: {exception.Message}");
+                }
+                return true;
+            }
         }
 
         [UsedImplicitly]

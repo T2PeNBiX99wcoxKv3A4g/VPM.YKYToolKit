@@ -876,6 +876,7 @@
   "label.package_import_window.title": "Import Unity Package",
   "label.package_import_window.all": "All",
   "label.package_import_window.none": "None",
+  "label.package_import_window.close_tab": "Close tab",
   "label.package_import_window.cancel": "Cancel",
   "label.package_import_window.back": "Back",
   "label.package_import_window.import": "Import",

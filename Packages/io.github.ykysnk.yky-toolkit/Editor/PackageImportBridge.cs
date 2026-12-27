@@ -56,6 +56,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal static object? GetWizardItems(object? wizard, string fieldName) =>
             GetFieldValue(wizard, fieldName);
 
+        internal static void SetWizardField(object? wizard, string fieldName, object? value)
+        {
+            if (wizard == null) return;
+            try
+            {
+                Reflect.For(wizard).Field(fieldName).Set(value);
+            }
+            catch (Exception exception)
+            {
+                Utils.LogWarning(nameof(PackageImportBridge),
+                    $"Failed to set package import wizard field '{fieldName}': {exception.Message}");
+            }
+        }
+
         internal static void ClearWizardData(object? wizard)
         {
             if (wizard == null) return;

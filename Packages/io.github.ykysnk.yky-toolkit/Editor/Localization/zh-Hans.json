@@ -876,6 +876,7 @@
   "label.package_import_window.title": "导入 Unity 包",
   "label.package_import_window.all": "全部",
   "label.package_import_window.none": "无",
+  "label.package_import_window.close_tab": "关闭标签页",
   "label.package_import_window.cancel": "取消",
   "label.package_import_window.back": "上一步",
   "label.package_import_window.import": "导入",

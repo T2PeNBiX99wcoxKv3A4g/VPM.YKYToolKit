@@ -876,6 +876,7 @@
   "label.package_import_window.title": "匯入 Unity 套件",
   "label.package_import_window.all": "全部",
   "label.package_import_window.none": "無",
+  "label.package_import_window.close_tab": "關閉分頁",
   "label.package_import_window.cancel": "取消",
   "label.package_import_window.back": "上一步",
   "label.package_import_window.import": "匯入",

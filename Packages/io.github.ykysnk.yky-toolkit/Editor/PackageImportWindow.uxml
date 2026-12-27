@@ -11,6 +11,8 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="packageTabs" class="yky-package-import__tabs" style="display: none;"/>
+
         <ui:VisualElement class="yky-package-import__columns">
             <ui:VisualElement class="yky-package-import__left">
                 <ui:VisualElement name="importContent" class="yky-package-import__content">
@@ -19,9 +21,7 @@
                         <ui:Button name="noneButton" text="label.package_import_window.none" class="yky-button--small"/>
                         <ui:VisualElement class="yky-spacer"/>
                     </ui:VisualElement>
-                    <ui:ListView name="treeList" class="yky-package-import__tree"
-                                 selection-type="None" show-alternating-row-backgrounds="None"
-                                 show-bound-collection-size="false"/>
+                    <ui:VisualElement name="treeHost" class="yky-package-import__tree"/>
                 </ui:VisualElement>
 
                 <ui:VisualElement name="nothingPanel" class="yky-package-import__nothing" style="display: none;">

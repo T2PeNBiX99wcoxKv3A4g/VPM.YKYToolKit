@@ -40,7 +40,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Label? _stepLabel;
         private VisualElement? _importContent;
         private VisualElement? _nothingPanel;
-        private ListView? _treeList;
+        private TreeView? _treeList;
         private Button? _allButton;
         private Button? _noneButton;
         private Button? _cancelButton;
@@ -58,6 +58,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private Texture2D? _loadedIcon;
         private string _loadedIconPath = string.Empty;
         private bool _built;
+        private VisualElement? _tabsBar;
+        private readonly List<PackageImportSession> _sessions = new();
+        private int _activeSessionIndex = -1;
+        private static bool _expectingAdditionalSession;
+        private const string PendingPackagesPrefsKey = "YKYToolkit/PackageImportWindow/PendingPackages";
 
         private readonly PackageImportNode _root = new(null, string.Empty, string.Empty, null, -1);
         private readonly Dictionary<string, PackageImportNode> _folders = new(StringComparer.Ordinal);
@@ -102,6 +107,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             internal string Error = string.Empty;
         }
 
+        private sealed class PackageImportSession
+        {
+            public string PackagePath = string.Empty;
+            public string PackageIconPath = string.Empty;
+            public string PackageName = string.Empty;
+            public object? InitialItems;
+            public object? AssetContentItems;
+            public object? ProjectSettingItems;
+            public bool IsMultiStep;
+            public bool IsProjectSettingStep;
+            public object? CurrentItems;
+        }
+
         private sealed class MaterialTextureReadResult
         {
             internal string NodePath = string.Empty;
@@ -119,23 +137,165 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             if (_instance != null)
             {
-                _instance._wizard = wizard;
-                _instance._items = items;
-                _instance.RefreshFromWizard();
-                _instance.Focus();
+                var window = _instance;
+                window._wizard = wizard;
+                window._items = items;
+                if (_expectingAdditionalSession)
+                {
+                    _expectingAdditionalSession = false;
+                    window.AddSessionFromWizard(items);
+                }
+                else if (window._sessions.Count == 0)
+                {
+                    window.AddSessionFromWizard(items);
+                }
+                else
+                {
+                    window.CaptureActiveSessionFromWizard(items);
+                }
+
+                window.RefreshTabs();
+                window.RefreshFromWizard();
+                window.Focus();
                 return;
             }
 
-            var window = CreateInstance<PackageImportWindow>();
-            window._wizard = wizard;
-            window._items = items;
-            _instance = window;
-            window.titleContent = new GUIContent("label.package_import_window.title".S());
-            window.minSize = new Vector2(760f, 500f);
-            window.maxSize = new Vector2(1600f, 1000f);
-            window.position = CenteredPosition(1020f, 660f);
-            window.ShowUtility();
-            window.position = CenteredPosition(1020f, 660f);
+            var created = CreateInstance<PackageImportWindow>();
+            created._wizard = wizard;
+            created._items = items;
+            created.AddSessionFromWizard(items);
+            _instance = created;
+            created.titleContent = new GUIContent("label.package_import_window.title".S());
+            created.minSize = new Vector2(760f, 500f);
+            created.maxSize = new Vector2(1600f, 1000f);
+            created.position = CenteredPosition(1020f, 660f);
+            created.ShowUtility();
+            created.position = CenteredPosition(1020f, 660f);
+        }
+
+        internal static void PrepareIncomingPackage()
+        {
+            _expectingAdditionalSession = false;
+            var window = _instance;
+            if (window == null || window._sessions.Count == 0) return;
+            window.CaptureActiveSessionFromWizard();
+            _expectingAdditionalSession = true;
+        }
+
+        private PackageImportSession? ActiveSession =>
+            _activeSessionIndex >= 0 && _activeSessionIndex < _sessions.Count
+                ? _sessions[_activeSessionIndex]
+                : null;
+
+        private void AddSessionFromWizard(object? items)
+        {
+            var session = new PackageImportSession();
+            _sessions.Add(session);
+            _activeSessionIndex = _sessions.Count - 1;
+            CaptureSessionFromWizard(session, items);
+        }
+
+        private void CaptureActiveSessionFromWizard(object? itemsOverride = null)
+        {
+            var session = ActiveSession;
+            if (session != null) CaptureSessionFromWizard(session, itemsOverride ?? _items);
+        }
+
+        private void CaptureSessionFromWizard(PackageImportSession session, object? items)
+        {
+            if (_wizard == null) return;
+            session.PackagePath = PackageImportBridge.GetWizardString(_wizard, "m_PackagePath");
+            session.PackageIconPath = PackageImportBridge.GetWizardString(_wizard, "m_PackageIconPath");
+            session.PackageName = PackageImportBridge.GetWizardString(_wizard, "m_PackageName");
+            session.InitialItems = PackageImportBridge.GetWizardItems(_wizard, "m_InitialImportItems");
+            session.AssetContentItems = PackageImportBridge.GetWizardItems(_wizard, "m_AssetContentItems");
+            session.ProjectSettingItems = PackageImportBridge.GetWizardItems(_wizard, "m_ProjectSettingItems");
+            session.IsMultiStep = IsMultiStep;
+            session.IsProjectSettingStep = IsProjectSettingStep;
+            session.CurrentItems = items;
+        }
+
+        private void ApplySessionToWizard(PackageImportSession session)
+        {
+            var wizard = _wizard ?? PackageImportBridge.WizardInstance;
+            if (wizard == null) return;
+            _wizard = wizard;
+            PackageImportBridge.SetWizardField(wizard, "m_PackagePath", session.PackagePath);
+            PackageImportBridge.SetWizardField(wizard, "m_PackageIconPath", session.PackageIconPath);
+            PackageImportBridge.SetWizardField(wizard, "m_PackageName", session.PackageName);
+            PackageImportBridge.SetWizardField(wizard, "m_InitialImportItems", session.InitialItems);
+            PackageImportBridge.SetWizardField(wizard, "m_AssetContentItems", session.AssetContentItems);
+            PackageImportBridge.SetWizardField(wizard, "m_ProjectSettingItems", session.ProjectSettingItems);
+            PackageImportBridge.SetWizardField(wizard, "m_IsMultiStepWizard", session.IsMultiStep);
+            PackageImportBridge.SetWizardField(wizard, "m_IsProjectSettingStep", session.IsProjectSettingStep);
+            _items = session.CurrentItems;
+        }
+
+        private void SwitchToSession(int index)
+        {
+            if (index < 0 || index >= _sessions.Count || index == _activeSessionIndex) return;
+            CaptureActiveSessionFromWizard();
+            _activeSessionIndex = index;
+            _selectedNode = null;
+            ApplySessionToWizard(_sessions[index]);
+            RefreshTabs();
+            RefreshFromWizard();
+        }
+
+        private void RemoveSession(int index)
+        {
+            if (index < 0 || index >= _sessions.Count) return;
+            if (index == _activeSessionIndex) CaptureActiveSessionFromWizard();
+            _sessions.RemoveAt(index);
+            if (_sessions.Count == 0)
+            {
+                CloseWithoutImport();
+                return;
+            }
+
+            if (_activeSessionIndex >= _sessions.Count) _activeSessionIndex = _sessions.Count - 1;
+            else if (index < _activeSessionIndex) _activeSessionIndex--;
+            if (index == _activeSessionIndex + 1 || index == _activeSessionIndex)
+            {
+                _selectedNode = null;
+                ApplySessionToWizard(_sessions[_activeSessionIndex]);
+                RefreshFromWizard();
+            }
+
+            RefreshTabs();
+        }
+
+        private void RefreshTabs()
+        {
+            if (_tabsBar == null) return;
+            _tabsBar.Clear();
+            var visible = _sessions.Count > 1;
+            _tabsBar.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!visible) return;
+
+            for (var i = 0; i < _sessions.Count; i++)
+            {
+                var index = i;
+                var session = _sessions[i];
+                var tab = new VisualElement();
+                tab.AddToClassList("yky-package-import__tab");
+                if (i == _activeSessionIndex) tab.AddToClassList("yky-package-import__tab--active");
+                var name = string.IsNullOrEmpty(session.PackageName)
+                    ? "Package " + (i + 1)
+                    : session.PackageName;
+                var label = new Button(() => SwitchToSession(index))
+                {
+                    text = name,
+                    tooltip = session.PackagePath,
+                    enableRichText = false
+                };
+                label.AddToClassList("yky-package-import__tab-label");
+                tab.Add(label);
+                var close = new Button(() => RemoveSession(index)) { text = "×", tooltip = "label.package_import_window.close_tab".S() };
+                close.AddToClassList("yky-package-import__tab-close");
+                tab.Add(close);
+                _tabsBar.Add(tab);
+            }
         }
 
         internal static bool TryCloseForWizard(object? wizard)
@@ -154,6 +314,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             var window = _instance;
             _instance = null;
+            _expectingAdditionalSession = false;
             if (window == null) return;
             var wizard = window._wizard;
             try { window.Close(); }
@@ -499,6 +660,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             rootVisualElement.Add(tree);
             _tree = tree;
 
+            _tabsBar = tree.Q<VisualElement>("packageTabs");
             _packageIcon = tree.Q<Image>("packageIcon");
             _packageNameLabel = tree.Q<Label>("packageName");
             if (_packageNameLabel != null) _packageNameLabel.enableRichText = false;
@@ -536,18 +698,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (_previewMeta != null) _previewMeta.enableRichText = false;
             _previewHost = tree.Q<VisualElement>("previewHost");
 
-            _treeList = tree.Q<ListView>("treeList");
-            if (_treeList != null)
+            var treeHost = tree.Q<VisualElement>("treeHost");
+            if (treeHost != null)
             {
-                _treeList.fixedItemHeight = RowHeight;
-                _treeList.virtualizationMethod = CollectionVirtualizationMethod.FixedHeight;
-                _treeList.showAlternatingRowBackgrounds = AlternatingRowBackground.None;
-                _treeList.selectionType = SelectionType.None;
-                _treeList.focusable = true;
-                _treeList.makeItem = CreateRow;
-                _treeList.bindItem = BindRow;
+                _treeList = new TreeView((int)RowHeight, CreateRow, BindRow)
+                {
+                    name = "treeList", selectionType = SelectionType.None, focusable = true
+                };
+                _treeList.AddToClassList("yky-package-import__tree");
+                _treeList.style.flexGrow = 1f;
+                _treeList.style.flexShrink = 1f;
+                _treeList.style.minHeight = 0f;
+                treeHost.Add(_treeList);
             }
-            tree.RegisterCallback<KeyDownEvent>(OnTreeKeyDown, TrickleDown.TrickleDown);
 
             _allButton = tree.Q<Button>("allButton");
             if (_allButton != null) _allButton.clicked += () => SetAllEnabled(StateAll);
@@ -592,6 +755,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (!_built || _tree == null) return;
 
+            RefreshTabs();
             ResetPreviewSelection();
 
             var packageName = PackageImportBridge.GetWizardString(_wizard, "m_PackageName");
@@ -637,7 +801,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 if (_backButton != null) _backButton.style.display = DisplayStyle.None;
                 if (_importButton != null) _importButton.style.display = DisplayStyle.None;
-                if (_treeList != null) _treeList.itemsSource = null;
+                _treeList?.SetRootItems(new List<TreeViewItemData<PackageImportNode>>());
                 _root.Children.Clear();
                 _folders.Clear();
                 _visibleRows.Clear();
@@ -738,8 +902,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             // Close before the native import so the restored window cannot stay open across the domain reload.
             // Do not clear the wizard data yet: FinishImport still reads the package name and item lists from it.
+            var pendingPaths = new List<string>();
+            if (_sessions.Count > 1)
+            {
+                for (var i = 0; i < _sessions.Count; i++)
+                {
+                    if (i == _activeSessionIndex) continue;
+                    var path = _sessions[i].PackagePath;
+                    if (!string.IsNullOrEmpty(path) && File.Exists(path)) pendingPaths.Add(path);
+                }
+                if (pendingPaths.Count > 0)
+                    EditorPrefs.SetString(PendingPackagesPrefsKey, string.Join("\n", pendingPaths));
+            }
+
             var window = _instance;
             _instance = null;
+            _sessions.Clear();
+            _activeSessionIndex = -1;
             if (window != null)
             {
                 try { window.Close(); }
@@ -753,6 +932,31 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             finally
             {
                 PackageImportBridge.ClearWizardData(wizard);
+                if (pendingPaths.Count > 0) EditorApplication.delayCall += ReopenPendingPackages;
+            }
+        }
+
+        [InitializeOnLoadMethod]
+        private static void SchedulePendingPackagesAfterLoad()
+        {
+            if (!string.IsNullOrEmpty(EditorPrefs.GetString(PendingPackagesPrefsKey, string.Empty)))
+                EditorApplication.delayCall += ReopenPendingPackages;
+        }
+
+        private static void ReopenPendingPackages()
+        {
+            var raw = EditorPrefs.GetString(PendingPackagesPrefsKey, string.Empty);
+            if (string.IsNullOrEmpty(raw)) return;
+            EditorPrefs.DeleteKey(PendingPackagesPrefsKey);
+            foreach (var path in raw.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!File.Exists(path)) continue;
+                try { AssetDatabase.ImportPackage(path, true); }
+                catch (Exception exception)
+                {
+                    Utils.LogWarning(nameof(PackageImportWindow),
+                        $"Could not reopen pending package '{path}': {exception.Message}");
+                }
             }
         }
 
@@ -1095,6 +1299,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (node.IsFolder) _folders[path] = node;
             }
 
+            var nextTreeId = 0;
+            AssignTreeIds(_root, ref nextTreeId);
             ComputeFolderStates();
             RefreshNodeRisk(_root);
         }
@@ -1195,28 +1401,32 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private void RefreshTreeSource()
         {
-            BuildVisibleRows();
             if (_treeList == null) return;
-            _treeList.itemsSource = new List<PackageImportNode>(_visibleRows);
-            _treeList.Rebuild();
+            _treeList.SetRootItems(BuildTreeData(_root.Children));
+            _treeList.ExpandAll();
+        }
+
+        private static List<TreeViewItemData<PackageImportNode>> BuildTreeData(
+            IEnumerable<PackageImportNode> nodes)
+        {
+            var result = new List<TreeViewItemData<PackageImportNode>>();
+            foreach (var node in nodes)
+            {
+                var children = BuildTreeData(node.Children);
+                result.Add(new TreeViewItemData<PackageImportNode>(node.TreeId, node, children));
+            }
+            return result;
+        }
+
+        private static void AssignTreeIds(PackageImportNode node, ref int nextId)
+        {
+            node.TreeId = nextId++;
+            foreach (var child in node.Children) AssignTreeIds(child, ref nextId);
         }
 
         private void RefreshRowsOnly()
         {
             _treeList?.RefreshItems();
-        }
-
-        private void BuildVisibleRows()
-        {
-            _visibleRows.Clear();
-            foreach (var child in _root.Children) AddVisible(child);
-        }
-
-        private void AddVisible(PackageImportNode node)
-        {
-            _visibleRows.Add(node);
-            if (!node.IsFolder || !node.Expanded) return;
-            foreach (var child in node.Children) AddVisible(child);
         }
 
         // ---------- rows ----------
@@ -1236,34 +1446,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void BindRow(VisualElement element, int index)
         {
             element.Clear();
-            if (index < 0 || index >= _visibleRows.Count) return;
-            var node = _visibleRows[index];
+            if (_treeList == null || index < 0) return;
+            var node = _treeList.GetItemDataForIndex<PackageImportNode>(index);
+            if (node == null) return;
             element.userData = node;
             element.EnableInClassList("yky-package-import__row--selected", ReferenceEquals(node, _selectedNode));
-
-            element.style.paddingLeft = 4f + Math.Max(0, node.Depth) * 14f;
             element.tooltip = node.DestinationPath;
-
-            if (node.IsFolder && node.Children.Count > 0)
-            {
-                var expanded = node.Expanded;
-                var foldout = new Button(() =>
-                {
-                    node.Expanded = !node.Expanded;
-                    RefreshTreeSource();
-                })
-                {
-                    text = expanded ? "▾" : "▸"
-                };
-                foldout.AddToClassList("yky-package-import__foldout");
-                element.Add(foldout);
-            }
-            else
-            {
-                var spacer = new VisualElement();
-                spacer.AddToClassList("yky-package-import__foldout-spacer");
-                element.Add(spacer);
-            }
 
             if (node.IsTogglable)
             {
@@ -1528,99 +1716,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _selectedNode = node;
             _treeList?.RefreshItems();
             ShowNodePreview(node);
-        }
-
-        private void OnTreeKeyDown(KeyDownEvent evt)
-        {
-            if (!IsTreeFocused() || _visibleRows.Count == 0) return;
-            if ((evt.modifiers & (EventModifiers.Control | EventModifiers.Command | EventModifiers.Alt)) != 0) return;
-
-            var currentIndex = _selectedNode != null ? _visibleRows.IndexOf(_selectedNode) : -1;
-            switch (evt.keyCode)
-            {
-                case KeyCode.DownArrow:
-                    SelectVisibleRow(currentIndex < 0 ? 0 : Mathf.Min(currentIndex + 1, _visibleRows.Count - 1));
-                    break;
-                case KeyCode.UpArrow:
-                    SelectVisibleRow(currentIndex < 0 ? _visibleRows.Count - 1 : Mathf.Max(currentIndex - 1, 0));
-                    break;
-                case KeyCode.Home:
-                    SelectVisibleRow(0);
-                    break;
-                case KeyCode.End:
-                    SelectVisibleRow(_visibleRows.Count - 1);
-                    break;
-                case KeyCode.RightArrow:
-                {
-                    if (currentIndex < 0) return;
-                    var node = _visibleRows[currentIndex];
-                    if (!node.IsFolder) return;
-                    if (!node.Expanded)
-                    {
-                        node.Expanded = true;
-                        RefreshTreeSource();
-                        ScrollToVisibleRow(node);
-                    }
-                    else if (node.Children.Count > 0)
-                    {
-                        SelectVisibleRow(currentIndex + 1);
-                    }
-                    else
-                    {
-                        return;
-                    }
-                    break;
-                }
-                case KeyCode.LeftArrow:
-                {
-                    if (currentIndex < 0) return;
-                    var node = _visibleRows[currentIndex];
-                    if (node.IsFolder && node.Expanded)
-                    {
-                        node.Expanded = false;
-                        RefreshTreeSource();
-                        ScrollToVisibleRow(node);
-                    }
-                    else if (node.Parent != null && !ReferenceEquals(node.Parent, _root))
-                    {
-                        SelectVisibleRow(_visibleRows.IndexOf(node.Parent));
-                    }
-                    else
-                    {
-                        return;
-                    }
-                    break;
-                }
-                default:
-                    return;
-            }
-
-            evt.StopPropagation();
-            evt.PreventDefault();
-        }
-
-        private bool IsTreeFocused()
-        {
-            if (_treeList?.panel == null) return false;
-            var focused = _treeList.panel.focusController.focusedElement as VisualElement;
-            for (var element = focused; element != null; element = element.parent)
-                if (ReferenceEquals(element, _treeList)) return true;
-            return false;
-        }
-
-        private void SelectVisibleRow(int index)
-        {
-            if (index < 0 || index >= _visibleRows.Count) return;
-            var node = _visibleRows[index];
-            SelectNode(node);
-            _treeList?.ScrollToItem(index);
-        }
-
-        private void ScrollToVisibleRow(PackageImportNode node)
-        {
-            if (_treeList == null) return;
-            var index = _visibleRows.IndexOf(node);
-            if (index >= 0) _treeList.ScrollToItem(index);
         }
 
         private void ShowNodePreview(PackageImportNode node)
@@ -2268,6 +2363,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             public readonly PackageImportNode? Parent;
             public readonly int Depth;
             public readonly List<PackageImportNode> Children = new();
+            public int TreeId;
             public bool Expanded = true;
             public int State;
             public PackageSecuritySeverity? Risk;

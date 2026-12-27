@@ -4369,6 +4369,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_import_window.close_tab
+    translate: "Close tab"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.package_import_window.cancel
     translate: "Cancel"
     tooltip: 

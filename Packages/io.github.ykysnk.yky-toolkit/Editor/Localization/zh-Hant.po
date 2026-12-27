@@ -2634,6 +2634,9 @@ msgstr "全部"
 msgid "label.package_import_window.none"
 msgstr "無"
 
+msgid "label.package_import_window.close_tab"
+msgstr "關閉分頁"
+
 msgid "label.package_import_window.cancel"
 msgstr "取消"
 

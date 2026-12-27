@@ -4352,6 +4352,11 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_import_window.close_tab
+    translate: "\u30BF\u30D6\u3092\u9589\u3058\u308B"
+    tooltip:
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.package_import_window.cancel
     translate: "\u30AD\u30E3\u30F3\u30BB\u30EB"
     tooltip: 

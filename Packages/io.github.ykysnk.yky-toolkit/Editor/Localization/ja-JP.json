@@ -876,6 +876,7 @@
   "label.package_import_window.title": "Unity パッケージをインポート",
   "label.package_import_window.all": "すべて",
   "label.package_import_window.none": "なし",
+  "label.package_import_window.close_tab": "タブを閉じる",
   "label.package_import_window.cancel": "キャンセル",
   "label.package_import_window.back": "戻る",
   "label.package_import_window.import": "インポート",
