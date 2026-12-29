@@ -113,13 +113,13 @@
       "dependencies": {}
     },
     "nadena.dev.modular-avatar": {
-      "version": "1.20.1",
+      "version": "1.20.2",
       "dependencies": {
         "nadena.dev.ndmf": ">=1.15.0-beta.1 <2.0.0-a"
       }
     },
     "io.github.ykysnk.ui-toolkit-patches": {
-      "version": "0.7.1",
+      "version": "0.10.0",
       "dependencies": {
         "io.github.ykysnk.localization": ">=1.1.0",
         "io.github.ykysnk.utils": ">=1.16.0"
