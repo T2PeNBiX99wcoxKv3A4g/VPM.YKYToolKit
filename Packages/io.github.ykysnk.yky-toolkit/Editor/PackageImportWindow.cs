@@ -2443,6 +2443,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 makeItem = () =>
                 {
                     var label = new Label { enableRichText = false };
+                    // ListView labels do not allow text selection on their own.
+                    label.selection.isSelectable = true;
                     label.AddToClassList("yky-package-import__preview-text-chunk");
                     return label;
                 },
