@@ -33,7 +33,7 @@
       {
         "type": "regex",
         "scope": "text",
-        "pattern": "\\b(?:HttpClient|WebClient|WebRequest|HttpWebRequest|TcpClient|UdpClient|Socket)\\b|\\bUnityWebRequest\\b",
+        "pattern": "\\bnew\\s+(?:global::)?(?:[A-Za-z_]\\w*\\.)*(?:HttpClient|WebClient|WebRequest|HttpWebRequest|TcpClient|UdpClient|Socket|UnityWebRequest)\\s*\\(|\\b(?:HttpClient|WebClient|WebRequest|HttpWebRequest|HttpWebResponse|TcpClient|UdpClient|Socket|UnityWebRequest)\\??\\s+[A-Za-z_]\\w*\\s*(?=[=;,)(\\[])|\\b(?:WebRequest|WebClient|HttpClient|TcpClient|UdpClient|Socket|UnityWebRequest)\\s*\\.\\s*(?:Create|Get|Post|Put|Delete|Head|Patch|Connect|ConnectAsync|BeginConnect|Bind|Listen|Accept|AcceptAsync|BeginAccept|Send|SendAsync|BeginSend|Receive|ReceiveAsync|BeginReceive)\\s*\\(",
         "ignoreCase": true,
         "stripComments": true
       }
