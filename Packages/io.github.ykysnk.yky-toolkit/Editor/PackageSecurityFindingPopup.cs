@@ -149,7 +149,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             body.Add(CreateSelectableLabel(description, "yky-security-finding__description"));
 
             body.Add(CreateSectionTitle("label.package_security_finding.snippet".S()));
-            var snippet = BuildSnippetLabel(out var snippetRichText);
+            var snippet = GetNormalizedSnippet(_finding);
             if (string.IsNullOrEmpty(snippet))
             {
                 var empty = new Label("label.package_security_finding.no_snippet".S())
@@ -163,8 +163,56 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var snippetBox = new VisualElement();
                 snippetBox.AddToClassList("yky-security-finding__snippet");
-                snippetBox.Add(CreateSelectableLabel(snippet, "yky-security-finding__snippet-label",
-                    snippetRichText));
+                var snippetRow = new VisualElement();
+                snippetRow.AddToClassList("yky-security-finding__snippet-row");
+                var extension = PackagePreviewFileTypes.GetExtension(_finding.FilePath);
+                var highlighted = PackagePreviewSyntaxHighlighter.Highlight(snippet, extension);
+                var code = new Label
+                {
+                    enableRichText = highlighted != null,
+                    text = highlighted ?? snippet
+                };
+                code.selection.isSelectable = true;
+                code.AddToClassList("yky-security-finding__snippet-code");
+                var measure = new PackagePreviewMeasuredLabel
+                {
+                    enableRichText = false,
+                    pickingMode = PickingMode.Ignore
+                };
+                measure.AddToClassList("yky-security-finding__snippet-code");
+                measure.AddToClassList("yky-security-finding__snippet-measure");
+
+                if (_finding.SnippetStartLine > 0 && _finding.LineNumber > 0)
+                {
+                    var gutter = new Label
+                    {
+                        enableRichText = false,
+                        pickingMode = PickingMode.Ignore
+                    };
+                    gutter.AddToClassList("yky-security-finding__snippet-gutter");
+                    var maxLine = _finding.SnippetStartLine + snippet.Split('\n').Length - 1;
+                    gutter.style.width = PackagePreviewText.EstimateGutterWidth(maxLine, true);
+                    snippetRow.Add(gutter);
+
+                    void UpdateGutter()
+                    {
+                        var horizontalPadding = code.resolvedStyle.paddingLeft + code.resolvedStyle.paddingRight;
+                        var codeWidth = code.layout.width - horizontalPadding;
+                        if (float.IsNaN(codeWidth) || codeWidth <= 0f) return;
+                        var gutterText = PackagePreviewText.BuildLineNumberGutter(snippet,
+                            _finding.SnippetStartLine, false, _finding.LineNumber,
+                            line => measure.CountVisualLines(line, codeWidth));
+                        if (!string.Equals(gutter.text, gutterText, StringComparison.Ordinal))
+                            gutter.text = gutterText;
+                    }
+
+                    code.RegisterCallback<GeometryChangedEvent>(_ => UpdateGutter());
+                    code.schedule.Execute(UpdateGutter);
+                }
+
+                snippetRow.Add(code);
+                snippetRow.Add(measure);
+                snippetBox.Add(snippetRow);
                 body.Add(snippetBox);
             }
 
@@ -225,37 +273,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return label;
         }
 
-        private string BuildSnippetLabel(out bool richText)
-        {
-            richText = false;
-            var snippet = GetNormalizedSnippet(_finding);
-            if (string.IsNullOrEmpty(snippet)) return string.Empty;
-
-            var hasLineNumbers = _finding.SnippetStartLine > 0 && _finding.LineNumber > 0;
-            var extension = PackagePreviewFileTypes.GetExtension(_finding.FilePath);
-            var highlighted = PackagePreviewSyntaxHighlighter.Highlight(snippet, extension);
-            if (hasLineNumbers)
-            {
-                if (highlighted != null)
-                {
-                    richText = true;
-                    return PackagePreviewText.AddLineNumbersToMarkup(highlighted, _finding.SnippetStartLine,
-                        _finding.LineNumber);
-                }
-
-                return PackagePreviewText.AddLineNumbersToPlainText(snippet, _finding.SnippetStartLine,
-                    _finding.LineNumber);
-            }
-
-            if (highlighted != null)
-            {
-                richText = true;
-                return highlighted;
-            }
-
-            return snippet;
-        }
-
         private static string GetNormalizedSnippet(PackageSecurityFinding finding)
         {
             var snippet = finding.Snippet;
@@ -266,10 +283,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static Vector2 CalculateWindowSize(PackageSecurityFinding finding)
         {
-            const float rootHorizontalPadding = 24f;
             const float metaValueWidth = 494f;
             const float descriptionWidth = 593f;
-            const float snippetWidth = 582f;
+            const float snippetInnerWidth = 594f;
+            const float snippetCodePadding = 14f;
             const float sectionTitleHeight = 33f;
             const float headerContentWidth = 516f;
 
@@ -300,8 +317,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             else
             {
+                var hasLineNumbers = finding.SnippetStartLine > 0 && finding.LineNumber > 0;
+                var gutterWidth = hasLineNumbers
+                    ? PackagePreviewText.EstimateGutterWidth(
+                        finding.SnippetStartLine + snippet.Split('\n').Length - 1, true)
+                    : 0f;
+                var codeWidth = Mathf.Max(120f, snippetInnerWidth - snippetCodePadding - gutterWidth);
                 height += 14f;
-                height += EstimateSnippetVisualLines(finding, snippet, snippetWidth) * 13f;
+                height += EstimateSnippetVisualLines(snippet, codeWidth) * 13f;
             }
 
             height += 10f;
@@ -314,26 +337,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return Mathf.Max(13f, lines * 13f) + 2f;
         }
 
-        private static int EstimateSnippetVisualLines(PackageSecurityFinding finding, string snippet,
-            float maxWidth)
+        private static int EstimateSnippetVisualLines(string snippet, float maxWidth)
         {
             var lines = snippet.Split('\n');
-            var hasLineNumbers = finding.SnippetStartLine > 0 && finding.LineNumber > 0;
             var visualLines = 0;
             for (var i = 0; i < lines.Length; i++)
-            {
-                var line = lines[i];
-                if (hasLineNumbers)
-                {
-                    var lineNumber = finding.SnippetStartLine + i;
-                    var prefix = (lineNumber == finding.LineNumber ? "> " : "  ") +
-                                 lineNumber.ToString(CultureInfo.InvariantCulture).PadLeft(4) + " | ";
-                    line = prefix + line;
-                }
-
-                visualLines += EstimateWrappedLineCount(line, maxWidth, 10f);
-            }
-
+                visualLines += EstimateWrappedLineCount(lines[i], maxWidth, 10f);
             return Mathf.Max(1, visualLines);
         }
 

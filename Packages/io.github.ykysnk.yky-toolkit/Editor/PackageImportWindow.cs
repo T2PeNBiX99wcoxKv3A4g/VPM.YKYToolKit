@@ -2435,6 +2435,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (_previewHost == null) return;
             var chunks = PackagePreviewText.SplitChunks(text, PackagePreviewText.MaxPreviewChars);
+            var totalLines = 1;
+            for (var i = 0; i < text.Length; i++)
+                if (text[i] == '\n') totalLines++;
+            var gutterWidth = PackagePreviewText.EstimateGutterWidth(totalLines, false);
             _previewHost.Clear();
             var list = new ListView
             {
@@ -2442,35 +2446,61 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 selectionType = SelectionType.None,
                 makeItem = () =>
                 {
-                    var label = new Label { enableRichText = false };
-                    // ListView labels do not allow text selection on their own.
-                    label.selection.isSelectable = true;
-                    label.AddToClassList("yky-package-import__preview-text-chunk");
-                    return label;
+                    var row = new VisualElement();
+                    row.AddToClassList("yky-package-import__preview-text-row");
+                    var gutter = new Label
+                    {
+                        enableRichText = false,
+                        pickingMode = PickingMode.Ignore
+                    };
+                    gutter.AddToClassList("yky-package-import__preview-text-gutter");
+                    gutter.style.width = gutterWidth;
+                    var code = new Label { enableRichText = false };
+                    code.selection.isSelectable = true;
+                    code.AddToClassList("yky-package-import__preview-text-code");
+                    var measure = new PackagePreviewMeasuredLabel
+                    {
+                        enableRichText = false,
+                        pickingMode = PickingMode.Ignore
+                    };
+                    measure.AddToClassList("yky-package-import__preview-text-code");
+                    measure.AddToClassList("yky-package-import__preview-text-measure");
+                    row.Add(gutter);
+                    row.Add(code);
+                    row.Add(measure);
+                    var state = new PreviewTextRowState(gutter, code, measure);
+                    row.userData = state;
+                    code.RegisterCallback<GeometryChangedEvent>(_ => UpdatePreviewTextGutter(state));
+                    return row;
                 },
                 bindItem = (element, index) =>
                 {
+                    var state = (PreviewTextRowState)((VisualElement)element).userData;
                     var chunk = chunks[index];
                     var chunkText = text.Substring(chunk.Start, chunk.Length);
+                    state.ChunkText = chunkText;
+                    state.StartLine = chunk.StartLine;
+                    state.Continuation = chunk.Continuation;
                     var highlighted = PackagePreviewSyntaxHighlighter.Highlight(chunkText, extension);
-                    var label = (Label)element;
-                    if (highlighted != null)
-                    {
-                        label.enableRichText = true;
-                        label.text = PackagePreviewText.AddLineNumbersToMarkup(highlighted, chunk.StartLine,
-                            continuation: chunk.Continuation);
-                    }
-                    else
-                    {
-                        label.enableRichText = false;
-                        label.text = PackagePreviewText.AddLineNumbersToPlainText(chunkText, chunk.StartLine,
-                            continuation: chunk.Continuation);
-                    }
+                    state.Code.enableRichText = highlighted != null;
+                    state.Code.text = highlighted ?? chunkText;
+                    UpdatePreviewTextGutter(state);
+                    state.Code.schedule.Execute(() => UpdatePreviewTextGutter(state));
                 }
             };
             list.AddToClassList("yky-package-import__preview-text-list");
             list.itemsSource = chunks;
             _previewHost.Add(list);
+        }
+
+        private static void UpdatePreviewTextGutter(PreviewTextRowState state)
+        {
+            var width = state.Code.layout.width;
+            if (float.IsNaN(width) || width <= 0f) return;
+            var gutterText = PackagePreviewText.BuildLineNumberGutter(state.ChunkText, state.StartLine,
+                state.Continuation, 0, line => state.Measure.CountVisualLines(line, width));
+            if (!string.Equals(state.Gutter.text, gutterText, StringComparison.Ordinal))
+                state.Gutter.text = gutterText;
         }
 
         private void ShowMessagePreview(string message, Texture2D? icon)
@@ -2535,6 +2565,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _materialTextureCacheOrder.Clear();
             _materialTextureFailures.Clear();
             CancelMaterialTextureRead();
+        }
+
+        private sealed class PreviewTextRowState
+        {
+            internal readonly Label Gutter;
+            internal readonly Label Code;
+            internal readonly PackagePreviewMeasuredLabel Measure;
+            internal string ChunkText = string.Empty;
+            internal int StartLine = 1;
+            internal bool Continuation;
+
+            internal PreviewTextRowState(Label gutter, Label code, PackagePreviewMeasuredLabel measure)
+            {
+                Gutter = gutter;
+                Code = code;
+                Measure = measure;
+            }
         }
 
         private sealed class ImportTreeLineState

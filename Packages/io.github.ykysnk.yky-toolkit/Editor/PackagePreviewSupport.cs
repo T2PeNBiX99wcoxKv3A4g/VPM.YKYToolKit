@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using io.github.ykysnk.Localization.Editor;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace io.github.ykysnk.ykyToolkit.Editor
 {
@@ -356,8 +357,6 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         // 65535-vertex limit per VisualElement: 8000 characters allocate at most about 32000 vertices.
         internal const int MaxPreviewChars = 8_000;
 
-        internal const string LineNumberColor = "#7A7A7A";
-
         internal sealed class Chunk
         {
             internal readonly int Start;
@@ -435,93 +434,35 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return count;
         }
 
-        internal static string AddLineNumbersToMarkup(string markup, int startLine, int markedLine = 0,
-            bool continuation = false)
+        internal static float EstimateGutterWidth(int maxLineNumber, bool markerColumn)
         {
-            var builder = new StringBuilder(markup.Length + 256);
-            var activeColor = string.Empty;
-            var lineNumber = startLine;
-            if (!continuation) AppendRichLinePrefix(builder, lineNumber, markedLine);
-            var index = 0;
-            while (index < markup.Length)
-            {
-                var c = markup[index];
-                if (c == '<')
-                {
-                    var end = markup.IndexOf('>', index);
-                    if (end > index)
-                    {
-                        var tag = markup.Substring(index, end - index + 1);
-                        if (tag.StartsWith("<color=", StringComparison.Ordinal))
-                        {
-                            activeColor = tag;
-                            builder.Append(tag);
-                            index = end + 1;
-                            continue;
-                        }
-
-                        if (tag == "</color>")
-                        {
-                            activeColor = string.Empty;
-                            builder.Append(tag);
-                            index = end + 1;
-                            continue;
-                        }
-
-                        builder.Append(tag);
-                        index = end + 1;
-                        continue;
-                    }
-                }
-
-                if (c == '\n')
-                {
-                    if (activeColor.Length > 0) builder.Append("</color>");
-                    builder.Append('\n');
-                    lineNumber++;
-                    index++;
-                    if (index < markup.Length)
-                    {
-                        AppendRichLinePrefix(builder, lineNumber, markedLine);
-                        if (activeColor.Length > 0) builder.Append(activeColor);
-                    }
-                    continue;
-                }
-
-                builder.Append(c);
-                index++;
-            }
-
-            return builder.ToString();
+            var digits = Math.Max(2, maxLineNumber.ToString(CultureInfo.InvariantCulture).Length);
+            return 14f + (digits + (markerColumn ? 2 : 0)) * 6.2f;
         }
 
-        internal static string AddLineNumbersToPlainText(string text, int startLine, int markedLine = 0,
-            bool continuation = false)
+        internal static string BuildLineNumberGutter(string text, int startLine, bool continuation, int markedLine,
+            Func<string, int> countVisualLines)
         {
-            var builder = new StringBuilder(text.Length + 128);
+            var lines = text.Split('\n');
+            var builder = new StringBuilder(lines.Length * 6);
             var lineNumber = startLine;
-            if (!continuation) builder.Append(BuildLinePrefix(lineNumber, markedLine));
-            for (var i = 0; i < text.Length; i++)
+            for (var i = 0; i < lines.Length; i++)
             {
-                var c = text[i];
-                builder.Append(c);
-                if (c != '\n') continue;
+                if (i > 0) builder.Append('\n');
+                var showNumber = !(i == 0 && continuation) && startLine > 0;
+                if (showNumber)
+                {
+                    if (markedLine > 0) builder.Append(lineNumber == markedLine ? "> " : "  ");
+                    builder.Append(lineNumber.ToString(CultureInfo.InvariantCulture));
+                }
+
+                var visualLines = Math.Max(1, countVisualLines(lines[i]));
+                for (var visualLine = 1; visualLine < visualLines; visualLine++) builder.Append('\n');
                 lineNumber++;
-                if (i + 1 < text.Length) builder.Append(BuildLinePrefix(lineNumber, markedLine));
             }
+
             return builder.ToString();
         }
-
-        private static void AppendRichLinePrefix(StringBuilder builder, int lineNumber, int markedLine)
-        {
-            builder.Append("<color=").Append(LineNumberColor).Append('>');
-            builder.Append(BuildLinePrefix(lineNumber, markedLine));
-            builder.Append("</color>");
-        }
-
-        private static string BuildLinePrefix(int lineNumber, int markedLine) =>
-            (markedLine > 0 && lineNumber == markedLine ? "> " : "  ") +
-            lineNumber.ToString(CultureInfo.InvariantCulture).PadLeft(4) + " | ";
 
         private static string Decode(byte[]? data, int maxChars, out bool truncated, out bool binary)
         {
@@ -589,6 +530,44 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return (bytes / 1024.0).ToString("0.#", CultureInfo.InvariantCulture) + " KB";
             return (bytes / (1024.0 * 1024.0)).ToString("0.##", CultureInfo.InvariantCulture) + " MB";
         }
+    }
+
+    internal sealed class PackagePreviewMeasuredLabel : Label
+    {
+        private float _singleLineHeight = -1f;
+        private float _lineStep = -1f;
+
+        internal int CountVisualLines(string line, float width)
+        {
+            if (string.IsNullOrEmpty(line) || width <= 0f) return 1;
+            EnsureMetrics();
+            if (_lineStep <= 0f) return 1;
+            var height = MeasureAtMost(line, width).y;
+            if (float.IsNaN(height) || height <= _singleLineHeight + 0.5f) return 1;
+            return Mathf.Max(1, Mathf.RoundToInt((height - _singleLineHeight) / _lineStep) + 1);
+        }
+
+        private void EnsureMetrics()
+        {
+            if (_lineStep > 0f) return;
+            var single = MeasureAtMost("A", 100000f).y;
+            if (float.IsNaN(single) || single <= 0f) return;
+            _singleLineHeight = single;
+            var sample = new StringBuilder(128);
+            const int sampleLines = 50;
+            for (var i = 0; i < sampleLines; i++)
+            {
+                if (i > 0) sample.Append('\n');
+                sample.Append('A');
+            }
+
+            var multi = MeasureAtMost(sample.ToString(), 100000f).y;
+            if (float.IsNaN(multi) || multi <= single) return;
+            _lineStep = (multi - single) / (sampleLines - 1);
+        }
+
+        private Vector2 MeasureAtMost(string text, float width) =>
+            MeasureTextSize(text, width, MeasureMode.AtMost, 0f, MeasureMode.Undefined);
     }
 }
 #endif
