@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.17.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.16.0..1.17.0) - 2026-12-30
+
+### ⛰️  Features
+
+- *(package-import)* Use IDE-style line number gutters - ([1c9002b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/1c9002baf74ca09abe25ebce6b721f7effe19c09))
+- *(package-import)* Polish finding popup and preview line numbers - ([2f14992](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/2f1499288139ff9ec02d0bf9d8d9ed9c0d8b0e0c))
+- *(package-import)* Show security finding details popup - ([3f9f84b](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3f9f84b0b3b83a5010d1c95aa83f9b806b7fdf35))
+- *(package-import)* Link security findings and add tree lines - ([f4e2077](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f4e2077f39793905ea0033e780d3251a92a923fc))
+
+### 🐛 Bug Fixes
+
+- *(package-import)* Add finding popup border - ([15bb86c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/15bb86cb1ddef2498bec638d2acbf0985f007ae2))
+- *(package-import)* Enable text selection in preview - ([1d71fbc](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/1d71fbc4ee22645920808d0183b754765342bc9e))
+- *(package-import)* Remove text preview hover highlight - ([d19dbb0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/d19dbb01ee62a87c895edda6d95e68cde81f6587))
+- *(package-import)* Show full text in preview - ([721c6e0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/721c6e0fe7973f78a9d1d314010a3b3ca0c6bb18))
+- *(package-security)* Tighten network client rule - ([7f75226](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/7f7522694651587cc1d8ffd71e994eeb25d54cdb))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.17.0 - ([70517a2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/70517a22e4a8d2b2ca4026bd3edad3cdc6de6267))
+- Update project manifest and settings - ([f6349f1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/f6349f1ef34c6cea19966ab1f6d5c22bc2e62cc9))
+
+### Action
+
+- Update `CHANGELOG.md` - ([e5d1678](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/e5d1678d42a0c4dbc705b47d378904b34a8f0c61))
+
+
 ## [1.16.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.15.0..1.16.0) - 2026-12-27
 
 ### ⛰️  Features
