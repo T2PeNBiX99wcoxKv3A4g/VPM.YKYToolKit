@@ -981,6 +981,9 @@ msgstr "使用 YKY Toolkit 包导入窗口"
 msgid "label.preferences_page.package_import_window_hint"
 msgstr "将 Unity 默认的 Import Unity Package 窗口替换为 UI Toolkit 窗口和静态安全检查。关闭后恢复 Unity 原始对话框。"
 
+msgid "label.preferences_page.package_import_tree_lines"
+msgstr "显示包导入层级线"
+
 msgid "label.preferences_page.component_icons"
 msgstr "组件图标"
 

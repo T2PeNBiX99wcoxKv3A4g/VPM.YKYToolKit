@@ -1597,6 +1597,11 @@ MonoBehaviour:
     tooltip:
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.preferences_page.package_import_tree_lines
+    translate: "\u30D1\u30C3\u30B1\u30FC\u30B8\u30A4\u30F3\u30DD\u30FC\u30C8\u306E\u968E\u5C64\u7DDA\u3092\u8868\u793A"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.preferences_page.component_icons
     translate: "\u30B3\u30F3\u30DD\u30FC\u30CD\u30F3\u30C8\u30A2\u30A4\u30B3\u30F3"
     tooltip: 

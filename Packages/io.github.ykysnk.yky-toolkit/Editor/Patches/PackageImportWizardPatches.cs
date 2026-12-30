@@ -17,6 +17,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     internal sealed class PackageImportWizardPatches : Patch<PackageImportWizardPatches>
     {
         private const string EnabledPreferenceKey = "YKYToolkit/PackageImportWindow";
+        private const string TreeLinesPreferenceKey = "YKYToolkit/PackageImportWindow/TreeLines";
 
         internal static bool UseUiToolkitWindow
         {
@@ -29,7 +30,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
             }
         }
 
-        internal static void ResetSettings() => UseUiToolkitWindow = true;
+        internal static bool PackageImportTreeLines
+        {
+            get => EditorPrefs.GetBool(TreeLinesPreferenceKey, true);
+            set
+            {
+                if (EditorPrefs.GetBool(TreeLinesPreferenceKey, true) == value) return;
+                EditorPrefs.SetBool(TreeLinesPreferenceKey, value);
+                PackageImportWindow.RefreshTreeLinePreference();
+            }
+        }
+
+        internal static void ResetSettings()
+        {
+            UseUiToolkitWindow = true;
+            PackageImportTreeLines = true;
+        }
 
         public override string QualifiedName => "io.github.ykysnk.yky-toolkit.import-package-window";
         public override string DisplayName => "YKY Toolkit / Import Unity Package window";

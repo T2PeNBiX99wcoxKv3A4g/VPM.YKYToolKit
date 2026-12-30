@@ -134,6 +134,7 @@
 .yky-package-import__preview-card {
     flex-grow: 1;
     flex-shrink: 1;
+    flex-basis: 0;
     flex-direction: column;
     min-height: 190px;
     margin: 0 0 8px 0;
@@ -291,6 +292,13 @@
     padding: 3px 6px 3px 6px;
     border-bottom-width: 1px;
     border-bottom-color: rgba(128, 128, 128, 0.14);
+    transition-property: background-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.yky-package-import__security-row--clickable:hover {
+    background-color: rgba(76, 141, 255, 0.12);
 }
 
 .yky-package-import__security-row-top {
@@ -359,10 +367,7 @@
 
 /* ---------- dynamic rows ---------- */
 
-.yky-package-import__row {
-    flex-direction: row;
-    align-items: center;
-    min-height: 22px;
+.yky-package-import__tree .unity-collection-view__item {
     background-color: rgba(128, 128, 128, 0);
     border-bottom-width: 1px;
     border-bottom-color: rgba(128, 128, 128, 0.08);
@@ -371,13 +376,19 @@
     transition-timing-function: ease-out;
 }
 
-.yky-package-import__row:hover {
+.yky-package-import__tree .unity-collection-view__item:hover {
     background-color: rgba(128, 128, 128, 0.07);
 }
 
-.yky-package-import__row--selected,
-.yky-package-import__row--selected:hover {
+.yky-package-import__tree .unity-collection-view__item.yky-package-import__item--selected,
+.yky-package-import__tree .unity-collection-view__item.yky-package-import__item--selected:hover {
     background-color: rgba(76, 141, 255, 0.22);
+}
+
+.yky-package-import__row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 22px;
 }
 
 .yky-package-import__foldout {

@@ -981,6 +981,9 @@ msgstr "使用 YKY Toolkit 套件匯入視窗"
 msgid "label.preferences_page.package_import_window_hint"
 msgstr "將 Unity 預設的 Import Unity Package 視窗取代為 UI Toolkit 視窗與靜態安全檢查。關閉後恢復 Unity 原始對話框。"
 
+msgid "label.preferences_page.package_import_tree_lines"
+msgstr "顯示套件匯入階層線"
+
 msgid "label.preferences_page.component_icons"
 msgstr "元件圖示"
 

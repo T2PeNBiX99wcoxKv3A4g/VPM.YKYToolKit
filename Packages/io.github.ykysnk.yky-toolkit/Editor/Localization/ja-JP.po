@@ -981,6 +981,9 @@ msgstr "YKY Toolkit のパッケージインポートウィンドウを使用"
 msgid "label.preferences_page.package_import_window_hint"
 msgstr "Unity 標準の Import Unity Package ウィンドウを UI Toolkit 版と静的セキュリティスキャンに置き換えます。オフにすると Unity 標準のダイアログに戻ります。"
 
+msgid "label.preferences_page.package_import_tree_lines"
+msgstr "パッケージインポートの階層線を表示"
+
 msgid "label.preferences_page.component_icons"
 msgstr "コンポーネントアイコン"
 

@@ -185,6 +185,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     packageImportWindowToggle.RegisterValueChangedCallback(evt =>
                         PackageImportWizardPatches.UseUiToolkitWindow = evt.newValue);
 
+                    var packageImportTreeLinesToggle = tree.Q<Toggle>("packageImportTreeLines");
+                    packageImportTreeLinesToggle.SetValueWithoutNotify(PackageImportWizardPatches.PackageImportTreeLines);
+                    packageImportTreeLinesToggle.RegisterValueChangedCallback(evt =>
+                        PackageImportWizardPatches.PackageImportTreeLines = evt.newValue);
+
                     var openPackageSecurityRulesButton = tree.Q<Button>("openPackageSecurityRules");
                     openPackageSecurityRulesButton.clicked += PackageSecurityRulesWindow.Open;
 
@@ -328,6 +333,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         enhancedTransformInspectorToggle.SetValueWithoutNotify(EnhancedTransformInspector.IsEnabled);
                         inspectorComponentIconsToggle.SetValueWithoutNotify(VrcComponentIcons.InspectorIconsEnabled);
                         packageImportWindowToggle.SetValueWithoutNotify(PackageImportWizardPatches.UseUiToolkitWindow);
+                        packageImportTreeLinesToggle.SetValueWithoutNotify(PackageImportWizardPatches.PackageImportTreeLines);
                     };
 
                     tree.Q<Button>("resetDeleteHistory").clicked += () =>

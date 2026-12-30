@@ -50,6 +50,7 @@
                 <ui:Toggle text="label.preferences_page.package_import_window" name="packageImportWindow"/>
                 <ui:Label name="packageImportWindowHint"
                            text="label.preferences_page.package_import_window_hint" class="yky-hint"/>
+                <ui:Toggle text="label.preferences_page.package_import_tree_lines" name="packageImportTreeLines"/>
             </ui:VisualElement>
 
             <ui:VisualElement class="yky-card">

@@ -8,6 +8,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using io.github.ykysnk.Localization.Editor;
 using io.github.ykysnk.utils;
+using io.github.ykysnk.ykyToolkit.Editor.Patches;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -67,6 +68,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private readonly PackageImportNode _root = new(null, string.Empty, string.Empty, null, -1);
         private readonly Dictionary<string, PackageImportNode> _folders = new(StringComparer.Ordinal);
         private readonly List<PackageImportNode> _visibleRows = new();
+        private readonly Dictionary<string, PackageImportNode> _nodesByPath = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<VisualElement, ImportTreeLineState> _treeLineStates = new();
+        private bool _treeLineRefreshQueued;
         private readonly List<PackageSecurityFinding> _securityFindings = new();
         private readonly Dictionary<string, List<PackageSecurityFinding>> _findingsByPath =
             new(StringComparer.OrdinalIgnoreCase);
@@ -356,6 +360,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             CancelMaterialTextureRead();
             if (_instance == this) _instance = null;
             _built = false;
+            _treeLineRefreshQueued = false;
+            _treeLineStates.Clear();
+            _nodesByPath.Clear();
             ReleaseIcon();
             ReleasePreviewResources();
         }
@@ -709,6 +716,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _treeList.style.flexGrow = 1f;
                 _treeList.style.flexShrink = 1f;
                 _treeList.style.minHeight = 0f;
+                _treeList.showAlternatingRowBackgrounds = AlternatingRowBackground.None;
+                _treeList.RegisterCallback<PointerDownEvent>(_ => ScheduleTreeLineRefresh(), TrickleDown.TrickleDown);
+                _treeList.RegisterCallback<KeyDownEvent>(_ => ScheduleTreeLineRefresh(), TrickleDown.TrickleDown);
+                _treeList.RegisterCallback<GeometryChangedEvent>(_ => ScheduleTreeLineRefresh());
                 treeHost.Add(_treeList);
             }
 
@@ -804,6 +815,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _treeList?.SetRootItems(new List<TreeViewItemData<PackageImportNode>>());
                 _root.Children.Clear();
                 _folders.Clear();
+                _nodesByPath.Clear();
                 _visibleRows.Clear();
                 return;
             }
@@ -1182,17 +1194,41 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private VisualElement CreateSecurityRow()
         {
-            var row = new VisualElement();
+            var row = new VisualElement { focusable = true };
             row.AddToClassList("yky-package-import__security-row");
+            row.RegisterCallback<PointerDownEvent>(evt =>
+            {
+                if (evt.button != 0) return;
+                if (row.userData is not PackageSecurityFinding finding) return;
+                if (RevealSecurityFinding(finding)) evt.StopPropagation();
+            });
+            row.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter && evt.keyCode != KeyCode.Space)
+                    return;
+                if (row.userData is not PackageSecurityFinding finding) return;
+                if (RevealSecurityFinding(finding))
+                {
+                    evt.StopPropagation();
+                    evt.PreventDefault();
+                }
+            });
             return row;
         }
 
         private void BindSecurityRow(VisualElement element, int index)
         {
             element.Clear();
-            if (index < 0 || index >= _securityFindings.Count) return;
+            if (index < 0 || index >= _securityFindings.Count)
+            {
+                element.userData = null;
+                element.EnableInClassList("yky-package-import__security-row--clickable", false);
+                return;
+            }
             var finding = _securityFindings[index];
-
+            element.userData = finding;
+            element.EnableInClassList("yky-package-import__security-row--clickable",
+                FindImportNode(finding.FilePath) != null);
             var top = new VisualElement();
             top.AddToClassList("yky-package-import__security-row-top");
             var severity = new Label(finding.SeverityLabel.S())
@@ -1279,6 +1315,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             _root.Children.Clear();
             _folders.Clear();
+            _nodesByPath.Clear();
             _root.State = StateAll;
             _root.Expanded = true;
 
@@ -1297,6 +1334,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var node = new PackageImportNode(raw, displayName, path, parent, parent.Depth + 1);
                 parent.Children.Add(node);
                 if (node.IsFolder) _folders[path] = node;
+                var normalizedPath = NormalizeSecurityPath(path);
+                if (normalizedPath.Length > 0) _nodesByPath[normalizedPath] = node;
             }
 
             var nextTreeId = 0;
@@ -1327,6 +1366,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var folder = new PackageImportNode(null, part, path, current, current.Depth + 1);
                 current.Children.Add(folder);
                 _folders[path] = folder;
+                var normalizedFolderPath = NormalizeSecurityPath(path);
+                if (normalizedFolderPath.Length > 0) _nodesByPath[normalizedFolderPath] = folder;
                 current = folder;
             }
 
@@ -1399,11 +1440,135 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RefreshRowsOnly();
         }
 
+        private PackageImportNode? FindImportNode(string path)
+        {
+            var normalized = NormalizeSecurityPath(path);
+            if (normalized.Length == 0) return null;
+            return _nodesByPath.TryGetValue(normalized, out var node) ? node : null;
+        }
+
+        private bool RevealSecurityFinding(PackageSecurityFinding finding)
+        {
+            if (finding == null || _treeList == null) return false;
+            var node = FindImportNode(finding.FilePath);
+            if (node == null) return false;
+            for (var parent = node.Parent; parent != null && !ReferenceEquals(parent, _root);
+                 parent = parent.Parent)
+            {
+                if (!_treeList.IsExpanded(parent.TreeId)) _treeList.ExpandItem(parent.TreeId, false);
+            }
+
+            SelectNode(node);
+            ScrollToImportNode(node);
+            return true;
+        }
+
+        private void ScrollToImportNode(PackageImportNode node)
+        {
+            if (_treeList == null || node == null) return;
+            void ScrollNow()
+            {
+                if (_treeList == null) return;
+                var index = _treeList.viewController?.GetIndexForId(node.TreeId) ?? -1;
+                if (index >= 0) _treeList.ScrollToItem(index);
+            }
+
+            ScrollNow();
+            _treeList.schedule.Execute(ScrollNow).StartingIn(0);
+        }
+
+        private static VisualElement? FindTreeItemContainer(VisualElement? element)
+        {
+            for (var current = element; current != null; current = current.parent)
+            {
+                if (current.ClassListContains("unity-tree-view__item")) return current;
+            }
+
+            return null;
+        }
+
+        private static bool HasNextSibling(PackageImportNode node)
+        {
+            var parent = node.Parent;
+            if (parent == null) return false;
+            var index = parent.Children.IndexOf(node);
+            return index >= 0 && index < parent.Children.Count - 1;
+        }
+
+        private void ConfigureImportTreeLine(VisualElement row, PackageImportNode node)
+        {
+            if (row == null || node == null) return;
+            var item = FindTreeItemContainer(row);
+            if (item == null) return;
+            if (!_treeLineStates.TryGetValue(item, out var state))
+            {
+                state = new ImportTreeLineState(item);
+                _treeLineStates[item] = state;
+                item.generateVisualContent += state.Draw;
+            }
+
+            state.Row = row;
+            var depth = node.Depth;
+            if (!PackageImportWizardPatches.PackageImportTreeLines || depth < 1)
+            {
+                state.Clear();
+                return;
+            }
+
+            var hasChildren = node.Children.Count > 0;
+            var expanded = hasChildren && _treeList != null && _treeList.IsExpanded(node.TreeId);
+            var deepestSiblingDepth = -1;
+            if (!expanded)
+            {
+                var chain = new List<PackageImportNode>();
+                for (var current = node; current != null && !ReferenceEquals(current, _root);
+                     current = current.Parent)
+                    chain.Add(current);
+                chain.Reverse();
+                for (var index = 1; index < chain.Count; index++)
+                {
+                    if (HasNextSibling(chain[index])) deepestSiblingDepth = index;
+                }
+            }
+
+            var fullUpToLevel = expanded ? depth - 1 : deepestSiblingDepth - 1;
+            var branchEnd = hasChildren ? 15f * depth + 2f : 15f * depth + 16f;
+            state.Configure(depth, fullUpToLevel, branchEnd);
+        }
+
+        private void ScheduleTreeLineRefresh()
+        {
+            if (_treeLineRefreshQueued || this == null) return;
+            _treeLineRefreshQueued = true;
+            rootVisualElement.schedule.Execute(() =>
+            {
+                _treeLineRefreshQueued = false;
+                RefreshVisibleTreeLines();
+            }).StartingIn(0);
+        }
+
+        private void RefreshVisibleTreeLines()
+        {
+            if (_treeList == null) return;
+            foreach (var row in _treeList.Query<VisualElement>(className: "yky-package-import__row").ToList())
+            {
+                if (row.userData is PackageImportNode node) ConfigureImportTreeLine(row, node);
+            }
+        }
+
+        internal static void RefreshTreeLinePreference()
+        {
+            var window = _instance;
+            if (window == null) return;
+            window.RefreshVisibleTreeLines();
+        }
+
         private void RefreshTreeSource()
         {
             if (_treeList == null) return;
             _treeList.SetRootItems(BuildTreeData(_root.Children));
             _treeList.ExpandAll();
+            ScheduleTreeLineRefresh();
         }
 
         private static List<TreeViewItemData<PackageImportNode>> BuildTreeData(
@@ -1450,7 +1615,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var node = _treeList.GetItemDataForIndex<PackageImportNode>(index);
             if (node == null) return;
             element.userData = node;
-            element.EnableInClassList("yky-package-import__row--selected", ReferenceEquals(node, _selectedNode));
+            var selected = ReferenceEquals(node, _selectedNode);
+            element.EnableInClassList("yky-package-import__row--selected", selected);
+            var itemContainer = FindTreeItemContainer(element);
+            if (itemContainer != null)
+                itemContainer.EnableInClassList("yky-package-import__item--selected", selected);
             element.tooltip = node.DestinationPath;
 
             if (node.IsTogglable)
@@ -1492,6 +1661,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             AddNodeBadges(element, node);
             AddSecurityBadge(element, node);
+            ConfigureImportTreeLine(element, node);
         }
 
         private static void AddSecurityBadge(VisualElement row, PackageImportNode node)
@@ -2347,6 +2517,93 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             _materialTextureCacheOrder.Clear();
             _materialTextureFailures.Clear();
             CancelMaterialTextureRead();
+        }
+
+        private sealed class ImportTreeLineState
+        {
+            private static readonly Color32 LineTint = new(128, 128, 128, 128);
+            private readonly VisualElement _item;
+            public VisualElement? Row;
+            private int _depth = -1;
+            private int _fullUpToLevel = -1;
+            private float _branchEnd = -1f;
+
+            public ImportTreeLineState(VisualElement item)
+            {
+                _item = item;
+            }
+
+            public void Configure(int depth, int fullUpToLevel, float branchEnd)
+            {
+                _depth = depth;
+                _fullUpToLevel = fullUpToLevel;
+                _branchEnd = branchEnd;
+                _item.MarkDirtyRepaint();
+            }
+
+            public void Clear()
+            {
+                _depth = -1;
+                _fullUpToLevel = -1;
+                _branchEnd = -1f;
+                _item.MarkDirtyRepaint();
+            }
+
+            public void Draw(MeshGenerationContext context)
+            {
+                if (_depth < 1 || Row == null || _item.panel == null) return;
+                var height = _item.layout.height;
+                if (float.IsNaN(height) || height <= 0f) height = Row.layout.height;
+                if (float.IsNaN(height) || height <= 0f) height = RowHeight;
+                var mid = Mathf.Floor(height * 0.5f);
+                var rects = new List<Rect>(8);
+                for (var level = 0; level < _depth; level++)
+                {
+                    AddRect(rects, 8f + 15f * level, 0f, 1f,
+                        level <= _fullUpToLevel ? height : mid);
+                }
+
+                var parentColumn = 8f + 15f * (_depth - 1);
+                var branchEnd = _branchEnd > 0f ? _branchEnd : 15f * _depth - 2f;
+                AddRect(rects, parentColumn, mid, Mathf.Max(1f, branchEnd - parentColumn), 1f);
+                if (rects.Count == 0) return;
+
+                var vertices = new Vertex[rects.Count * 4];
+                var indices = new ushort[rects.Count * 6];
+                for (var index = 0; index < rects.Count; index++)
+                {
+                    var rect = rects[index];
+                    var vertex = index * 4;
+                    vertices[vertex] = MakeVertex(rect.xMin, rect.yMin);
+                    vertices[vertex + 1] = MakeVertex(rect.xMax, rect.yMin);
+                    vertices[vertex + 2] = MakeVertex(rect.xMin, rect.yMax);
+                    vertices[vertex + 3] = MakeVertex(rect.xMax, rect.yMax);
+                    var element = index * 6;
+                    var baseIndex = (ushort)vertex;
+                    indices[element] = baseIndex;
+                    indices[element + 1] = (ushort)(baseIndex + 1);
+                    indices[element + 2] = (ushort)(baseIndex + 2);
+                    indices[element + 3] = (ushort)(baseIndex + 2);
+                    indices[element + 4] = (ushort)(baseIndex + 1);
+                    indices[element + 5] = (ushort)(baseIndex + 3);
+                }
+
+                var mesh = context.Allocate(vertices.Length, indices.Length);
+                mesh.SetAllVertices(vertices);
+                mesh.SetAllIndices(indices);
+            }
+
+            private static Vertex MakeVertex(float x, float y) => new()
+            {
+                position = new Vector3(x, y, Vertex.nearZ),
+                tint = LineTint
+            };
+
+            private static void AddRect(List<Rect> rects, float x, float y, float width, float height)
+            {
+                if (width <= 0f || height <= 0f) return;
+                rects.Add(new Rect(x, y, width, height));
+            }
         }
 
         private sealed class PackageImportNode
