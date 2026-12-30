@@ -3,11 +3,14 @@
     flex-direction: column;
     padding: 10px 12px 10px 12px;
     background-color: rgb(56, 56, 56);
+    border-width: 1px;
+    border-color: rgba(210, 215, 225, 0.85);
     color: rgba(225, 225, 225, 0.95);
 }
 
 .yky-security-finding--light {
     background-color: rgb(240, 240, 240);
+    border-color: rgba(90, 95, 105, 0.85);
     color: rgb(32, 32, 32);
 }
 
