@@ -2919,6 +2919,33 @@ msgstr "警告"
 msgid "label.package_import_security.severity_info"
 msgstr "信息"
 
+msgid "label.package_security_finding.severity"
+msgstr "严重程度"
+
+msgid "label.package_security_finding.rule_id"
+msgstr "规则 ID"
+
+msgid "label.package_security_finding.category"
+msgstr "类别"
+
+msgid "label.package_security_finding.file"
+msgstr "文件"
+
+msgid "label.package_security_finding.line"
+msgstr "行"
+
+msgid "label.package_security_finding.description"
+msgstr "说明"
+
+msgid "label.package_security_finding.snippet"
+msgstr "匹配的片段"
+
+msgid "label.package_security_finding.no_snippet"
+msgstr "此问题没有可用的代码片段。"
+
+msgid "label.package_security_finding.close"
+msgstr "关闭"
+
 msgid "label.package_import_security.scan_failed_title"
 msgstr "安全检查失败"
 

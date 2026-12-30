@@ -4827,6 +4827,51 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_security_finding.severity
+    translate: "重大度"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.rule_id
+    translate: "ルール ID"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.category
+    translate: "カテゴリ"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.file
+    translate: "ファイル"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.line
+    translate: "行"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.description
+    translate: "説明"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.snippet
+    translate: "検出されたスニペット"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.no_snippet
+    translate: "この検出項目に利用できるコードのスニペットはありません。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.close
+    translate: "閉じる"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.package_import_security.scan_failed_title
     translate: "\u30BB\u30AD\u30E5\u30EA\u30C6\u30A3\u30B9\u30AD\u30E3\u30F3\u306B\u5931\u6557\u3057\u307E\u3057\u305F"
     tooltip: 

@@ -4844,6 +4844,51 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_security_finding.severity
+    translate: "Severity"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.rule_id
+    translate: "Rule ID"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.category
+    translate: "Category"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.file
+    translate: "File"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.line
+    translate: "Line"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.description
+    translate: "Description"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.snippet
+    translate: "Matched snippet"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.no_snippet
+    translate: "No code snippet is available for this finding."
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.close
+    translate: "Close"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.package_import_security.scan_failed_title
     translate: "Security scan failed"
     tooltip: 

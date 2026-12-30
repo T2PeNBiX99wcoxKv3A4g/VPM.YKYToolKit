@@ -1200,18 +1200,19 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 if (evt.button != 0) return;
                 if (row.userData is not PackageSecurityFinding finding) return;
-                if (RevealSecurityFinding(finding)) evt.StopPropagation();
+                RevealSecurityFinding(finding);
+                PackageSecurityFindingPopup.Show(this, finding, row.worldBound);
+                evt.StopPropagation();
             });
             row.RegisterCallback<KeyDownEvent>(evt =>
             {
                 if (evt.keyCode != KeyCode.Return && evt.keyCode != KeyCode.KeypadEnter && evt.keyCode != KeyCode.Space)
                     return;
                 if (row.userData is not PackageSecurityFinding finding) return;
-                if (RevealSecurityFinding(finding))
-                {
-                    evt.StopPropagation();
-                    evt.PreventDefault();
-                }
+                RevealSecurityFinding(finding);
+                PackageSecurityFindingPopup.Show(this, finding, row.worldBound);
+                evt.StopPropagation();
+                evt.PreventDefault();
             });
             return row;
         }
@@ -1227,8 +1228,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             var finding = _securityFindings[index];
             element.userData = finding;
-            element.EnableInClassList("yky-package-import__security-row--clickable",
-                FindImportNode(finding.FilePath) != null);
+            element.EnableInClassList("yky-package-import__security-row--clickable", true);
             var top = new VisualElement();
             top.AddToClassList("yky-package-import__security-row-top");
             var severity = new Label(finding.SeverityLabel.S())

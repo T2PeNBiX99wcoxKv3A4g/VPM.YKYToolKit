@@ -4821,6 +4821,51 @@ MonoBehaviour:
     tooltip: 
     useTooltip: 0
     tooltipSuffix: :tooltip
+  - key: label.package_security_finding.severity
+    translate: "严重程度"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.rule_id
+    translate: "规则 ID"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.category
+    translate: "类别"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.file
+    translate: "文件"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.line
+    translate: "行"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.description
+    translate: "说明"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.snippet
+    translate: "匹配的片段"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.no_snippet
+    translate: "此问题没有可用的代码片段。"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
+  - key: label.package_security_finding.close
+    translate: "关闭"
+    tooltip: 
+    useTooltip: 0
+    tooltipSuffix: :tooltip
   - key: label.package_import_security.scan_failed_title
     translate: "\u5B89\u5168\u68C0\u67E5\u5931\u8D25"
     tooltip: 

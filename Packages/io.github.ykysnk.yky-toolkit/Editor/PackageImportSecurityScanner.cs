@@ -11,7 +11,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal sealed class PackageSecurityFinding
     {
         internal PackageSecurityFinding(PackageSecuritySeverity severity, string ruleId, string category,
-            string title, string description, string filePath, int lineNumber = 0, string evidence = "")
+            string title, string description, string filePath, int lineNumber = 0, string evidence = "",
+            string snippet = "", int snippetStartLine = 0)
         {
             Severity = severity;
             RuleId = ruleId;
@@ -21,6 +22,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             FilePath = filePath;
             LineNumber = lineNumber;
             Evidence = evidence;
+            Snippet = snippet;
+            SnippetStartLine = snippetStartLine;
         }
 
         internal PackageSecuritySeverity Severity { get; }
@@ -31,6 +34,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         internal string FilePath { get; }
         internal int LineNumber { get; }
         internal string Evidence { get; }
+        internal string Snippet { get; }
+        internal int SnippetStartLine { get; }
 
         internal string SeverityLabel => PackageSecurityRules.SeverityLabel(Severity);
 
@@ -96,11 +101,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private const int MaxBinaryBytes = 16 * 1024 * 1024;
         private const int MaxFindingsPerRulePerFile = 12;
         private const int MaxEvidenceLength = 180;
+        private const int MaxSnippetLength = 4_000;
+        private const int SnippetContextLines = 2;
 
         private sealed class LineMatch
         {
             internal int Line;
             internal string Evidence = string.Empty;
+            internal string Snippet = string.Empty;
+            internal int SnippetStartLine;
         }
 
         internal static PackageSecurityScanResult Scan(string? packagePath, IReadOnlyList<string> itemPaths,
@@ -201,6 +210,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             string? plainText = null;
             string? strippedText = null;
             string? binaryStrings = null;
+            string[]? sourceLines = null;
             bool countedText = false;
             bool countedBinary = false;
             bool reportedTextLimit = false;
@@ -368,10 +378,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                                 continue;
                             }
                             if (!lineMatch.Success) continue;
+                            var snippet = BuildLineSnippet(sourceLines ??= plainText!.Split('\n'), i,
+                                out var snippetStartLine);
                             matches.Add(new LineMatch
                             {
                                 Line = i + 1,
-                                Evidence = RedactEvidence(line.Trim())
+                                Evidence = RedactEvidence(line.Trim()),
+                                Snippet = snippet,
+                                SnippetStartLine = snippetStartLine
                             });
                             if (condition.Negate) break;
                             if (matches.Count >= MaxFindingsPerRulePerFile) break;
@@ -414,12 +428,16 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                             var lineEnd = text.IndexOf('\n', Math.Min(match.Index, text.Length - 1));
                             if (lineEnd < lineStart) lineEnd = text.Length;
                             var line = text.Substring(lineStart, Math.Max(0, lineEnd - lineStart)).Trim();
+                            var snippet = BuildLineSnippet(sourceLines ??= plainText!.Split('\n'), lineNumber - 1,
+                                out var snippetStartLine);
                             primaryLines = new List<LineMatch>
                             {
                                 new()
                                 {
                                     Line = lineNumber,
-                                    Evidence = RedactEvidence(line.Length > 0 ? line : match.Value)
+                                    Evidence = RedactEvidence(line.Length > 0 ? line : match.Value),
+                                    Snippet = snippet,
+                                    SnippetStartLine = snippetStartLine
                                 }
                             };
                         }
@@ -433,7 +451,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     foreach (var match in primaryLines)
                     {
                         if (added++ >= MaxFindingsPerRulePerFile) break;
-                        AddRuleFinding(result, rule, path, match.Line, match.Evidence);
+                        AddRuleFinding(result, rule, path, match.Line, match.Evidence, match.Snippet,
+                            match.SnippetStartLine);
                     }
                 }
                 else
@@ -441,17 +460,55 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var evidence = stringEvidence != null
                         ? RedactEvidence(stringEvidence)
                         : hexEvidence != null ? FormatHex(hexEvidence) : string.Empty;
-                    AddRuleFinding(result, rule, path, 0, evidence);
+                    var snippet = stringEvidence != null
+                        ? CapSnippet(stringEvidence)
+                        : hexEvidence != null ? CapSnippet(FormatHex(hexEvidence)) : string.Empty;
+                    AddRuleFinding(result, rule, path, 0, evidence, snippet);
                 }
             }
         }
 
         private static void AddRuleFinding(PackageSecurityScanResult result, PackageSecurityRule rule, string path,
-            int lineNumber, string evidence)
+            int lineNumber, string evidence, string snippet = "", int snippetStartLine = 0)
         {
             result.Findings.Add(new PackageSecurityFinding(
                 rule.Severity, rule.Id, rule.Category, rule.Title, rule.Description,
-                path, lineNumber, evidence));
+                path, lineNumber, evidence, snippet, snippetStartLine));
+        }
+
+        private static string BuildLineSnippet(string[] lines, int lineIndex, out int startLine)
+        {
+            startLine = 0;
+            if (lines == null || lineIndex < 0 || lineIndex >= lines.Length) return string.Empty;
+            var first = Math.Max(0, lineIndex - SnippetContextLines);
+            var last = Math.Min(lines.Length - 1, lineIndex + SnippetContextLines);
+            startLine = first + 1;
+            var builder = new StringBuilder();
+            for (var i = first; i <= last; i++)
+            {
+                if (builder.Length > 0) builder.Append('\n');
+                var remaining = MaxSnippetLength - builder.Length;
+                if (remaining <= 0) break;
+                var line = lines[i].TrimEnd('\r').Replace("\t", "    ");
+                if (line.Length > remaining)
+                {
+                    builder.Append(line, 0, Math.Max(0, remaining - 3)).Append("...");
+                    break;
+                }
+
+                builder.Append(line);
+            }
+
+            return builder.ToString();
+        }
+
+        private static string CapSnippet(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return string.Empty;
+            text = text.Replace("\r\n", "\n").Replace('\r', '\n').Replace("\t", "    ");
+            return text.Length <= MaxSnippetLength
+                ? text
+                : text.Substring(0, MaxSnippetLength - 3) + "...";
         }
 
         private static bool MatchesAt(byte[] data, byte[] pattern, int offset)

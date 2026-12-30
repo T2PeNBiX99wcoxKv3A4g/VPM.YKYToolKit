@@ -2919,6 +2919,33 @@ msgstr "警告"
 msgid "label.package_import_security.severity_info"
 msgstr "情報"
 
+msgid "label.package_security_finding.severity"
+msgstr "重大度"
+
+msgid "label.package_security_finding.rule_id"
+msgstr "ルール ID"
+
+msgid "label.package_security_finding.category"
+msgstr "カテゴリ"
+
+msgid "label.package_security_finding.file"
+msgstr "ファイル"
+
+msgid "label.package_security_finding.line"
+msgstr "行"
+
+msgid "label.package_security_finding.description"
+msgstr "説明"
+
+msgid "label.package_security_finding.snippet"
+msgstr "検出されたスニペット"
+
+msgid "label.package_security_finding.no_snippet"
+msgstr "この検出項目に利用できるコードのスニペットはありません。"
+
+msgid "label.package_security_finding.close"
+msgstr "閉じる"
+
 msgid "label.package_import_security.scan_failed_title"
 msgstr "セキュリティスキャンに失敗しました"
 

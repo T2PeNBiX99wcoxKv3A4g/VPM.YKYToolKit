@@ -2919,6 +2919,33 @@ msgstr "WARNING"
 msgid "label.package_import_security.severity_info"
 msgstr "INFO"
 
+msgid "label.package_security_finding.severity"
+msgstr "Severity"
+
+msgid "label.package_security_finding.rule_id"
+msgstr "Rule ID"
+
+msgid "label.package_security_finding.category"
+msgstr "Category"
+
+msgid "label.package_security_finding.file"
+msgstr "File"
+
+msgid "label.package_security_finding.line"
+msgstr "Line"
+
+msgid "label.package_security_finding.description"
+msgstr "Description"
+
+msgid "label.package_security_finding.snippet"
+msgstr "Matched snippet"
+
+msgid "label.package_security_finding.no_snippet"
+msgstr "No code snippet is available for this finding."
+
+msgid "label.package_security_finding.close"
+msgstr "Close"
+
 msgid "label.package_import_security.scan_failed_title"
 msgstr "Security scan failed"
 
