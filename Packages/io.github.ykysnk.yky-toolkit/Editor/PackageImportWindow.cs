@@ -1914,7 +1914,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             var asset = _previewIndex?.FindAsset(path);
             var preview = _previewIndex?.FindPreview(path);
             var needsAsset = PackagePreviewFileTypes.IsModelExtension(extension) ||
-                             PackagePreviewFileTypes.IsMaterialExtension(extension);
+                             PackagePreviewFileTypes.IsMaterialExtension(extension) ||
+                             PackagePreviewFileTypes.IsTextExtension(extension);
             if (asset != null || (preview != null && !needsAsset))
             {
                 ShowPreview(node, asset, preview, false, null);
@@ -2134,15 +2135,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                         GetFallbackIcon(path));
                     return;
                 }
-                var text = PackagePreviewText.DecodeSafe(asset, PackagePreviewText.MaxPreviewChars, out var truncated,
-                    out var binary);
+                var text = PackagePreviewText.DecodeAll(asset, out var binary);
                 if (binary)
                 {
                     ShowMessagePreview("label.package_import_window.text_binary".S(), GetFallbackIcon(path));
                     return;
                 }
-                if (truncated && _previewMeta != null)
-                    _previewMeta.text += " • " + "label.package_import_window.meta_truncated".S();
                 ShowTextPreview(text, extension);
                 return;
             }
@@ -2156,12 +2154,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             if (asset != null)
             {
-                var text = PackagePreviewText.DecodeSafe(asset, PackagePreviewText.MaxPreviewChars, out var truncated,
-                    out var binary);
+                var text = PackagePreviewText.DecodeAll(asset, out var binary);
                 if (!binary && !string.IsNullOrWhiteSpace(text))
                 {
-                    if (truncated && _previewMeta != null)
-                    _previewMeta.text += " • " + "label.package_import_window.meta_truncated".S();
                     ShowTextPreview(text, extension);
                     return;
                 }
@@ -2439,20 +2434,31 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void ShowTextPreview(string text, string extension)
         {
             if (_previewHost == null) return;
-            if (text.Length > PackagePreviewText.MaxPreviewChars)
-                text = text.Substring(0, PackagePreviewText.MaxPreviewChars);
-            var highlighted = PackagePreviewSyntaxHighlighter.Highlight(text, extension);
+            var chunks = PackagePreviewText.SplitChunks(text, PackagePreviewText.MaxPreviewChars);
             _previewHost.Clear();
-            var scroll = new ScrollView();
-            scroll.AddToClassList("yky-package-import__preview-text-scroll");
-            var label = new Label(highlighted ?? text)
+            var list = new ListView
             {
-                enableRichText = highlighted != null
+                virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight,
+                selectionType = SelectionType.None,
+                makeItem = () =>
+                {
+                    var label = new Label { enableRichText = false };
+                    label.AddToClassList("yky-package-import__preview-text-chunk");
+                    return label;
+                },
+                bindItem = (element, index) =>
+                {
+                    var chunk = chunks[index];
+                    var chunkText = text.Substring(chunk.Start, chunk.Length);
+                    var highlighted = PackagePreviewSyntaxHighlighter.Highlight(chunkText, extension);
+                    var label = (Label)element;
+                    label.enableRichText = highlighted != null;
+                    label.text = highlighted ?? chunkText;
+                }
             };
-            label.AddToClassList("yky-package-import__preview-text");
-            label.style.whiteSpace = WhiteSpace.Normal;
-            scroll.Add(label);
-            _previewHost.Add(scroll);
+            list.AddToClassList("yky-package-import__preview-text-list");
+            list.itemsSource = chunks;
+            _previewHost.Add(list);
         }
 
         private void ShowMessagePreview(string message, Texture2D? icon)

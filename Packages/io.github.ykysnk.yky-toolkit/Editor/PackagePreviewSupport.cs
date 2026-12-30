@@ -352,11 +352,67 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
     internal static class PackagePreviewText
     {
-        // Text is rendered into a single UI Toolkit Label (4 vertices per glyph), so stay well below Unity's
+        // Each chunk is rendered into its own UI Toolkit Label (4 vertices per glyph), so stay well below Unity's
         // 65535-vertex limit per VisualElement: 8000 characters allocate at most about 32000 vertices.
         internal const int MaxPreviewChars = 8_000;
 
-        internal static string DecodeSafe(byte[]? data, int maxChars, out bool truncated, out bool binary)
+        internal sealed class Chunk
+        {
+            internal readonly int Start;
+            internal readonly int Length;
+
+            internal Chunk(int start, int length)
+            {
+                Start = start;
+                Length = length;
+            }
+        }
+
+        internal static string DecodeSafe(byte[]? data, int maxChars, out bool truncated, out bool binary) =>
+            Decode(data, maxChars, out truncated, out binary);
+
+        internal static string DecodeAll(byte[]? data, out bool binary) =>
+            Decode(data, int.MaxValue, out _, out binary);
+
+        internal static List<Chunk> SplitChunks(string text, int maxChars)
+        {
+            var chunks = new List<Chunk>();
+            if (text.Length == 0)
+            {
+                chunks.Add(new Chunk(0, 0));
+                return chunks;
+            }
+
+            var start = 0;
+            while (start < text.Length)
+            {
+                var remaining = text.Length - start;
+                if (remaining <= maxChars)
+                {
+                    chunks.Add(new Chunk(start, remaining));
+                    break;
+                }
+
+                var limit = start + maxChars;
+                var newline = text.LastIndexOf('\n', limit - 1, maxChars);
+                if (newline > start)
+                {
+                    // Omit the boundary newline; the next chunk's label already starts on a new line.
+                    chunks.Add(new Chunk(start, newline - start));
+                    start = newline + 1;
+                    continue;
+                }
+
+                var end = limit;
+                if (end < text.Length && char.IsLowSurrogate(text[end])) end--;
+                chunks.Add(new Chunk(start, end - start));
+                start = end;
+            }
+
+            return chunks;
+        }
+
+        private static string Decode(byte[]? data, int maxChars, out bool truncated, out bool binary)
         {
             truncated = false;
             binary = false;
@@ -371,7 +427,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 }
             if (binary) return string.Empty;
 
-            var byteLimit = Math.Min(data.Length, Math.Max(4096, maxChars * 4));
+            var byteLimit = maxChars >= int.MaxValue / 4
+                ? data.Length
+                : Math.Min(data.Length, Math.Max(4096, maxChars * 4));
             var text = Encoding.UTF8.GetString(data, 0, byteLimit);
             if (text.Length > 0 && text[0] == '\uFEFF') text = text.Substring(1);
             if (byteLimit < data.Length || text.Length > maxChars) truncated = true;
