@@ -2454,8 +2454,18 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     var chunkText = text.Substring(chunk.Start, chunk.Length);
                     var highlighted = PackagePreviewSyntaxHighlighter.Highlight(chunkText, extension);
                     var label = (Label)element;
-                    label.enableRichText = highlighted != null;
-                    label.text = highlighted ?? chunkText;
+                    if (highlighted != null)
+                    {
+                        label.enableRichText = true;
+                        label.text = PackagePreviewText.AddLineNumbersToMarkup(highlighted, chunk.StartLine,
+                            continuation: chunk.Continuation);
+                    }
+                    else
+                    {
+                        label.enableRichText = false;
+                        label.text = PackagePreviewText.AddLineNumbersToPlainText(chunkText, chunk.StartLine,
+                            continuation: chunk.Continuation);
+                    }
                 }
             };
             list.AddToClassList("yky-package-import__preview-text-list");

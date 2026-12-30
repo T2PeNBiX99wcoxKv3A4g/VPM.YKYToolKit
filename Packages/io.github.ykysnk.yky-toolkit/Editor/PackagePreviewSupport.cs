@@ -356,15 +356,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         // 65535-vertex limit per VisualElement: 8000 characters allocate at most about 32000 vertices.
         internal const int MaxPreviewChars = 8_000;
 
+        internal const string LineNumberColor = "#7A7A7A";
+
         internal sealed class Chunk
         {
             internal readonly int Start;
             internal readonly int Length;
+            internal readonly int StartLine;
+            internal readonly bool Continuation;
 
-            internal Chunk(int start, int length)
+            internal Chunk(int start, int length, int startLine = 1, bool continuation = false)
             {
                 Start = start;
                 Length = length;
+                StartLine = startLine;
+                Continuation = continuation;
             }
         }
 
@@ -384,12 +390,14 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
 
             var start = 0;
+            var line = 1;
+            var continuation = false;
             while (start < text.Length)
             {
                 var remaining = text.Length - start;
                 if (remaining <= maxChars)
                 {
-                    chunks.Add(new Chunk(start, remaining));
+                    chunks.Add(new Chunk(start, remaining, line, continuation));
                     break;
                 }
 
@@ -398,19 +406,122 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (newline > start)
                 {
                     // Omit the boundary newline; the next chunk's label already starts on a new line.
-                    chunks.Add(new Chunk(start, newline - start));
+                    var length = newline - start;
+                    chunks.Add(new Chunk(start, length, line, continuation));
+                    line += CountNewlines(text, start, length) + 1;
                     start = newline + 1;
+                    continuation = false;
                     continue;
                 }
 
                 var end = limit;
                 if (end < text.Length && char.IsLowSurrogate(text[end])) end--;
-                chunks.Add(new Chunk(start, end - start));
+                var hardLength = end - start;
+                chunks.Add(new Chunk(start, hardLength, line, continuation));
+                line += CountNewlines(text, start, hardLength);
+                continuation = hardLength > 0 && text[end - 1] != '\n';
                 start = end;
             }
 
             return chunks;
         }
+
+        private static int CountNewlines(string text, int start, int length)
+        {
+            var count = 0;
+            var end = start + length;
+            for (var i = start; i < end; i++)
+                if (text[i] == '\n') count++;
+            return count;
+        }
+
+        internal static string AddLineNumbersToMarkup(string markup, int startLine, int markedLine = 0,
+            bool continuation = false)
+        {
+            var builder = new StringBuilder(markup.Length + 256);
+            var activeColor = string.Empty;
+            var lineNumber = startLine;
+            if (!continuation) AppendRichLinePrefix(builder, lineNumber, markedLine);
+            var index = 0;
+            while (index < markup.Length)
+            {
+                var c = markup[index];
+                if (c == '<')
+                {
+                    var end = markup.IndexOf('>', index);
+                    if (end > index)
+                    {
+                        var tag = markup.Substring(index, end - index + 1);
+                        if (tag.StartsWith("<color=", StringComparison.Ordinal))
+                        {
+                            activeColor = tag;
+                            builder.Append(tag);
+                            index = end + 1;
+                            continue;
+                        }
+
+                        if (tag == "</color>")
+                        {
+                            activeColor = string.Empty;
+                            builder.Append(tag);
+                            index = end + 1;
+                            continue;
+                        }
+
+                        builder.Append(tag);
+                        index = end + 1;
+                        continue;
+                    }
+                }
+
+                if (c == '\n')
+                {
+                    if (activeColor.Length > 0) builder.Append("</color>");
+                    builder.Append('\n');
+                    lineNumber++;
+                    index++;
+                    if (index < markup.Length)
+                    {
+                        AppendRichLinePrefix(builder, lineNumber, markedLine);
+                        if (activeColor.Length > 0) builder.Append(activeColor);
+                    }
+                    continue;
+                }
+
+                builder.Append(c);
+                index++;
+            }
+
+            return builder.ToString();
+        }
+
+        internal static string AddLineNumbersToPlainText(string text, int startLine, int markedLine = 0,
+            bool continuation = false)
+        {
+            var builder = new StringBuilder(text.Length + 128);
+            var lineNumber = startLine;
+            if (!continuation) builder.Append(BuildLinePrefix(lineNumber, markedLine));
+            for (var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                builder.Append(c);
+                if (c != '\n') continue;
+                lineNumber++;
+                if (i + 1 < text.Length) builder.Append(BuildLinePrefix(lineNumber, markedLine));
+            }
+            return builder.ToString();
+        }
+
+        private static void AppendRichLinePrefix(StringBuilder builder, int lineNumber, int markedLine)
+        {
+            builder.Append("<color=").Append(LineNumberColor).Append('>');
+            builder.Append(BuildLinePrefix(lineNumber, markedLine));
+            builder.Append("</color>");
+        }
+
+        private static string BuildLinePrefix(int lineNumber, int markedLine) =>
+            (markedLine > 0 && lineNumber == markedLine ? "> " : "  ") +
+            lineNumber.ToString(CultureInfo.InvariantCulture).PadLeft(4) + " | ";
 
         private static string Decode(byte[]? data, int maxChars, out bool truncated, out bool binary)
         {

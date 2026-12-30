@@ -15,17 +15,20 @@ namespace io.github.ykysnk.ykyToolkit.Editor
     internal sealed class PackageSecurityFindingPopup : PopupWindowContent
     {
         private const float PopupWidth = 620f;
-        private const float PopupHeight = 440f;
+        private const float MinPopupHeight = 180f;
+        private const float MaxPopupHeight = 620f;
         private const string ThemeStylePath = "Packages/io.github.ykysnk.yky-toolkit/Editor/YkyToolkitTheme.uss";
         private const string StylePath =
             "Packages/io.github.ykysnk.yky-toolkit/Editor/PackageSecurityFindingPopup.uss";
 
         private readonly PackageSecurityFinding _finding;
+        private readonly Vector2 _windowSize;
         private VisualElement? _root;
 
         internal PackageSecurityFindingPopup(PackageSecurityFinding finding)
         {
             _finding = finding;
+            _windowSize = CalculateWindowSize(finding);
         }
 
         internal static void Show(EditorWindow? owner, PackageSecurityFinding? finding, Rect anchorWindowLocalRect)
@@ -50,7 +53,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             UnityEditor.PopupWindow.Show(activatorRect, new PackageSecurityFindingPopup(finding));
         }
 
-        public override Vector2 GetWindowSize() => new(PopupWidth, PopupHeight);
+        public override Vector2 GetWindowSize() => _windowSize;
 
         public override void OnOpen()
         {
@@ -146,7 +149,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             body.Add(CreateSelectableLabel(description, "yky-security-finding__description"));
 
             body.Add(CreateSectionTitle("label.package_security_finding.snippet".S()));
-            var snippet = BuildSnippetText();
+            var snippet = BuildSnippetLabel(out var snippetRichText);
             if (string.IsNullOrEmpty(snippet))
             {
                 var empty = new Label("label.package_security_finding.no_snippet".S())
@@ -160,7 +163,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 var snippetBox = new VisualElement();
                 snippetBox.AddToClassList("yky-security-finding__snippet");
-                snippetBox.Add(CreateSelectableLabel(snippet, "yky-security-finding__snippet-label"));
+                snippetBox.Add(CreateSelectableLabel(snippet, "yky-security-finding__snippet-label",
+                    snippetRichText));
                 body.Add(snippetBox);
             }
 
@@ -210,39 +214,166 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return label;
         }
 
-        private static Label CreateSelectableLabel(string text, string className)
+        private static Label CreateSelectableLabel(string text, string className, bool richText = false)
         {
             var label = new Label(text)
             {
-                enableRichText = false
+                enableRichText = richText
             };
             label.selection.isSelectable = true;
             label.AddToClassList(className);
             return label;
         }
 
-        private string BuildSnippetText()
+        private string BuildSnippetLabel(out bool richText)
         {
-            var snippet = _finding.Snippet;
-            if (string.IsNullOrEmpty(snippet)) snippet = _finding.Evidence;
+            richText = false;
+            var snippet = GetNormalizedSnippet(_finding);
             if (string.IsNullOrEmpty(snippet)) return string.Empty;
-            snippet = snippet.Replace("\r\n", "\n").Replace('\r', '\n');
-            if (_finding.SnippetStartLine <= 0 || _finding.LineNumber <= 0)
-                return snippet.Replace("\t", "    ");
 
-            var lines = snippet.Split('\n');
-            var builder = new StringBuilder(snippet.Length + lines.Length * 10);
-            for (var i = 0; i < lines.Length; i++)
+            var hasLineNumbers = _finding.SnippetStartLine > 0 && _finding.LineNumber > 0;
+            var extension = PackagePreviewFileTypes.GetExtension(_finding.FilePath);
+            var highlighted = PackagePreviewSyntaxHighlighter.Highlight(snippet, extension);
+            if (hasLineNumbers)
             {
-                if (i > 0) builder.Append('\n');
-                var lineNumber = _finding.SnippetStartLine + i;
-                builder.Append(lineNumber == _finding.LineNumber ? "> " : "  ");
-                builder.Append(lineNumber.ToString(CultureInfo.InvariantCulture).PadLeft(4));
-                builder.Append(" | ");
-                builder.Append(lines[i].Replace("\t", "    "));
+                if (highlighted != null)
+                {
+                    richText = true;
+                    return PackagePreviewText.AddLineNumbersToMarkup(highlighted, _finding.SnippetStartLine,
+                        _finding.LineNumber);
+                }
+
+                return PackagePreviewText.AddLineNumbersToPlainText(snippet, _finding.SnippetStartLine,
+                    _finding.LineNumber);
             }
 
-            return builder.ToString();
+            if (highlighted != null)
+            {
+                richText = true;
+                return highlighted;
+            }
+
+            return snippet;
+        }
+
+        private static string GetNormalizedSnippet(PackageSecurityFinding finding)
+        {
+            var snippet = finding.Snippet;
+            if (string.IsNullOrEmpty(snippet)) snippet = finding.Evidence;
+            if (string.IsNullOrEmpty(snippet)) return string.Empty;
+            return snippet.Replace("\r\n", "\n").Replace('\r', '\n').Replace("\t", "    ");
+        }
+
+        private static Vector2 CalculateWindowSize(PackageSecurityFinding finding)
+        {
+            const float rootHorizontalPadding = 24f;
+            const float metaValueWidth = 494f;
+            const float descriptionWidth = 593f;
+            const float snippetWidth = 582f;
+            const float sectionTitleHeight = 33f;
+            const float headerContentWidth = 516f;
+
+            var height = 20f;
+            var titleLines = EstimateWrappedLines(finding.Title.S(), headerContentWidth, 14f);
+            height += Mathf.Max(22f, titleLines * 18f) + 8f;
+
+            height += 14f;
+            height += EstimateMetaRowHeight(finding.SeverityLabel.S(), metaValueWidth);
+            height += EstimateMetaRowHeight(finding.RuleId, metaValueWidth);
+            height += EstimateMetaRowHeight(finding.Category, metaValueWidth);
+            height += EstimateMetaRowHeight(finding.FilePath, metaValueWidth);
+            if (finding.LineNumber > 0)
+                height += EstimateMetaRowHeight(finding.LineNumber.ToString(CultureInfo.InvariantCulture),
+                    metaValueWidth);
+            height += 4f;
+
+            height += sectionTitleHeight;
+            var description = finding.Description.S();
+            if (string.IsNullOrEmpty(description)) description = "-";
+            height += EstimateWrappedLines(description, descriptionWidth, 11f) * 14f;
+
+            height += sectionTitleHeight;
+            var snippet = GetNormalizedSnippet(finding);
+            if (string.IsNullOrEmpty(snippet))
+            {
+                height += 14f;
+            }
+            else
+            {
+                height += 14f;
+                height += EstimateSnippetVisualLines(finding, snippet, snippetWidth) * 13f;
+            }
+
+            height += 10f;
+            return new Vector2(PopupWidth, Mathf.Clamp(Mathf.Ceil(height), MinPopupHeight, MaxPopupHeight));
+        }
+
+        private static float EstimateMetaRowHeight(string value, float maxWidth)
+        {
+            var lines = EstimateWrappedLines(value, maxWidth, 10f);
+            return Mathf.Max(13f, lines * 13f) + 2f;
+        }
+
+        private static int EstimateSnippetVisualLines(PackageSecurityFinding finding, string snippet,
+            float maxWidth)
+        {
+            var lines = snippet.Split('\n');
+            var hasLineNumbers = finding.SnippetStartLine > 0 && finding.LineNumber > 0;
+            var visualLines = 0;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var line = lines[i];
+                if (hasLineNumbers)
+                {
+                    var lineNumber = finding.SnippetStartLine + i;
+                    var prefix = (lineNumber == finding.LineNumber ? "> " : "  ") +
+                                 lineNumber.ToString(CultureInfo.InvariantCulture).PadLeft(4) + " | ";
+                    line = prefix + line;
+                }
+
+                visualLines += EstimateWrappedLineCount(line, maxWidth, 10f);
+            }
+
+            return Mathf.Max(1, visualLines);
+        }
+
+        private static int EstimateWrappedLines(string text, float maxWidth, float fontSize)
+        {
+            if (string.IsNullOrEmpty(text)) return 1;
+            var lines = 0;
+            var start = 0;
+            while (true)
+            {
+                var end = text.IndexOf('\n', start);
+                var line = end >= 0 ? text.Substring(start, end - start) : text.Substring(start);
+                lines += EstimateWrappedLineCount(line, maxWidth, fontSize);
+                if (end < 0) break;
+                start = end + 1;
+            }
+
+            return Mathf.Max(1, lines);
+        }
+
+        private static int EstimateWrappedLineCount(string line, float maxWidth, float fontSize)
+        {
+            if (string.IsNullOrEmpty(line)) return 1;
+            var lines = 1;
+            var width = 0f;
+            foreach (var c in line)
+            {
+                var charWidth = c <= 0x7F ? fontSize * 0.55f : fontSize;
+                if (width > 0f && width + charWidth > maxWidth)
+                {
+                    lines++;
+                    width = charWidth;
+                }
+                else
+                {
+                    width += charWidth;
+                }
+            }
+
+            return lines;
         }
     }
 }
