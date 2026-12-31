@@ -23,6 +23,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
             Run(AnimationWindowPatches.Instance);
             Run(AssetPreviewPatches.Instance);
             Run(ContainerWindowPatches.Instance);
+            Run(NewDeletePatches.Instance);
             Run(PackageImportWizardPatches.Instance);
         }
 

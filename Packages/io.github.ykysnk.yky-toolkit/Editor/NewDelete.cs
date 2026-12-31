@@ -43,7 +43,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         }
 
         [MenuItem("GameObject/YKYToolkit/Delete Selected", false, Util.Two)]
-        [MenuItem("Assets/YKYToolkit/Delete Selected _DEL")]
+        [MenuItem("Assets/YKYToolkit/Delete Selected")]
         private static void DeleteSelected()
         {
             var guids = Selection.assetGUIDs;
@@ -53,9 +53,23 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 return;
             }
 
-            var selectedObjects = Selection.objects;
-            if (selectedObjects is { Length: > 0 })
+            DeleteSelectedSceneObjects();
+        }
+
+        internal static void DeleteSelectedSceneObjects()
+        {
+            var selectedObjects = Selection.objects
+                .Where(obj => obj != null && !EditorUtility.IsPersistent(obj))
+                .ToArray();
+            if (selectedObjects.Length > 0)
                 DeleteSelectedObjectsAsync(selectedObjects, CancellationToken.None).Forget();
+        }
+
+        internal static void DeletePaths(IEnumerable<string> paths)
+        {
+            var normalized = NormalizePaths(paths);
+            if (normalized.Count > 0)
+                DeleteAssetPathsAsync(normalized, CancellationToken.None).Forget();
         }
 
         private static async UniTask DeleteSelectedObjectsAsync(Object[] selectedObjects, CancellationToken token)
@@ -118,6 +132,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static async UniTask DeleteSelectedAssetsAsync(string[] guids, CancellationToken token)
         {
+            var paths = NormalizePaths(guids.Select(AssetDatabase.GUIDToAssetPath));
+            await DeleteAssetPathsAsync(paths, token);
+        }
+
+        private static async UniTask DeleteAssetPathsAsync(List<string> paths, CancellationToken token)
+        {
             var cts = CancellationTokenSource.CreateLinkedTokenSource(token);
             var progressId = Progress.Start("Deleting Assets", "Moving to Trash...", Progress.Options.Managed);
 
@@ -125,15 +145,13 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             {
                 if (cts.IsCancellationRequested || EditorApplication.isCompiling || EditorApplication.isUpdating)
                     return false;
-                Utils.Log(nameof(DeleteSelectedAssetsAsync), "Cancel requested by user.");
+                Utils.Log(nameof(DeleteAssetPathsAsync), "Cancel requested by user.");
                 cts.Cancel();
                 return true;
             });
 
             var result = await Try.Run(async () =>
             {
-                var paths = NormalizePaths(guids.Select(AssetDatabase.GUIDToAssetPath));
-
                 // The safety check runs even when the warning window is turned off. One protected path blocks the
                 // whole selection, so a multi-selection cannot delete Assets or Packages by accident.
                 var restricted = paths.Where(DeletePathGuard.IsRestricted).ToList();
@@ -168,11 +186,11 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     // cannot repaint during it anyway. The batch is deliberately not chunked: every chunk pays the
                     // asset database refresh again.
                     Try.Run(() => AssetDatabase.MoveAssetsToTrash(existing.ToArray(), failed)).OnFailure(ex =>
-                        Utils.LogError(nameof(DeleteSelectedAssetsAsync),
+                        Utils.LogError(nameof(DeleteAssetPathsAsync),
                             $"Failed to delete {existing.Count} assets: {ex.Message}\n{ex.StackTrace}"));
 
                     foreach (var path in failed)
-                        Utils.LogWarning(nameof(DeleteSelectedAssetsAsync), $"Failed to delete: {path}");
+                        Utils.LogWarning(nameof(DeleteAssetPathsAsync), $"Failed to delete: {path}");
                 }
 
                 // The delete history is filled by ImportWatcher, which sees every deleted asset, including the ones
@@ -186,12 +204,12 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 if (ex is OperationCanceledException)
                 {
                     Progress.Finish(progressId, Progress.Status.Canceled);
-                    Utils.LogWarning(nameof(DeleteSelectedAssetsAsync), "Delete cancelled.");
+                    Utils.LogWarning(nameof(DeleteAssetPathsAsync), "Delete cancelled.");
                 }
                 else
                 {
                     Progress.Finish(progressId, Progress.Status.Failed);
-                    Utils.LogError(nameof(DeleteSelectedAssetsAsync), $"Delete Error: {ex.Message}\n{ex.StackTrace}");
+                    Utils.LogError(nameof(DeleteAssetPathsAsync), $"Delete Error: {ex.Message}\n{ex.StackTrace}");
                 }
             });
         }
