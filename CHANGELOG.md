@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.17.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.17.2..1.17.3) - 2026-12-31
+
+### 🐛 Bug Fixes
+
+- *(package-import)* Avoid label escape parsing in previews - ([a5660c3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a5660c3eb5f57d3ca728d0cfe5066271acb77064))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.17.3 - ([3f94360](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3f943605c45cbcfee6192cb0a478816480484092))
+- Sync vpm manifest - ([a5ff35d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/a5ff35dc50a5135e008de6678fa45b8341e1d838))
+- Sync vpm manifest - ([5cb0b97](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/5cb0b97eff53a6ccf433de1e7cfde2f003ab35ec))
+
+### Action
+
+- Update `CHANGELOG.md` - ([b3252f5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b3252f54957a65b8b550384e61e05332627f9299))
+
+
 ## [1.17.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.17.1..1.17.2) - 2026-12-31
 
 ### 🐛 Bug Fixes
