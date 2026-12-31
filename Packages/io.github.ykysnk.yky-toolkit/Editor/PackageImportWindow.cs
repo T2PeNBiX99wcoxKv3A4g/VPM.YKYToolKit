@@ -1267,7 +1267,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     evidence = evidence.S();
                 detail += "  |  " + evidence;
             }
-            var detailLabel = new Label(detail)
+            var detailLabel = new Label(PackagePreviewText.SanitizeForLabel(detail))
             {
                 enableRichText = false
             };
@@ -2404,9 +2404,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void AddPreviewInfo(string info)
         {
             if (_previewHost == null || string.IsNullOrEmpty(info)) return;
-            var label = new Label(info)
+            var label = new Label(PackagePreviewText.SanitizeForLabel(info))
             {
-                enableRichText = false
+                enableRichText = false,
+                parseEscapeSequences = false
             };
             label.AddToClassList("yky-package-import__preview-info");
             _previewHost.Add(label);
@@ -2455,12 +2456,17 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     };
                     gutter.AddToClassList("yky-package-import__preview-text-gutter");
                     gutter.style.width = gutterWidth;
-                    var code = new Label { enableRichText = false };
+                    var code = new Label
+                    {
+                        enableRichText = false,
+                        parseEscapeSequences = false
+                    };
                     code.selection.isSelectable = true;
                     code.AddToClassList("yky-package-import__preview-text-code");
                     var measure = new PackagePreviewMeasuredLabel
                     {
                         enableRichText = false,
+                        parseEscapeSequences = false,
                         pickingMode = PickingMode.Ignore
                     };
                     measure.AddToClassList("yky-package-import__preview-text-code");
@@ -2483,7 +2489,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                     state.Continuation = chunk.Continuation;
                     var highlighted = PackagePreviewSyntaxHighlighter.Highlight(chunkText, extension);
                     state.Code.enableRichText = highlighted != null;
-                    state.Code.text = highlighted ?? chunkText;
+                    state.Code.text = PackagePreviewText.SanitizeForLabel(highlighted ?? chunkText);
                     UpdatePreviewTextGutter(state);
                     state.Code.schedule.Execute(() => UpdatePreviewTextGutter(state));
                 }
@@ -2519,9 +2525,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             }
             var scroll = new ScrollView();
             scroll.AddToClassList("yky-package-import__preview-text-scroll");
-            var label = new Label(message)
+            var label = new Label(PackagePreviewText.SanitizeForLabel(message))
             {
-                enableRichText = false
+                enableRichText = false,
+                parseEscapeSequences = false
             };
             label.AddToClassList("yky-package-import__preview-text");
             label.style.whiteSpace = WhiteSpace.Normal;

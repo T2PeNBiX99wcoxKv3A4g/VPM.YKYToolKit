@@ -549,6 +549,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             return builder.ToString();
         }
 
+        internal static string SanitizeForLabel(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('\\') < 0) return text;
+            var builder = new StringBuilder(text.Length + 8);
+            for (var i = 0; i < text.Length; i++)
+            {
+                builder.Append(text[i]);
+                if (text[i] == '\\' && i + 1 < text.Length &&
+                    (text[i + 1] == 'u' || text[i + 1] == 'U'))
+                    builder.Append('\u200B');
+            }
+
+            return builder.ToString();
+        }
+
         internal static string FormatBytes(long bytes)
         {
             if (bytes < 1024) return bytes.ToString(CultureInfo.InvariantCulture) + " B";
@@ -568,7 +583,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             if (string.IsNullOrEmpty(line) || width <= 0f) return 1;
             EnsureMetrics();
             if (_lineStep <= 0f) return 1;
-            var height = MeasureAtMost(line, width).y;
+            var height = MeasureAtMost(PackagePreviewText.SanitizeForLabel(line), width).y;
             if (float.IsNaN(height) || height <= _singleLineHeight + 0.5f) return 1;
             return Mathf.Max(1, Mathf.RoundToInt((height - _singleLineHeight) / _lineStep) + 1);
         }

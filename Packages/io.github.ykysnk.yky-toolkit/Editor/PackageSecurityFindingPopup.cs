@@ -170,13 +170,15 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 var code = new Label
                 {
                     enableRichText = highlighted != null,
-                    text = highlighted ?? snippet
+                    parseEscapeSequences = false,
+                    text = PackagePreviewText.SanitizeForLabel(highlighted ?? snippet)
                 };
                 code.selection.isSelectable = true;
                 code.AddToClassList("yky-security-finding__snippet-code");
                 var measure = new PackagePreviewMeasuredLabel
                 {
                     enableRichText = false,
+                    parseEscapeSequences = false,
                     pickingMode = PickingMode.Ignore
                 };
                 measure.AddToClassList("yky-security-finding__snippet-code");
@@ -264,9 +266,10 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static Label CreateSelectableLabel(string text, string className, bool richText = false)
         {
-            var label = new Label(text)
+            var label = new Label(PackagePreviewText.SanitizeForLabel(text))
             {
-                enableRichText = richText
+                enableRichText = richText,
+                parseEscapeSequences = false
             };
             label.selection.isSelectable = true;
             label.AddToClassList(className);
