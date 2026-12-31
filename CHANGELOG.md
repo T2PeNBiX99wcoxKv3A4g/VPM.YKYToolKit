@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.17.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.17.0..1.17.1) - 2026-12-31
+
+### 🐛 Bug Fixes
+
+- *(delete)* Read Project tree selection statically - ([5a92a3d](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/5a92a3d9f99e7cf82dcf61a92bb7d29c4e223f30))
+- *(delete)* Patch native delete commands - ([5f5463a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/5f5463adf66575cdee07c8c77db55a216e272fb5))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.17.1 - ([b47049f](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/b47049fecc5070e6cac83eebfee0a0a718548c9e))
+
+### Action
+
+- Update `CHANGELOG.md` - ([fc3b3ef](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/fc3b3efd048105eddf87a6e23107f3671f3bef89))
+
+
 ## [1.17.0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.16.0..1.17.0) - 2026-12-30
 
 ### ⛰️  Features
