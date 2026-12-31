@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.17.2](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.17.1..1.17.2) - 2026-12-31
+
+### 🐛 Bug Fixes
+
+- *(package-import)* Cap preview chunk lines for gutter vertices - ([763a517](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/763a517f6db1eedd4c98ca3b646b66af6aa64ca0))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.17.2 - ([236c877](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/236c8777795f79920448d8d5ca088ecbd1116996))
+- Sync vpm manifest - ([53ce7a0](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/53ce7a0d4c1cf526221fa1f5d2fee9a6c745bd18))
+
+### Action
+
+- Update `CHANGELOG.md` - ([720c62c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/720c62c2d12f8e6fb74084cf4a47eebbad6c3e07))
+
+
 ## [1.17.1](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.17.0..1.17.1) - 2026-12-31
 
 ### 🐛 Bug Fixes
