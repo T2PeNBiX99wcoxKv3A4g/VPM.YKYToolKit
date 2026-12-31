@@ -18,6 +18,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
     /// </summary>
     internal sealed class NewDeletePatches : Patch<NewDeletePatches>
     {
+        private static readonly Type? ProjectBrowserType = ReflectionUtils.FindType("UnityEditor.ProjectBrowser");
         private static readonly MethodInfo? ProjectDeleteSelectedAssets =
             FindMethod("UnityEditor.ProjectBrowser", "DeleteSelectedAssets", typeof(bool));
         private static readonly MethodInfo? HierarchyDeleteGo =
@@ -53,20 +54,21 @@ namespace io.github.ykysnk.ykyToolkit.Editor.Patches
             public override bool Enabled => TargetMethod != null;
 
             [UsedImplicitly]
-            private static bool Prefix(object? __instance)
+            private static bool Prefix()
             {
-                NewDelete.DeletePaths(CollectProjectBrowserPaths(__instance));
+                NewDelete.DeletePaths(CollectProjectBrowserPaths());
                 return false;
             }
 
-            private static List<string> CollectProjectBrowserPaths(object? instance)
+            private static List<string> CollectProjectBrowserPaths()
             {
                 var paths = new List<string>();
-                if (instance != null)
+                if (ProjectBrowserType != null)
                 {
                     try
                     {
-                        if (Reflect.For(instance).Method("GetTreeViewFolderSelection").TryInvoke(out var result))
+                        if (Reflect.For(ProjectBrowserType).Method("GetTreeViewFolderSelection", false)
+                                .TryInvoke(out var result))
                         {
                             var instanceIds = result as int[];
                             if (instanceIds != null && instanceIds.Length > 0)
