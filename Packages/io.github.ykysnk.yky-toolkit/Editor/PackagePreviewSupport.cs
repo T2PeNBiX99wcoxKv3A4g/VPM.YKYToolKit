@@ -356,6 +356,9 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         // Each chunk is rendered into its own UI Toolkit Label (4 vertices per glyph), so stay well below Unity's
         // 65535-vertex limit per VisualElement: 8000 characters allocate at most about 32000 vertices.
         internal const int MaxPreviewChars = 8_000;
+        // The gutter label carries one number per logical line, so many short lines can exceed the vertex limit
+        // even when the code chunk is within MaxPreviewChars.
+        internal const int MaxPreviewLines = 800;
 
         internal sealed class Chunk
         {
@@ -394,17 +397,40 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             while (start < text.Length)
             {
                 var remaining = text.Length - start;
-                if (remaining <= maxChars)
+                var limit = start + Math.Min(maxChars, remaining);
+                var lineLimit = -1;
+                var newlineCount = 0;
+                for (var i = start; i < limit; i++)
+                {
+                    if (text[i] != '\n') continue;
+                    newlineCount++;
+                    if (newlineCount == MaxPreviewLines)
+                    {
+                        lineLimit = i;
+                        break;
+                    }
+                }
+
+                if (lineLimit >= 0)
+                {
+                    // Omit the boundary newline; the next chunk's label already starts on a new line.
+                    var length = lineLimit - start;
+                    chunks.Add(new Chunk(start, length, line, continuation));
+                    line += CountNewlines(text, start, length) + 1;
+                    start = lineLimit + 1;
+                    continuation = false;
+                    continue;
+                }
+
+                if (limit >= text.Length)
                 {
                     chunks.Add(new Chunk(start, remaining, line, continuation));
                     break;
                 }
 
-                var limit = start + maxChars;
-                var newline = text.LastIndexOf('\n', limit - 1, maxChars);
+                var newline = text.LastIndexOf('\n', limit - 1, limit - start);
                 if (newline > start)
                 {
-                    // Omit the boundary newline; the next chunk's label already starts on a new line.
                     var length = newline - start;
                     chunks.Add(new Chunk(start, length, line, continuation));
                     line += CountNewlines(text, start, length) + 1;
