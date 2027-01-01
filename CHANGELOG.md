@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.17.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.17.3..1.17.4) - 2027-01-01
+
+### 🐛 Bug Fixes
+
+- *(package-import)* Ignore excluded files in security check - ([c048bbc](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/c048bbca5fb56e172a5e707c0b7be43b7684e09e))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.17.4 - ([8f55a9e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8f55a9e54c1a20703d27f30802f590f83b4f7dde))
+- Sync project package manifests - ([0c3ae54](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/0c3ae548472f1792b3f93dffd408c3cf0c001866))
+
+### Action
+
+- Update `CHANGELOG.md` - ([32950cd](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/32950cda2b9e4234b8d6aa0044bbfdfeca9ffdc1))
+
+
 ## [1.17.3](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.17.2..1.17.3) - 2026-12-31
 
 ### 🐛 Bug Fixes
