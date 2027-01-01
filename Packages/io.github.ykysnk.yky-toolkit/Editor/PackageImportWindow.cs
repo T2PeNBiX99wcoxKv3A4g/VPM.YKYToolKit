@@ -1079,7 +1079,22 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         {
             if (result.Cancelled) return;
             _rawScanResult = result;
+            _findingsByPath.Clear();
+            foreach (var finding in result.Findings)
+            {
+                var key = NormalizeSecurityPath(finding.FilePath);
+                if (key.Length == 0) continue;
+                if (!_findingsByPath.TryGetValue(key, out var list))
+                {
+                    list = new List<PackageSecurityFinding>();
+                    _findingsByPath[key] = list;
+                }
+                list.Add(finding);
+            }
+
+            RefreshNodeRisk(_root);
             RebuildSecurityFindingsFromRawResult();
+            _treeList?.RefreshItems();
         }
 
         private void RebuildSecurityFindingsFromRawResult()
@@ -1102,19 +1117,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             _scanResult = effective;
             _securityFindings.Clear();
-            _findingsByPath.Clear();
             foreach (var finding in effective.Findings)
-            {
                 _securityFindings.Add(finding);
-                var key = NormalizeSecurityPath(finding.FilePath);
-                if (key.Length == 0) continue;
-                if (!_findingsByPath.TryGetValue(key, out var list))
-                {
-                    list = new List<PackageSecurityFinding>();
-                    _findingsByPath[key] = list;
-                }
-                list.Add(finding);
-            }
 
             if (_securityList != null)
             {
@@ -1122,9 +1126,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
                 _securityList.Rebuild();
             }
 
-            RefreshNodeRisk(_root);
             RefreshSecurityUi();
-            _treeList?.RefreshItems();
         }
 
         private Dictionary<string, int> BuildSecuritySelectionStates()
