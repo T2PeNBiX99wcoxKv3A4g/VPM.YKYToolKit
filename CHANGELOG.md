@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.17.5](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.17.4..1.17.5) - 2027-01-01
+
+### 🐛 Bug Fixes
+
+- *(package-import)* Keep file risk badges when unchecked - ([e901a3c](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/e901a3cddc8039178b01c455105ecf7653c839e1))
+
+### ⚙️ Miscellaneous Tasks
+
+- Bump package version to 1.17.5 - ([219540e](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/219540ee25cffc660104dcee33c59549f1ecec11))
+- Sync project settings - ([8dc543a](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/8dc543ac090021256c8ee2339737fcf8b349a817))
+
+### Action
+
+- Update `CHANGELOG.md` - ([3001a50](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/commit/3001a5049951a62490b1b032424615a5a392df59))
+
+
 ## [1.17.4](https://github.com/T2PeNBiX99wcoxKv3A4g/VPM.YKYToolKit/compare/1.17.3..1.17.4) - 2027-01-01
 
 ### 🐛 Bug Fixes
