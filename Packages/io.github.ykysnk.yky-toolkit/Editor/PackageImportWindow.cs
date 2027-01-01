@@ -76,6 +76,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             new(StringComparer.OrdinalIgnoreCase);
         private CancellationTokenSource? _scanCancellation;
         private bool _scanInProgress;
+        private PackageSecurityScanResult? _rawScanResult;
         private PackageSecurityScanResult? _scanResult;
         private string _scanSignature = string.Empty;
 
@@ -832,6 +833,8 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             BuildTree();
             RefreshTreeSource();
+            if (_rawScanResult != null)
+                RebuildSecurityFindingsFromRawResult();
             UpdateImportButtons();
         }
 
@@ -990,6 +993,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
             CancelSecurityScan();
             _scanSignature = signature;
+            _rawScanResult = null;
             _scanResult = null;
             _securityFindings.Clear();
             _findingsByPath.Clear();
@@ -1074,10 +1078,32 @@ namespace io.github.ykysnk.ykyToolkit.Editor
         private void ApplySecurityResult(PackageSecurityScanResult result)
         {
             if (result.Cancelled) return;
-            _scanResult = result;
+            _rawScanResult = result;
+            RebuildSecurityFindingsFromRawResult();
+        }
+
+        private void RebuildSecurityFindingsFromRawResult()
+        {
+            var raw = _rawScanResult;
+            if (raw == null) return;
+
+            var effective = new PackageSecurityScanResult
+            {
+                ContentRead = raw.ContentRead,
+                ScannedFileCount = raw.ScannedFileCount,
+                ScannedTextCount = raw.ScannedTextCount,
+                ScannedBinaryCount = raw.ScannedBinaryCount,
+                Error = raw.Error
+            };
+            var selectionStates = BuildSecuritySelectionStates();
+            foreach (var finding in raw.Findings)
+                if (IsSecurityFindingIncluded(finding, selectionStates))
+                    effective.Findings.Add(finding);
+
+            _scanResult = effective;
             _securityFindings.Clear();
             _findingsByPath.Clear();
-            foreach (var finding in result.Findings)
+            foreach (var finding in effective.Findings)
             {
                 _securityFindings.Add(finding);
                 var key = NormalizeSecurityPath(finding.FilePath);
@@ -1099,6 +1125,53 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             RefreshNodeRisk(_root);
             RefreshSecurityUi();
             _treeList?.RefreshItems();
+        }
+
+        private Dictionary<string, int> BuildSecuritySelectionStates()
+        {
+            var states = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            void AddItems(object? items)
+            {
+                if (items is not IEnumerable enumerable) return;
+                foreach (var raw in enumerable)
+                {
+                    if (raw == null) continue;
+                    if (PackageImportBridge.GetItemBool(raw, "isFolder")) continue;
+                    var path = NormalizeSecurityPath(
+                        PackageImportBridge.GetItemString(raw, "destinationAssetPath"));
+                    if (path.Length == 0) continue;
+                    states[path] = PackageImportBridge.GetItemInt(raw, "enabledStatus");
+                }
+            }
+
+            AddItems(PackageImportBridge.GetWizardItems(_wizard, "m_InitialImportItems"));
+            AddItems(PackageImportBridge.GetWizardItems(_wizard, "m_AssetContentItems"));
+            AddItems(PackageImportBridge.GetWizardItems(_wizard, "m_ProjectSettingItems"));
+            AddItems(_items);
+            foreach (var pair in _nodesByPath)
+                if (!pair.Value.IsFolder) states[pair.Key] = pair.Value.State;
+            return states;
+        }
+
+        private static bool IsGlobalSecurityFinding(PackageSecurityFinding finding)
+        {
+            return string.Equals(finding.RuleId, "scan.archive-unavailable", StringComparison.Ordinal) ||
+                   string.Equals(finding.RuleId, "scan.failed", StringComparison.Ordinal);
+        }
+
+        private static bool IsSecurityFindingIncluded(PackageSecurityFinding finding,
+            Dictionary<string, int> selectionStates)
+        {
+            if (IsGlobalSecurityFinding(finding)) return true;
+            var key = NormalizeSecurityPath(finding.FilePath);
+            if (key.Length == 0) return true;
+            return selectionStates.TryGetValue(key, out var state) && state == StateAll;
+        }
+
+        private void RefreshSecurityForSelection()
+        {
+            if (_rawScanResult == null) return;
+            RebuildSecurityFindingsFromRawResult();
         }
 
         private void RefreshSecurityUi()
@@ -1277,11 +1350,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
 
         private static string NormalizeSecurityPath(string path)
         {
-            if (string.IsNullOrEmpty(path)) return string.Empty;
-            var normalized = path.Replace('\\', '/').Trim();
-            while (normalized.StartsWith("./", StringComparison.Ordinal))
-                normalized = normalized.Substring(2);
-            return normalized.TrimEnd('\r', '\n');
+            return PackageArchiveReader.NormalizePath(path);
         }
 
         private PackageSecuritySeverity? RefreshNodeRisk(PackageImportNode node)
@@ -1431,6 +1500,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             foreach (var child in _root.Children) child.SetState(state, true);
             ComputeFolderStates();
             RefreshRowsOnly();
+            RefreshSecurityForSelection();
         }
 
         private void SetNodeState(PackageImportNode node, int state)
@@ -1438,6 +1508,7 @@ namespace io.github.ykysnk.ykyToolkit.Editor
             node.SetState(state, node.IsFolder);
             ComputeFolderStates();
             RefreshRowsOnly();
+            RefreshSecurityForSelection();
         }
 
         private PackageImportNode? FindImportNode(string path)
